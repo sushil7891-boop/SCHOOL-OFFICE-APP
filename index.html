@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="School Office" />
+  <title>School Office Mobile App</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIgMTkyIj4KICA8cmVjdCB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgcng9IjQyIiBmaWxsPSIjMWUzYThhIi8+CiAgPHJlY3QgeD0iMjQiIHk9IjI0IiB3aWR0aD0iMTQ0IiBoZWlnaHQ9IjE0NCIgcng9IjMwIiBmaWxsPSIjMjU2M2ViIi8+CiAgPHRleHQgeD0iOTYiIHk9IjExNiIgZm9udC1zaXplPSI3OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2ZmZmZmZiIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBzYW5zLXNlcmlmIj7wn4+rPC90ZXh0PgogIDxyZWN0IHg9IjQ0IiB5PSIxMzYiIHdpZHRoPSIxMDQiIGhlaWdodD0iMTQiIHJ4PSI3IiBmaWxsPSIjYmZkYmZlIi8+Cjwvc3ZnPg==" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxOTIgMTkyIj4KICA8cmVjdCB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgcng9IjQyIiBmaWxsPSIjMWUzYThhIi8+CiAgPHJlY3QgeD0iMjQiIHk9IjI0IiB3aWR0aD0iMTQ0IiBoZWlnaHQ9IjE0NCIgcng9IjMwIiBmaWxsPSIjMjU2M2ViIi8+CiAgPHRleHQgeD0iOTYiIHk9IjExNiIgZm9udC1zaXplPSI3OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2ZmZmZmZiIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBzYW5zLXNlcmlmIj7wn4+rPC90ZXh0PgogIDxyZWN0IHg9IjQ0IiB5PSIxMzYiIHdpZHRoPSIxMDQiIGhlaWdodD0iMTQiIHJ4PSI3IiBmaWxsPSIjYmZkYmZlIi8+Cjwvc3ZnPg==" />
+  <link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjoiU2Nob29sIE9mZmljZSBNb2JpbGUgQXBwIiwic2hvcnRfbmFtZSI6IlNjaG9vbCBPZmZpY2UiLCJzdGFydF91cmwiOiIuIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiI2YxZjVmOSIsInRoZW1lX2NvbG9yIjoiIzFlM2E4YSIsImljb25zIjpbeyJzcmMiOiJkYXRhOmltYWdlL3N2Zyt4bWw7YmFzZTY0LFBITjJaeUI0Yld4dWN6MGlhSFIwY0RvdkwzZDNkeTUzTXk1dmNtY3ZNakF3TUM5emRtY2lJSFpwWlhkQ2IzZzlJakFnTUNBeE9USWdNVGt5SWo0S0lDQThjbVZqZENCM2FXUjBhRDBpTVRreUlpQm9aV2xuYUhROUlqRTVNaUlnY25nOUlqUXlJaUJtYVd4c1BTSWpNV1V6WVRoaElpOCtDaUFnUEhKbFkzUWdlRDBpTWpRaUlIazlJakkwSWlCM2FXUjBhRDBpTVRRMElpQm9aV2xuYUhROUlqRTBOQ0lnY25nOUlqTXdJaUJtYVd4c1BTSWpNalUyTTJWaUlpOCtDaUFnUEhSbGVIUWdlRDBpT1RZaUlIazlJakV4TmlJZ1ptOXVkQzF6YVhwbFBTSTNPQ0lnZEdWNGRDMWhibU5vYjNJOUltMXBaR1JzWlNJZ1ptbHNiRDBpSTJabVptWm1aaUlnWm05dWRDMW1ZVzFwYkhrOUlsTmxaMjlsSUZWSkxDQnpZVzV6TFhObGNtbG1Jajd3bjQrclBDOTBaWGgwUGdvZ0lEeHlaV04wSUhnOUlqUTBJaUI1UFNJeE16WWlJSGRwWkhSb1BTSXhNRFFpSUdobGFXZG9kRDBpTVRRaUlISjRQU0kzSWlCbWFXeHNQU0lqWW1aa1ltWmxJaTgrQ2p3dmMzWm5QZz09Iiwic2l6ZXMiOiIxOTJ4MTkyIiwidHlwZSI6ImltYWdlL3N2Zyt4bWwiLCJwdXJwb3NlIjoiYW55IG1hc2thYmxlIn1dfQ==" />
+
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --primary: #1e3a8a;
+      --primary-2: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --nav-h: 64px;
+      --hdr-h: 58px;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding-top: var(--hdr-h);
+      padding-bottom: calc(var(--nav-h) + 12px);
+    }
+
+    /* Top Native-like App Bar */
+    .app-header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--hdr-h);
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      z-index: 40;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .back-btn {
+      background: rgba(255,255,255,0.14);
+      border: none;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .header-title-wrap { min-width: 0; }
+    .header-title {
+      font-size: 1rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-sub {
+      font-size: 0.7rem;
+      color: #bfdbfe;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-actions { display: flex; gap: 6px; }
+    .icon-btn {
+      background: rgba(255,255,255,0.14);
+      border: none;
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Main Container */
+    .app-main {
+      padding: 14px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* Install Banner */
+    .install-card {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.22);
+    }
+    .install-card h3 { font-size: 0.94rem; font-weight: 700; }
+    .install-card p { font-size: 0.76rem; color: #dbeafe; margin-top: 2px; line-height: 1.35; }
+
+    /* Stats Row */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 640px) {
+      .stats-strip { grid-template-columns: repeat(4, 1fr); }
+    }
+    .mini-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .mini-stat .lbl { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .mini-stat .val { font-size: 1.3rem; font-weight: 800; color: var(--primary); margin-top: 2px; }
+
+    /* Cards & List Tiles */
+    .block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .block-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .folder-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .folder-list { grid-template-columns: repeat(2, 1fr); }
+    }
+    .folder-tile {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tile-name { font-size: 0.92rem; font-weight: 700; }
+    .tile-sub { font-size: 0.75rem; color: var(--muted); }
+    .tile-actions { display: flex; gap: 8px; margin-top: 2px; }
+
+    .sheet-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .sheet-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .sheet-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 12px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    }
+    .sheet-btn:active { transform: scale(0.98); }
+    .sheet-btn:hover { border-color: var(--primary-2); background: var(--primary-soft); }
+    .sheet-ico {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .sheet-lbl { font-size: 0.82rem; font-weight: 700; color: var(--text); line-height: 1.25; }
+
+    /* Buttons & Badges */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-sm { padding: 7px 10px; font-size: 0.76rem; border-radius: 9px; }
+    .btn-primary { background: var(--primary-2); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-light { background: #fff; color: var(--primary); }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid #cbd5e1; }
+
+    .pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .pill-ok { background: var(--success-soft); color: #065f46; }
+    .pill-no { background: #e2e8f0; color: #475569; }
+
+    /* Search & Filter */
+    .search-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 600px) {
+      .search-bar { flex-direction: row; }
+    }
+    .ctrl {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 11px;
+      font-size: 0.88rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    /* Mobile List Cards for PageMaker / Records */
+    .item-card {
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px;
+      background: #fff;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .item-title { font-size: 0.9rem; font-weight: 700; }
+    .item-meta { font-size: 0.76rem; color: var(--muted); }
+    .item-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th { background: #f8fafc; padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; }
+
+    /* Bottom Navigation Bar (App Style) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 40;
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
+    }
+    .bnav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .bnav-btn span.ico { font-size: 1.15rem; }
+    .bnav-btn.active { color: var(--primary-2); font-weight: 800; }
+
+    /* Bottom Sheet Modal */
+    .sheet-modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 70;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    @media (min-width: 640px) {
+      .sheet-modal-bg { align-items: center; padding: 16px; }
+    }
+    .sheet-modal-bg.open { display: flex; }
+    .sheet-modal {
+      background: #fff;
+      width: 100%;
+      max-width: 500px;
+      border-radius: 20px 20px 0 0;
+      padding: 18px 18px 24px;
+      box-shadow: 0 -8px 30px rgba(0,0,0,0.2);
+    }
+    @media (min-width: 640px) {
+      .sheet-modal { border-radius: 18px; padding: 20px; }
+    }
+    .sheet-modal h3 { font-size: 1rem; margin-bottom: 10px; }
+    .sheet-modal label { display: block; font-size: 0.78rem; font-weight: 600; color: #334155; margin-bottom: 6px; }
+    .modal-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-left">
+      <button class="back-btn" id="backBtn" onclick="selectSheet('HOME')" title="HOME">🏠</button>
+      <div class="header-title-wrap">
+        <div class="header-title" id="headerTitle">School Office App</div>
+        <div class="header-sub" id="headerSub">Mobile Drive &amp; Sheet Manager</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="exportBackup()">⬇ Backup</button>
+      <button class="icon-btn" onclick="resetAll()">↺ Reset</button>
+    </div>
+  </header>
+
+  <main class="app-main" id="appView"></main>
+
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" id="bnav-HOME" onclick="selectSheet('HOME')">
+      <span class="ico">🏠</span>
+      <span>Home</span>
+    </button>
+    <button class="bnav-btn" id="bnav-PAGEMAKER 1-12" onclick="selectSheet('PAGEMAKER 1-12')">
+      <span class="ico">📄</span>
+      <span>PageMaker</span>
+    </button>
+    <button class="bnav-btn" id="bnav-ONLINE FILE LINKS" onclick="selectSheet('ONLINE FILE LINKS')">
+      <span class="ico">🔗</span>
+      <span>Drive Links</span>
+    </button>
+    <button class="bnav-btn" id="bnav-STUDENT MASTER" onclick="selectSheet('STUDENT MASTER')">
+      <span class="ico">📋</span>
+      <span>Records</span>
+    </button>
+  </nav>
+
+  <!-- Edit Link Modal -->
+  <div class="sheet-modal-bg" id="editModal">
+    <div class="sheet-modal">
+      <h3 id="modalHeading">Google Drive लिंक जोड़ें</h3>
+      <label for="modalLinkInput">यहाँ Google Drive फोल्डर या फाइल का Share Link पेस्ट करें:</label>
+      <input type="url" class="ctrl" id="modalLinkInput" placeholder="https://drive.google.com/..." />
+      <div class="modal-btns">
+        <button class="btn btn-outline btn-sm" onclick="closeModal()">रद्द करें</button>
+        <button class="btn btn-primary btn-sm" onclick="saveModal()">सेव करें</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const INITIAL_DATA = {"folders": [{"dept": "Word Files", "folder": "WORD FILE", "localPath": "SUSHIL KUMAR\\WORD FILE", "driveLink": "", "note": "नया Google Drive WORD FILE लिंक जुड़ा हुआ है"}, {"dept": "Excel Files", "folder": "EXCEL FILE", "localPath": "SUSHIL KUMAR\\EXCEL FILE", "driveLink": "", "note": "नया Google Drive EXCEL FILE लिंक जुड़ा हुआ है"}, {"dept": "PageMaker Papers (PMD)", "folder": "PAGEMAKER FILE", "localPath": "SUSHIL KUMAR\\PAGEMAKER FILE", "driveLink": "", "note": "नया Google Drive PAGEMAKER FILE लिंक जुड़ा हुआ है"}, {"dept": "CorelDRAW Files", "folder": "CORELDRAW FILE", "localPath": "", "driveLink": "", "note": "नया Google Drive CORELDRAW FILE लिंक जुड़ा हुआ है"}, {"dept": "PDF Files", "folder": "PDF FILE", "localPath": "SUSHIL KUMAR\\PDF PAPER", "driveLink": "https://drive.google.com/drive/folders/1jqPqKaboqU4UoDAjoNSVGd2gZw7Dao4C?usp=sharing", "note": "Google Drive PDF FILE लिंक जुड़ा हुआ है"}, {"dept": "School Records", "folder": "SCHOOL RECORD", "localPath": "", "driveLink": "", "note": "Google Drive SCHOOL RECORD लिंक जुड़ा हुआ है"}, {"dept": "Old Years", "folder": "OLD YEAR", "localPath": "", "driveLink": "", "note": "साल के अनुसार रिकॉर्ड"}, {"dept": "JPG Files", "folder": "JPG FILE", "localPath": "SUSHIL KUMAR\\JPG FILE", "driveLink": "", "note": "Google Drive JPG FILE लिंक जुड़ा हुआ है"}], "pagemaker": [{"class": "कक्षा 12", "subject": "ABST", "fileName": "ABST - CLASS XII.pmd", "year": "3 PRE BOARD", "localPath": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\ABST - CLASS XII.pmd", "driveLink": "https://docs.google.com/document/d/1AR7j8OOi013yV4_fVf_CjN8HMKASuAlj/edit?usp=sharing&ouid=108707930974025709551&rtpof=true&sd=true"}, {"class": "कक्षा 12", "subject": "ACCOUNT", "fileName": "ACCOUNT - CLASS XII.pmd", "year": "3 PRE BOARD", "localPath": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\ACCOUNT - CLASS XII.pmd", "driveLink": ""}, {"class": "कक्षा 12", "subject": "AG. BIOLOGY", "fileName": "AG. BIOLOGY - CLASS XII.pmd", "year": "3 PRE BOARD", "localPath": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\AG. BIOLOGY - CLASS XII.pmd", "driveLink": ""}, {"class": "कक्षा 12", "subject": "AG. SCIENCE", "fileName": "AG. SCIENCE - CLASS XII.pmd", "year": "3 PRE BOARD", "localPath": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\AG. SCIENCE - CLASS XII.pmd", "driveLink": ""}, {"class": "कक्षा 12", "subject": "BIOLOGY", "fileName": "BIOLOGY - CLASS XII.pmd", "year": "3 PRE BOARD", "localPath": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\BIOLOGY - CLASS XII.pmd", "driveLink": ""}, {"class": "कक्षा 12", "subject": "ECONOMICS", "fileName": "ECONOMICS - CLASS XII.pmd", "year": "3 PRE BOARD", "localPath": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\ECONOMICS - CLASS XII.pmd", "driveLink": ""}, {"class": "कक्षा 8", "subject": "ENGLISH", "fileName": "ENGLISH - CLASS VIII (OK).pmd", "year": "3 PRE BOARD", "localPath": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\ENGLISH - CLASS VIII (OK).pmd", "driveLink": ""}, {"class": "कक्षा 12", "subject": "ENGLISH", "fileName": "ENGLISH - CLASS XII.pmd", "year": "3 PRE BOARD", "localPath": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\ENGLISH - CLASS XII.pmd", "driveLink": ""}, {"class": "कक्षा 12", "subject": "GEOGRAPHY", "fileName": "GEOGRAPHY - CLASS XII.pmd", "year": "3 PRE BOARD", "localPath": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\GEOGRAPHY - CLASS XII.pmd", "driveLink": ""}, {"class": "कक्षा 8", "subject": "HINDI", "fileName": "HINDI - CLASS VIII.pmd", "year": "3 PRE BOARD", "localPath": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\HINDI - CLASS VIII.pmd", "driveLink": ""}, {"class": "कक्षा 10", "subject": "HINDI", "fileName": "HINDI - CLASS X.pmd", "year": "3 PRE BOARD", "localPath": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\HINDI - CLASS X.pmd", "driveLink": ""}, {"class": "कक्षा 12", "subject": "HINDI", "fileName": "HINDI - CLASS XII.pmd", "year": "3 PRE BOARD", "localPath": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\HINDI - CLASS XII.pmd", "driveLink": ""}, {"class": "कक्षा 12", "subject": "HISTORY", "fileName": "HISTORY - CLASS XII.pmd", "year": "3 PRE BOARD", "localPath": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\HISTORY - CLASS XII.pmd", "driveLink": ""}, {"class": "कक्षा 12", "subject": "POLITICAL SCIENCE", "fileName": "POLITICAL SCIENCE - CLASS XII.pmd", "year": "3 PRE BOARD", "localPath": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\POLITICAL SCIENCE - CLASS XII.pmd", "driveLink": "https://drive.google.com/file/d/1qwvlNN6xWN_Y0oosrICWL9DlISCgew_z/view?usp=sharing"}, {"class": "कक्षा 8", "subject": "SANSKRIT", "fileName": "SANSKRIT - CLASS VIII.pmd", "year": "3 PRE BOARD", "localPath": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\SANSKRIT - CLASS VIII.pmd", "driveLink": ""}, {"class": "कक्षा 10", "subject": "SANSKRIT", "fileName": "SANSKRIT - CLASS X.pmd", "year": "3 PRE BOARD", "localPath": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\SANSKRIT - CLASS X.pmd", "driveLink": ""}, {"class": "कक्षा 10", "subject": "SOCIAL SCIENCE", "fileName": "SOCIAL SCIENCE - CLASS X.pmd", "year": "3 PRE BOARD", "localPath": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\SOCIAL SCIENCE - CLASS X.pmd", "driveLink": ""}, {"class": "कक्षा 10", "subject": "MATHMATICS", "fileName": "MATHS - CLASS X.pmd", "year": "3 PRE BOARD", "localPath": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\MATHS - CLASS X.pmd", "driveLink": "https://drive.google.com/file/d/1d3KynQEPlVVGnM0Qv-7p0V19fDPlDwkd/view?usp=sharing"}, {"class": "कक्षा 8", "subject": "", "fileName": "", "year": "", "localPath": "", "driveLink": ""}, {"class": "कक्षा 8", "subject": "", "fileName": "", "year": "", "localPath": "", "driveLink": ""}, {"class": "कक्षा 9", "subject": "", "fileName": "", "year": "", "localPath": "", "driveLink": ""}, {"class": "कक्षा 9", "subject": "", "fileName": "", "year": "", "localPath": "", "driveLink": ""}, {"class": "कक्षा 9", "subject": "", "fileName": "", "year": "", "localPath": "", "driveLink": ""}, {"class": "कक्षा 9", "subject": "", "fileName": "", "year": "", "localPath": "", "driveLink": ""}, {"class": "कक्षा 9", "subject": "", "fileName": "", "year": "", "localPath": "", "driveLink": ""}, {"class": "कक्षा 10", "subject": "", "fileName": "", "year": "", "localPath": "", "driveLink": ""}, {"class": "कक्षा 10", "subject": "", "fileName": "", "year": "", "localPath": "", "driveLink": ""}, {"class": "कक्षा 10", "subject": "", "fileName": "", "year": "", "localPath": "", "driveLink": ""}, {"class": "कक्षा 10", "subject": "", "fileName": "", "year": "", "localPath": "", "driveLink": ""}, {"class": "कक्षा 10", "subject": "", "fileName": "", "year": "", "localPath": "", "driveLink": ""}, {"class": "कक्षा 11", "subject": "", "fileName": "", "year": "", "localPath": "", "driveLink": ""}, {"class": "कक्षा 11", "subject": "", "fileName": "", "year": "", "localPath": "", "driveLink": ""}, {"class": "कक्षा 11", "subject": "", "fileName": "", "year": "", "localPath": "", "driveLink": ""}, {"class": "कक्षा 11", "subject": "", "fileName": "", "year": "", "localPath": "", "driveLink": ""}, {"class": "कक्षा 11", "subject": "", "fileName": "", "year": "", "localPath": "", "driveLink": ""}, {"class": "कक्षा 12", "subject": "", "fileName": "", "year": "", "localPath": "", "driveLink": ""}, {"class": "कक्षा 12", "subject": "", "fileName": "", "year": "", "localPath": "", "driveLink": ""}, {"class": "कक्षा 12", "subject": "", "fileName": "", "year": "", "localPath": "", "driveLink": ""}, {"class": "कक्षा 12", "subject": "", "fileName": "", "year": "", "localPath": "", "driveLink": ""}, {"class": "कक्षा 12", "subject": "", "fileName": "", "year": "", "localPath": "", "driveLink": ""}], "fileRegister": [{"sr": "", "year": "2026-27", "software": "PageMaker", "class": "कक्षा 3", "topic": "हिंदी पेपर (DEMO)", "fileName": "Class3_Hindi.pmd", "path": "D:\\SCHOOL OFFICE\\03_PAGEMAKER\\Class3_Hindi.pmd"}], "onlineLinks": [{"category": "पेपर PDF", "session": "2026-27", "class": "कक्षा 3", "subject": "हिंदी", "fileName": "Hindi_Paper_DEMO.pdf", "url": "https://drive.google.com/file/d/EXAMPLE_FILE_ID/view", "notes": "उदाहरण: यहाँ अपनी असली Google Drive link डालें", "updatedOn": "2026-12-15"}], "records": {"STUDENT MASTER": {"headers": ["Admission No.", "Student Name", "Class", "Section", "Father Name", "Mother Name", "Mobile", "Address", "DOB", "Session", "Status"], "rows": [{"Admission No.": "DEMO-1001", "Student Name": "आरव कुमार (उदाहरण)", "Class": "कक्षा 3", "Section": "A", "Father Name": "मोहन कुमार", "Mother Name": "सीमा देवी", "Mobile": "9000000001", "Address": "झुंझुनू", "DOB": "2017-04-10", "Session": "2026-27", "Status": "Active"}]}, "TEACHER MASTER": {"headers": ["Teacher ID", "Teacher Name", "Subject", "Classes", "Mobile", "Email", "Status"], "rows": [{"Teacher ID": "T-DEMO-01", "Teacher Name": "रीना शर्मा (उदाहरण)", "Subject": "हिंदी", "Classes": "कक्षा 1-5", "Mobile": "9000000002", "Email": "teacher@example.com", "Status": "Active"}]}, "MARKS ENTRY": {"headers": ["Session", "Exam", "Class", "Section", "Roll No.", "Student Name", "Subject", "Max Marks", "Obtained Marks", "Percentage", "Grade", "Teacher", "Remarks"], "rows": [{"Session": "2026-27", "Exam": "प्रथम परीक्षा", "Class": "कक्षा 3", "Section": "A", "Roll No.": "1", "Student Name": "", "Subject": "हिंदी", "Max Marks": "100", "Obtained Marks": "85", "Percentage": "", "Grade": "", "Teacher": "रीना शर्मा", "Remarks": "उदाहरण डेटा"}]}, "RESULT SUMMARY": {"headers": ["Session", "Exam", "Class", "Section", "Roll No.", "Student Name", "Total Max", "Total Obtained", "Percentage", "Grade", "Result"], "rows": [{"Session": "2026-27", "Exam": "प्रथम परीक्षा", "Class": "कक्षा 3", "Section": "A", "Roll No.": "1", "Student Name": "", "Total Max": "", "Total Obtained": "", "Percentage": "", "Grade": "", "Result": ""}]}, "TIME TABLE": {"headers": ["Session", "Exam/Day", "Class", "Period", "Time", "Subject", "Teacher", "Room", "Date", "Notes"], "rows": [{"Session": "2026-27", "Exam/Day": "प्रथम परीक्षा", "Class": "कक्षा 3", "Period": "1", "Time": "10:00-11:00", "Subject": "हिंदी", "Teacher": "रीना शर्मा", "Room": "कक्ष 3", "Date": "2026-12-20", "Notes": "उदाहरण"}]}, "ATTENDANCE": {"headers": ["Date", "Session", "Class", "Section", "Roll No.", "Student Name", "Status (P/A/L)", "Remarks"], "rows": [{"Date": "2026-12-15", "Session": "2026-27", "Class": "कक्षा 3", "Section": "A", "Roll No.": "1", "Student Name": "", "Status (P/A/L)": "P", "Remarks": "उदाहरण"}]}, "FEES REGISTER": {"headers": ["Session", "Receipt No.", "Date", "Admission No.", "Student Name", "Class", "Fee Head", "Amount Due", "Amount Paid", "Balance", "Payment Mode", "Remarks"], "rows": [{"Session": "2026-27", "Receipt No.": "DEMO-R001", "Date": "2026-12-15", "Admission No.": "DEMO-1001", "Student Name": "", "Class": "कक्षा 3", "Fee Head": "वार्षिक शुल्क", "Amount Due": "5000", "Amount Paid": "3000", "Balance": "", "Payment Mode": "Cash", "Remarks": "उदाहरण"}]}}};
+    const STORAGE_KEY = "school_office_mobile_app_v1";
+
+    let state = loadData();
+    let activeSheet = "HOME";
+    let editTarget = null;
+    let deferredInstallPrompt = null;
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      render();
+    });
+
+    function installApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(() => {
+          deferredInstallPrompt = null;
+          render();
+        });
+      } else {
+        alert("Mobile में ऐप आइकन बनाने के लिए ब्राउज़र के Menu (⋮ या Share) में जाकर 'Add to Home screen' चुनें।");
+      }
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(INITIAL_DATA));
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function resetAll() {
+      if (confirm("क्या आप सारा डेटा मूल Excel स्थिति में रीसेट करना चाहते हैं?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        state = JSON.parse(JSON.stringify(INITIAL_DATA));
+        render();
+      }
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "school_office_mobile_backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    const ALL_SHEETS = [
+      { id: "HOME", icon: "🏠", label: "HOME Dashboard" },
+      { id: "PAGEMAKER 1-12", icon: "📄", label: "PAGEMAKER 1-12" },
+      { id: "ONLINE FILE LINKS", icon: "🔗", label: "ONLINE FILE LINKS" },
+      { id: "FILE REGISTER", icon: "📁", label: "FILE REGISTER" },
+      { id: "STUDENT MASTER", icon: "🎓", label: "STUDENT MASTER" },
+      { id: "TEACHER MASTER", icon: "👩‍🏫", label: "TEACHER MASTER" },
+      { id: "MARKS ENTRY", icon: "📝", label: "MARKS ENTRY" },
+      { id: "RESULT SUMMARY", icon: "📊", label: "RESULT SUMMARY" },
+      { id: "TIME TABLE", icon: "🗓️", label: "TIME TABLE" },
+      { id: "ATTENDANCE", icon: "✅", label: "ATTENDANCE" },
+      { id: "FEES REGISTER", icon: "💰", label: "FEES REGISTER" },
+      { id: "ONLINE SETUP", icon: "☁️", label: "ONLINE SETUP" },
+      { id: "SEARCH HELP", icon: "🔍", label: "SEARCH HELP" }
+    ];
+
+    function selectSheet(id) {
+      activeSheet = id;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      render();
+    }
+
+    function openEditModal(kind, idx, title, val) {
+      editTarget = { kind, idx };
+      document.getElementById("modalHeading").textContent = title;
+      document.getElementById("modalLinkInput").value = val || "";
+      document.getElementById("editModal").classList.add("open");
+      setTimeout(() => document.getElementById("modalLinkInput").focus(), 80);
+    }
+
+    function closeModal() {
+      editTarget = null;
+      document.getElementById("editModal").classList.remove("open");
+    }
+
+    function saveModal() {
+      if (!editTarget) return;
+      const url = document.getElementById("modalLinkInput").value.trim();
+      if (editTarget.kind === "folder") state.folders[editTarget.idx].driveLink = url;
+      else if (editTarget.kind === "pmd") state.pagemaker[editTarget.idx].driveLink = url;
+      else if (editTarget.kind === "link") state.onlineLinks[editTarget.idx].url = url;
+      saveData();
+      closeModal();
+      render();
+    }
+
+    function syncBottomNav() {
+      const tabMap = ["HOME", "PAGEMAKER 1-12", "ONLINE FILE LINKS", "STUDENT MASTER"];
+      const recordSheets = ["STUDENT MASTER", "TEACHER MASTER", "MARKS ENTRY", "RESULT SUMMARY", "TIME TABLE", "ATTENDANCE", "FEES REGISTER"];
+      tabMap.forEach(t => {
+        const btn = document.getElementById("bnav-" + t);
+        if (!btn) return;
+        const isActive = (t === activeSheet) || (t === "STUDENT MASTER" && recordSheets.includes(activeSheet));
+        btn.classList.toggle("active", isActive);
+      });
+    }
+
+    function render() {
+      document.getElementById("headerTitle").textContent = activeSheet;
+      document.getElementById("headerSub").textContent = activeSheet === "HOME"
+        ? "सभी फोल्डर और 13 शीट्स एक जगह"
+        : "School Office Mobile App";
+      syncBottomNav();
+
+      const view = document.getElementById("appView");
+      if (activeSheet === "HOME") renderHome(view);
+      else if (activeSheet === "PAGEMAKER 1-12") renderPagemaker(view);
+      else if (activeSheet === "ONLINE FILE LINKS") renderOnlineLinks(view);
+      else if (activeSheet === "FILE REGISTER") renderFileRegister(view);
+      else if (activeSheet === "ONLINE SETUP") renderSetup(view);
+      else if (activeSheet === "SEARCH HELP") renderSearchHelp(view);
+      else renderRecordSheet(view, activeSheet);
+    }
+
+    function renderHome(view) {
+      const fReady = state.folders.filter(f => f.driveLink).length;
+      const pReady = state.pagemaker.filter(p => p.driveLink).length;
+
+      view.innerHTML = `
+        <div class="install-card">
+          <div>
+            <h3>📱 Home Screen पर App की तरह जोड़ें</h3>
+            <p>Chrome/Safari मेन्यू से <strong>Add to Home screen</strong> चुनें ताकि यह मोबाइल ऐप की तरह खुले।</p>
+          </div>
+          <button class="btn btn-light btn-sm" onclick="installApp()">+ Install</button>
+        </div>
+
+        <div class="stats-strip">
+          <div class="mini-stat"><div class="lbl">कुल शीट्स</div><div class="val">13</div></div>
+          <div class="mini-stat"><div class="lbl">विभाग फोल्डर</div><div class="val">${state.folders.length}</div></div>
+          <div class="mini-stat"><div class="lbl">Drive फोल्डर</div><div class="val">${fReady}/${state.folders.length}</div></div>
+          <div class="mini-stat"><div class="lbl">PMD लिंक्स</div><div class="val">${pReady}/${state.pagemaker.length}</div></div>
+        </div>
+
+        <div class="block">
+          <div class="block-title">
+            <span>📂 विभाग फोल्डर (Google Drive Open)</span>
+          </div>
+          <div class="folder-list">
+            ${state.folders.map((f, idx) => `
+              <div class="folder-tile">
+                <div class="tile-top">
+                  <div>
+                    <div class="tile-name">${f.dept}</div>
+                    <div class="tile-sub">${f.folder}${f.note ? " • " + f.note : ""}</div>
+                  </div>
+                  <span class="pill ${f.driveLink ? "pill-ok" : "pill-no"}">${f.driveLink ? "Ready" : "No Link"}</span>
+                </div>
+                <div class="tile-actions">
+                  ${f.driveLink
+                    ? `<a class="btn btn-success btn-sm" style="flex:1;" href="${f.driveLink}" target="_blank" rel="noopener noreferrer">☁️ OPEN FOLDER</a>`
+                    : `<button class="btn btn-outline btn-sm" style="flex:1;" disabled>लिंक खाली</button>`}
+                  <button class="btn btn-outline btn-sm" onclick="openEditModal('folder', ${idx}, '${f.dept} — Drive Link', state.folders[${idx}].driveLink)">✏️ Link</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="block-title"><span>⚡ सभी 13 शीट्स खोलने के बटन</span></div>
+          <div class="sheet-grid">
+            ${ALL_SHEETS.filter(s => s.id !== "HOME").map(s => `
+              <button class="sheet-btn" onclick="selectSheet('${s.id}')">
+                <div class="sheet-ico">${s.icon}</div>
+                <div class="sheet-lbl">${s.label}</div>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPagemaker(view) {
+      const classes = [...new Set(state.pagemaker.map(x => x.class).filter(Boolean))];
+      view.innerHTML = `
+        <div class="block">
+          <div class="block-title"><span>📄 PAGEMAKER 1-12 (${state.pagemaker.length})</span></div>
+          <div class="search-bar">
+            <input type="search" class="ctrl" id="qInput" placeholder="विषय या फाइल नाम खोजें..." oninput="drawPmdList()" />
+            <select class="ctrl" id="cSelect" onchange="drawPmdList()">
+              <option value="">सभी कक्षाएं</option>
+              ${classes.map(c => `<option value="${c}">${c}</option>`).join("")}
+            </select>
+          </div>
+          <div id="pmdList"></div>
+        </div>
+      `;
+      drawPmdList();
+    }
+
+    function drawPmdList() {
+      const q = (document.getElementById("qInput")?.value || "").toLowerCase();
+      const cls = document.getElementById("cSelect")?.value || "";
+      const box = document.getElementById("pmdList");
+      if (!box) return;
+
+      const list = state.pagemaker
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => {
+          const okCls = !cls || item.class === cls;
+          const okQ = !q ||
+            item.subject.toLowerCase().includes(q) ||
+            item.fileName.toLowerCase().includes(q) ||
+            item.class.toLowerCase().includes(q);
+          return okCls && okQ;
+        });
+
+      box.innerHTML = list.map(({ item, idx }) => `
+        <div class="item-card">
+          <div class="item-head">
+            <div>
+              <div class="item-title">${item.subject || item.fileName || "Untitled"}</div>
+              <div class="item-meta">${item.class} • ${item.year} • ${item.fileName || "नाम दर्ज नहीं"}</div>
+            </div>
+            <span class="pill ${item.driveLink ? "pill-ok" : "pill-no"}">${item.driveLink ? "Drive Ready" : "No Link"}</span>
+          </div>
+          <div class="item-foot">
+            ${item.driveLink
+              ? `<a class="btn btn-primary btn-sm" href="${item.driveLink}" target="_blank" rel="noopener noreferrer">☁️ OPEN ONLINE</a>`
+              : `<span class="item-meta">लिंक जोड़ने के लिए Edit दबाएं</span>`}
+            <button class="btn btn-outline btn-sm" onclick="openEditModal('pmd', ${idx}, '${item.fileName || item.subject} — Link', state.pagemaker[${idx}].driveLink)">✏️ Edit Link</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderOnlineLinks(view) {
+      view.innerHTML = `
+        <div class="block">
+          <div class="block-title">
+            <span>🔗 ONLINE FILE LINKS</span>
+            <button class="btn btn-primary btn-sm" onclick="addLinkItem()">+ नया लिंक</button>
+          </div>
+          ${state.onlineLinks.map((it, idx) => `
+            <div class="item-card">
+              <div class="item-head">
+                <div>
+                  <div class="item-title">${it.fileName || "File"} (${it.subject || ""})</div>
+                  <div class="item-meta">${it.category} • ${it.class} • ${it.session}</div>
+                  ${it.notes ? `<div class="item-meta" style="margin-top:3px;">${it.notes}</div>` : ""}
+                </div>
+                <span class="pill ${it.url ? "pill-ok" : "pill-no"}">${it.url ? "Ready" : "Empty"}</span>
+              </div>
+              <div class="item-foot">
+                ${it.url
+                  ? `<a class="btn btn-success btn-sm" href="${it.url}" target="_blank" rel="noopener noreferrer">OPEN LINK</a>`
+                  : `<span class="item-meta">URL नहीं जुड़ा</span>`}
+                <button class="btn btn-outline btn-sm" onclick="openEditModal('link', ${idx}, '${it.fileName || "Link"} — URL', state.onlineLinks[${idx}].url)">✏️ URL</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function addLinkItem() {
+      state.onlineLinks.unshift({
+        category: "पेपर PDF",
+        session: "2026-27",
+        class: "कक्षा 10",
+        subject: "विषय",
+        fileName: "New_Document.pdf",
+        url: "",
+        notes: "यहाँ Google Drive लिंक डालें",
+        updatedOn: "2026-12-17"
+      });
+      saveData();
+      render();
+    }
+
+    function renderFileRegister(view) {
+      view.innerHTML = `
+        <div class="block">
+          <div class="block-title"><span>📁 FILE REGISTER</span></div>
+          ${state.fileRegister.map(r => `
+            <div class="item-card">
+              <div class="item-title">${r.fileName} (${r.software})</div>
+              <div class="item-meta">${r.class} • ${r.topic} • ${r.year}</div>
+              <div class="item-meta" style="word-break:break-all;">${r.path}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderSetup(view) {
+      view.innerHTML = `
+        <div class="block">
+          <div class="block-title"><span>☁️ ONLINE SETUP</span></div>
+          <p style="font-size:0.86rem;line-height:1.65;color:#334155;">
+            1. अपने Google Drive में फोल्डर या फाइल का <strong>Share Link</strong> कॉपी करें।<br/>
+            2. इस मोबाइल ऐप में <strong>Home</strong> या <strong>PageMaker</strong> के अंदर <strong>✏️ Link / Edit Link</strong> दबाकर लिंक पेस्ट करें।<br/>
+            3. लिंक आपके फोन ब्राउज़र में अपने-आप सेव रहेगा। सुरक्षित कॉपी के लिए ऊपर <strong>⬇ Backup</strong> दबाएँ।
+          </p>
+        </div>
+      `;
+    }
+
+    function renderSearchHelp(view) {
+      view.innerHTML = `
+        <div class="block">
+          <div class="block-title"><span>🔍 SEARCH HELP</span></div>
+          <p style="font-size:0.86rem;line-height:1.65;color:#334155;">
+            • <strong>PageMaker</strong> टैब में विषय, कक्षा या फाइल नाम लिखकर तुरंत पेपर ढूँढें।<br/>
+            • नीचे दिए गए 4 टैब (<strong>Home</strong>, <strong>PageMaker</strong>, <strong>Drive Links</strong>, <strong>Records</strong>) और 13 शीट बटन से कहीं भी तुरंत जाएं।
+          </p>
+        </div>
+      `;
+    }
+
+    function renderRecordSheet(view, name) {
+      const rec = state.records[name] || { headers: [], rows: [] };
+      view.innerHTML = `
+        <div class="block">
+          <div class="block-title"><span>📋 ${name}</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>${rec.headers.map(h => `<th>${h}</th>`).join("")}</tr></thead>
+              <tbody>
+                ${rec.rows.map(r => `
+                  <tr>${rec.headers.map(h => `<td>${r[h] || ""}</td>`).join("")}</tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    render();
+  </script>
+</body>
+</html>
