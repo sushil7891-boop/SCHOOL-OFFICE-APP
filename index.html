@@ -456,6 +456,15 @@
       transform: translateX(-50%) translateY(0);
     }
   </style>
+@media print {
+  header, nav, .backup-bar, button, .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    padding-bottom: 0 !important;
+  }
+}  
 </head>
 <body>
   <header>
@@ -465,13 +474,90 @@
         <p>विभाग फ़ोल्डर • UDISE • PSP • Scholar • Online Exam</p>
       </div>
       <div class="backup-bar">
+     <script>
+// 1. Excel / CSV एक्सपोर्ट (Array of Objects या Table ID के लिए)
+function exportToExcelCSV(rows, filename = "school-office-export.csv") {
+  if (!Array.isArray(rows) || rows.length === 0) {
+    alert("एक्सपोर्ट करने के लिए कोई डेटा उपलब्ध नहीं है।");
+    return;
+  }
+  const headers = Object.keys(rows[0]);
+  const escapeCell = (val) => {
+    const str = val === null || val === undefined ? "" : String(val);
+    return `"${str.replace(/"/g, '""')}"`;
+  };
+  const csvLines = [
+    headers.map(escapeCell).join(","),
+    ...rows.map((row) => headers.map((h) => escapeCell(row[h])).join(","))
+  ];
+  const bom = "\uFEFF";
+  const blob = new Blob([bom + csvLines.join("\n")], {
+    type: "text/csv;charset=utf-8;"
+  });
+  downloadBlob(blob, filename);
+}
+
+// 2. Word (.doc) एक्सपोर्ट (HTML एलिमेंट या टेबल को Word में डाउनलोड करें)
+function exportToWordDoc(elementId, title = "School Office Report", filename = "school-office-report.doc") {
+  const el = document.getElementById(elementId);
+  if (!el) {
+    alert("रिपोर्ट सेक्शन नहीं मिला।");
+    return;
+  }
+  const docHtml = `
+    <html xmlns:o="urn:schemas-microsoft-com:office:office"
+          xmlns:w="urn:schemas-microsoft-com:office:word"
+          xmlns="http://www.w3.org/TR/REC-html40">
+    <head>
+      <meta charset="utf-8">
+      <title>${title}</title>
+      <style>
+        body { font-family: "Noto Sans Devanagari", Arial, sans-serif; font-size: 12pt; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th, td { border: 1px solid #444; padding: 6px 8px; text-align: left; }
+        th { background: #eef2ff; }
+      </style>
+    </head>
+    <body>
+      <h2>${title}</h2>
+      ${el.innerHTML}
+    </body>
+    </html>
+  `;
+  const blob = new Blob(["\ufeff", docHtml], {
+    type: "application/msword;charset=utf-8"
+  });
+  downloadBlob(blob, filename);
+}
+
+// 3. Print / Save as PDF
+function printCurrentView() {
+  window.print();
+}
+
+// फ़ाइल डाउनलोड करने का कॉमन हेल्पर
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+</script>  
         <button class="btn-light btn-sm" onclick="exportBackup()">⬇ JSON Backup</button>
         <button class="btn-light btn-sm" onclick="document.getElementById('restoreInput').click()">⬆ Restore JSON</button>
         <input type="file" id="restoreInput" accept=".json" style="display:none" onchange="importBackup(event)" />
       </div>
     </div>
   </header>
-
+<div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap; margin:10px 0;">
+  <button type="button" onclick="printCurrentView()">🖨️ Print / Save PDF</button>
+  <button type="button" onclick="exportToWordDoc('main-content', 'स्कूल कार्यालय रिपोर्ट', 'school-report.doc')">📄 Export Word (.doc)</button>
+  <button type="button" onclick="exportToExcelCSV(window.currentExportRows || [], 'school-data.csv')">📊 Export Excel (.csv)</button>
+</div>
   <div class="container">
     <div class="tabs" id="tabsBar">
       <button class="tab-btn active" data-tab="folders" onclick="switchTab('folders')">📁 विभाग फ़ोल्डर</button>
