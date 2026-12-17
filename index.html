@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>School Office Records — UDISE, PSP, Scholar & Drive Folders</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --text: #162032;
+      --muted: #5c6b82;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-soft: #e8efff;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --border: #dbe3ef;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(22, 32, 50, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      line-height: 1.45;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+      color: #fff;
+      padding: 16px 16px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    header p {
+      font-size: 0.8rem;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-light {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+    .btn-light:hover { background: rgba(255, 255, 255, 0.25); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: #f8fafc; }
+
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    main {
+      max-width: 980px;
+      margin: 14px auto 0;
+      padding: 0 14px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 820px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+
+    .stat-card .label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .stat-card .val {
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin-top: 2px;
+      color: var(--primary-dark);
+    }
+
+    .stat-card .sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      padding: 9px 14px;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    input, select, textarea {
+      font-family: inherit;
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(29, 78, 216, 0.25);
+      border-color: var(--primary);
+    }
+
+    .filters input { max-width: 260px; }
+    .filters select { max-width: 190px; }
+
+    .record-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .record-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fcfdff;
+    }
+
+    .record-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .record-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .badge-ok { background: var(--success-soft); color: var(--success); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); }
+    .badge-bad { background: var(--danger-soft); color: var(--danger); }
+    .badge-info { background: var(--primary-soft); color: var(--primary-dark); }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 6px 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 8px 0;
+    }
+
+    .meta-grid strong { color: var(--text); font-weight: 600; }
+
+    .note-box {
+      font-size: 0.83rem;
+      background: #f8fafc;
+      border-left: 3px solid var(--primary);
+      padding: 7px 10px;
+      border-radius: 6px;
+      color: var(--text);
+      margin: 8px 0;
+      word-break: break-word;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 16px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h2 { font-size: 1rem; font-weight: 700; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 540px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #162032;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 70;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div>
+        <h1>🏫 School Office Records (UDISE • PSP • Scholar • Drive)</h1>
+        <p>राजस्थान स्कूल पोर्टल रिकॉर्ड, विभाग फ़ोल्डर और Google Drive लिंक प्रबंधन</p>
+      </div>
+      <div class="top-actions">
+        <button class="btn-light btn-sm" onclick="exportBackup()">⬇ JSON Backup</button>
+        <label class="btn-light btn-sm" style="cursor:pointer;">
+          ⬆ Restore
+          <input type="file" id="restoreFileInput" accept=".json,application/json" style="display:none;" onchange="importBackup(event)" />
+        </label>
+        <button class="btn-light btn-sm" onclick="resetDemoData()">↺ Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="stats-grid">
+      <div class="stat-card" onclick="switchTab('udise')">
+        <div class="label">UDISE RECORD</div>
+        <div class="val" id="count-udise">0</div>
+        <div class="sub">सत्र, मॉड्यूल व प्रमाणन स्थिति</div>
+      </div>
+      <div class="stat-card" onclick="switchTab('psp')">
+        <div class="label">PSP RECORD (राजस्थान)</div>
+        <div class="val" id="count-psp">0</div>
+        <div class="sub">मान्यता, Format 7/7A, RTE व SLFC</div>
+      </div>
+      <div class="stat-card" onclick="switchTab('scholar')">
+        <div class="label">SCHOLAR RECORD</div>
+        <div class="val" id="count-scholar">0</div>
+        <div class="sub">छात्रवृत्ति, SR/जन आधार व भुगतान</div>
+      </div>
+      <div class="stat-card" onclick="switchTab('folders')">
+        <div class="label">विभाग फ़ोल्डर (DRIVE)</div>
+        <div class="val" id="count-folders">0</div>
+        <div class="sub">Word, Excel, PMD व अन्य लिंक</div>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" id="tab-udise" onclick="switchTab('udise')">📋 UDISE Record</button>
+      <button class="tab-btn" id="tab-psp" onclick="switchTab('psp')">🏛️ PSP Record</button>
+      <button class="tab-btn" id="tab-scholar" onclick="switchTab('scholar')">🎓 Scholar Record</button>
+      <button class="tab-btn" id="tab-folders" onclick="switchTab('folders')">📁 विभाग फ़ोल्डर</button>
+    </div>
+
+    <section class="panel">
+      <div class="toolbar">
+        <div class="filters">
+          <input type="search" id="searchInput" placeholder="खोजें (कोड, नाम, SR, आदेश, फ़ोल्डर, नोट्स)..." oninput="renderList()" />
+          <select id="statusFilter" onchange="renderList()">
+            <option value="ALL">सभी स्थितियाँ</option>
+          </select>
+        </div>
+        <button class="btn-primary" id="addBtn" onclick="openModal()">+ नया रिकॉर्ड जोड़ें</button>
+      </div>
+
+      <div id="recordsContainer" class="record-list"></div>
+    </section>
+  </main>
+
+  <!-- Add/Edit Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="handleBackdropClick(event)">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">रिकॉर्ड जोड़ें</h2>
+        <button class="btn-outline btn-sm" onclick="closeModal()">✕</button>
+      </div>
+      <form id="recordForm" onsubmit="saveRecord(event)">
+        <div class="form-grid" id="formFields"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn-outline" onclick="closeModal()">रद्द करें</button>
+          <button type="submit" class="btn-success">💾 सेव करें</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "school_office_udise_psp_scholar_v2";
+
+    const DEFAULT_DATA = {
+      udise: [
+        {
+          id: "u-1",
+          session: "2026-27",
+          udiseCode: "",
+          module: "Student Module / PEN / APAAR",
+          status: "In Progress",
+          driveUrl: "",
+          notes: "छात्र विवरण व PEN/APAAR प्रविष्टि की स्थिति यहाँ दर्ज करें।"
+        }
+      ],
+      psp: [
+        {
+          id: "p-1",
+          session: "2026-27",
+          pspCode: "",
+          recognitionOrder: "",
+          moduleType: "Student Entry (Format 7 / 7A)",
+          srOrRef: "",
+          status: "Pending",
+          driveUrl: "",
+          notes: "PSP मान्यता, Format 7/7A, RTE या SLFC से जुड़े अपडेट यहाँ लिखें।"
+        }
+      ],
+      scholar: [
+        {
+          id: "s-1",
+          session: "2026-27",
+          studentName: "",
+          fatherName: "",
+          className: "",
+          srNumber: "",
+          janAadhaarRef: "",
+          schemeType: "छात्रवृत्ति योजना",
+          status: "Pending",
+          driveUrl: "",
+          notes: "आवेदन, स्कूल सत्यापन या भुगतान स्थिति यहाँ दर्ज करें।"
+        }
+      ],
+      folders: [
+        {
+          id: "f-word",
+          folderName: "Word Files",
+          category: "WORD FILE",
+          status: "No Link",
+          driveUrl: "",
+          notes: "WORD FILE • नया Google Drive WORD FILE लिंक यहाँ जोड़ें।"
+        },
+        {
+          id: "f-excel",
+          folderName: "Excel Files",
+          category: "EXCEL FILE",
+          status: "No Link",
+          driveUrl: "",
+          notes: "EXCEL FILE • नया Google Drive EXCEL FILE लिंक यहाँ जोड़ें।"
+        },
+        {
+          id: "f-pmd",
+          folderName: "PageMaker Papers (PMD)",
+          category: "PAGEMAKER FILE",
+          status: "No Link",
+          driveUrl: "",
+          notes: "PAGEMAKER FILE • नया Google Drive PAGEMAKER FILE लिंक यहाँ जोड़ें।"
+        }
+      ]
+    };
+
+    const STATUS_OPTIONS = {
+      udise: ["Pending", "In Progress", "Submitted", "Certified"],
+      psp: ["Pending", "Verified", "Approved", "Objection", "Claimed"],
+      scholar: ["Pending", "School Verified", "Portal Forwarded", "Sanctioned", "Disbursed"],
+      folders: ["Ready", "No Link"]
+    };
+
+    const SCHEMA = {
+      udise: [
+        { key: "session", label: "शैक्षणिक सत्र", type: "text", placeholder: "जैसे 2026-27", required: true },
+        { key: "udiseCode", label: "UDISE कोड (11 अंक)", type: "text", placeholder: "11 अंकों का स्कूल कोड" },
+        {
+          key: "module",
+          label: "मॉड्यूल / चरण",
+          type: "select",
+          options: [
+            "School Profile",
+            "Teacher Module",
+            "Student Module / PEN / APAAR",
+            "Facility & Infrastructure",
+            "Final Certification"
+          ]
+        },
+        { key: "status", label: "स्थिति (Status)", type: "select", options: STATUS_OPTIONS.udise },
+        { key: "driveUrl", label: "Google Drive / प्रमाणपत्र लिंक", type: "url", placeholder: "https://drive.google.com/...", full: true },
+        { key: "notes", label: "विवरण / रिमार्क", type: "textarea", placeholder: "अतिरिक्त जानकारी या नोट्स...", full: true }
+      ],
+      psp: [
+        { key: "session", label: "शैक्षणिक सत्र", type: "text", placeholder: "जैसे 2026-27", required: true },
+        { key: "pspCode", label: "PSP कोड", type: "text", placeholder: "PSP स्कूल कोड" },
+        {
+          key: "moduleType",
+          label: "PSP कार्य / मॉड्यूल प्रकार",
+          type: "select",
+          options: [
+            "Student Entry (Format 7 / 7A)",
+            "Promotion / New Admission",
+            "RTE Reporting / Verification / Reimbursement",
+            "Fee Committee (SLFC)",
+            "Recognition / Upgradation"
+          ]
+        },
+        { key: "status", label: "स्थिति (Status)", type: "select", options: STATUS_OPTIONS.psp },
+        { key: "recognitionOrder", label: "मान्यता आदेश क्रमांक / दिनांक", type: "text", placeholder: "आदेश क्रमांक व दिनांक" },
+        { key: "srOrRef", label: "SR नंबर / छात्र या आवेदन संदर्भ", type: "text", placeholder: "SR नंबर या संदर्भ संख्या" },
+        { key: "driveUrl", label: "Google Drive / दस्तावेज़ लिंक", type: "url", placeholder: "https://drive.google.com/...", full: true },
+        { key: "notes", label: "नोट्स / आपत्ति विवरण", type: "textarea", placeholder: "PSP पोर्टल से जुड़ा विवरण...", full: true }
+      ],
+      scholar: [
+        { key: "studentName", label: "छात्र का नाम", type: "text", placeholder: "छात्र का पूरा नाम", required: true },
+        { key: "fatherName", label: "पिता का नाम", type: "text", placeholder: "पिता का नाम" },
+        { key: "className", label: "कक्षा व सत्र", type: "text", placeholder: "जैसे कक्षा 8 (2026-27)" },
+        { key: "schemeType", label: "योजना का प्रकार", type: "select", options: ["छात्रवृत्ति योजना", "RTE / अन्य प्रोत्साहन", "गार्गी पुरस्कार / लाडो योजना", "अन्य छात्र सहायता"] },
+        { key: "srNumber", label: "SR नंबर", type: "text", placeholder: "स्कूल SR नंबर" },
+        { key: "janAadhaarRef", label: "जन आधार / आवेदन संदर्भ", type: "text", placeholder: "जन आधार या आवेदन क्रमांक" },
+        { key: "status", label: "आवेदन व सत्यापन स्थिति", type: "select", options: STATUS_OPTIONS.scholar },
+        { key: "session", label: "शैक्षणिक सत्र", type: "text", placeholder: "जैसे 2026-27" },
+        { key: "driveUrl", label: "दस्तावेज़ / शीट Drive लिंक", type: "url", placeholder: "https://drive.google.com/...", full: true },
+        { key: "notes", label: "रिमार्क / भुगतान विवरण", type: "textarea", placeholder: "सत्यापन, फॉरवर्ड या भुगतान से जुड़े नोट्स...", full: true }
+      ],
+      folders: [
+        { key: "folderName", label: "विभाग फ़ोल्डर का नाम", type: "text", placeholder: "जैसे Word Files, Excel Files, PageMaker Papers (PMD)", required: true },
+        { key: "category", label: "फ़ाइल प्रकार / श्रेणी", type: "text", placeholder: "जैसे WORD FILE, EXCEL FILE, PAGEMAKER FILE" },
+        { key: "driveUrl", label: "Google Drive फ़ोल्डर लिंक", type: "url", placeholder: "https://drive.google.com/drive/folders/...", full: true },
+        { key: "notes", label: "विवरण / नोट्स", type: "textarea", placeholder: "इस फ़ोल्डर में रखी जाने वाली फ़ाइलों का विवरण...", full: true }
+      ]
+    };
+
+    let currentTab = "udise";
+    let editingId = null;
+    let db = loadData();
+
+    function cloneDefault() {
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneDefault();
+        const parsed = JSON.parse(raw);
+        return {
+          udise: Array.isArray(parsed.udise) ? parsed.udise : [],
+          psp: Array.isArray(parsed.psp) ? parsed.psp : [],
+          scholar: Array.isArray(parsed.scholar) ? parsed.scholar : [],
+          folders: Array.isArray(parsed.folders) ? parsed.folders : cloneDefault().folders
+        };
+      } catch (e) {
+        return cloneDefault();
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      updateCounts();
+    }
+
+    function updateCounts() {
+      document.getElementById("count-udise").textContent = db.udise.length;
+      document.getElementById("count-psp").textContent = db.psp.length;
+      document.getElementById("count-scholar").textContent = db.scholar.length;
+      const linkedFolders = (db.folders || []).filter((f) => Boolean(normalizeUrl(f.driveUrl))).length;
+      document.getElementById("count-folders").textContent = `${linkedFolders}/${(db.folders || []).length}`;
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ["udise", "psp", "scholar", "folders"].forEach((t) => {
+        document.getElementById("tab-" + t).classList.toggle("active", t === tab);
+      });
+      document.getElementById("addBtn").textContent =
+        tab === "folders" ? "+ नया विभाग फ़ोल्डर जोड़ें" : "+ नया रिकॉर्ड जोड़ें";
+      populateStatusFilter();
+      renderList();
+    }
+
+    function populateStatusFilter() {
+      const sel = document.getElementById("statusFilter");
+      const opts = STATUS_OPTIONS[currentTab] || [];
+      sel.innerHTML = `<option value="ALL">सभी स्थितियाँ</option>` +
+        opts.map((o) => `<option value="${escapeAttr(o)}">${escapeHtml(o)}</option>`).join("");
+    }
+
+    function normalizeUrl(url) {
+      const trimmed = (url || "").trim();
+      if (!trimmed) return "";
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return "https://" + trimmed;
+    }
+
+    function openFolderLink(rawUrl) {
+      const safeUrl = normalizeUrl(rawUrl);
+      if (!safeUrl) {
+        showToast("लिंक खाली है। पहले Link / Edit बटन से Google Drive लिंक जोड़ें।");
+        return;
+      }
+      const win = window.open(safeUrl, "_blank", "noopener,noreferrer");
+      if (!win) {
+        window.location.href = safeUrl;
+      }
+    }
+
+    function badgeClass(status) {
+      const s = (status || "").toLowerCase();
+      if (["certified", "approved", "claimed", "sanctioned", "disbursed", "ready"].includes(s)) return "badge-ok";
+      if (["objection", "no link"].includes(s)) return "badge-bad";
+      if (["submitted", "verified", "portal forwarded", "in progress"].includes(s)) return "badge-info";
+      return "badge-warn";
+    }
+
+    function renderList() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const statusVal = document.getElementById("statusFilter").value;
+      const items = (db[currentTab] || []).filter((item) => {
+        const effectiveStatus = currentTab === "folders"
+          ? (normalizeUrl(item.driveUrl) ? "Ready" : "No Link")
+          : item.status;
+        const matchesStatus = statusVal === "ALL" || effectiveStatus === statusVal;
+        if (!matchesStatus) return false;
+        if (!q) return true;
+        return Object.values(item).some((v) => String(v || "").toLowerCase().includes(q));
+      });
+
+      const container = document.getElementById("recordsContainer");
+      if (!items.length) {
+        container.innerHTML = `<div class="empty-state">कोई रिकॉर्ड नहीं मिला। ऊपर <strong>नया जोड़ें</strong> बटन से प्रविष्टि करें।</div>`;
+        return;
+      }
+
+      container.innerHTML = items.map((item) => renderCard(currentTab, item)).join("");
+    }
+
+    function renderCard(tab, item) {
+      const safeUrl = normalizeUrl(item.driveUrl);
+
+      if (tab === "folders") {
+        const folderStatus = safeUrl ? "Ready" : "No Link";
+        const openBtn = safeUrl
+          ? `<button class="btn-success btn-sm" onclick="openFolderLink('${escapeAttr(safeUrl)}')">☁ OPEN FOLDER</button>`
+          : `<button class="btn-outline btn-sm" disabled style="opacity:0.65;cursor:not-allowed;">लिंक खाली</button>`;
+
+        return `
+          <article class="record-card">
+            <div class="record-head">
+              <div class="record-title">${escapeHtml(item.folderName || "विभाग फ़ोल्डर")}</div>
+              <span class="badge ${badgeClass(folderStatus)}">${escapeHtml(folderStatus)}</span>
+            </div>
+            <div class="meta-grid">
+              <div><strong>श्रेणी:</strong> ${escapeHtml(item.category || "-")}</div>
+              <div><strong>Drive लिंक:</strong> ${safeUrl ? "जुड़ा हुआ" : "खाली"}</div>
+            </div>
+            ${item.notes ? `<div class="note-box">${escapeHtml(item.notes)}</div>` : ""}
+            <div class="card-actions">
+              ${openBtn}
+              <button class="btn-outline btn-sm" onclick="openModal('${item.id}')">✏️ Link</button>
+              <button class="btn-danger-soft btn-sm" onclick="deleteRecord('${item.id}')">🗑️ Delete</button>
+            </div>
+          </article>
+        `;
+      }
+
+      const driveBtn = safeUrl
+        ? `<button class="btn-success btn-sm" onclick="openFolderLink('${escapeAttr(safeUrl)}')">📂 Open Drive Link</button>`
+        : `<button class="btn-outline btn-sm" onclick="openModal('${item.id}')">🔗 Link जोड़ें</button>`;
+
+      let title = "";
+      let metaHtml = "";
+
+      if (tab === "udise") {
+        title = item.module || "UDISE Record";
+        metaHtml = `
+          <div><strong>सत्र:</strong> ${escapeHtml(item.session || "-")}</div>
+          <div><strong>UDISE कोड:</strong> ${escapeHtml(item.udiseCode || "-")}</div>
+          <div><strong>लिंक:</strong> ${safeUrl ? "जुड़ा हुआ" : "खाली"}</div>
+        `;
+      } else if (tab === "psp") {
+        title = item.moduleType || "PSP Record";
+        metaHtml = `
+          <div><strong>सत्र:</strong> ${escapeHtml(item.session || "-")}</div>
+          <div><strong>PSP कोड:</strong> ${escapeHtml(item.pspCode || "-")}</div>
+          <div><strong>मान्यता आदेश:</strong> ${escapeHtml(item.recognitionOrder || "-")}</div>
+          <div><strong>SR / संदर्भ:</strong> ${escapeHtml(item.srOrRef || "-")}</div>
+        `;
+      } else {
+        title = item.studentName ? `${item.studentName} (${item.schemeType || "योजना"})` : (item.schemeType || "Scholar Record");
+        metaHtml = `
+          <div><strong>पिता का नाम:</strong> ${escapeHtml(item.fatherName || "-")}</div>
+          <div><strong>कक्षा / सत्र:</strong> ${escapeHtml(item.className || "-")} / ${escapeHtml(item.session || "-")}</div>
+          <div><strong>SR नंबर:</strong> ${escapeHtml(item.srNumber || "-")}</div>
+          <div><strong>जन आधार / संदर्भ:</strong> ${escapeHtml(item.janAadhaarRef || "-")}</div>
+        `;
+      }
+
+      return `
+        <article class="record-card">
+          <div class="record-head">
+            <div class="record-title">${escapeHtml(title)}</div>
+            <span class="badge ${badgeClass(item.status)}">${escapeHtml(item.status || "Pending")}</span>
+          </div>
+          <div class="meta-grid">${metaHtml}</div>
+          ${item.notes ? `<div class="note-box">${escapeHtml(item.notes)}</div>` : ""}
+          <div class="card-actions">
+            ${driveBtn}
+            <button class="btn-outline btn-sm" onclick="openModal('${item.id}')">✏️ Edit</button>
+            <button class="btn-danger-soft btn-sm" onclick="deleteRecord('${item.id}')">🗑️ Delete</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function openModal(id = null) {
+      editingId = id || null;
+      const existing = id ? (db[currentTab] || []).find((x) => x.id === id) : null;
+      const labels = {
+        udise: "UDISE Record",
+        psp: "PSP Record",
+        scholar: "Scholar Record",
+        folders: "विभाग फ़ोल्डर"
+      };
+      document.getElementById("modalTitle").textContent = existing
+        ? `${labels[currentTab]} संपादित करें`
+        : `नया ${labels[currentTab]} जोड़ें`;
+
+      const fields = SCHEMA[currentTab];
+      document.getElementById("formFields").innerHTML = fields.map((f) => {
+        const val = existing ? (existing[f.key] ?? "") : (f.key === "session" ? "2026-27" : "");
+        const fullClass = f.full ? "full" : "";
+        const reqAttr = f.required ? "required" : "";
+
+        if (f.type === "select") {
+          const optionsHtml = (f.options || []).map((opt) => {
+            const sel = val === opt ? "selected" : "";
+            return `<option value="${escapeAttr(opt)}" ${sel}>${escapeHtml(opt)}</option>`;
+          }).join("");
+          return `
+            <div class="form-group ${fullClass}">
+              <label for="f_${f.key}">${escapeHtml(f.label)}</label>
+              <select id="f_${f.key}" name="${f.key}">${optionsHtml}</select>
+            </div>
+          `;
+        }
+
+        if (f.type === "textarea") {
+          return `
+            <div class="form-group ${fullClass}">
+              <label for="f_${f.key}">${escapeHtml(f.label)}</label>
+              <textarea id="f_${f.key}" name="${f.key}" rows="2" placeholder="${escapeAttr(f.placeholder || "")}">${escapeHtml(val)}</textarea>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="form-group ${fullClass}">
+            <label for="f_${f.key}">${escapeHtml(f.label)}</label>
+            <input id="f_${f.key}" name="${f.key}" type="${f.type}" value="${escapeAttr(val)}" placeholder="${escapeAttr(f.placeholder || "")}" ${reqAttr} />
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+      editingId = null;
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target.id === "modalBackdrop") closeModal();
+    }
+
+    function saveRecord(e) {
+      e.preventDefault();
+      const fields = SCHEMA[currentTab];
+      const record = { id: editingId || (currentTab[0] + "-" + Date.now()) };
+
+      fields.forEach((f) => {
+        const el = document.getElementById("f_" + f.key);
+        let v = el ? el.value.trim() : "";
+        if (f.key === "driveUrl" && v) v = normalizeUrl(v);
+        record[f.key] = v;
+      });
+
+      if (currentTab === "folders") {
+        record.status = record.driveUrl ? "Ready" : "No Link";
+      }
+
+      const list = db[currentTab] || [];
+      if (editingId) {
+        const idx = list.findIndex((x) => x.id === editingId);
+        if (idx > -1) list[idx] = record;
+      } else {
+        list.unshift(record);
+      }
+      db[currentTab] = list;
+      saveData();
+      closeModal();
+      renderList();
+      showToast("रिकॉर्ड सेव हो गया।");
+    }
+
+    function deleteRecord(id) {
+      if (!confirm("क्या आप इस रिकॉर्ड को हटाना चाहते हैं?")) return;
+      db[currentTab] = (db[currentTab] || []).filter((x) => x.id !== id);
+      saveData();
+      renderList();
+      showToast("रिकॉर्ड हटा दिया गया।");
+    }
+
+    function exportBackup() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        data: db
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `school-records-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("JSON बैकअप डाउनलोड हो गया।");
+    }
+
+    function importBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function () {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const incoming = parsed.data ? parsed.data : parsed;
+          db = {
+            udise: Array.isArray(incoming.udise) ? incoming.udise : [],
+            psp: Array.isArray(incoming.psp) ? incoming.psp : [],
+            scholar: Array.isArray(incoming.scholar) ? incoming.scholar : [],
+            folders: Array.isArray(incoming.folders) ? incoming.folders : cloneDefault().folders
+          };
+          saveData();
+          renderList();
+          showToast("बैकअप सफलतापूर्वक रिस्टोर हो गया।");
+        } catch (err) {
+          showToast("अमान्य JSON बैकअप फ़ाइल।");
+        }
+        event.target.value = "";
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDemoData() {
+      if (!confirm("क्या आप सभी सेव किए गए रिकॉर्ड रीसेट करके डिफ़ॉल्ट टेम्पलेट पर लाना चाहते हैं?")) return;
+      db = cloneDefault();
+      saveData();
+      renderList();
+      showToast("डेटा रीसेट हो गया।");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, "&#39;");
+    }
+
+    // Initial render
+    updateCounts();
+    populateStatusFilter();
+    renderList();
+  </script>
+</body>
+</html>
