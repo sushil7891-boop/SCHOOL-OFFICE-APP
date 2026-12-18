@@ -481,6 +481,7 @@ function exportToExcelCSV(rows, filename = "school-office-export.csv") {
     alert("एक्सपोर्ट करने के लिए कोई डेटा उपलब्ध नहीं है।");
     return;
   }
+<a href="school_office_all_sheets.html" class="tab-btn" style="text-decoration:none; display:inline-flex; align-items:center;">📊 सभी 13 Excel शीट्स</a>  
   const headers = Object.keys(rows[0]);
   const escapeCell = (val) => {
     const str = val === null || val === undefined ? "" : String(val);
