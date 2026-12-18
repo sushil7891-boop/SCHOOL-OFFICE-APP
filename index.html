@@ -742,6 +742,21 @@
         </span>
       </h2>
       <div class="sheet-pills no-print" id="excelSheetPills"></div>
+      <div class="card no-print" style="padding:12px; margin-bottom:10px; background:#f8fafc;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <strong style="font-size:0.88rem; color:#1e3a8a;">➕ इस शीट में नया Google Drive लिंक / रो जोड़ें (Auto-Save)</strong>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <label class="btn btn-soft btn-sm" style="cursor:pointer;">
+              📥 Import CSV
+              <input type="file" accept=".csv,text/csv" style="display:none;" onchange="importSheetCSV(this.files[0])" />
+            </label>
+            <button type="button" class="btn btn-soft btn-sm" onclick="importGoogleSheetCSVPrompt()">🌐 Google Sheet CSV URL</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="resetActiveSheetCustom()">♻️ शीट रीसेट</button>
+          </div>
+        </div>
+        <div id="excelAddRowForm" class="grid-form" style="margin-bottom:8px;"></div>
+        <button type="button" class="btn btn-primary btn-sm" onclick="addCustomExcelRow()">💾 शीट में जोड़ें</button>
+      </div>
       <div class="no-print" style="margin-bottom:10px;">
         <input type="text" id="excel_search" placeholder="🔍 इस शीट में खोजें (नाम, कक्षा, विषय, वर्ष, Drive लिंक...)" oninput="renderActiveExcelSheet()" />
       </div>
@@ -1544,6 +1559,7 @@ function initExcelSheetPills() {
       activeExcelSheet = name;
       document.getElementById("excel_search").value = "";
       initExcelSheetPills();
+      renderExcelAddRowForm();
       renderActiveExcelSheet();
     };
     bar.appendChild(btn);
@@ -1554,20 +1570,22 @@ function renderActiveExcelSheet() {
   const sheet = EXCEL_SHEETS_DATA[activeExcelSheet];
   const q = (document.getElementById("excel_search").value || "").toLowerCase().trim();
   const cols = sheet.columns;
-  const rows = sheet.rows.filter(r =>
+  const merged = getMergedExcelRows(activeExcelSheet);
+  const rows = merged.filter(r =>
     !q || cols.some(c => String(r[c] || "").toLowerCase().includes(q))
   );
   let html = `<table><thead><tr>` +
     cols.map(c => `<th>${escHtml(c.replace("Unnamed: ", "कॉलम "))}</th>`).join("") +
-    `</tr></thead><tbody>`;
+    `<th class="no-print">Action</th></tr></thead><tbody>`;
   rows.forEach(r => {
-    html += `<tr>` + cols.map(c => {
+    const isCustom = r.__source === "custom";
+    html += `<tr${isCustom ? ' style="background:#eff6ff;"' : ''}>` + cols.map(c => {
       const val = String(r[c] || "").trim();
       if (val.startsWith("http://") || val.startsWith("https://")) {
         return `<td><a href="${escHtml(val)}" target="_blank" rel="noopener" style="color:#1d4ed8; font-weight:700;">🔗 Open Link</a></td>`;
       }
       return `<td>${escHtml(val)}</td>`;
-    }).join("") + `</tr>`;
+    }).join("") + `<td class="no-print">${isCustom ? `<button class="btn btn-danger btn-sm" onclick="deleteCustomExcelRow(${r.__customIdx})">🗑️</button>` : `<span style="color:#64748b; font-size:0.75rem;">Base</span>`}</td></tr>`;
   });
   html += `</tbody></table>`;
   document.getElementById("excelSheetTableWrap").innerHTML = html;
@@ -1575,7 +1593,8 @@ function renderActiveExcelSheet() {
 
 function exportActiveExcelSheetCSV() {
   const sheet = EXCEL_SHEETS_DATA[activeExcelSheet];
-  downloadCSV(sheet.columns, sheet.rows.map(r => sheet.columns.map(c => r[c] || "")), activeExcelSheet.replace(/\s+/g, "_") + ".csv");
+  const rows = getMergedExcelRows(activeExcelSheet);
+  downloadCSV(sheet.columns, rows.map(r => sheet.columns.map(c => r[c] || "")), activeExcelSheet.replace(/\s+/g, "_") + ".csv");
 }
 
 function exportTableCSV(key, filename) {
@@ -1933,6 +1952,137 @@ function printPaper() {
   setTimeout(() => window.print(), 120);
 }
 
+
+const SHEET_CUSTOM_KEY = "school_office_excel_custom_v1";
+let customExcelSheets = loadCustomExcelSheets();
+
+function loadCustomExcelSheets() {
+  try {
+    return JSON.parse(localStorage.getItem(SHEET_CUSTOM_KEY) || "{}");
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveCustomExcelSheets() {
+  localStorage.setItem(SHEET_CUSTOM_KEY, JSON.stringify(customExcelSheets));
+}
+
+function getMergedExcelRows(sheetName) {
+  const base = (EXCEL_SHEETS_DATA[sheetName]?.rows || []).map(r => ({ ...r, __source: "base" }));
+  const extra = (customExcelSheets[sheetName] || []).map((r, idx) => ({ ...r, __source: "custom", __customIdx: idx }));
+  return [...extra, ...base];
+}
+
+function renderExcelAddRowForm() {
+  const wrap = document.getElementById("excelAddRowForm");
+  if (!wrap) return;
+  const cols = EXCEL_SHEETS_DATA[activeExcelSheet]?.columns || [];
+  wrap.innerHTML = cols.map((c, i) => {
+    const label = c.replace("Unnamed: ", "कॉलम ");
+    const isLink = /link|url|open/i.test(c);
+    const ph = isLink ? `${label} (https://drive.google.com/...)` : label;
+    return `<input type="text" id="ex_add_${i}" placeholder="${escHtml(ph)}" />`;
+  }).join("");
+}
+
+function addCustomExcelRow() {
+  const cols = EXCEL_SHEETS_DATA[activeExcelSheet]?.columns || [];
+  const row = {};
+  let hasVal = false;
+  cols.forEach((c, i) => {
+    const val = (document.getElementById("ex_add_" + i)?.value || "").trim();
+    if (val) hasVal = true;
+    row[c] = val;
+  });
+  if (!hasVal) {
+    showToast("कृपया कम से कम एक फ़ील्ड या Drive लिंक भरें");
+    return;
+  }
+  if (!Array.isArray(customExcelSheets[activeExcelSheet])) customExcelSheets[activeExcelSheet] = [];
+  customExcelSheets[activeExcelSheet].push(row);
+  saveCustomExcelSheets();
+  cols.forEach((_, i) => {
+    const el = document.getElementById("ex_add_" + i);
+    if (el) el.value = "";
+  });
+  renderActiveExcelSheet();
+  showToast("नया लिंक/रो सेव हो गया");
+}
+
+function deleteCustomExcelRow(idx) {
+  if (!Array.isArray(customExcelSheets[activeExcelSheet])) return;
+  customExcelSheets[activeExcelSheet].splice(idx, 1);
+  saveCustomExcelSheets();
+  renderActiveExcelSheet();
+  showToast("कस्टम रो हटा दी गई");
+}
+
+function resetActiveSheetCustom() {
+  if (!confirm(`क्या आप "${activeExcelSheet}" शीट के जोड़े गए कस्टम लिंक/रो हटाना चाहते हैं?`)) return;
+  delete customExcelSheets[activeExcelSheet];
+  saveCustomExcelSheets();
+  renderActiveExcelSheet();
+  showToast("शीट रीसेट हो गई");
+}
+
+function parseCSVText(text) {
+  const rows = [];
+  let cur = [], val = "", inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i], next = text[i + 1];
+    if (ch === '"' && inQuotes && next === '"') { val += '"'; i++; }
+    else if (ch === '"') { inQuotes = !inQuotes; }
+    else if (ch === ',' && !inQuotes) { cur.push(val); val = ""; }
+    else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+      if (ch === '\r' && next === '\n') i++;
+      cur.push(val); val = "";
+      if (cur.some(x => x.trim() !== "")) rows.push(cur);
+      cur = [];
+    } else { val += ch; }
+  }
+  if (val || cur.length) { cur.push(val); if (cur.some(x => x.trim() !== "")) rows.push(cur); }
+  return rows;
+}
+
+function applyImportedCSVRows(csvText) {
+  const parsed = parseCSVText(csvText);
+  if (!parsed.length) return showToast("CSV खाली है");
+  const cols = EXCEL_SHEETS_DATA[activeExcelSheet]?.columns || [];
+  const startIdx = parsed[0].some(c => cols.includes(c.trim())) ? 1 : 0;
+  const added = [];
+  for (let r = startIdx; r < parsed.length; r++) {
+    const obj = {};
+    cols.forEach((c, i) => { obj[c] = (parsed[r][i] || "").trim(); });
+    if (Object.values(obj).some(Boolean)) added.push(obj);
+  }
+  if (!added.length) return showToast("कोई डेटा नहीं मिला");
+  customExcelSheets[activeExcelSheet] = [...added, ...(customExcelSheets[activeExcelSheet] || [])];
+  saveCustomExcelSheets();
+  renderActiveExcelSheet();
+  showToast(`${added.length} रो "${activeExcelSheet}" में जुड़ गईं`);
+}
+
+function importSheetCSV(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => applyImportedCSVRows(e.target.result || "");
+  reader.readAsText(file, "UTF-8");
+}
+
+async function importGoogleSheetCSVPrompt() {
+  const url = prompt("Google Sheet का Published CSV URL डालें (File -> Share -> Publish to web -> CSV):");
+  if (!url) return;
+  try {
+    const res = await fetch(url.trim());
+    if (!res.ok) throw new Error("Fetch failed");
+    const txt = await res.text();
+    applyImportedCSVRows(txt);
+  } catch (e) {
+    showToast("CSV लोड नहीं हो सका (Sheet Publish/CORS चेक करें या CSV Import करें)");
+  }
+}
+
 function renderAll() {
   updateLogoStatus();
   renderPaperPreview();
@@ -1948,6 +2098,7 @@ function renderAll() {
   renderUdiseEpgpfp();
   renderTimeTables();
   initExcelSheetPills();
+  renderExcelAddRowForm();
   renderActiveExcelSheet();
 }
 
