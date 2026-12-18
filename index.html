@@ -2540,12 +2540,34 @@ function saveAssistantBookmarks(list) {
 }
 
 function openPortalUrl(url, label) {
-  window.open(url, "_blank", "noopener");
-  appendAssistantMsg(`🌐 खोला गया: <strong>${escHtml(label || url)}</strong>`);
+  const safeUrl = /^https?:\/\//i.test(url) ? url : "https://" + url;
+  window.open(safeUrl, "_blank", "noopener");
+  appendAssistantMsg(`🌐 खोला गया: <strong>${escHtml(label || safeUrl)}</strong>`);
 }
 
-  // Portals & Bookmarks (Browser Assistant inside App)
-  if (low === "portals" || low === "links" || low === "browser") {
+function deleteAssistantBookmark(idx) {
+  const list = getAssistantBookmarks();
+  list.splice(idx, 1);
+  saveAssistantBookmarks(list);
+  runAssistantCommand("bookmarks");
+}
+
+function copyTextHelper(txt) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast("Link कॉपी हो गया"));
+  } else {
+    showToast(txt);
+  }
+}
+
+  // Browser Assistant: Portals, Custom URL & Bookmarks
+  if (low.startsWith("url ") || low.startsWith("http://") || low.startsWith("https://")) {
+    const targetUrl = low.startsWith("url ") ? q.replace(/^url\s+/i, "").trim() : q;
+    openPortalUrl(targetUrl, targetUrl);
+    return;
+  }
+
+  if (low === "portals" || low === "links" || low === "browser" || low === "bookmarks") {
     const portals = [
       ["📁 Drive PDFs", "https://drive.google.com/drive/folders/1jqPqKaboqU4UoDAjoNSVGd2gZw7Dao4C?usp=sharing"],
       ["🏫 UDISE+", "https://udiseplus.gov.in/"],
@@ -2559,11 +2581,16 @@ function openPortalUrl(url, label) {
       `<button type="button" class="btn btn-soft btn-sm" style="margin:2px;" onclick="openPortalUrl('${escHtml(u)}','${escHtml(lbl)}')">${escHtml(lbl)}</button>`
     ).join("");
     const bmHtml = bm.length
-      ? "<br><br><strong>📌 Saved Links:</strong><br>" + bm.slice(0, 6).map(x =>
-          `• <a href="${escHtml(x.url)}" target="_blank" rel="noopener">${escHtml(x.title)}</a>`
-        ).join("<br>")
-      : "";
-    appendAssistantMsg(`<strong>🌐 Quick Portals:</strong><br>${btns}${bmHtml}`);
+      ? "<br><br><strong>📌 Saved Bookmarks:</strong><br>" + bm.slice(0, 8).map((x, idx) =>
+          `<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:4px;">` +
+          `<a href="${escHtml(x.url)}" target="_blank" rel="noopener" style="word-break:break-all;">${escHtml(x.title)}</a>` +
+          `<span style="white-space:nowrap;">` +
+          `<button type="button" class="btn btn-soft btn-sm" onclick="copyTextHelper('${escHtml(x.url)}')">📋</button>` +
+          `<button type="button" class="btn btn-danger btn-sm" onclick="deleteAssistantBookmark(${idx})">✕</button>` +
+          `</span></div>`
+        ).join("")
+      : "<br><br><span style='color:#64748b;'>कोई Bookmark सेव नहीं है। लिखें: <code>bookmark नाम | https://...</code></span>";
+    appendAssistantMsg(`<strong>🌐 Browser Assistant:</strong><br>${btns}${bmHtml}`);
     return;
   }
 
@@ -2579,10 +2606,9 @@ function openPortalUrl(url, label) {
     const bm = getAssistantBookmarks();
     bm.unshift({ title, url, time: new Date().toLocaleString("hi-IN") });
     saveAssistantBookmarks(bm);
-    appendAssistantMsg(`📌 लिंक सेव हो गया: <strong>${escHtml(title)}</strong>`);
+    appendAssistantMsg(`📌 लिंक सेव हो गया: <strong>${escHtml(title)}</strong><br><button type="button" class="btn btn-soft btn-sm" style="margin-top:4px;" onclick="runAssistantCommand('bookmarks')">📚 सभी Bookmarks देखें</button>`);
     return;
   }
-
   // Notes
   let notes = [];
   try { notes = JSON.parse(localStorage.getItem(ASSISTANT_NOTES_KEY) || "[]"); } catch (e) {}
