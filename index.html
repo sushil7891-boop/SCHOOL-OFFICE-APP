@@ -216,9 +216,53 @@
     body { background: #fff; padding: 0; }
     .card, .paper-preview { border: none; box-shadow: none; padding: 0; }
   }
+
+  .login-overlay {
+    position: fixed; inset: 0; background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    display: flex; align-items: center; justify-content: center; z-index: 5000; padding: 16px;
+  }
+  .login-box {
+    background: #fff; color: #0f172a; width: 100%; max-width: 390px;
+    border-radius: 14px; padding: 24px; box-shadow: 0 20px 45px rgba(0,0,0,0.35);
+  }
+  .login-box h2 { color: #1e3a8a; margin-bottom: 6px; font-size: 1.3rem; }
+  .login-box p { color: #475569; font-size: 0.86rem; margin-bottom: 16px; }
+  .login-box .field { margin-bottom: 12px; }
+  .login-box label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 4px; }
+  .report-card {
+    border: 2px solid #0f172a; border-radius: 10px; padding: 18px; background: #fff; margin-top: 12px;
+  }
+
 </style>
 </head>
 <body>
+
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+    <h2>🔐 School Office Login</h2>
+    <p>आगे बढ़ने के लिए User ID और Password दर्ज करें।</p>
+    <div class="field">
+      <label>User ID</label>
+      <input type="text" id="login_user" placeholder="User ID (default: admin)" autocomplete="username" />
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="login_pass" placeholder="Password (default: school123)" autocomplete="current-password" onkeydown="if(event.key==='Enter') doLogin()" />
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-primary" style="flex:1; justify-content:center;" onclick="doLogin()">🔓 Login करें</button>
+      <button class="btn btn-soft btn-sm" onclick="openChangeCreds()">🔑 ID/Pass बदलें</button>
+    </div>
+    <div id="changeCredsBox" style="display:none; margin-top:14px; padding-top:12px; border-top:1px dashed #cbd5e1;">
+      <div class="field"><label>नया User ID</label><input type="text" id="new_user" placeholder="नया User ID" /></div>
+      <div class="field"><label>नया Password</label><input type="password" id="new_pass" placeholder="नया Password" /></div>
+      <button class="btn btn-accent btn-sm" onclick="saveNewCreds()">💾 नया User ID &amp; Password सेव करें</button>
+    </div>
+    <div id="loginMsg" style="color:#b91c1c; font-size:0.84rem; margin-top:10px; font-weight:700;"></div>
+    <div style="font-size:0.78rem; color:#64748b; margin-top:10px;">Default: <b>admin</b> / <b>school123</b></div>
+  </div>
+</div>
+
 
 <header>
   <div class="header-inner">
@@ -229,6 +273,7 @@
     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
       <span class="status-badge" id="netStatus">🌐 Checking...</span>
       <span class="status-badge">💾 Auto-Save Active</span>
+      <button class="btn btn-soft btn-sm no-print" onclick="logoutApp()">🔒 Logout</button>
     </div>
   </div>
 </header>
@@ -254,6 +299,7 @@
     <button class="tab-btn" data-tab="psp" onclick="switchTab('psp')">🏛️ PSP Data</button>
     <button class="tab-btn" data-tab="udise" onclick="switchTab('udise')">🏫 UDISE Data</button>
     <button class="tab-btn" data-tab="scholar" onclick="switchTab('scholar')">🎓 Scholar Data</button>
+    <button class="tab-btn" data-tab="timetable" onclick="switchTab('timetable')">🕒 Time Table</button>
     <button class="tab-btn" data-tab="sheets" onclick="switchTab('sheets')">📁 सभी 13 Excel Sheets</button>
   </div>
 
@@ -297,7 +343,61 @@
           <option value="long">दीर्घ उत्तरीय / निबंध</option>
         </select>
         <input type="number" id="p_qmarks" value="1" min="1" placeholder="अंक" />
-        <input type="text" id="p_qtext" placeholder="प्रश्न लिखें..." />
+        <input type="text" id="p_qtext" placeholder="प्रश्न लिखें (जैसे: H2O, x^2, (a+b)^2)..." />
+      </div>
+      <div class="card" style="padding:10px; margin-bottom:10px; background:#f8fafc;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <strong style="font-size:0.86rem; color:#1e3a8a;">🧮 Math / Chemistry / Physics Equation &amp; Symbol Insert</strong>
+          <select id="p_eq_target" style="width:auto; padding:4px 8px; font-size:0.8rem;">
+            <option value="p_qtext">Target: प्रश्न (Question)</option>
+            <option value="p_optA">Target: विकल्प A</option>
+            <option value="p_optB">Target: विकल्प B</option>
+            <option value="p_optC">Target: विकल्प C</option>
+            <option value="p_optD">Target: विकल्प D</option>
+          </select>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:5px;">
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('x^2')">x²</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('x^n')">xⁿ</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('√(x)')">√x</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('(a+b)^2 = a^2 + 2ab + b^2')">(a+b)²</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('a/b')">a/b</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('∫ f(x) dx')">∫dx</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('∑')">∑</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('π')">π</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('θ')">θ</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('Δ')">Δ</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('λ')">λ</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('μ')">μ</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('Ω')">Ω</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('→')">→</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('⇌')">⇌</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('H2O + CO2 → H2CO3')">H₂O Chem</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('F = m·a')">F=ma</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('E = mc^2')">E=mc²</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('V = I·R')">V=IR</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('x = (-b ± √(b^2 - 4ac)) / 2a')">द्विघात (Quad)</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('sin²θ + cos²θ = 1')">sin²+cos²</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('tanθ = sinθ / cosθ')">tanθ</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('log₁₀(x)')">log</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('lim(x→0)')">lim</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('vec(F) = m·vec(a)')">Vector F⃗</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('±')">±</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('∞')">∞</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('°')">°</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('≠')">≠</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('≤')">≤</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('≥')">≥</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('H2SO4')">H₂SO₄</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('CH4 + 2O2 → CO2 + 2H2O')">CH₄ रिएक्शन</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('CaCO3 → CaO + CO2')">CaCO₃</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('v = u + a·t')">v=u+at</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('s = u·t + (1/2)a·t^2')">s=ut+½at²</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('KE = (1/2)m·v^2')">KE=½mv²</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('P = W / t')">P=W/t</button>
+          <button type="button" class="btn btn-soft btn-sm" onclick="insertEqSnippet('1/f = 1/v - 1/u')">Lens 1/f</button>
+
+        </div>
       </div>
       <div class="grid-form" id="mcqOptionsBox">
         <input type="text" id="p_optA" placeholder="विकल्प (A)" />
@@ -369,6 +469,17 @@
         <button class="btn btn-soft btn-sm no-print" onclick="exportTableCSV('exams', 'exam_results.csv')">📊 Export CSV</button>
       </h2>
       <div class="table-wrap" id="examsTableWrap"></div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>🎓 Student Report Card Generator (प्रिंट / PDF)</span>
+        <span style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
+          <select id="rc_student_select" onchange="renderReportCard()" style="width:auto; min-width:220px;"></select>
+          <button class="btn btn-accent btn-sm" onclick="window.print()">🖨️ Print Report Card</button>
+        </span>
+      </h2>
+      <div id="reportCardWrap"></div>
     </div>
   </section>
 
@@ -522,6 +633,26 @@
       </h2>
       <div class="table-wrap" id="udiseTableWrap"></div>
     </div>
+
+    <div class="card no-print">
+      <h2>📐 UDISE+ EP / GP / FP Entry &amp; Summary</h2>
+      <div class="grid-form">
+        <input type="text" id="ug_year" value="2026-27" placeholder="Academic Year" />
+        <input type="text" id="ug_class" placeholder="Class / Grade (जैसे: कक्षा 8 / 10)" />
+        <input type="number" id="ug_ep" min="0" placeholder="EP (Enrolled / Total Pupils)" />
+        <input type="number" id="ug_gp" min="0" placeholder="GP (Girls Pupils)" />
+        <input type="number" id="ug_fp" min="0" placeholder="FP (Female / Functional / Passed)" />
+        <input type="text" id="ug_remarks" placeholder="Remarks / टिप्पणी" />
+      </div>
+      <button class="btn btn-accent" onclick="addUdiseEpgpfp()">➕ EP / GP / FP जोड़ें</button>
+    </div>
+    <div class="card">
+      <h2>
+        <span>📊 EP / GP / FP Register</span>
+        <button class="btn btn-soft btn-sm no-print" onclick="exportTableCSV('udise_ep_gp_fp', 'udise_ep_gp_fp.csv')">📊 Export CSV</button>
+      </h2>
+      <div class="table-wrap" id="udiseEpgpfpWrap"></div>
+    </div>
   </section>
 
   <!-- SCHOLAR DATA -->
@@ -555,6 +686,45 @@
         </span>
       </h2>
       <div class="table-wrap" id="scholarTableWrap"></div>
+    </div>
+  </section>
+
+
+  <!-- TIME TABLE (TEACHER & EXAM) -->
+  <section class="panel" id="tab-timetable">
+    <div class="card no-print">
+      <h2>🕒 Teacher &amp; Exam Time Table Entry</h2>
+      <div class="grid-form">
+        <select id="tt_type">
+          <option value="Teacher">Teacher Time Table</option>
+          <option value="Exam">Exam Time Table</option>
+        </select>
+        <input type="text" id="tt_session" value="2026-27" placeholder="Session" />
+        <input type="text" id="tt_day_date" placeholder="Day / Date (जैसे: Monday या 2026-12-22)" />
+        <input type="text" id="tt_class" placeholder="Class (जैसे: कक्षा 10)" />
+        <input type="text" id="tt_period" placeholder="Period / Shift (जैसे: 1 या Morning)" />
+        <input type="text" id="tt_time" placeholder="Time (जैसे: 09:00 - 09:45)" />
+        <input type="text" id="tt_subject" placeholder="Subject *" />
+        <input type="text" id="tt_teacher" placeholder="Teacher / Invigilator" />
+        <input type="text" id="tt_room" placeholder="Room No." />
+      </div>
+      <button class="btn btn-primary" onclick="addTimeTableEntry()">💾 Time Table सेव करें</button>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>👩‍🏫 Teacher Time Table</span>
+        <button class="btn btn-soft btn-sm no-print" onclick="exportTimeTableCSV('Teacher', 'teacher_timetable.csv')">📊 Export CSV</button>
+      </h2>
+      <div class="table-wrap" id="teacherTimetableWrap"></div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>📝 Exam Time Table</span>
+        <button class="btn btn-soft btn-sm no-print" onclick="exportTimeTableCSV('Exam', 'exam_timetable.csv')">📊 Export CSV</button>
+      </h2>
+      <div class="table-wrap" id="examTimetableWrap"></div>
     </div>
   </section>
 
@@ -852,7 +1022,7 @@ function renderPaperPreview() {
   const fontMode = m.fontMode || "unicode";
   const previewEl = document.getElementById("paperPreviewArea");
   previewEl.className = "paper-preview paper-font-" + fontMode;
-  const fmt = (txt) => formatPaperHindiText(txt, fontMode);
+  const fmt = (txt) => fontMode === "unicode" ? formatSciNotation(txt) : formatPaperHindiText(txt, fontMode);
   previewEl.innerHTML = `
     <div class="paper-header">
       ${logoImg}
@@ -957,6 +1127,7 @@ function addExamRecord() {
   document.getElementById("e_subject").value = "";
   document.getElementById("e_obt").value = "";
   renderExams();
+  renderReportCard();
   showToast("Exam रिकॉर्ड सेव हो गया");
 }
 
@@ -1442,7 +1613,8 @@ function importAllJSON(file) {
       const parsed = JSON.parse(e.target.result);
       db = { ...JSON.parse(JSON.stringify(DEFAULT_DB)), ...parsed };
       saveDB();
-      renderAll();
+      checkLoginState();
+renderAll();
       showToast("डेटा सफलतापूर्वक Restore हो गया");
     } catch (err) {
       showToast("अमान्य JSON फ़ाइल");
@@ -1459,12 +1631,295 @@ function resetAllDemoData() {
   showToast("डिफ़ॉल्ट डेटा रीसेट हो गया");
 }
 
+
+function insertEqSnippet(snippet) {
+  const targetId = document.getElementById("p_eq_target")?.value || "p_qtext";
+  const el = document.getElementById(targetId);
+  if (!el) return;
+  const start = el.selectionStart ?? el.value.length;
+  const end = el.selectionEnd ?? el.value.length;
+  const before = el.value.slice(0, start);
+  const after = el.value.slice(end);
+  const spacer = before && !before.endsWith(" ") ? " " : "";
+  el.value = before + spacer + snippet + after;
+  el.focus();
+  syncPaperMetaFromInputs();
+}
+
+function formatSciNotation(text) {
+  let out = escHtml(text);
+  // Chemical formulas like H2O, SO4, CO2, NH3, H2SO4, CaCO3 -> subscripts
+  out = out.replace(/\b([A-Z][a-z]?)(\d+)/g, (_, el, num) => `${el}<sub>${num}</sub>`);
+  // Powers like x^2, mc^2, 10^-19 -> superscripts
+  out = out.replace(/([A-Za-z0-9)\]πθΔλμΩ])\^([+-]?[A-Za-z0-9]+)/g, (_, base, exp) => `${base}<sup>${exp}</sup>`);
+  // Square root notation √(expr)
+  out = out.replace(/√\(([^)]+)\)/g, (_, inner) => `<span style="border-top:1.5px solid currentColor; padding:0 2px;">√${inner}</span>`);
+  out = out.replace(/vec\(([^)]+)\)/g, (_, v) => `${v}⃗`);
+  return out;
+}
+
 function escHtml(val) {
   return String(val ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+
+const AUTH_KEY = "school_office_auth_v1";
+const SESSION_KEY = "school_office_logged_in_v1";
+
+function getAuthCreds() {
+  try {
+    const raw = localStorage.getItem(AUTH_KEY);
+    if (!raw) return { user: "admin", pass: "school123" };
+    return JSON.parse(raw);
+  } catch (e) {
+    return { user: "admin", pass: "school123" };
+  }
+}
+
+function checkLoginState() {
+  const loggedIn = sessionStorage.getItem(SESSION_KEY) === "1";
+  const ov = document.getElementById("loginOverlay");
+  if (ov) ov.style.display = loggedIn ? "none" : "flex";
+}
+
+function doLogin() {
+  const u = (document.getElementById("login_user").value || "").trim();
+  const p = (document.getElementById("login_pass").value || "").trim();
+  const creds = getAuthCreds();
+  const msg = document.getElementById("loginMsg");
+  if (u === creds.user && p === creds.pass) {
+    sessionStorage.setItem(SESSION_KEY, "1");
+    document.getElementById("loginOverlay").style.display = "none";
+    msg.textContent = "";
+    showToast("स्वागत है! Login सफल हुआ");
+  } else {
+    msg.textContent = "गलत User ID या Password!";
+  }
+}
+
+function openChangeCreds() {
+  const box = document.getElementById("changeCredsBox");
+  box.style.display = box.style.display === "none" ? "block" : "none";
+}
+
+function saveNewCreds() {
+  const nu = (document.getElementById("new_user").value || "").trim();
+  const np = (document.getElementById("new_pass").value || "").trim();
+  if (!nu || !np) {
+    showToast("नया User ID और Password दोनों भरें");
+    return;
+  }
+  localStorage.setItem(AUTH_KEY, JSON.stringify({ user: nu, pass: np }));
+  document.getElementById("login_user").value = nu;
+  document.getElementById("login_pass").value = "";
+  document.getElementById("changeCredsBox").style.display = "none";
+  showToast("नया User ID & Password सेव हो गया");
+}
+
+function logoutApp() {
+  sessionStorage.removeItem(SESSION_KEY);
+  document.getElementById("login_pass").value = "";
+  checkLoginState();
+}
+
+// --- REPORT CARD ---
+function renderReportCard() {
+  const sel = document.getElementById("rc_student_select");
+  const wrap = document.getElementById("reportCardWrap");
+  if (!sel || !wrap) return;
+  const students = Array.from(new Set((db.exams || []).map(e => e.student).filter(Boolean)));
+  const current = sel.value || students[0] || "";
+  sel.innerHTML = students.map(s => `<option value="${escHtml(s)}" ${s === current ? "selected" : ""}>${escHtml(s)}</option>`).join("");
+  if (!current) {
+    wrap.innerHTML = "<p style='color:#64748b;'>Report Card के लिए पहले Exam Marks Entry करें।</p>";
+    return;
+  }
+  const records = (db.exams || []).filter(e => e.student === current);
+  const totMax = records.reduce((a, b) => a + (Number(b.maxMarks) || 0), 0);
+  const totObt = records.reduce((a, b) => a + (Number(b.obtained) || 0), 0);
+  const pct = totMax ? ((totObt / totMax) * 100).toFixed(1) : "0.0";
+  const finalRes = Number(pct) >= 33 ? "PASS" : "FAIL";
+  const meta = db.paperMeta || {};
+  let rowsHtml = records.map(r => `<tr>
+    <td>${escHtml(r.exam)}</td><td>${escHtml(r.subject)}</td><td>${escHtml(r.maxMarks)}</td>
+    <td><strong>${escHtml(r.obtained)}</strong></td><td>${escHtml(r.percent)}</td><td>${escHtml(r.grade)}</td><td>${escHtml(r.result)}</td>
+  </tr>`).join("");
+  wrap.innerHTML = `
+    <div class="report-card">
+      <div style="text-align:center; border-bottom:2px solid #0f172a; padding-bottom:8px; margin-bottom:12px;">
+        <h3>${escHtml(meta.school || "School Office")}</h3>
+        <div style="font-weight:700;">PROGRESS REPORT CARD (${escHtml(records[0]?.session || "2026-27")})</div>
+        <div style="font-size:0.9rem; margin-top:4px;">Student: <strong>${escHtml(current)}</strong> | Class: <strong>${escHtml(records[0]?.className || "-")}</strong> | Roll: <strong>${escHtml(records[0]?.roll || "-")}</strong></div>
+      </div>
+      <table><thead><tr><th>Exam</th><th>Subject</th><th>Max</th><th>Obtained</th><th>%</th><th>Grade</th><th>Result</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:12px; font-weight:700;">
+        <span>Total: ${totObt} / ${totMax}</span>
+        <span>Percentage: ${pct}%</span>
+        <span>Status: ${finalRes}</span>
+      </div>
+    </div>
+  `;
+}
+
+// --- UDISE EP / GP / FP ---
+function previewEpGpFpCalc() {
+  const ep = Number(document.getElementById("ug_ep")?.value) || 0;
+  const gp = Number(document.getElementById("ug_gp")?.value) || 0;
+  const fp = Number(document.getElementById("ug_fp")?.value) || 0;
+  const boys = Math.max(0, ep - gp);
+  const gpPct = ep ? ((gp / ep) * 100).toFixed(1) : "0.0";
+  const fpPct = ep ? ((fp / ep) * 100).toFixed(1) : "0.0";
+  const el = document.getElementById("ug_live_calc");
+  if (el) {
+    el.textContent = `Live Preview: Boys (EP-GP) = ${boys} | GP% = ${gpPct}% | FP% = ${fpPct}%`;
+  }
+}
+
+function addUdiseEpgpfp() {
+  if (!Array.isArray(db.udise_ep_gp_fp)) db.udise_ep_gp_fp = [];
+  const ep = Number(document.getElementById("ug_ep").value) || 0;
+  const gp = Number(document.getElementById("ug_gp").value) || 0;
+  const fp = Number(document.getElementById("ug_fp").value) || 0;
+  const boys = Math.max(0, ep - gp);
+  const gpPct = ep ? ((gp / ep) * 100).toFixed(1) + "%" : "0.0%";
+  const fpPct = ep ? ((fp / ep) * 100).toFixed(1) + "%" : "0.0%";
+  db.udise_ep_gp_fp.push({
+    year: document.getElementById("ug_year").value.trim() || "2026-27",
+    className: document.getElementById("ug_class").value.trim() || "All",
+    ep, gp, boys, fp, gpPct, fpPct,
+    remarks: document.getElementById("ug_remarks").value.trim()
+  });
+  saveDB();
+  ["ug_class", "ug_ep", "ug_gp", "ug_fp", "ug_remarks"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+  previewEpGpFpCalc();
+  renderUdiseEpgpfp();
+  showToast("UDISE EP/GP/FP सेव हो गया");
+}
+
+function syncUdiseFromStudents() {
+  const list = db.students || [];
+  if (!list.length) return showToast("Students लिस्ट खाली है");
+  const byClass = {};
+  list.forEach(s => {
+    const cls = (s.className || "Unassigned").trim();
+    if (!byClass[cls]) byClass[cls] = { ep: 0, gp: 0, fp: 0 };
+    byClass[cls].ep += 1;
+    const g = String(s.gender || "").toLowerCase();
+    if (g.includes("f") || g.includes("girl") || g.includes("महिला") || g.includes("बालिका")) {
+      byClass[cls].gp += 1;
+      byClass[cls].fp += 1;
+    }
+  });
+  if (!Array.isArray(db.udise_ep_gp_fp)) db.udise_ep_gp_fp = [];
+  Object.entries(byClass).forEach(([cls, v]) => {
+    const boys = Math.max(0, v.ep - v.gp);
+    db.udise_ep_gp_fp.push({
+      year: "2026-27",
+      className: cls,
+      ep: v.ep,
+      gp: v.gp,
+      boys,
+      fp: v.fp,
+      gpPct: v.ep ? ((v.gp / v.ep) * 100).toFixed(1) + "%" : "0.0%",
+      fpPct: v.ep ? ((v.fp / v.ep) * 100).toFixed(1) + "%" : "0.0%",
+      remarks: "Auto-filled from Students"
+    });
+  });
+  saveDB();
+  renderUdiseEpgpfp();
+  showToast("Students से EP/GP/FP जुड़ गया");
+}
+
+function deleteUdiseEpgpfp(idx) {
+  db.udise_ep_gp_fp.splice(idx, 1);
+  saveDB();
+  renderUdiseEpgpfp();
+}
+
+function renderUdiseEpgpfp() {
+  if (!Array.isArray(db.udise_ep_gp_fp)) db.udise_ep_gp_fp = [];
+  const wrap = document.getElementById("udiseEpgpfpWrap");
+  const totEl = document.getElementById("udiseEpgpfpTotals");
+  if (!wrap) return;
+  let sumEp = 0, sumGp = 0, sumBoys = 0, sumFp = 0;
+  let html = `<table><thead><tr><th>Year</th><th>Class</th><th>EP</th><th>GP</th><th>Boys (EP-GP)</th><th>FP</th><th>GP %</th><th>FP %</th><th>Remarks</th><th class="no-print">Action</th></tr></thead><tbody>`;
+  db.udise_ep_gp_fp.forEach((r, i) => {
+    const ep = Number(r.ep) || 0;
+    const gp = Number(r.gp) || 0;
+    const boys = r.boys !== undefined ? Number(r.boys) : Math.max(0, ep - gp);
+    const fp = Number(r.fp) || 0;
+    sumEp += ep; sumGp += gp; sumBoys += boys; sumFp += fp;
+    html += `<tr><td>${escHtml(r.year)}</td><td><strong>${escHtml(r.className)}</strong></td><td>${ep}</td><td>${gp}</td><td>${boys}</td><td>${fp}</td><td>${escHtml(r.gpPct || "0.0%")}</td><td>${escHtml(r.fpPct || "0.0%")}</td><td>${escHtml(r.remarks)}</td><td class="no-print"><button class="btn btn-danger btn-sm" onclick="deleteUdiseEpgpfp(${i})">🗑️</button></td></tr>`;
+  });
+  html += `</tbody></table>`;
+  wrap.innerHTML = html;
+  if (totEl) {
+    const totGpPct = sumEp ? ((sumGp / sumEp) * 100).toFixed(1) : "0.0";
+    const totFpPct = sumEp ? ((sumFp / sumEp) * 100).toFixed(1) : "0.0";
+    totEl.textContent = `कुल योग (Grand Total) — EP: ${sumEp} | GP: ${sumGp} | Boys: ${sumBoys} | FP: ${sumFp} | GP%: ${totGpPct}% | FP%: ${totFpPct}%`;
+  }
+}
+
+// --- TIME TABLE ---
+function addTimeTableEntry() {
+  const subject = document.getElementById("tt_subject").value.trim();
+  if (!subject) {
+    showToast("Subject आवश्यक है");
+    return;
+  }
+  if (!Array.isArray(db.timetable)) db.timetable = [];
+  db.timetable.push({
+    type: document.getElementById("tt_type").value,
+    session: document.getElementById("tt_session").value.trim() || "2026-27",
+    dayDate: document.getElementById("tt_day_date").value.trim(),
+    className: document.getElementById("tt_class").value.trim(),
+    period: document.getElementById("tt_period").value.trim(),
+    time: document.getElementById("tt_time").value.trim(),
+    subject,
+    teacher: document.getElementById("tt_teacher").value.trim(),
+    room: document.getElementById("tt_room").value.trim()
+  });
+  saveDB();
+  ["tt_day_date", "tt_class", "tt_period", "tt_time", "tt_subject", "tt_teacher", "tt_room"].forEach(id => document.getElementById(id).value = "");
+  renderTimeTables();
+  showToast("Time Table सेव हो गया");
+}
+
+function deleteTimeTableEntry(idx) {
+  db.timetable.splice(idx, 1);
+  saveDB();
+  renderTimeTables();
+}
+
+function renderTimeTables() {
+  if (!Array.isArray(db.timetable)) db.timetable = [];
+  const renderOne = (type, wrapId) => {
+    const wrap = document.getElementById(wrapId);
+    if (!wrap) return;
+    const rows = db.timetable.map((r, origIdx) => ({ ...r, origIdx })).filter(r => r.type === type);
+    let html = `<table><thead><tr><th>Session</th><th>Day / Date</th><th>Class</th><th>Period/Shift</th><th>Time</th><th>Subject</th><th>Teacher/Invigilator</th><th>Room</th><th class="no-print">Action</th></tr></thead><tbody>`;
+    rows.forEach(r => {
+      html += `<tr><td>${escHtml(r.session)}</td><td>${escHtml(r.dayDate)}</td><td>${escHtml(r.className)}</td><td>${escHtml(r.period)}</td><td>${escHtml(r.time)}</td><td><strong>${escHtml(r.subject)}</strong></td><td>${escHtml(r.teacher)}</td><td>${escHtml(r.room)}</td><td class="no-print"><button class="btn btn-danger btn-sm" onclick="deleteTimeTableEntry(${r.origIdx})">🗑️</button></td></tr>`;
+    });
+    html += `</tbody></table>`;
+    wrap.innerHTML = html;
+  };
+  renderOne("Teacher", "teacherTimetableWrap");
+  renderOne("Exam", "examTimetableWrap");
+}
+
+function exportTimeTableCSV(type, filename) {
+  const rows = (db.timetable || []).filter(r => r.type === type);
+  if (!rows.length) return showToast("एक्सपोर्ट करने के लिए डेटा नहीं है");
+  const headers = Object.keys(rows[0]);
+  downloadCSV(headers, rows.map(r => headers.map(h => r[h])), filename);
 }
 
 function renderAll() {
@@ -1478,6 +1933,9 @@ function renderAll() {
   renderDeptTable("psp");
   renderDeptTable("udise");
   renderDeptTable("scholar");
+  renderReportCard();
+  renderUdiseEpgpfp();
+  renderTimeTables();
   initExcelSheetPills();
   renderActiveExcelSheet();
 }
