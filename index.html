@@ -237,6 +237,87 @@
     border: 2px solid #0f172a; border-radius: 10px; padding: 18px; background: #fff; margin-top: 12px;
   }
 
+
+  .assistant-fab {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 3500;
+    background: linear-gradient(135deg, #0f766e, #1d4ed8);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 12px 18px;
+    font-size: 0.9rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.28);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .assistant-drawer {
+    position: fixed;
+    right: 20px;
+    bottom: 76px;
+    width: 360px;
+    max-width: calc(100vw - 24px);
+    max-height: 76vh;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
+    z-index: 3600;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .assistant-drawer.open { display: flex; }
+  .assistant-head {
+    background: linear-gradient(135deg, #1e3a8a, #0f766e);
+    color: #fff;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .assistant-body {
+    padding: 12px;
+    overflow-y: auto;
+    flex: 1;
+    background: #f8fafc;
+  }
+  .assistant-msg {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 0.84rem;
+    margin-bottom: 8px;
+    line-height: 1.45;
+  }
+  .assistant-msg.user {
+    background: #dbeafe;
+    border-color: #93c5fd;
+    margin-left: 24px;
+  }
+  .assistant-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 8px 12px;
+    background: #fff;
+    border-top: 1px solid #e2e8f0;
+  }
+  .assistant-foot {
+    display: flex;
+    gap: 6px;
+    padding: 10px 12px;
+    background: #fff;
+    border-top: 1px solid #cbd5e1;
+  }
+  @media print { .assistant-fab, .assistant-drawer { display: none !important; } }
+
 </style>
 </head>
 <body>
@@ -275,6 +356,10 @@
       <p>Paper Maker (Logo) • Student • Exam &amp; Result • Fee • Teacher • Attendance • PSP • UDISE • Scholar • सभी 13 Excel Sheets</p>
     </div>
     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <div id="userProfileBadge" style="display:none; background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.28); padding:5px 12px; border-radius:10px; text-align:right; line-height:1.25;">
+        <div style="font-size:0.84rem; font-weight:800;">👤 SUSHIL KUMAR</div>
+        <div style="font-size:0.75rem; opacity:0.95;">📞 8104924116</div>
+      </div>
       <span class="status-badge" id="netStatus">🌐 Checking...</span>
       <span class="status-badge">💾 Auto-Save Active</span>
       <button class="btn btn-soft btn-sm no-print" onclick="logoutApp()">🔒 Logout</button>
@@ -295,6 +380,7 @@
 <div class="container">
   <div class="tabs no-print" id="tabsBar">
     <button class="tab-btn active" data-tab="paper" onclick="switchTab('paper')">📝 Paper Maker</button>
+    <button class="tab-btn" data-tab="admission" onclick="switchTab('admission')">📄 Admission Form</button>
     <button class="tab-btn" data-tab="students" onclick="switchTab('students')">👨‍🎓 Students</button>
     <button class="tab-btn" data-tab="exam" onclick="switchTab('exam')">📊 Exam &amp; Result</button>
     <button class="tab-btn" data-tab="fee" onclick="switchTab('fee')">💰 Fee Register</button>
@@ -419,7 +505,60 @@
     <div class="paper-preview" id="paperPreviewArea"></div>
   </section>
 
-  <!-- 2. STUDENTS -->
+  <!-- ADMISSION FORM -->
+  <section class="panel" id="tab-admission">
+    <div class="card no-print">
+      <h2>📄 School Admission Form (प्रवेश फ़ॉर्म)</h2>
+      <div class="grid-form">
+        <input type="text" id="ad_form_no" placeholder="Form / Receipt No. (जैसे: AF-2026-01)" />
+        <input type="date" id="ad_date" />
+        <input type="text" id="ad_session" value="2026-27" placeholder="Session (जैसे: 2026-27)" />
+        <input type="text" id="ad_class" placeholder="Admission Class * (जैसे: कक्षा 1 / 6 / 10)" />
+        <input type="text" id="ad_sec" placeholder="Section (A/B)" />
+        <input type="text" id="ad_name" placeholder="Student Full Name *" />
+        <select id="ad_gender">
+          <option value="Male">Gender: Male / बालक</option>
+          <option value="Female">Gender: Female / बालिका</option>
+          <option value="Other">Gender: Other</option>
+        </select>
+        <input type="date" id="ad_dob" title="Date of Birth" />
+        <input type="text" id="ad_category" placeholder="Category (GEN/OBC/SC/ST/EWS)" />
+        <input type="text" id="ad_aadhaar" placeholder="Aadhaar No. (वैकल्पिक)" />
+        <input type="text" id="ad_father" placeholder="Father Name *" />
+        <input type="text" id="ad_father_occ" placeholder="Father Occupation" />
+        <input type="text" id="ad_mother" placeholder="Mother Name *" />
+        <input type="text" id="ad_mobile" placeholder="Mobile No. *" />
+        <input type="text" id="ad_prev_school" placeholder="Previous School / TC Details" />
+        <input type="text" id="ad_addr" placeholder="Full Address / ग्राम-डाक" />
+        <input type="number" id="ad_fee" min="0" placeholder="Admission Fee (₹)" />
+        <input type="text" id="ad_remarks" placeholder="Remarks / Documents Attached" />
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.86rem; font-weight:600; cursor:pointer;">
+          <input type="checkbox" id="ad_sync_student" checked style="width:auto;" />
+          Students लिस्ट में भी ऑटो-जोड़ें
+        </label>
+        <button class="btn btn-primary" onclick="saveAdmissionForm()">💾 Admission Form सेव करें</button>
+        <button class="btn btn-accent" onclick="printAdmissionForm()">🖨️ Print / Save PDF</button>
+        <button class="btn btn-soft btn-sm" onclick="clearAdmissionFormInputs()">↺ फ़ॉर्म साफ़ करें</button>
+      </div>
+    </div>
+
+    <div class="report-card" id="admissionFormPreview"></div>
+
+    <div class="card" style="margin-top:14px;">
+      <h2>
+        <span>📋 Saved Admission Forms</span>
+        <span style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
+          <input type="text" id="ad_search" placeholder="🔍 नाम / फॉर्म नं. / क्लास खोजें..." oninput="renderAdmissions()" style="width:220px;" />
+          <button class="btn btn-soft btn-sm" onclick="exportTableCSV('admissions', 'admission_forms.csv')">📊 Export CSV</button>
+        </span>
+      </h2>
+      <div class="table-wrap" id="admissionsTableWrap"></div>
+    </div>
+  </section>
+
+    <!-- 2. STUDENTS -->
   <section class="panel" id="tab-students">
     <div class="card no-print">
       <h2>👨‍🎓 नया स्टूडेंट जोड़ें (Student Master)</h2>
@@ -767,6 +906,42 @@
 
 <div class="toast" id="toastBox"></div>
 
+<button type="button" class="assistant-fab no-print" id="assistantFab" onclick="toggleOfficeAssistant()">
+  🤖 Office Assistant
+</button>
+
+<div class="assistant-drawer no-print" id="assistantDrawer">
+  <div class="assistant-head">
+    <div>
+      <div style="font-weight:800; font-size:0.95rem;">🤖 School Office Assistant</div>
+      <div style="font-size:0.74rem; opacity:0.9;">SUSHIL KUMAR • Search, Jump, Summary &amp; Notes</div>
+    </div>
+    <button type="button" class="btn btn-soft btn-sm" onclick="toggleOfficeAssistant()">✕</button>
+  </div>
+  <div class="assistant-body" id="assistantMessages">
+    <div class="assistant-msg">
+      नमस्ते SUSHIL KUMAR! आप यहाँ से:<br>
+      • <strong>Summary</strong> / <strong>Fee Due</strong> / <strong>Find &lt;नाम&gt;</strong><br>
+      • <strong>Portals</strong> (Drive, UDISE+, Shala Darpan, NSP, DigiLocker, GST)<br>
+      • <strong>Save Link</strong> या <strong>Bookmark &lt;नाम&gt; | &lt;URL&gt;</strong><br>
+      • <strong>Note &lt;काम&gt;</strong> (रिमाइंडर/नोट सेव करें)
+    </div>
+  </div>
+  <div class="assistant-chips">
+    <button type="button" class="btn btn-soft btn-sm" onclick="runAssistantCommand('summary')">📊 Summary</button>
+    <button type="button" class="btn btn-soft btn-sm" onclick="runAssistantCommand('fee due')">💰 Fee Due</button>
+    <button type="button" class="btn btn-soft btn-sm" onclick="runAssistantCommand('notes')">🗒️ Notes</button>
+    <button type="button" class="btn btn-soft btn-sm" onclick="runAssistantCommand('portals')">🌐 Portals</button>
+    <button type="button" class="btn btn-soft btn-sm" onclick="runAssistantCommand('save link')">📌 Save Link</button>
+    <button type="button" class="btn btn-soft btn-sm" onclick="runAssistantCommand('open sheets')">📁 Sheets</button>
+  </div>
+  <div class="assistant-foot">
+    <input type="text" id="assistantInput" placeholder="कमांड लिखें (जैसे: find आरव, note TC जमा)" onkeydown="if(event.key==='Enter') submitAssistantInput()" />
+    <button type="button" class="btn btn-primary btn-sm" onclick="submitAssistantInput()">Send</button>
+  </div>
+</div>
+
+
 <script>
 const EXCEL_SHEETS_DATA = {"ONLINE SETUP": {"columns": ["SCHOOL OFFICE MASTER – ONLINE SETUP", "Unnamed: 1"], "rows": [{"SCHOOL OFFICE MASTER – ONLINE SETUP": "यह फाइल Google Drive/Google Sheets पर अपलोड करने के लिए तैयार की गई है।", "Unnamed: 1": ""}, {"SCHOOL OFFICE MASTER – ONLINE SETUP": "महत्वपूर्ण", "Unnamed: 1": "आपके Google खाते में लॉगिन/अपलोड/शेयरिंग आपकी अनुमति और आपके डिवाइस से ही होगी।"}, {"SCHOOL OFFICE MASTER – ONLINE SETUP": "STEP 1", "Unnamed: 1": "Google Drive में SCHOOL_OFFICE_ONLINE_READY फोल्डर अपलोड करें।"}, {"SCHOOL OFFICE MASTER – ONLINE SETUP": "STEP 2", "Unnamed: 1": "इस Excel फाइल पर Open with > Google Sheets चुनें।"}, {"SCHOOL OFFICE MASTER – ONLINE SETUP": "STEP 3", "Unnamed: 1": "File > Save as Google Sheets करें।"}, {"SCHOOL OFFICE MASTER – ONLINE SETUP": "STEP 4", "Unnamed: 1": "हर दस्तावेज Google Drive में अपलोड करें और उसका Share link ONLINE FILE LINKS शीट में डालें।"}, {"SCHOOL OFFICE MASTER – ONLINE SETUP": "STEP 5", "Unnamed: 1": "शिक्षकों को केवल जरूरी फाइल/शीट का Viewer या Editor access दें।"}, {"SCHOOL OFFICE MASTER – ONLINE SETUP": "PMD NOTE", "Unnamed: 1": "PageMaker .PMD फाइल ब्राउज़र में सीधे नहीं खुलेगी; Drive लिंक से डाउनलोड करके PageMaker में खोलें।"}, {"SCHOOL OFFICE MASTER – ONLINE SETUP": "IMPORTANT", "Unnamed: 1": "पहले टेस्ट डेटा से जांचें; वास्तविक छात्र/अभिभावक डेटा साझा करते समय सीमित अनुमति रखें।"}, {"SCHOOL OFFICE MASTER – ONLINE SETUP": "DEMO DATA", "Unnamed: 1": "हर शीट की पहली डेटा पंक्ति (Row 2) में पीले रंग से उदाहरण दिया है। इसे देखकर अपना वास्तविक डेटा भरें।"}]}, "HOME": {"columns": ["SCHOOL OFFICE MASTER SYSTEM", "Unnamed: 1", "Unnamed: 2", "Unnamed: 3", "Unnamed: 4", "Unnamed: 5"], "rows": [{"SCHOOL OFFICE MASTER SYSTEM": "Windows 10 | Word • Excel • PageMaker (.pmd) • CorelDRAW • PDF", "Unnamed: 1": "", "Unnamed: 2": "", "Unnamed: 3": "", "Unnamed: 4": "", "Unnamed: 5": ""}, {"SCHOOL OFFICE MASTER SYSTEM": "विभाग", "Unnamed: 1": "फोल्डर", "Unnamed: 2": "खोलने के लिए", "Unnamed: 3": "", "Unnamed: 4": "", "Unnamed: 5": "नोट"}, {"SCHOOL OFFICE MASTER SYSTEM": "Word Files", "Unnamed: 1": "WORD FILE", "Unnamed: 2": "SUSHIL KUMAR\\WORD FILE", "Unnamed: 3": "", "Unnamed: 4": "", "Unnamed: 5": "नया Google Drive WORD FILE लिंक जुड़ा हुआ है"}, {"SCHOOL OFFICE MASTER SYSTEM": "Excel Files", "Unnamed: 1": "EXCEL FILE", "Unnamed: 2": "SUSHIL KUMAR\\EXCEL FILE", "Unnamed: 3": "", "Unnamed: 4": "", "Unnamed: 5": "नया Google Drive EXCEL FILE लिंक जुड़ा हुआ है"}, {"SCHOOL OFFICE MASTER SYSTEM": "PageMaker Papers (PMD)", "Unnamed: 1": "PAGEMAKER FILE", "Unnamed: 2": "SUSHIL KUMAR\\PAGEMAKER FILE", "Unnamed: 3": "", "Unnamed: 4": "", "Unnamed: 5": "नया Google Drive PAGEMAKER FILE लिंक जुड़ा हुआ है"}, {"SCHOOL OFFICE MASTER SYSTEM": "CorelDRAW Files", "Unnamed: 1": "CORELDRAW FILE", "Unnamed: 2": "", "Unnamed: 3": "", "Unnamed: 4": "", "Unnamed: 5": "नया Google Drive CORELDRAW FILE लिंक जुड़ा हुआ है"}, {"SCHOOL OFFICE MASTER SYSTEM": "PDF Files", "Unnamed: 1": "PDF FILE", "Unnamed: 2": "SUSHIL KUMAR\\PDF PAPER", "Unnamed: 3": "https://drive.google.com/drive/folders/1jqPqKaboqU4UoDAjoNSVGd2gZw7Dao4C?usp=sharing", "Unnamed: 4": "ONLINE OPEN", "Unnamed: 5": "Google Drive PDF FILE लिंक जुड़ा हुआ है"}, {"SCHOOL OFFICE MASTER SYSTEM": "School Records", "Unnamed: 1": "SCHOOL RECORD", "Unnamed: 2": "", "Unnamed: 3": "", "Unnamed: 4": "", "Unnamed: 5": "Google Drive SCHOOL RECORD लिंक जुड़ा हुआ है"}, {"SCHOOL OFFICE MASTER SYSTEM": "Old Years", "Unnamed: 1": "OLD YEAR", "Unnamed: 2": "", "Unnamed: 3": "", "Unnamed: 4": "", "Unnamed: 5": "साल के अनुसार रिकॉर्ड"}, {"SCHOOL OFFICE MASTER SYSTEM": "JPG Files", "Unnamed: 1": "JPG FILE", "Unnamed: 2": "SUSHIL KUMAR\\JPG FILE", "Unnamed: 3": "", "Unnamed: 4": "", "Unnamed: 5": "Google Drive JPG FILE लिंक जुड़ा हुआ है"}, {"SCHOOL OFFICE MASTER SYSTEM": "इस्तेमाल करने का तरीका", "Unnamed: 1": "", "Unnamed: 2": "", "Unnamed: 3": "", "Unnamed: 4": "", "Unnamed: 5": ""}, {"SCHOOL OFFICE MASTER SYSTEM": "1. इस ZIP को Extract करें; Excel फाइल इसी मुख्य फोल्डर में रखें।", "Unnamed: 1": "", "Unnamed: 2": "", "Unnamed: 3": "", "Unnamed: 4": "", "Unnamed: 5": ""}, {"SCHOOL OFFICE MASTER SYSTEM": "2. हर प्रकार की फाइल उसके संबंधित फोल्डर में सेव करें।", "Unnamed: 1": "", "Unnamed: 2": "", "Unnamed: 3": "", "Unnamed: 4": "", "Unnamed: 5": ""}, {"SCHOOL OFFICE MASTER SYSTEM": "3. File Register शीट में फाइल का नाम, कक्षा, विषय, साल और पूरा फाइल-पथ भरें।", "Unnamed: 1": "", "Unnamed: 2": "", "Unnamed: 3": "", "Unnamed: 4": "", "Unnamed: 5": ""}, {"SCHOOL OFFICE MASTER SYSTEM": "4. फाइल-पथ वाले कॉलम में पूरा पथ डालें; फिर OPEN लिंक पर क्लिक करके फाइल खोलें।", "Unnamed: 1": "", "Unnamed: 2": "", "Unnamed: 3": "", "Unnamed: 4": "", "Unnamed: 5": ""}, {"SCHOOL OFFICE MASTER SYSTEM": "ऑनलाइन उपयोग: ONLINE SETUP शीट के चरण देखें।", "Unnamed: 1": "", "Unnamed: 2": "", "Unnamed: 3": "", "Unnamed: 4": "", "Unnamed: 5": ""}, {"SCHOOL OFFICE MASTER SYSTEM": "Drive URL रखने के लिए ONLINE FILE LINKS शीट इस्तेमाल करें।", "Unnamed: 1": "", "Unnamed: 2": "", "Unnamed: 3": "", "Unnamed: 4": "", "Unnamed: 5": ""}, {"SCHOOL OFFICE MASTER SYSTEM": "HOME लिंक का उदाहरण", "Unnamed: 1": "", "Unnamed: 2": "", "Unnamed: 3": "", "Unnamed: 4": "", "Unnamed: 5": ""}, {"SCHOOL OFFICE MASTER SYSTEM": "Excel फाइल को मुख्य फोल्डर में सेव करें। उसी फोल्डर में 01_WORD, 02_EXCEL, 03_PAGEMAKER, 04_CORELDRAW, 05_PDF, 06_SCHOOL_RECORDS और 07_OLD_YEARS नाम के फोल्डर बनाएँ।", "Unnamed: 1": "", "Unnamed: 2": "", "Unnamed: 3": "", "Unnamed: 4": "", "Unnamed: 5": ""}, {"SCHOOL OFFICE MASTER SYSTEM": "C5:C11 में उदाहरण फॉर्मूले लगे हैं। ये Excel फाइल के अपने फोल्डर से संबंधित सब-फोल्डर खोलते हैं।", "Unnamed: 1": "", "Unnamed: 2": "", "Unnamed: 3": "", "Unnamed: 4": "", "Unnamed: 5": ""}, {"SCHOOL OFFICE MASTER SYSTEM": "नोट: CELL(\"filename\") वाला फॉर्मूला तभी काम करेगा जब Excel फाइल पहले सेव हो चुकी हो। Google Sheets में यह फॉर्मूला अलग तरह से काम कर सकता है।", "Unnamed: 1": "", "Unnamed: 2": "", "Unnamed: 3": "", "Unnamed: 4": "", "Unnamed: 5": ""}]}, "FILE REGISTER": {"columns": ["क्रमांक", "वर्ष", "सॉफ्टवेयर", "कक्षा", "विषय / काम", "फाइल का नाम", "फाइल का पूरा पथ", "OPEN"], "rows": [{"क्रमांक": "1", "वर्ष": "2026-27", "सॉफ्टवेयर": "PageMaker", "कक्षा": "कक्षा 3", "विषय / काम": "हिंदी पेपर (DEMO)", "फाइल का नाम": "Class3_Hindi.pmd", "फाइल का पूरा पथ": "D:\\SCHOOL OFFICE\\03_PAGEMAKER\\Class3_Hindi.pmd", "OPEN": "OPEN FILE"}]}, "PAGEMAKER 1-12": {"columns": ["कक्षा", "विषय", "पेपर / फाइल का नाम", "वर्ष", "PMD फाइल का पूरा पथ", "GOOGLE DRIVE LINK", "ONLINE OPEN", "OPEN"], "rows": [{"कक्षा": "कक्षा 12", "विषय": "ABST", "पेपर / फाइल का नाम": "ABST - CLASS XII.pmd", "वर्ष": "3 PRE BOARD", "PMD फाइल का पूरा पथ": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\ABST - CLASS XII.pmd", "GOOGLE DRIVE LINK": "https://docs.google.com/document/d/1AR7j8OOi013yV4_fVf_CjN8HMKASuAlj/edit?usp=sharing&ouid=108707930974025709551&rtpof=true&sd=true", "ONLINE OPEN": "OPEN ONLINE", "OPEN": "OPEN PMD"}, {"कक्षा": "कक्षा 12", "विषय": "ACCOUNT", "पेपर / फाइल का नाम": "ACCOUNT - CLASS XII.pmd", "वर्ष": "3 PRE BOARD", "PMD फाइल का पूरा पथ": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\ACCOUNT - CLASS XII.pmd", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": "OPEN PMD"}, {"कक्षा": "कक्षा 12", "विषय": "AG. BIOLOGY", "पेपर / फाइल का नाम": "AG. BIOLOGY - CLASS XII.pmd", "वर्ष": "3 PRE BOARD", "PMD फाइल का पूरा पथ": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\AG. BIOLOGY - CLASS XII.pmd", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": "OPEN PMD"}, {"कक्षा": "कक्षा 12", "विषय": "AG. SCIENCE", "पेपर / फाइल का नाम": "AG. SCIENCE - CLASS XII.pmd", "वर्ष": "3 PRE BOARD", "PMD फाइल का पूरा पथ": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\AG. SCIENCE - CLASS XII.pmd", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": "OPEN PMD"}, {"कक्षा": "कक्षा 12", "विषय": "BIOLOGY", "पेपर / फाइल का नाम": "BIOLOGY - CLASS XII.pmd", "वर्ष": "3 PRE BOARD", "PMD फाइल का पूरा पथ": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\BIOLOGY - CLASS XII.pmd", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": "OPEN PMD"}, {"कक्षा": "कक्षा 12", "विषय": "ECONOMICS", "पेपर / फाइल का नाम": "ECONOMICS - CLASS XII.pmd", "वर्ष": "3 PRE BOARD", "PMD फाइल का पूरा पथ": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\ECONOMICS - CLASS XII.pmd", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": "OPEN PMD"}, {"कक्षा": "कक्षा 8", "विषय": "ENGLISH", "पेपर / फाइल का नाम": "ENGLISH - CLASS VIII (OK).pmd", "वर्ष": "3 PRE BOARD", "PMD फाइल का पूरा पथ": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\ENGLISH - CLASS VIII (OK).pmd", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": "OPEN PMD"}, {"कक्षा": "कक्षा 12", "विषय": "ENGLISH", "पेपर / फाइल का नाम": "ENGLISH - CLASS XII.pmd", "वर्ष": "3 PRE BOARD", "PMD फाइल का पूरा पथ": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\ENGLISH - CLASS XII.pmd", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": "OPEN PMD"}, {"कक्षा": "कक्षा 12", "विषय": "GEOGRAPHY", "पेपर / फाइल का नाम": "GEOGRAPHY - CLASS XII.pmd", "वर्ष": "3 PRE BOARD", "PMD फाइल का पूरा पथ": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\GEOGRAPHY - CLASS XII.pmd", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": "OPEN PMD"}, {"कक्षा": "कक्षा 8", "विषय": "HINDI", "पेपर / फाइल का नाम": "HINDI - CLASS VIII.pmd", "वर्ष": "3 PRE BOARD", "PMD फाइल का पूरा पथ": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\HINDI - CLASS VIII.pmd", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": "OPEN PMD"}, {"कक्षा": "कक्षा 10", "विषय": "HINDI", "पेपर / फाइल का नाम": "HINDI - CLASS X.pmd", "वर्ष": "3 PRE BOARD", "PMD फाइल का पूरा पथ": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\HINDI - CLASS X.pmd", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": "OPEN PMD"}, {"कक्षा": "कक्षा 12", "विषय": "HINDI", "पेपर / फाइल का नाम": "HINDI - CLASS XII.pmd", "वर्ष": "3 PRE BOARD", "PMD फाइल का पूरा पथ": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\HINDI - CLASS XII.pmd", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": "OPEN PMD"}, {"कक्षा": "कक्षा 12", "विषय": "HISTORY", "पेपर / फाइल का नाम": "HISTORY - CLASS XII.pmd", "वर्ष": "3 PRE BOARD", "PMD फाइल का पूरा पथ": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\HISTORY - CLASS XII.pmd", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": "OPEN PMD"}, {"कक्षा": "कक्षा 12", "विषय": "POLITICAL SCIENCE", "पेपर / फाइल का नाम": "POLITICAL SCIENCE - CLASS XII.pmd", "वर्ष": "3 PRE BOARD", "PMD फाइल का पूरा पथ": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\POLITICAL SCIENCE - CLASS XII.pmd", "GOOGLE DRIVE LINK": "https://drive.google.com/file/d/1qwvlNN6xWN_Y0oosrICWL9DlISCgew_z/view?usp=sharing", "ONLINE OPEN": "OPEN LINE", "OPEN": "OPEN PMD"}, {"कक्षा": "कक्षा 8", "विषय": "SANSKRIT", "पेपर / फाइल का नाम": "SANSKRIT - CLASS VIII.pmd", "वर्ष": "3 PRE BOARD", "PMD फाइल का पूरा पथ": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\SANSKRIT - CLASS VIII.pmd", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": "OPEN PMD"}, {"कक्षा": "कक्षा 10", "विषय": "SANSKRIT", "पेपर / फाइल का नाम": "SANSKRIT - CLASS X.pmd", "वर्ष": "3 PRE BOARD", "PMD फाइल का पूरा पथ": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\SANSKRIT - CLASS X.pmd", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": "OPEN PMD"}, {"कक्षा": "कक्षा 10", "विषय": "SOCIAL SCIENCE", "पेपर / फाइल का नाम": "SOCIAL SCIENCE - CLASS X.pmd", "वर्ष": "3 PRE BOARD", "PMD फाइल का पूरा पथ": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\SOCIAL SCIENCE - CLASS X.pmd", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": "OPEN PMD"}, {"कक्षा": "कक्षा 10", "विषय": "MATHMATICS", "पेपर / फाइल का नाम": "MATHS - CLASS X.pmd", "वर्ष": "3 PRE BOARD", "PMD फाइल का पूरा पथ": "D:\\SUSHIL KUMAR\\3 PRE BOARD PAPER\\MATHS - CLASS X.pmd", "GOOGLE DRIVE LINK": "https://drive.google.com/file/d/1d3KynQEPlVVGnM0Qv-7p0V19fDPlDwkd/view?usp=sharing", "ONLINE OPEN": "OPEN LINE", "OPEN": "OPEN PMD"}, {"कक्षा": "कक्षा 8", "विषय": "", "पेपर / फाइल का नाम": "", "वर्ष": "", "PMD फाइल का पूरा पथ": "", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": ""}, {"कक्षा": "कक्षा 8", "विषय": "", "पेपर / फाइल का नाम": "", "वर्ष": "", "PMD फाइल का पूरा पथ": "", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": ""}, {"कक्षा": "कक्षा 9", "विषय": "", "पेपर / फाइल का नाम": "", "वर्ष": "", "PMD फाइल का पूरा पथ": "", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": ""}, {"कक्षा": "कक्षा 9", "विषय": "", "पेपर / फाइल का नाम": "", "वर्ष": "", "PMD फाइल का पूरा पथ": "", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": ""}, {"कक्षा": "कक्षा 9", "विषय": "", "पेपर / फाइल का नाम": "", "वर्ष": "", "PMD फाइल का पूरा पथ": "", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": ""}, {"कक्षा": "कक्षा 9", "विषय": "", "पेपर / फाइल का नाम": "", "वर्ष": "", "PMD फाइल का पूरा पथ": "", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": ""}, {"कक्षा": "कक्षा 9", "विषय": "", "पेपर / फाइल का नाम": "", "वर्ष": "", "PMD फाइल का पूरा पथ": "", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": ""}, {"कक्षा": "कक्षा 10", "विषय": "", "पेपर / फाइल का नाम": "", "वर्ष": "", "PMD फाइल का पूरा पथ": "", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": ""}, {"कक्षा": "कक्षा 10", "विषय": "", "पेपर / फाइल का नाम": "", "वर्ष": "", "PMD फाइल का पूरा पथ": "", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": ""}, {"कक्षा": "कक्षा 10", "विषय": "", "पेपर / फाइल का नाम": "", "वर्ष": "", "PMD फाइल का पूरा पथ": "", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": ""}, {"कक्षा": "कक्षा 10", "विषय": "", "पेपर / फाइल का नाम": "", "वर्ष": "", "PMD फाइल का पूरा पथ": "", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": ""}, {"कक्षा": "कक्षा 10", "विषय": "", "पेपर / फाइल का नाम": "", "वर्ष": "", "PMD फाइल का पूरा पथ": "", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": ""}, {"कक्षा": "कक्षा 11", "विषय": "", "पेपर / फाइल का नाम": "", "वर्ष": "", "PMD फाइल का पूरा पथ": "", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": ""}, {"कक्षा": "कक्षा 11", "विषय": "", "पेपर / फाइल का नाम": "", "वर्ष": "", "PMD फाइल का पूरा पथ": "", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": ""}, {"कक्षा": "कक्षा 11", "विषय": "", "पेपर / फाइल का नाम": "", "वर्ष": "", "PMD फाइल का पूरा पथ": "", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": ""}, {"कक्षा": "कक्षा 11", "विषय": "", "पेपर / फाइल का नाम": "", "वर्ष": "", "PMD फाइल का पूरा पथ": "", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": ""}, {"कक्षा": "कक्षा 11", "विषय": "", "पेपर / फाइल का नाम": "", "वर्ष": "", "PMD फाइल का पूरा पथ": "", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": ""}, {"कक्षा": "कक्षा 12", "विषय": "", "पेपर / फाइल का नाम": "", "वर्ष": "", "PMD फाइल का पूरा पथ": "", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": ""}, {"कक्षा": "कक्षा 12", "विषय": "", "पेपर / फाइल का नाम": "", "वर्ष": "", "PMD फाइल का पूरा पथ": "", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": ""}, {"कक्षा": "कक्षा 12", "विषय": "", "पेपर / फाइल का नाम": "", "वर्ष": "", "PMD फाइल का पूरा पथ": "", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": ""}, {"कक्षा": "कक्षा 12", "विषय": "", "पेपर / फाइल का नाम": "", "वर्ष": "", "PMD फाइल का पूरा पथ": "", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": ""}, {"कक्षा": "कक्षा 12", "विषय": "", "पेपर / फाइल का नाम": "", "वर्ष": "", "PMD फाइल का पूरा पथ": "", "GOOGLE DRIVE LINK": "", "ONLINE OPEN": "", "OPEN": ""}]}, "SEARCH HELP": {"columns": ["फाइल जल्दी खोजने का तरीका"], "rows": [{"फाइल जल्दी खोजने का तरीका": "FILE REGISTER शीट खोलें और Excel के Filter से वर्ष, सॉफ्टवेयर, कक्षा या विषय चुनें।"}, {"फाइल जल्दी खोजने का तरीका": "फाइल नाम खोजने के लिए कॉलम F के Filter/Search में नाम के कुछ अक्षर लिखें।"}, {"फाइल जल्दी खोजने का तरीका": "खोलने के लिए कॉलम H में OPEN FILE पर क्लिक करें।"}, {"फाइल जल्दी खोजने का तरीका": "ध्यान दें: फाइल को स्थानांतरित करने पर पूरा पथ भी अपडेट करना होगा।"}]}, "STUDENT MASTER": {"columns": ["Admission No.", "Student Name", "Class", "Section", "Father Name", "Mother Name", "Mobile", "Address", "DOB", "Session", "Status"], "rows": [{"Admission No.": "DEMO-1001", "Student Name": "आरव कुमार (उदाहरण)", "Class": "कक्षा 3", "Section": "A", "Father Name": "मोहन कुमार", "Mother Name": "सीमा देवी", "Mobile": "9000000001", "Address": "झुंझुनू", "DOB": "2017-04-10", "Session": "2026-27", "Status": "Active"}]}, "TEACHER MASTER": {"columns": ["Teacher ID", "Teacher Name", "Subject", "Classes", "Mobile", "Email", "Status"], "rows": [{"Teacher ID": "T-DEMO-01", "Teacher Name": "रीना शर्मा (उदाहरण)", "Subject": "हिंदी", "Classes": "कक्षा 1-5", "Mobile": "9000000002", "Email": "teacher@example.com", "Status": "Active"}]}, "MARKS ENTRY": {"columns": ["Session", "Exam", "Class", "Section", "Roll No.", "Student Name", "Subject", "Max Marks", "Obtained Marks", "Percentage", "Grade", "Teacher", "Remarks"], "rows": [{"Session": "2026-27", "Exam": "प्रथम परीक्षा", "Class": "कक्षा 3", "Section": "A", "Roll No.": "1", "Student Name": "", "Subject": "हिंदी", "Max Marks": "100", "Obtained Marks": "85", "Percentage": "85", "Grade": "A", "Teacher": "रीना शर्मा", "Remarks": "उदाहरण डेटा"}]}, "RESULT SUMMARY": {"columns": ["Session", "Exam", "Class", "Section", "Roll No.", "Student Name", "Total Max", "Total Obtained", "Percentage", "Grade", "Result"], "rows": [{"Session": "2026-27", "Exam": "प्रथम परीक्षा", "Class": "कक्षा 3", "Section": "A", "Roll No.": "1", "Student Name": "", "Total Max": "100", "Total Obtained": "85", "Percentage": "85", "Grade": "A", "Result": "PASS"}]}, "TIME TABLE": {"columns": ["Session", "Exam/Day", "Class", "Period", "Time", "Subject", "Teacher", "Room", "Date", "Notes"], "rows": [{"Session": "2026-27", "Exam/Day": "प्रथम परीक्षा", "Class": "कक्षा 3", "Period": "1", "Time": "10:00-11:00", "Subject": "हिंदी", "Teacher": "रीना शर्मा", "Room": "कक्ष 3", "Date": "2026-12-20", "Notes": "उदाहरण"}]}, "ATTENDANCE": {"columns": ["Date", "Session", "Class", "Section", "Roll No.", "Student Name", "Status (P/A/L)", "Remarks"], "rows": [{"Date": "2026-12-15", "Session": "2026-27", "Class": "कक्षा 3", "Section": "A", "Roll No.": "1", "Student Name": "", "Status (P/A/L)": "P", "Remarks": "उदाहरण"}]}, "FEES REGISTER": {"columns": ["Session", "Receipt No.", "Date", "Admission No.", "Student Name", "Class", "Fee Head", "Amount Due", "Amount Paid", "Balance", "Payment Mode", "Remarks"], "rows": [{"Session": "2026-27", "Receipt No.": "DEMO-R001", "Date": "2026-12-15", "Admission No.": "DEMO-1001", "Student Name": "आरव कुमार (उदाहरण)", "Class": "कक्षा 3", "Fee Head": "वार्षिक शुल्क", "Amount Due": "5000", "Amount Paid": "3000", "Balance": "2000", "Payment Mode": "Cash", "Remarks": "उदाहरण"}]}, "ONLINE FILE LINKS": {"columns": ["Category", "Session/Year", "Class", "Subject/Work", "File Name", "Google Drive URL", "Access Notes", "Updated On", "OPEN LINK"], "rows": [{"Category": "पेपर PDF", "Session/Year": "2026-27", "Class": "कक्षा 3", "Subject/Work": "हिंदी", "File Name": "Hindi_Paper_DEMO.pdf", "Google Drive URL": "https://drive.google.com/file/d/EXAMPLE_FILE_ID/view", "Access Notes": "उदाहरण: यहाँ अपनी असली Google Drive link डालें", "Updated On": "2026-12-15", "OPEN LINK": "OPEN LINK"}]}};
 const STORAGE_KEY = "school_office_master_db_v1";
@@ -898,6 +1073,28 @@ const DEFAULT_DB = {
       amount: 1200,
       status: "Approved",
       remarks: "उदाहरण"
+    }
+  ],
+  admissions: [
+    {
+      formNo: "AF-DEMO-01",
+      date: "2026-04-05",
+      session: "2026-27",
+      className: "कक्षा 3",
+      section: "A",
+      name: "आरव कुमार (उदाहरण)",
+      gender: "Male",
+      dob: "2017-04-10",
+      category: "OBC",
+      aadhaar: "",
+      father: "मोहन कुमार",
+      fatherOcc: "कृषि",
+      mother: "सीमा देवी",
+      mobile: "9000000001",
+      prevSchool: "प्राथमिक विद्यालय",
+      address: "झुंझुनू",
+      fee: 1500,
+      remarks: "TC व आधार प्रति संलग्न"
     }
   ]
 };
@@ -1080,6 +1277,8 @@ function addStudent() {
   ["s_adm", "s_name", "s_class", "s_sec", "s_father", "s_mother", "s_mobile", "s_addr", "s_dob"].forEach(id => {
     document.getElementById(id).value = "";
   });
+  renderAdmissions();
+  renderAdmissionPreview();
   renderStudents();
   showToast("स्टूडेंट सेव हो गया");
 }
@@ -1703,10 +1902,17 @@ function getAuthCreds() {
   }
 }
 
+function updateUserProfileBadge() {
+  const loggedIn = sessionStorage.getItem(SESSION_KEY) === "1";
+  const badge = document.getElementById("userProfileBadge");
+  if (badge) badge.style.display = loggedIn ? "block" : "none";
+}
+
 function checkLoginState() {
   const loggedIn = sessionStorage.getItem(SESSION_KEY) === "1";
   const ov = document.getElementById("loginOverlay");
   if (ov) ov.style.display = loggedIn ? "none" : "flex";
+  updateUserProfileBadge();
 }
 
 function doLogin() {
@@ -1718,7 +1924,8 @@ function doLogin() {
     sessionStorage.setItem(SESSION_KEY, "1");
     document.getElementById("loginOverlay").style.display = "none";
     msg.textContent = "";
-    showToast("स्वागत है! Login सफल हुआ");
+    updateUserProfileBadge();
+    showToast("स्वागत है, SUSHIL KUMAR! Login सफल हुआ");
   } else {
     msg.textContent = "गलत User ID या Password!";
   }
@@ -2083,6 +2290,155 @@ async function importGoogleSheetCSVPrompt() {
   }
 }
 
+
+function getAdmissionDraft() {
+  return {
+    formNo: (document.getElementById("ad_form_no")?.value || "").trim() || ("AF-" + Date.now().toString().slice(-5)),
+    date: document.getElementById("ad_date")?.value || new Date().toISOString().slice(0, 10),
+    session: (document.getElementById("ad_session")?.value || "").trim() || "2026-27",
+    className: (document.getElementById("ad_class")?.value || "").trim(),
+    section: (document.getElementById("ad_sec")?.value || "").trim(),
+    name: (document.getElementById("ad_name")?.value || "").trim(),
+    gender: document.getElementById("ad_gender")?.value || "Male",
+    dob: document.getElementById("ad_dob")?.value || "",
+    category: (document.getElementById("ad_category")?.value || "").trim(),
+    aadhaar: (document.getElementById("ad_aadhaar")?.value || "").trim(),
+    father: (document.getElementById("ad_father")?.value || "").trim(),
+    fatherOcc: (document.getElementById("ad_father_occ")?.value || "").trim(),
+    mother: (document.getElementById("ad_mother")?.value || "").trim(),
+    mobile: (document.getElementById("ad_mobile")?.value || "").trim(),
+    prevSchool: (document.getElementById("ad_prev_school")?.value || "").trim(),
+    address: (document.getElementById("ad_addr")?.value || "").trim(),
+    fee: Number(document.getElementById("ad_fee")?.value) || 0,
+    remarks: (document.getElementById("ad_remarks")?.value || "").trim()
+  };
+}
+
+function renderAdmissionPreview(data) {
+  const wrap = document.getElementById("admissionFormPreview");
+  if (!wrap) return;
+  const d = data || getAdmissionDraft();
+  const meta = db.paperMeta || {};
+  const logoImg = meta.logo
+    ? `<img src="${meta.logo}" alt="School Logo" style="width:64px; height:64px; object-fit:contain; margin:0 auto 6px; display:block;" />`
+    : "";
+  wrap.innerHTML = `
+    <div style="text-align:center; border-bottom:2px solid #0f172a; padding-bottom:10px; margin-bottom:14px;">
+      ${logoImg}
+      <h3>${escHtml(meta.school || "School Office")}</h3>
+      <div style="font-weight:700; margin-top:4px;">STUDENT ADMISSION FORM (सत्र: ${escHtml(d.session)})</div>
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:0.86rem; margin-top:6px;">
+        <span>Form No.: <strong>${escHtml(d.formNo)}</strong></span>
+        <span>Date: <strong>${escHtml(d.date)}</strong></span>
+        <span>Class: <strong>${escHtml(d.className || "-")} ${escHtml(d.section)}</strong></span>
+      </div>
+    </div>
+    <table><tbody>
+      <tr><th style="width:24%;">Student Name</th><td><strong>${escHtml(d.name || "-")}</strong></td><th style="width:22%;">Gender / DOB</th><td>${escHtml(d.gender)} | ${escHtml(d.dob || "-")}</td></tr>
+      <tr><th>Father Name</th><td>${escHtml(d.father || "-")}</td><th>Occupation</th><td>${escHtml(d.fatherOcc || "-")}</td></tr>
+      <tr><th>Mother Name</th><td>${escHtml(d.mother || "-")}</td><th>Mobile No.</th><td>${escHtml(d.mobile || "-")}</td></tr>
+      <tr><th>Category</th><td>${escHtml(d.category || "-")}</td><th>Aadhaar No.</th><td>${escHtml(d.aadhaar || "-")}</td></tr>
+      <tr><th>Previous School</th><td>${escHtml(d.prevSchool || "-")}</td><th>Admission Fee</th><td>₹${escHtml(d.fee)}</td></tr>
+      <tr><th>Address</th><td colspan="3">${escHtml(d.address || "-")}</td></tr>
+      <tr><th>Remarks / Docs</th><td colspan="3">${escHtml(d.remarks || "-")}</td></tr>
+    </tbody></table>
+    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-top:28px; font-size:0.86rem; font-weight:700;">
+      <span>Parent / Guardian Signature</span>
+      <span>Clerk / Admission In-charge</span>
+      <span>Principal Signature &amp; Seal</span>
+    </div>
+  `;
+}
+
+function saveAdmissionForm() {
+  const d = getAdmissionDraft();
+  if (!d.name || !d.className) {
+    showToast("Student Name और Class आवश्यक हैं");
+    return;
+  }
+  if (!Array.isArray(db.admissions)) db.admissions = [];
+  db.admissions.unshift(d);
+
+  const syncStudent = document.getElementById("ad_sync_student")?.checked;
+  if (syncStudent) {
+    if (!Array.isArray(db.students)) db.students = [];
+    db.students.push({
+      adm: d.formNo,
+      name: d.name,
+      className: d.className,
+      section: d.section,
+      father: d.father,
+      mother: d.mother,
+      mobile: d.mobile,
+      address: d.address,
+      dob: d.dob,
+      session: d.session,
+      status: "Active"
+    });
+    renderStudents();
+  }
+
+  saveDB();
+  renderAdmissions();
+  renderAdmissionPreview(d);
+  showToast(syncStudent ? "Admission Form सेव हुआ और Students में भी जुड़ गया" : "Admission Form सेव हो गया");
+}
+
+function clearAdmissionFormInputs() {
+  ["ad_form_no", "ad_class", "ad_sec", "ad_name", "ad_dob", "ad_category", "ad_aadhaar", "ad_father", "ad_father_occ", "ad_mother", "ad_mobile", "ad_prev_school", "ad_addr", "ad_fee", "ad_remarks"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = "";
+  });
+  renderAdmissionPreview();
+}
+
+function loadAdmissionToPreview(idx) {
+  const item = (db.admissions || [])[idx];
+  if (!item) return;
+  renderAdmissionPreview(item);
+  document.getElementById("admissionFormPreview")?.scrollIntoView({ behavior: "smooth" });
+}
+
+function deleteAdmission(idx) {
+  db.admissions.splice(idx, 1);
+  saveDB();
+  renderAdmissions();
+  showToast("Admission Form हटा दिया गया");
+}
+
+function renderAdmissions() {
+  if (!Array.isArray(db.admissions)) db.admissions = [];
+  const q = (document.getElementById("ad_search")?.value || "").toLowerCase().trim();
+  const rows = db.admissions.filter(r => !q || Object.values(r).some(v => String(v).toLowerCase().includes(q)));
+  let html = `<table><thead><tr>
+    <th>Form No.</th><th>Date</th><th>Session</th><th>Class</th><th>Student Name</th><th>Father</th><th>Mobile</th><th>Fee</th><th class="no-print">Action</th>
+  </tr></thead><tbody>`;
+  rows.forEach((r, i) => {
+    html += `<tr>
+      <td>${escHtml(r.formNo)}</td>
+      <td>${escHtml(r.date)}</td>
+      <td>${escHtml(r.session)}</td>
+      <td>${escHtml(r.className)} ${escHtml(r.section)}</td>
+      <td><strong>${escHtml(r.name)}</strong></td>
+      <td>${escHtml(r.father)}</td>
+      <td>${escHtml(r.mobile)}</td>
+      <td>₹${escHtml(r.fee)}</td>
+      <td class="no-print" style="white-space:nowrap;">
+        <button class="btn btn-soft btn-sm" onclick="loadAdmissionToPreview(${i})">👁️</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteAdmission(${i})">🗑️</button>
+      </td>
+    </tr>`;
+  });
+  html += `</tbody></table>`;
+  document.getElementById("admissionsTableWrap").innerHTML = html;
+}
+
+function printAdmissionForm() {
+  switchTab("admission");
+  renderAdmissionPreview();
+  setTimeout(() => window.print(), 120);
+}
+
 function renderAll() {
   updateLogoStatus();
   renderPaperPreview();
@@ -2107,6 +2463,220 @@ window.addEventListener("offline", updateNetStatus);
 updateNetStatus();
 checkLoginState();
 renderAll();
+
+const ASSISTANT_NOTES_KEY = "school_office_assistant_notes_v1";
+
+function toggleOfficeAssistant() {
+  const drawer = document.getElementById("assistantDrawer");
+  if (!drawer) return;
+  drawer.classList.toggle("open");
+  if (drawer.classList.contains("open")) {
+    setTimeout(() => document.getElementById("assistantInput")?.focus(), 80);
+  }
+}
+
+function appendAssistantMsg(text, isUser = false) {
+  const wrap = document.getElementById("assistantMessages");
+  if (!wrap) return;
+  const div = document.createElement("div");
+  div.className = "assistant-msg" + (isUser ? " user" : "");
+  div.innerHTML = text;
+  wrap.appendChild(div);
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+function submitAssistantInput() {
+  const inp = document.getElementById("assistantInput");
+  if (!inp) return;
+  const q = inp.value.trim();
+  if (!q) return;
+  inp.value = "";
+  runAssistantCommand(q);
+}
+
+function runAssistantCommand(raw) {
+  const q = String(raw || "").trim();
+  if (!q) return;
+  appendAssistantMsg(escHtml(q), true);
+  const low = q.toLowerCase();
+
+  // Tab navigation
+  const tabMap = [
+    ["paper", "paper", "📝 Paper Maker"],
+    ["admission", "admission", "📄 Admission Form"],
+    ["student", "students", "👨‍🎓 Students"],
+    ["exam", "exam", "📊 Exam & Result"],
+    ["result", "exam", "📊 Exam & Result"],
+    ["fee", "fee", "💰 Fee Register"],
+    ["teacher", "teachers", "👩‍🏫 Teacher Master"],
+    ["attend", "attendance", "🗓️ Attendance"],
+    ["psp", "psp", "🏛️ PSP Data"],
+    ["udise", "udise", "🏫 UDISE Data"],
+    ["scholar", "scholar", "🎓 Scholar Data"],
+    ["time", "timetable", "🕒 Time Table"],
+    ["sheet", "sheets", "📁 13 Excel Sheets"],
+    ["excel", "sheets", "📁 13 Excel Sheets"]
+  ];
+
+  if (low.startsWith("open ") || low.startsWith("go ")) {
+    const target = low.replace(/^(open|go)\s+/, "");
+    const found = tabMap.find(([k]) => target.includes(k));
+    if (found) {
+      switchTab(found[1]);
+      appendAssistantMsg(`खोल दिया गया: <strong>${found[2]}</strong>`);
+      return;
+    }
+  }
+
+
+const ASSISTANT_BOOKMARKS_KEY = "school_office_assistant_bookmarks_v1";
+
+function getAssistantBookmarks() {
+  try { return JSON.parse(localStorage.getItem(ASSISTANT_BOOKMARKS_KEY) || "[]"); } catch (e) { return []; }
+}
+
+function saveAssistantBookmarks(list) {
+  localStorage.setItem(ASSISTANT_BOOKMARKS_KEY, JSON.stringify(list));
+}
+
+function openPortalUrl(url, label) {
+  window.open(url, "_blank", "noopener");
+  appendAssistantMsg(`🌐 खोला गया: <strong>${escHtml(label || url)}</strong>`);
+}
+
+  // Portals & Bookmarks (Browser Assistant inside App)
+  if (low === "portals" || low === "links" || low === "browser") {
+    const portals = [
+      ["📁 Drive PDFs", "https://drive.google.com/drive/folders/1jqPqKaboqU4UoDAjoNSVGd2gZw7Dao4C?usp=sharing"],
+      ["🏫 UDISE+", "https://udiseplus.gov.in/"],
+      ["🏛️ Shala Darpan", "https://rajshaladarpan.rajasthan.gov.in/"],
+      ["🎓 NSP Portal", "https://scholarships.gov.in/"],
+      ["🪪 DigiLocker", "https://www.digilocker.gov.in/"],
+      ["🧾 GST Portal", "https://www.gst.gov.in/"]
+    ];
+    const bm = getAssistantBookmarks();
+    const btns = portals.map(([lbl, u]) =>
+      `<button type="button" class="btn btn-soft btn-sm" style="margin:2px;" onclick="openPortalUrl('${escHtml(u)}','${escHtml(lbl)}')">${escHtml(lbl)}</button>`
+    ).join("");
+    const bmHtml = bm.length
+      ? "<br><br><strong>📌 Saved Links:</strong><br>" + bm.slice(0, 6).map(x =>
+          `• <a href="${escHtml(x.url)}" target="_blank" rel="noopener">${escHtml(x.title)}</a>`
+        ).join("<br>")
+      : "";
+    appendAssistantMsg(`<strong>🌐 Quick Portals:</strong><br>${btns}${bmHtml}`);
+    return;
+  }
+
+  if (low === "save link" || low.startsWith("bookmark ")) {
+    let title = document.title || "School Office App";
+    let url = window.location.href || "";
+    if (low.startsWith("bookmark ")) {
+      const rest = q.replace(/^bookmark\s+/i, "").trim();
+      const parts = rest.split("|").map(s => s.trim());
+      title = parts[0] || title;
+      url = parts[1] || url;
+    }
+    const bm = getAssistantBookmarks();
+    bm.unshift({ title, url, time: new Date().toLocaleString("hi-IN") });
+    saveAssistantBookmarks(bm);
+    appendAssistantMsg(`📌 लिंक सेव हो गया: <strong>${escHtml(title)}</strong>`);
+    return;
+  }
+
+  // Notes
+  let notes = [];
+  try { notes = JSON.parse(localStorage.getItem(ASSISTANT_NOTES_KEY) || "[]"); } catch (e) {}
+
+  if (low.startsWith("note ") || low.startsWith("remind ")) {
+    const txt = q.replace(/^(note|remind)\s+/i, "").trim();
+    if (txt) {
+      notes.unshift({ time: new Date().toLocaleString("hi-IN"), text: txt });
+      localStorage.setItem(ASSISTANT_NOTES_KEY, JSON.stringify(notes));
+      appendAssistantMsg(`✅ नोट सेव हो गया: <strong>${escHtml(txt)}</strong>`);
+      return;
+    }
+  }
+
+  if (low === "notes" || low === "clear notes") {
+    if (low === "clear notes") {
+      localStorage.removeItem(ASSISTANT_NOTES_KEY);
+      appendAssistantMsg("🗑️ सभी ऑफिस नोट्स हटा दिए गए।");
+      return;
+    }
+    if (!notes.length) {
+      appendAssistantMsg("कोई नोट सेव नहीं है। लिखें: <code>note 10वीं की फ़ीस जमा करनी है</code>");
+    } else {
+      appendAssistantMsg("<strong>🗒️ Office Notes:</strong><br>" + notes.slice(0, 8).map(n => `• ${escHtml(n.text)} <span style="color:#64748b; font-size:0.75rem;">(${escHtml(n.time)})</span>`).join("<br>"));
+    }
+    return;
+  }
+
+  // Summary
+  if (low.includes("summary") || low.includes("status") || low.includes("report")) {
+    const stCount = (db.students || []).length;
+    const adCount = (db.admissions || []).length;
+    const exCount = (db.exams || []).length;
+    const totalDue = (db.fees || []).reduce((s, f) => s + (Number(f.balance) || 0), 0);
+    const sheetCount = Object.keys(EXCEL_SHEETS_DATA || {}).length;
+    appendAssistantMsg(
+      `<strong>📊 Office Summary:</strong><br>` +
+      `• Students: <strong>${stCount}</strong> | Admissions: <strong>${adCount}</strong><br>` +
+      `• Exam Entries: <strong>${exCount}</strong> | Excel Sheets: <strong>${sheetCount}</strong><br>` +
+      `• Pending Fee Balance: <strong>₹${totalDue}</strong>`
+    );
+    return;
+  }
+
+  // Fee due
+  if (low.includes("fee") && (low.includes("due") || low.includes("balance") || low.includes("baki"))) {
+    const pending = (db.fees || []).filter(f => (Number(f.balance) || 0) > 0);
+    if (!pending.length) {
+      appendAssistantMsg("कोई बकाया फ़ीस नहीं मिली।");
+    } else {
+      appendAssistantMsg(
+        "<strong>💰 Pending Fee List:</strong><br>" +
+        pending.slice(0, 8).map(f => `• <strong>${escHtml(f.student)}</strong> (${escHtml(f.className || "-")}): ₹${escHtml(f.balance)}`).join("<br>")
+      );
+    }
+    return;
+  }
+
+  // Search records
+  const term = low.replace(/^(find|search|khoj)\s+/, "").trim();
+  const hits = [];
+  (db.students || []).forEach(s => {
+    if (Object.values(s).some(v => String(v).toLowerCase().includes(term))) {
+      hits.push(`👨‍🎓 Student: <strong>${escHtml(s.name)}</strong> (${escHtml(s.className)} • ${escHtml(s.mobile || "-")})`);
+    }
+  });
+  (db.admissions || []).forEach(a => {
+    if (Object.values(a).some(v => String(v).toLowerCase().includes(term))) {
+      hits.push(`📄 Admission: <strong>${escHtml(a.name)}</strong> (${escHtml(a.formNo)} • ${escHtml(a.className)})`);
+    }
+  });
+  Object.entries(EXCEL_SHEETS_DATA || {}).forEach(([sname, sdata]) => {
+    const merged = getMergedExcelRows(sname);
+    merged.forEach(r => {
+      if (Object.values(r).some(v => String(v).toLowerCase().includes(term))) {
+        const label = r["पेपर / फाइल का नाम"] || r["File Name"] || r["विषय / काम"] || sname;
+        hits.push(`📁 Sheet [${sname}]: ${escHtml(label)}`);
+      }
+    });
+  });
+
+  if (hits.length) {
+    appendAssistantMsg(`<strong>🔍 Results (${hits.length}):</strong><br>` + hits.slice(0, 8).join("<br>"));
+  } else {
+    const tabHit = tabMap.find(([k]) => low.includes(k));
+    if (tabHit) {
+      switchTab(tabHit[1]);
+      appendAssistantMsg(`खोल दिया गया: <strong>${tabHit[2]}</strong>`);
+    } else {
+      appendAssistantMsg(`"${escHtml(q)}" के लिए कोई रिकॉर्ड नहीं मिला। <code>summary</code>, <code>fee due</code>, <code>notes</code> या <code>open sheets</code> आज़माएँ।`);
+    }
+  }
+}
+
 </script>
 </body>
 </html>
