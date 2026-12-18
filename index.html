@@ -207,6 +207,10 @@
     gap: 6px;
     margin-bottom: 10px;
   }
+  .paper-font-unicode { font-family: "Noto Sans Devanagari", "Mangal", system-ui, sans-serif; }
+  .paper-font-krutidev { font-family: "Kruti Dev 010", "KrutiDev010", "CustomPaperFont", Georgia, serif; letter-spacing: 0.2px; }
+  .paper-font-chanakya { font-family: "Chanakya", "CustomPaperFont", Georgia, serif; }
+  .paper-font-devlys { font-family: "DevLys 010", "CustomPaperFont", Georgia, serif; }
   @media print {
     header, .backup-bar, .tabs, .no-print, .toast { display: none !important; }
     body { background: #fff; padding: 0; }
@@ -220,7 +224,7 @@
   <div class="header-inner">
     <div>
       <h1>🏫 School Office Master App</h1>
-      <p>Paper Maker • Student • Exam &amp; Result • Fee • सभी 13 Excel Sheets (Online + Offline)</p>
+      <p>Paper Maker (Logo) • Student • Exam &amp; Result • Fee • Teacher • Attendance • PSP • UDISE • Scholar • सभी 13 Excel Sheets</p>
     </div>
     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
       <span class="status-badge" id="netStatus">🌐 Checking...</span>
@@ -247,6 +251,9 @@
     <button class="tab-btn" data-tab="fee" onclick="switchTab('fee')">💰 Fee Register</button>
     <button class="tab-btn" data-tab="teachers" onclick="switchTab('teachers')">👩‍🏫 Teacher Master</button>
     <button class="tab-btn" data-tab="attendance" onclick="switchTab('attendance')">🗓️ Attendance</button>
+    <button class="tab-btn" data-tab="psp" onclick="switchTab('psp')">🏛️ PSP Data</button>
+    <button class="tab-btn" data-tab="udise" onclick="switchTab('udise')">🏫 UDISE Data</button>
+    <button class="tab-btn" data-tab="scholar" onclick="switchTab('scholar')">🎓 Scholar Data</button>
     <button class="tab-btn" data-tab="sheets" onclick="switchTab('sheets')">📁 सभी 13 Excel Sheets</button>
   </div>
 
@@ -261,6 +268,27 @@
         <input type="text" id="p_subject" value="हिंदी" placeholder="विषय" />
         <input type="text" id="p_time" value="समय: 3 घण्टे" placeholder="समय" />
         <input type="text" id="p_marks" value="पूर्णांक: 100" placeholder="पूर्णांक" />
+      </div>
+      <div class="grid-form" style="align-items:center;">
+        <label class="btn btn-soft" style="cursor:pointer; justify-content:center;">
+          🖼️ स्कूल लोगो चुनें (PNG/JPG)
+          <input type="file" id="p_logo_file" accept="image/*" style="display:none;" onchange="handleLogoUpload(this.files[0])" />
+        </label>
+        <button type="button" class="btn btn-danger btn-sm" onclick="clearSchoolLogo()">✕ लोगो हटाएँ</button>
+        <span id="logoStatusText" style="font-size:0.85rem; color:#475569;">कोई लोगो नहीं चुना गया</span>
+      </div>
+      <div class="grid-form" style="align-items:center;">
+        <select id="p_font_mode" onchange="changePaperFontMode(this.value)">
+          <option value="unicode">हिंदी फ़ॉन्ट: Unicode (Mangal / Noto Sans)</option>
+          <option value="krutidev">हिंदी फ़ॉन्ट: KrutiDev / Legacy (PageMaker Style)</option>
+          <option value="chanakya">हिंदी फ़ॉन्ट: Chanakya / Legacy Style</option>
+          <option value="devlys">हिंदी फ़ॉन्ट: DevLys 010 Style</option>
+        </select>
+        <label class="btn btn-soft btn-sm" style="cursor:pointer; justify-content:center;">
+          🔤 अपना .TTF/.WOFF फ़ॉन्ट लोड करें
+          <input type="file" id="p_custom_font_file" accept=".ttf,.otf,.woff,.woff2" style="display:none;" onchange="handleCustomFontUpload(this.files[0])" />
+        </label>
+        <span id="fontStatusText" style="font-size:0.82rem; color:#475569;">Unicode मोड सक्रिय</span>
       </div>
       <div class="grid-form">
         <select id="p_qtype">
@@ -439,6 +467,97 @@
     </div>
   </section>
 
+  <!-- PSP DATA -->
+  <section class="panel" id="tab-psp">
+    <div class="card no-print">
+      <h2>🏛️ PSP Data Entry (राजकीय / निजी विद्यालय पोर्टल रिकॉर्ड)</h2>
+      <div class="grid-form">
+        <input type="text" id="psp_session" value="2026-27" placeholder="Session" />
+        <input type="text" id="psp_code" placeholder="PSP / NIC Code" />
+        <input type="text" id="psp_category" placeholder="Category (जैसे: Student Enrollment / Staff)" />
+        <input type="text" id="psp_class" placeholder="Class / Section" />
+        <input type="text" id="psp_sr_no" placeholder="SR No. / Portal ID" />
+        <input type="text" id="psp_name" placeholder="Student / Record Name *" />
+        <input type="text" id="psp_status" value="Verified" placeholder="Status (Verified / Pending)" />
+        <input type="text" id="psp_remarks" placeholder="Remarks / टिप्पणी" />
+      </div>
+      <button class="btn btn-primary" onclick="addDeptRecord('psp')">💾 PSP रिकॉर्ड सेव करें</button>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>📋 PSP Data Register</span>
+        <span style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
+          <input type="text" id="psp_search" placeholder="🔍 खोजें..." oninput="renderDeptTable('psp')" style="width:200px;" />
+          <button class="btn btn-soft btn-sm" onclick="exportTableCSV('psp', 'psp_data.csv')">📊 Export CSV</button>
+        </span>
+      </h2>
+      <div class="table-wrap" id="pspTableWrap"></div>
+    </div>
+  </section>
+
+  <!-- UDISE DATA -->
+  <section class="panel" id="tab-udise">
+    <div class="card no-print">
+      <h2>🏫 UDISE+ Data Entry (विद्यालय प्रोफ़ाइल, नामांकन व सुविधाएँ)</h2>
+      <div class="grid-form">
+        <input type="text" id="udise_year" value="2026-27" placeholder="Academic Year" />
+        <input type="text" id="udise_code" placeholder="UDISE Code (11 अंक)" />
+        <input type="text" id="udise_section" placeholder="DCF Section (जैसे: Enrollment / Teacher / Facility)" />
+        <input type="text" id="udise_field" placeholder="Field / Indicator *" />
+        <input type="text" id="udise_value" placeholder="Value / Count *" />
+        <input type="text" id="udise_verified" value="Completed" placeholder="Status" />
+        <input type="text" id="udise_remarks" placeholder="Remarks / टिप्पणी" />
+      </div>
+      <button class="btn btn-primary" onclick="addDeptRecord('udise')">💾 UDISE रिकॉर्ड सेव करें</button>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>📋 UDISE+ Data Register</span>
+        <span style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
+          <input type="text" id="udise_search" placeholder="🔍 खोजें..." oninput="renderDeptTable('udise')" style="width:200px;" />
+          <button class="btn btn-soft btn-sm" onclick="exportTableCSV('udise', 'udise_data.csv')">📊 Export CSV</button>
+        </span>
+      </h2>
+      <div class="table-wrap" id="udiseTableWrap"></div>
+    </div>
+  </section>
+
+  <!-- SCHOLAR DATA -->
+  <section class="panel" id="tab-scholar">
+    <div class="card no-print">
+      <h2>🎓 Scholar / Scholarship Data Entry (छात्रवृत्ति व एससीॉलर रिकॉर्ड)</h2>
+      <div class="grid-form">
+        <input type="text" id="sch_session" value="2026-27" placeholder="Session" />
+        <input type="text" id="sch_app_no" placeholder="Application / Scholar No." />
+        <input type="text" id="sch_student" placeholder="Student Name *" />
+        <input type="text" id="sch_class" placeholder="Class" />
+        <input type="text" id="sch_category" placeholder="Category (GEN/OBC/SC/ST/EWS)" />
+        <input type="text" id="sch_scheme" value="छात्रवृत्ति योजना" placeholder="Scheme Name" />
+        <input type="number" id="sch_amount" value="0" min="0" placeholder="Amount (₹)" />
+        <select id="sch_status">
+          <option value="Approved">Approved</option>
+          <option value="Pending">Pending</option>
+          <option value="Disbursed">Disbursed</option>
+        </select>
+        <input type="text" id="sch_remarks" placeholder="Remarks / टिप्पणी" />
+      </div>
+      <button class="btn btn-primary" onclick="addDeptRecord('scholar')">💾 Scholar रिकॉर्ड सेव करें</button>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>📋 Scholar Data Register</span>
+        <span style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print">
+          <input type="text" id="sch_search" placeholder="🔍 खोजें..." oninput="renderDeptTable('scholar')" style="width:200px;" />
+          <button class="btn btn-soft btn-sm" onclick="exportTableCSV('scholar', 'scholar_data.csv')">📊 Export CSV</button>
+        </span>
+      </h2>
+      <div class="table-wrap" id="scholarTableWrap"></div>
+    </div>
+  </section>
+
   <!-- 7. ALL 13 EXCEL SHEETS -->
   <section class="panel" id="tab-sheets">
     <div class="card">
@@ -470,7 +589,11 @@ const DEFAULT_DB = {
     className: "कक्षा 10",
     subject: "हिंदी",
     time: "समय: 3 घण्टे",
-    marks: "पूर्णांक: 100"
+    marks: "पूर्णांक: 100",
+    logo: "",
+    fontMode: "unicode",
+    customFontData: "",
+    customFontName: ""
   },
   questions: [
     {
@@ -549,6 +672,42 @@ const DEFAULT_DB = {
       roll: "1",
       student: "आरव कुमार (उदाहरण)",
       status: "P",
+      remarks: "उदाहरण"
+    }
+  ],
+  psp: [
+    {
+      session: "2026-27",
+      code: "PSP-DEMO",
+      category: "Enrollment",
+      className: "कक्षा 3",
+      srNo: "SR-01",
+      name: "आरव कुमार (उदाहरण)",
+      status: "Verified",
+      remarks: "उदाहरण"
+    }
+  ],
+  udise: [
+    {
+      year: "2026-27",
+      code: "08080000000",
+      section: "Facility",
+      field: "Drinking Water",
+      value: "Available",
+      status: "Completed",
+      remarks: "उदाहरण"
+    }
+  ],
+  scholar: [
+    {
+      session: "2026-27",
+      appNo: "SCH-01",
+      student: "आरव कुमार (उदाहरण)",
+      className: "कक्षा 3",
+      category: "OBC",
+      scheme: "छात्रवृत्ति योजना",
+      amount: 1200,
+      status: "Approved",
       remarks: "उदाहरण"
     }
   ]
@@ -673,12 +832,12 @@ function renderPaperPreview() {
     if (q.type === "mcq" && Array.isArray(q.opts) && q.opts.some(Boolean)) {
       const labels = ["(क)", "(ख)", "(ग)", "(घ)"];
       optsHtml = `<div style="display:grid; grid-template-columns:repeat(2, minmax(140px, 1fr)); gap:4px; margin-top:6px; padding-left:14px;">` +
-        q.opts.map((o, idx) => o ? `<div>${labels[idx]} ${escHtml(o)}</div>` : "").join("") +
+        q.opts.map((o, idx) => o ? `<div>${fmt(labels[idx] + " " + o)}</div>` : "").join("") +
         `</div>`;
     }
     return `<div class="q-item">
       <div style="display:flex; justify-content:space-between; gap:8px;">
-        <strong>प्र. ${i + 1}. ${escHtml(q.text)}</strong>
+        <strong>${fmt("प्र. " + (i + 1) + ". " + q.text)}</strong>
         <span style="white-space:nowrap; font-weight:700;">[${q.marks} अंक]
           <button class="btn btn-danger btn-sm no-print" onclick="removeQuestion(${i})">✕</button>
         </span>
@@ -687,13 +846,21 @@ function renderPaperPreview() {
     </div>`;
   }).join("");
 
-  document.getElementById("paperPreviewArea").innerHTML = `
+  const logoImg = m.logo
+    ? `<img src="${m.logo}" alt="School Logo" style="width:68px; height:68px; object-fit:contain; margin:0 auto 6px; display:block;" />`
+    : "";
+  const fontMode = m.fontMode || "unicode";
+  const previewEl = document.getElementById("paperPreviewArea");
+  previewEl.className = "paper-preview paper-font-" + fontMode;
+  const fmt = (txt) => formatPaperHindiText(txt, fontMode);
+  previewEl.innerHTML = `
     <div class="paper-header">
-      <h3>${escHtml(m.school)}</h3>
-      <div style="font-weight:700; margin-top:4px;">${escHtml(m.exam)}</div>
+      ${logoImg}
+      <h3>${fmt(m.school)}</h3>
+      <div style="font-weight:700; margin-top:4px;">${fmt(m.exam)}</div>
       <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:0.9rem; font-weight:600;">
-        <span>कक्षा: ${escHtml(m.className)} | विषय: ${escHtml(m.subject)}</span>
-        <span>${escHtml(m.time)} | ${escHtml(m.marks)}</span>
+        <span>${fmt("कक्षा: " + m.className + " | विषय: " + m.subject)}</span>
+        <span>${fmt(m.time + " | " + m.marks)}</span>
       </div>
     </div>
     ${qHtml || "<p style='color:#64748b;'>कोई प्रश्न नहीं जोड़ा गया है।</p>"}
@@ -997,6 +1164,199 @@ function renderAttendance() {
   document.getElementById("attendanceTableWrap").innerHTML = html;
 }
 
+// --- SCHOOL LOGO ---
+function handleLogoUpload(file) {
+  if (!file) return;
+  if (file.size > 1024 * 1024) {
+    showToast("कृपया 1 MB से छोटा लोगो चुनें");
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = e => {
+    db.paperMeta.logo = e.target.result;
+    saveDB();
+    updateLogoStatus();
+  applyCustomFontStyle();
+  updateFontUI();
+    renderPaperPreview();
+    showToast("स्कूल लोगो सेव हो गया");
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearSchoolLogo() {
+  db.paperMeta.logo = "";
+  saveDB();
+  updateLogoStatus();
+  renderPaperPreview();
+  showToast("लोगो हटा दिया गया");
+}
+
+function updateLogoStatus() {
+  const el = document.getElementById("logoStatusText");
+  if (!el) return;
+  el.textContent = db.paperMeta && db.paperMeta.logo ? "✅ लोगो सेव है (Print में आएगा)" : "कोई लोगो नहीं चुना गया";
+}
+
+function applyCustomFontStyle() {
+  const data = db.paperMeta && db.paperMeta.customFontData;
+  let styleEl = document.getElementById("customPaperFontStyle");
+  if (!styleEl) {
+    styleEl = document.createElement("style");
+    styleEl.id = "customPaperFontStyle";
+    document.head.appendChild(styleEl);
+  }
+  if (data) {
+    styleEl.textContent = `@font-face { font-family: "CustomPaperFont"; src: url("${data}"); font-display: swap; }`;
+  } else {
+    styleEl.textContent = "";
+  }
+}
+
+function handleCustomFontUpload(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    db.paperMeta.customFontData = e.target.result;
+    db.paperMeta.customFontName = file.name;
+    saveDB();
+    applyCustomFontStyle();
+    updateFontUI();
+    renderPaperPreview();
+    showToast("कस्टम फ़ॉन्ट लोड हो गया: " + file.name);
+  };
+  reader.readAsDataURL(file);
+}
+
+function changePaperFontMode(mode) {
+  db.paperMeta.fontMode = mode;
+  saveDB();
+  updateFontUI();
+  renderPaperPreview();
+}
+
+function updateFontUI() {
+  const mode = (db.paperMeta && db.paperMeta.fontMode) || "unicode";
+  const sel = document.getElementById("p_font_mode");
+  if (sel) sel.value = mode;
+  const statusEl = document.getElementById("fontStatusText");
+  if (!statusEl) return;
+  const customName = db.paperMeta && db.paperMeta.customFontName;
+  if (mode === "unicode") {
+    statusEl.textContent = "Unicode मोड सक्रिय";
+  } else {
+    statusEl.textContent = customName
+      ? `Legacy फ़ॉन्ट (${mode}) + ${customName}`
+      : `Legacy फ़ॉन्ट (${mode}) — .TTF न होने पर Fallback स्टाइल`;
+  }
+}
+
+function formatPaperHindiText(text, mode) {
+  const safe = escHtml(text);
+  if (mode === "unicode") return safe;
+  // Lightweight visual legacy/Kruti-style glyph mapping for preview when non-Unicode mode is selected
+  const map = {
+    "क": "d", "ख": "[k", "ग": "x", "घ": "?k", "च": "p", "छ": "N", "ज": "t", "झ": "",
+    "ट": "V", "ठ": "B", "ड": "M", "ढ": "<", "ण": ".k", "त": "r", "थ": "F", "द": "n",
+    "ध": "/k", "न": "u", "प": "i", "फ": "Q", "ब": "c", "भ": "Hk", "म": "e", "य": ";",
+    "र": "j", "ल": "y", "व": "o", "श": "'k", "ष": ""k", "स": "l", "ह": "g",
+    "ा": "k", "ि": "f", "ी": "h", "ु": "q", "ू": "w", "े": "s", "ै": "S", "ो": "ks", "ौ": "kS", "ं": "a", "ः": "%", "्": "~"
+  };
+  if (!db.paperMeta || !db.paperMeta.customFontData) {
+    // Keep readable Devanagari if user hasn't installed KrutiDev/TTF, unless they want raw legacy preview
+    return safe;
+  }
+  return Array.from(String(text || "")).map(ch => map[ch] ? escHtml(map[ch]) : escHtml(ch)).join("");
+}
+
+// --- PSP / UDISE / SCHOLAR DATA ---
+function addDeptRecord(type) {
+  if (!Array.isArray(db[type])) db[type] = [];
+  if (type === "psp") {
+    const name = document.getElementById("psp_name").value.trim();
+    if (!name) return showToast("Name आवश्यक है");
+    db.psp.push({
+      session: document.getElementById("psp_session").value.trim() || "2026-27",
+      code: document.getElementById("psp_code").value.trim(),
+      category: document.getElementById("psp_category").value.trim(),
+      className: document.getElementById("psp_class").value.trim(),
+      srNo: document.getElementById("psp_sr_no").value.trim(),
+      name,
+      status: document.getElementById("psp_status").value.trim() || "Verified",
+      remarks: document.getElementById("psp_remarks").value.trim()
+    });
+    ["psp_code", "psp_category", "psp_class", "psp_sr_no", "psp_name", "psp_remarks"].forEach(id => document.getElementById(id).value = "");
+  } else if (type === "udise") {
+    const field = document.getElementById("udise_field").value.trim();
+    const value = document.getElementById("udise_value").value.trim();
+    if (!field || !value) return showToast("Field और Value आवश्यक हैं");
+    db.udise.push({
+      year: document.getElementById("udise_year").value.trim() || "2026-27",
+      code: document.getElementById("udise_code").value.trim(),
+      section: document.getElementById("udise_section").value.trim(),
+      field,
+      value,
+      status: document.getElementById("udise_verified").value.trim() || "Completed",
+      remarks: document.getElementById("udise_remarks").value.trim()
+    });
+    ["udise_code", "udise_section", "udise_field", "udise_value", "udise_remarks"].forEach(id => document.getElementById(id).value = "");
+  } else if (type === "scholar") {
+    const student = document.getElementById("sch_student").value.trim();
+    if (!student) return showToast("Student Name आवश्यक है");
+    db.scholar.push({
+      session: document.getElementById("sch_session").value.trim() || "2026-27",
+      appNo: document.getElementById("sch_app_no").value.trim(),
+      student,
+      className: document.getElementById("sch_class").value.trim(),
+      category: document.getElementById("sch_category").value.trim(),
+      scheme: document.getElementById("sch_scheme").value.trim() || "छात्रवृत्ति",
+      amount: Number(document.getElementById("sch_amount").value) || 0,
+      status: document.getElementById("sch_status").value,
+      remarks: document.getElementById("sch_remarks").value.trim()
+    });
+    ["sch_app_no", "sch_student", "sch_class", "sch_category", "sch_amount", "sch_remarks"].forEach(id => document.getElementById(id).value = "");
+  }
+  saveDB();
+  renderDeptTable(type);
+  showToast(type.toUpperCase() + " रिकॉर्ड सेव हो गया");
+}
+
+function deleteDeptRecord(type, idx) {
+  db[type].splice(idx, 1);
+  saveDB();
+  renderDeptTable(type);
+}
+
+function renderDeptTable(type) {
+  if (!Array.isArray(db[type])) db[type] = [];
+  const searchId = type === "scholar" ? "sch_search" : type + "_search";
+  const q = (document.getElementById(searchId)?.value || "").toLowerCase().trim();
+  const rows = db[type].filter(r => !q || Object.values(r).some(v => String(v).toLowerCase().includes(q)));
+  let headers = [], wrapId = "";
+  if (type === "psp") {
+    headers = ["Session", "PSP Code", "Category", "Class", "SR No.", "Name", "Status", "Remarks"];
+    wrapId = "pspTableWrap";
+  } else if (type === "udise") {
+    headers = ["Year", "UDISE Code", "Section", "Field", "Value", "Status", "Remarks"];
+    wrapId = "udiseTableWrap";
+  } else {
+    headers = ["Session", "App No.", "Student", "Class", "Category", "Scheme", "Amount", "Status", "Remarks"];
+    wrapId = "scholarTableWrap";
+  }
+  let html = `<table><thead><tr>` + headers.map(h => `<th>${h}</th>`).join("") + `<th class="no-print">Action</th></tr></thead><tbody>`;
+  rows.forEach((r, i) => {
+    const vals = type === "psp"
+      ? [r.session, r.code, r.category, r.className, r.srNo, `<strong>${escHtml(r.name)}</strong>`, r.status, r.remarks]
+      : type === "udise"
+      ? [r.year, r.code, r.section, `<strong>${escHtml(r.field)}</strong>`, `<strong>${escHtml(r.value)}</strong>`, r.status, r.remarks]
+      : [r.session, r.appNo, `<strong>${escHtml(r.student)}</strong>`, r.className, r.category, r.scheme, `₹${escHtml(r.amount)}`, r.status, r.remarks];
+    html += `<tr>` + vals.map(v => `<td>${v}</td>`).join("") +
+      `<td class="no-print"><button class="btn btn-danger btn-sm" onclick="deleteDeptRecord('${type}', ${i})">🗑️</button></td></tr>`;
+  });
+  html += `</tbody></table>`;
+  document.getElementById(wrapId).innerHTML = html;
+}
+
 // --- ALL 13 EXCEL SHEETS ---
 function initExcelSheetPills() {
   const bar = document.getElementById("excelSheetPills");
@@ -1108,12 +1468,16 @@ function escHtml(val) {
 }
 
 function renderAll() {
+  updateLogoStatus();
   renderPaperPreview();
   renderStudents();
   renderExams();
   renderFees();
   renderTeachers();
   renderAttendance();
+  renderDeptTable("psp");
+  renderDeptTable("udise");
+  renderDeptTable("scholar");
   initExcelSheetPills();
   renderActiveExcelSheet();
 }
