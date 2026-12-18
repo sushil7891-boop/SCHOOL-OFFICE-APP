@@ -1430,7 +1430,7 @@ function formatPaperHindiText(text, mode) {
     "क": "d", "ख": "[k", "ग": "x", "घ": "?k", "च": "p", "छ": "N", "ज": "t", "झ": "",
     "ट": "V", "ठ": "B", "ड": "M", "ढ": "<", "ण": ".k", "त": "r", "थ": "F", "द": "n",
     "ध": "/k", "न": "u", "प": "i", "फ": "Q", "ब": "c", "भ": "Hk", "म": "e", "य": ";",
-    "र": "j", "ल": "y", "व": "o", "श": "'k", "ष": ""k", "स": "l", "ह": "g",
+    "र": "j", "ल": "y", "व": "o", "श": "'k", "ष": "\"k", "स": "l", "ह": "g",
     "ा": "k", "ि": "f", "ी": "h", "ु": "q", "ू": "w", "े": "s", "ै": "S", "ो": "ks", "ौ": "kS", "ं": "a", "ः": "%", "्": "~"
   };
   if (!db.paperMeta || !db.paperMeta.customFontData) {
@@ -1943,6 +1943,7 @@ function renderAll() {
 window.addEventListener("online", updateNetStatus);
 window.addEventListener("offline", updateNetStatus);
 updateNetStatus();
+checkLoginState();
 renderAll();
 </script>
 </body>
