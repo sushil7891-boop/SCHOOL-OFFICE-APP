@@ -212,9 +212,13 @@
   .paper-font-chanakya { font-family: "Chanakya", "CustomPaperFont", Georgia, serif; }
   .paper-font-devlys { font-family: "DevLys 010", "CustomPaperFont", Georgia, serif; }
   @media print {
-    header, .backup-bar, .tabs, .no-print, .toast { display: none !important; }
-    body { background: #fff; padding: 0; }
+    header, .backup-bar, .tabs, .no-print, .toast, .login-overlay { display: none !important; }
+    body { background: #fff; padding: 0; margin: 0; }
+    .container { max-width: 100%; margin: 0; padding: 0; }
+    .panel { display: none !important; }
+    .panel.active { display: block !important; }
     .card, .paper-preview { border: none; box-shadow: none; padding: 0; }
+    .paper-header img { display: block !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 
   .login-overlay {
@@ -407,7 +411,7 @@
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-primary" onclick="addPaperQuestion()">➕ प्रश्न जोड़ें</button>
-        <button class="btn btn-accent" onclick="window.print()">🖨️ Paper Print / PDF</button>
+        <button class="btn btn-accent" onclick="printPaper()">🖨️ Paper Print / PDF</button>
         <button class="btn btn-danger btn-sm" onclick="clearPaperQuestions()">🗑️ सभी प्रश्न हटाएँ</button>
       </div>
     </div>
@@ -996,8 +1000,10 @@ function clearPaperQuestions() {
 }
 
 function renderPaperPreview() {
-  const m = db.paperMeta;
-  let qHtml = db.questions.map((q, i) => {
+  const m = db.paperMeta || {};
+  const fontMode = m.fontMode || "unicode";
+  const fmt = (txt) => fontMode === "unicode" ? formatSciNotation(txt) : formatPaperHindiText(txt, fontMode);
+  let qHtml = (db.questions || []).map((q, i) => {
     let optsHtml = "";
     if (q.type === "mcq" && Array.isArray(q.opts) && q.opts.some(Boolean)) {
       const labels = ["(क)", "(ख)", "(ग)", "(घ)"];
@@ -1019,10 +1025,8 @@ function renderPaperPreview() {
   const logoImg = m.logo
     ? `<img src="${m.logo}" alt="School Logo" style="width:68px; height:68px; object-fit:contain; margin:0 auto 6px; display:block;" />`
     : "";
-  const fontMode = m.fontMode || "unicode";
   const previewEl = document.getElementById("paperPreviewArea");
   previewEl.className = "paper-preview paper-font-" + fontMode;
-  const fmt = (txt) => fontMode === "unicode" ? formatSciNotation(txt) : formatPaperHindiText(txt, fontMode);
   previewEl.innerHTML = `
     <div class="paper-header">
       ${logoImg}
@@ -1920,6 +1924,13 @@ function exportTimeTableCSV(type, filename) {
   if (!rows.length) return showToast("एक्सपोर्ट करने के लिए डेटा नहीं है");
   const headers = Object.keys(rows[0]);
   downloadCSV(headers, rows.map(r => headers.map(h => r[h])), filename);
+}
+
+
+function printPaper() {
+  switchTab("paper");
+  renderPaperPreview();
+  setTimeout(() => window.print(), 120);
 }
 
 function renderAll() {
