@@ -232,9 +232,28 @@
       .hero, .toolbar-grid, .quick-nav, .fab-assistant, .no-print, .lock-overlay { display: none !important; }
       .panel { display: block !important; }
     }
+
+    .receipt-sheet { border: 2px solid var(--blue-dark); border-radius: 10px; padding: 14px; background: #fff; }
+    .receipt-row { display: flex; justify-content: space-between; border-bottom: 1px dashed #cbd5e1; padding: 5px 0; }
+    body.printing-receipt .hero, body.printing-receipt .toolbar-grid, body.printing-receipt .quick-nav,
+    body.printing-receipt .fab-assistant, body.printing-receipt .container, body.printing-receipt #lockOverlay { display: none !important; }
+    body.printing-receipt #receiptOverlay { display: flex !important; position: static; background: #fff; padding: 0; }
+
   </style>
 </head>
 <body>
+
+  <div class="lock-overlay" id="receiptOverlay" onclick="if(event.target===this)closeReceipt()">
+    <div class="lock-box" style="max-width:480px;">
+      <h3 style="margin:0 0 8px;color:var(--blue-dark);">🧾 फ़ीस रसीद (Fee Receipt)</h3>
+      <div id="receiptBody" style="font-size:0.9rem;line-height:1.55;"></div>
+      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="action" onclick="printReceiptOnly()">🖨️ Print / Save PDF</button>
+        <button class="action outline" onclick="closeReceipt()">बंद करें</button>
+      </div>
+    </div>
+  </div>
+
   <div class="lock-overlay" id="lockOverlay">
     <div class="lock-box">
       <h3 style="margin:0 0 8px;" id="lockTitle">PIN लॉक (SHA-256)</h3>
@@ -505,7 +524,13 @@
           { q: "15 × 4 का मान कितना होता है?", options: ["45", "60", "75", "90"], ans: "60" },
           { q: "HTML का पूरा नाम क्या है?", options: ["HyperText Markup Language", "High Transfer Markup Logic", "Home Tool Markup Link"], ans: "HyperText Markup Language" }
         ],
+        admissions: [
+          { formNo: "AF-DEMO-01", date: "2026-04-05", session: "2026-27", className: "कक्षा 3", section: "A", name: "आरव कुमार", gender: "Male", dob: "2017-04-10", category: "OBC", aadhaar: "", father: "मोहन कुमार", fatherOcc: "कृषि", mother: "सीमा देवी", mobile: "9000000001", prevSchool: "प्राथमिक विद्यालय", address: "झुंझुनू", fee: 1500, remark: "TC व आधार प्रति संलग्न" },
+          { formNo: "56", date: "2020-12-25", session: "2026-27", className: "10", section: "B", name: "Xyz", gender: "Male", dob: "2026-12-18", category: "Obc", aadhaar: "", father: "Pgr", fatherOcc: "", mother: "Abc", mobile: "8104924116", prevSchool: "", address: "", fee: 0, remark: "" }
+        ],
         students: [
+          { roll: "AF-DEMO-01", name: "आरव कुमार", cls: "कक्षा 3-A", phone: "9000000001", satrank: 18, external: 62, feeTotal: 1500, feePaid: 1500 },
+          { roll: "56", name: "Xyz", cls: "10-B", phone: "8104924116", satrank: 17, external: 55, feeTotal: 12000, feePaid: 6000 },
           { roll: "101", name: "अमित शर्मा", cls: "10-A", phone: "9829000001", satrank: 19, external: 68, feeTotal: 12000, feePaid: 12000 },
           { roll: "102", name: "पूजा वर्मा", cls: "10-A", phone: "", satrank: 16, external: 50, feeTotal: 12000, feePaid: 9000 },
           { roll: "103", name: "विकास जाट", cls: "10-B", phone: "9829000003", satrank: 12, external: 21, feeTotal: 12000, feePaid: 6000 }
@@ -528,8 +553,14 @@
     }, 1000);
 
     function loadDb() {
-      try { return Object.assign(initState(), JSON.parse(localStorage.getItem(KEY) || "{}")); }
-      catch { return initState(); }
+      const base = initState();
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+        const merged = Object.assign(base, saved);
+        if (!Array.isArray(merged.admissions) || !merged.admissions.length) merged.admissions = base.admissions;
+        if (!Array.isArray(merged.students) || !merged.students.length) merged.students = base.students;
+        return merged;
+      } catch { return base; }
     }
     function saveDb() { localStorage.setItem(KEY, JSON.stringify(db)); }
     function setStatus(m) { document.getElementById("statusBar").textContent = m; }
@@ -728,7 +759,14 @@
       };
       const i = db.students.findIndex(s => s.roll === item.roll);
       if (i >= 0) db.students[i] = item; else db.students.push(item);
-      saveDb(); render();
+      db.admissions = db.admissions || [];
+      const admRec = {
+        formNo: item.roll, date: new Date().toISOString().slice(0, 10), session: "2026-27",
+        className: item.cls, section: "", name: item.name, mobile: item.phone, fee: item.feeTotal
+      };
+      const ai = db.admissions.findIndex(a => a.formNo === admRec.formNo);
+      if (ai >= 0) db.admissions[ai] = admRec; else db.admissions.push(admRec);
+      saveDb(); render(); setStatus("प्रवेश व पुराना रिकॉर्ड सुरक्षित हो गया।");
     }
 
     function delStudent(roll) { db.students = db.students.filter(s => s.roll !== roll); saveDb(); render(); }
@@ -758,7 +796,7 @@
 
       document.getElementById("feeRows").innerHTML = db.students.map(s => {
         const due = Math.max(0, s.feeTotal - s.feePaid);
-        return `<tr><td>${s.roll}</td><td>${s.name}</td><td>${s.cls}</td><td>₹${s.feeTotal}</td><td>₹${s.feePaid}</td><td>₹${due}</td><td><button class="action outline" onclick="setStatus('रसीद: ${s.name} | बकाया ₹${due}')">Receipt</button></td></tr>`;
+        return `<tr><td>${s.roll}</td><td>${s.name}</td><td>${s.cls}</td><td>₹${s.feeTotal}</td><td>₹${s.feePaid}</td><td>₹${due}</td><td><button class="action outline" onclick="openReceipt('${s.roll}')">Receipt</button></td></tr>`;
       }).join("");
 
       const sel = document.getElementById("msSelect");
@@ -798,11 +836,82 @@
       saveDb(); renderAttendance();
     }
 
+    function getSheetRows(name) {
+      const attDate = document.getElementById("attDate")?.value || new Date().toISOString().slice(0, 10);
+      const dayAtt = db.attendance[attDate] || {};
+      switch (name) {
+        case "02_Students":
+          return db.students.map(s => ({ Roll: s.roll, Name: s.name, Class: s.cls, Phone: s.phone || "" }));
+        case "03_RBSE_Marks":
+          return db.students.map(s => ({ Roll: s.roll, Name: s.name, Class: s.cls, Satrank: s.satrank, External: s.external, Total: s.satrank + s.external, Status: (s.satrank + s.external) >= 36 ? "PASS" : "FAIL" }));
+        case "04_Gazette":
+          return db.students.map(s => ({ Roll: s.roll, Name: s.name, Class: s.cls, Total: s.satrank + s.external, QR_Code: `RBSE-${s.roll}-${s.satrank + s.external}` }));
+        case "05_Attendance":
+          return db.students.map(s => ({ Date: attDate, Roll: s.roll, Name: s.name, Class: s.cls, Status: dayAtt[s.roll] || "Present" }));
+        case "06_Fee_Ledger":
+          return db.students.map(s => ({ Roll: s.roll, Name: s.name, Class: s.cls, Total_Fee: s.feeTotal, Paid_Fee: s.feePaid, Due_Fee: Math.max(0, s.feeTotal - s.feePaid) }));
+        case "11_Exam_Results":
+          return db.exams.map((x, i) => ({ S_No: i + 1, Roll: x.roll, Name: x.name, Class: x.cls, Exam: x.examTitle, Score: `${x.score}/${x.total}`, Percent: x.pct + "%", Status: x.status, Sync: x.syncStatus, Time: x.submittedAt }));
+        case "01_Admission":
+          return (db.admissions && db.admissions.length ? db.admissions : db.students.map((s, i) => ({
+            formNo: s.roll, date: new Date().toISOString().slice(0, 10), session: "2026-27",
+            className: s.cls, section: "", name: s.name, mobile: s.phone || "", fee: s.feeTotal
+          })));
+        case "07_Teachers":
+          return [{ Staff_ID: "T-01", Name: db.owner, Phone: db.phone, Role: "Principal / Admin", Status: "Active" }];
+        case "08_PSP_Data":
+          return db.students.map(s => ({ PSP_Roll: s.roll, Name: s.name, Class: s.cls, Session: "2026-27", Verified: "Yes" }));
+        case "09_UDISE_Data":
+          return db.students.map(s => ({ UDISE_Roll: s.roll, Name: s.name, Class: s.cls, Mobile: s.phone || "Pending" }));
+        case "10_Scholar_List":
+          return db.students.filter(s => (s.satrank + s.external) >= 70).map(s => ({ Roll: s.roll, Name: s.name, Class: s.cls, Total: s.satrank + s.external, Scholarship: "Eligible" }));
+        case "12_TC_Register":
+          return db.students.map(s => ({ TC_Ref: `TC-${s.roll}`, Roll: s.roll, Name: s.name, Class: s.cls, Fee_Cleared: s.feePaid >= s.feeTotal ? "Yes" : "Due" }));
+        case "13_Audit_Log":
+          return db.students.map(s => ({ Roll: s.roll, Name: s.name, Missing_Phone: s.phone ? "No" : "Yes", Fee_Overpaid: s.feePaid > s.feeTotal ? "Yes" : "No", Checked_At: new Date().toISOString() }));
+        default:
+          return db.students.map(s => ({ Sheet: name, Roll: s.roll, Name: s.name, Class: s.cls, Fee_Total: s.feeTotal, Fee_Paid: s.feePaid }));
+      }
+    }
+
     function exportSingleSheet(name) {
-      if (typeof XLSX === "undefined") return;
+      if (typeof XLSX === "undefined") { setStatus("Excel लाइब्रेरी लोड नहीं हुई — इंटरनेट जाँचें।"); return; }
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(name === "11_Exam_Results" ? db.exams : db.students), name);
+      const rows = getSheetRows(name);
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.length ? rows : [{ Note: "No records yet" }]), name);
       XLSX.writeFile(wb, name + ".xlsx");
+      setStatus(`${name}.xlsx डाउनलोड हो गया।`);
+    }
+
+    function openReceipt(roll) {
+      const s = db.students.find(x => x.roll === roll);
+      if (!s) return;
+      const due = Math.max(0, s.feeTotal - s.feePaid);
+      const rcNo = `RCP-${s.roll}-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}`;
+      document.getElementById("receiptBody").innerHTML = `
+        <div class="receipt-sheet">
+          <div style="text-align:center;margin-bottom:8px;">
+            <strong style="font-size:1.05rem;color:var(--blue-dark);">🏫 ${db.owner}</strong><br/>
+            <span style="font-size:0.82rem;color:var(--muted);">📞 ${db.phone} | Receipt No: ${rcNo}</span>
+          </div>
+          <div class="receipt-row"><span>छात्र का नाम</span><strong>${s.name}</strong></div>
+          <div class="receipt-row"><span>रोल / कक्षा</span><strong>${s.roll} (${s.cls})</strong></div>
+          <div class="receipt-row"><span>कुल फ़ीस</span><strong>₹${s.feeTotal}</strong></div>
+          <div class="receipt-row"><span>जमा फ़ीस</span><strong style="color:var(--green);">₹${s.feePaid}</strong></div>
+          <div class="receipt-row"><span>बकाया फ़ीस</span><strong style="color:var(--red);">₹${due}</strong></div>
+        </div>
+      `;
+      document.getElementById("receiptOverlay").classList.add("show");
+    }
+
+    function closeReceipt() {
+      document.getElementById("receiptOverlay").classList.remove("show");
+    }
+
+    function printReceiptOnly() {
+      document.body.classList.add("printing-receipt");
+      window.print();
+      setTimeout(() => document.body.classList.remove("printing-receipt"), 400);
     }
 
     function exportJsonBackup() {
@@ -821,8 +930,7 @@
       db.lastBackupAt = new Date().toISOString(); saveDb(); render();
       const lines = ["Roll,Name,Class,Satrank,External,Total,FeeTotal,FeePaid"]
         .concat(db.students.map(s => [s.roll, s.name, s.cls, s.satrank, s.external, s.satrank+s.external, s.feeTotal, s.feePaid].join(",")));
-      triggerDl(new Blob(["﻿" + lines.join("
-")], { type: "text/csv;charset=utf-8;" }), "students_bom.csv");
+      triggerDl(new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" }), "students_bom.csv");
     }
 
     function triggerDl(blob, filename) {
@@ -833,8 +941,7 @@
     }
 
     function downloadOwnCode(filename = "index.html") {
-      const html = "<!DOCTYPE html>
-" + document.documentElement.outerHTML;
+      const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
       triggerDl(new Blob([html], { type: "text/html;charset=utf-8" }), filename);
     }
 
