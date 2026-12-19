@@ -216,6 +216,20 @@
       width: 100%;
       max-width: 360px;
     }
+    .class-diff-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .class-diff-badge.match { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .class-diff-badge.pos { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .class-diff-badge.neg { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .class-diff-badge.neutral { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
     .qr-box {
       display: inline-block;
       border: 2px solid var(--blue-dark);
@@ -780,20 +794,44 @@
           <button class="action outline" type="button" onclick="clearPortalSide('psp')">🗑️ PSP साफ़ करें</button>
         </div>
         <div id="portalSyncSummary" class="status-bar" style="margin-bottom:10px;">अभी UDISE+ या PSP फ़ाइल अपलोड नहीं हुई है — मिलान (UDISE+ ↔ PSP) के लिए Excel/CSV अपलोड करें।</div>
+        <div class="grid no-print" style="margin-bottom:10px;">
+          <div>
+            <label>🔍 UDISE+ / PSP मिलान Search (SR / Roll / Name / Class / PEN / Father / Mother / APAAR)</label>
+            <input id="portalSearchInput" placeholder="नाम, SR/Roll, Class, PEN, पिता या माता का नाम लिखें..." oninput="renderPortalDiff()" />
+          </div>
+          <div>
+            <label>फ़िल्टर (Status / Diff)</label>
+            <select id="portalFilterSelect" onchange="renderPortalDiff()">
+              <option value="all">सभी रिकॉर्ड</option>
+              <option value="diff">केवल अंतर (Diff / Missing)</option>
+              <option value="synced">केवल समान (Synced)</option>
+              <option value="apaar_pending">APAAR Pending</option>
+              <option value="apaar_done">APAAR बनी हुई</option>
+              <option value="class_diff">केवल Class Diff</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
+            <button class="action outline" type="button" onclick="clearPortalSearch()">Reset Search</button>
+            <span id="portalSearchCount" style="font-size:0.86rem;font-weight:700;color:var(--blue-dark);"></span>
+          </div>
+        </div>
         <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
                 <th>Key (SR/Roll)</th>
                 <th>UDISE+ Status</th>
+                <th>UDISE+ Class</th>
                 <th>UDISE+ PEN</th>
                 <th>UDISE+ SR</th>
                 <th>UDISE+ DOB</th>
                 <th>UDISE+ APAAR ID</th>
                 <th>PSP Status</th>
+                <th>PSP Class</th>
                 <th>PSP PEN</th>
                 <th>PSP SR</th>
                 <th>PSP DOB</th>
+                <th>Class Diff</th>
                 <th>PSP में है, UDISE में नहीं (Father)</th>
                 <th>UDISE में है, PSP में नहीं (Father)</th>
                 <th>PSP में है, UDISE में नहीं (Mother)</th>
@@ -1721,6 +1759,51 @@
       return Array.from(map.values());
     }
 
+    function clearPortalSearch() {
+      const inp = document.getElementById("portalSearchInput");
+      const sel = document.getElementById("portalFilterSelect");
+      if (inp) inp.value = "";
+      if (sel) sel.value = "all";
+      renderPortalDiff();
+    }
+
+    function parseClassNum(v) {
+      const s = String(v || "").trim().toLowerCase();
+      if (!s) return null;
+      if (s.includes("nursery")) return -2;
+      if (s.includes("lkg")) return -1;
+      if (s.includes("ukg")) return 0;
+      const m = s.match(/\d+/);
+      return m ? Number(m[0]) : null;
+    }
+
+    function getClassDiffBadge(udiseClass, pspClass, hasUdise, hasPsp) {
+      if (!hasUdise || !hasPsp) {
+        return { diff: null, hasDiff: false, html: '<span class="class-diff-badge neutral">Diff: Pending</span>' };
+      }
+      const uRaw = String(udiseClass || "").trim();
+      const pRaw = String(pspClass || "").trim();
+      if (!uRaw || !pRaw) {
+        return { diff: null, hasDiff: false, html: '<span class="class-diff-badge neutral">Diff: N/A</span>' };
+      }
+      const uNum = parseClassNum(uRaw);
+      const pNum = parseClassNum(pRaw);
+      if (uNum !== null && pNum !== null) {
+        const diff = uNum - pNum;
+        if (diff === 0) {
+          return { diff: 0, hasDiff: false, html: '<span class="class-diff-badge match">Diff: 0 (Match)</span>' };
+        }
+        if (diff > 0) {
+          return { diff, hasDiff: true, html: `<span class="class-diff-badge pos">Diff: +${diff}</span>` };
+        }
+        return { diff, hasDiff: true, html: `<span class="class-diff-badge neg">Diff: ${diff}</span>` };
+      }
+      if (uRaw.toLowerCase() === pRaw.toLowerCase()) {
+        return { diff: 0, hasDiff: false, html: '<span class="class-diff-badge match">Match</span>' };
+      }
+      return { diff: null, hasDiff: true, html: `<span class="class-diff-badge pos">${uRaw} ≠ ${pRaw}</span>` };
+    }
+
     function renderPortalDiff() {
       const tbody = document.getElementById("portalDiffRows");
       const sumEl = document.getElementById("portalSyncSummary");
@@ -1732,6 +1815,8 @@
       const hasPsp = Boolean(meta.pspUploaded && (imp.psp || []).length);
 
       const entries = buildUnifiedPortalMap();
+      const query = String(document.getElementById("portalSearchInput")?.value || "").trim().toLowerCase();
+      const filterMode = document.getElementById("portalFilterSelect")?.value || "all";
       let matched = 0, diffs = 0, apaarDone = 0, apaarPending = 0;
       const normVal = (v) => String(v || "").trim().toLowerCase().replace(/\s+/g, " ");
       const isApaarGenerated = (v) => {
@@ -1740,7 +1825,7 @@
         return !/^(pending|no|na|n\/a|not generated|nil|-|—)$/i.test(t);
       };
 
-      tbody.innerHTML = entries.map((item, idx) => {
+      const rowsHtml = entries.map((item, idx) => {
         const base = item.udise || item.psp || {};
         const u = hasUdise ? item.udise : null;
         const p = hasPsp ? item.psp : null;
@@ -1792,10 +1877,29 @@
         const isSame = reasons.length === 0 && hasUdise && hasPsp && Boolean(u) && Boolean(p);
         if (isSame) matched++; else diffs++;
 
+        if (filterMode === "diff" && isSame) return "";
+        if (filterMode === "synced" && !isSame) return "";
+        const classDiffInfo = getClassDiffBadge(u && u.cls, p && p.cls, hasUdise, hasPsp);
+        if (filterMode === "apaar_pending" && apaarOk) return "";
+        if (filterMode === "apaar_done" && !apaarOk) return "";
+        if (filterMode === "class_diff" && !classDiffInfo.hasDiff) return "";
+
+        if (query) {
+          const hay = [
+            item.key, base.srNo, base.roll,
+            u && u.name, u && u.cls, u && u.pen, u && u.srNo, u && u.dob, u && u.father, u && u.mother, u && u.apaar,
+            p && p.name, p && p.cls, p && p.pen, p && p.srNo, p && p.dob, p && p.father, p && p.mother, p && p.apaar,
+            pspOnlyFather, udiseOnlyFather, pspOnlyMother, udiseOnlyMother,
+            isSame ? "समान synced" : reasons.join(" ")
+          ].filter(Boolean).join(" ").toLowerCase();
+          if (!hay.includes(query)) return "";
+        }
+
         const fmtPortalCell = (hasFlag, rec, field, tag) => {
           if (!hasFlag) return '<span style="color:var(--muted);">Pending</span>';
           if (!rec) return '<span style="color:var(--red);">Missing</span>';
-          if (field === "status") return `✅ [${tag}] ${rec.name || "-"} / ${rec.cls || "-"}`;
+          if (field === "status") return `✅ [${tag}] ${rec.name || "-"}`;
+          if (field === "cls") return rec.cls ? `<strong>${rec.cls}</strong>` : "—";
           if (field === "pen") return rec.pen || "—";
           if (field === "sr") return rec.srNo || rec.roll || "—";
           if (field === "dob") return rec.dob || "—";
@@ -1806,14 +1910,17 @@
         return `<tr>
           <td><strong>${base.srNo || base.roll || item.key}</strong></td>
           <td>${fmtPortalCell(hasUdise, u, "status", "UDISE")}</td>
+          <td>${fmtPortalCell(hasUdise, u, "cls", "UDISE")}</td>
           <td>${fmtPortalCell(hasUdise, u, "pen", "UDISE")}</td>
           <td>${fmtPortalCell(hasUdise, u, "sr", "UDISE")}</td>
           <td>${fmtPortalCell(hasUdise, u, "dob", "UDISE")}</td>
           <td>${fmtPortalCell(hasUdise, u, "apaar", "UDISE")}</td>
           <td>${fmtPortalCell(hasPsp, p, "status", "PSP")}</td>
+          <td>${fmtPortalCell(hasPsp, p, "cls", "PSP")}</td>
           <td>${fmtPortalCell(hasPsp, p, "pen", "PSP")}</td>
           <td>${fmtPortalCell(hasPsp, p, "sr", "PSP")}</td>
           <td>${fmtPortalCell(hasPsp, p, "dob", "PSP")}</td>
+          <td>${classDiffInfo.html}</td>
           <td>${pspOnlyFather ? `<span style="color:var(--blue-dark);font-weight:700;">${pspOnlyFather}</span>` : "—"}</td>
           <td>${udiseOnlyFather ? `<span style="color:var(--teal);font-weight:700;">${udiseOnlyFather}</span>` : "—"}</td>
           <td>${pspOnlyMother ? `<span style="color:var(--blue-dark);font-weight:700;">${pspOnlyMother}</span>` : "—"}</td>
@@ -1822,7 +1929,12 @@
           <td style="font-weight:700;color:${isSame ? 'var(--green)' : 'var(--amber)'};">${isSame ? "समान (Synced)" : reasons.join(", ")}</td>
           <td><button class="action outline" type="button" onclick="syncSinglePortalEntry(${idx})">समान करें</button></td>
         </tr>`;
-      }).join("") || '<tr><td colspan="17" style="text-align:center;color:var(--muted);">कोई मिलान रिकॉर्ड नहीं मिला।</td></tr>';
+      }).filter(Boolean);
+
+      tbody.innerHTML = rowsHtml.join("") || '<tr><td colspan="20" style="text-align:center;color:var(--muted);">कोई मिलान रिकॉर्ड नहीं मिला।</td></tr>';
+
+      const cntEl = document.getElementById("portalSearchCount");
+      if (cntEl) cntEl.textContent = `दिख रहे हैं: ${rowsHtml.length} / ${entries.length}`;
 
       if (sumEl) {
         sumEl.textContent = `कुल रिकॉर्ड: ${entries.length} | UDISE+: ${hasUdise ? imp.udise.length : "Pending"} | PSP: ${hasPsp ? imp.psp.length : "Pending"} | APAAR बनी: ${apaarDone} | APAAR Pending: ${apaarPending} | समान: ${matched} | अंतर: ${diffs}`;
@@ -1850,7 +1962,7 @@
       const merged = {
         srNo: (u && (u.srNo || u.roll)) || (p && (p.srNo || p.roll)) || src.srNo || key,
         roll: (u && (u.roll || u.srNo)) || (p && (p.roll || p.srNo)) || src.roll || key,
-        pen: (u && u.pen) || (p && p.pen) || "",
+        pen: (u && u.pen) || (p && u.pen) || (p && p.pen) || "",
         dob: (u && u.dob) || (p && p.dob) || "",
         father: (u && u.father) || (p && p.father) || "",
         mother: (u && u.mother) || (p && p.mother) || "",
