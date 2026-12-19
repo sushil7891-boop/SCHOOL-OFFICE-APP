@@ -10,17 +10,20 @@
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, Arial, sans-serif; background: var(--bg); color: var(--ink); }
     header { background: var(--ink); color: #fff; padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .logo { width: 44px; height: 44px; border-radius: 10px; background: var(--accent); display: grid; place-items: center; font-weight: 700; font-size: 16px; }
-    .wrap { max-width: 1040px; margin: 20px auto; padding: 0 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 260px; }
+    .logo { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 10px; background: var(--accent); display: grid; place-items: center; font-weight: 700; font-size: 16px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .wrap { max-width: 1080px; margin: 20px auto; padding: 0 16px; }
     .card { background: var(--card); border-radius: 12px; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(15,23,42,.08); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 12px; }
-    input, select, button { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    input, select, textarea, button { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 14px; font-family: inherit; }
+    textarea { width: 100%; min-height: 76px; resize: vertical; }
     button { background: var(--accent); color: #fff; border: none; font-weight: 600; cursor: pointer; }
     button.secondary { background: var(--muted); }
     button.danger { background: var(--danger); }
     button.ghost { background: #e2e8f0; color: var(--ink); }
-    .badge { padding: 5px 10px; border-radius: 999px; font-size: 12px; background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    button.green { background: #0f766e; }
+    .badge { padding: 6px 12px; border-radius: 999px; font-size: 12px; background: #1e293b; color: #e2e8f0; border: 1px solid #334155; white-space: nowrap; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; }
     th, td { padding: 9px 8px; border-bottom: 1px solid #e5e7eb; text-align: left; font-size: 13px; white-space: nowrap; }
@@ -32,6 +35,9 @@
     .portal-btn.blue { background: #1d4ed8; }
     .portal-btn.teal { background: #0f766e; }
     .portal-btn.indigo { background: #4338ca; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn { background: #e2e8f0; color: var(--ink); }
+    .tab-btn.active { background: var(--accent); color: #fff; }
     @media print { header, #loginCard, #adminPanel, .no-print { display: none !important; } body { background: #fff; } }
   </style>
 </head>
@@ -39,14 +45,14 @@
   <header>
     <div class="brand">
       <div class="logo" id="brandLogo">VC</div>
-      <div>
-        <div id="brandName" style="font-size:18px;font-weight:700;">Vidya Core ERP</div>
-        <div id="brandSub" style="font-size:12px;opacity:.85;">Multi-School Portal</div>
+      <div style="min-width:0;">
+        <div id="brandName" style="font-size:18px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Vidya Core ERP</div>
+        <div id="brandSub" style="font-size:12px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Multi-School Portal</div>
       </div>
     </div>
-    <div class="no-print">
+    <div class="header-actions no-print">
       <span class="badge" id="sessionBadge">Locked</span>
-      <button class="secondary hidden" id="logoutBtn" style="margin-left:8px;" onclick="logout()">Logout</button>
+      <button class="secondary hidden" id="logoutBtn" onclick="logout()">Logout</button>
     </div>
   </header>
 
@@ -70,7 +76,12 @@
     <section class="card hidden" id="schoolView">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
         <h2 id="wsTitle" style="margin:0;">School Dashboard</h2>
-        <button class="ghost no-print" onclick="window.print()">Print / PDF</button>
+        <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="green" onclick="exportFullJsonBackup()">Full JSON Backup</button>
+          <button class="ghost" onclick="document.getElementById('restoreFileInput').click()">Restore JSON</button>
+          <input id="restoreFileInput" type="file" accept="application/json" class="hidden" onchange="restoreJsonBackup(event)" />
+          <button class="ghost" onclick="window.print()">Print / PDF</button>
+        </div>
       </div>
       <p style="color:var(--muted);">नाम, लोगो और एक्सेस स्टेटस <strong>SUSHIL KUMAR</strong> द्वारा लॉक हैं।</p>
 
@@ -87,11 +98,57 @@
         </div>
       </div>
 
-      <div class="grid" id="erpModules">
-        <div class="mod-box"><strong>Admissions</strong><br/><span id="modSchoolCode"></span></div>
-        <div class="mod-box"><strong>Fees & Receipts</strong><br/>Ready</div>
-        <div class="mod-box"><strong>Attendance & Reports</strong><br/>Ready</div>
+      <div class="tabs no-print">
+        <button class="tab-btn active" id="tabAdmissions" onclick="switchModuleTab('admissions')">Admissions</button>
+        <button class="tab-btn" id="tabFees" onclick="switchModuleTab('fees')">Fees & Receipts</button>
+        <button class="tab-btn" id="tabAttendance" onclick="switchModuleTab('attendance')">Attendance & Reports</button>
+        <button class="tab-btn" id="tabExam" onclick="switchModuleTab('exam')">Online Exam</button>
       </div>
+
+      <div id="modAdmissions" class="mod-box">
+        <h3 style="margin-top:0;">Student Admissions</h3>
+        <div class="grid">
+          <input id="admRoll" placeholder="Roll No (e.g. 101)" />
+          <input id="admName" placeholder="Student Name" />
+          <input id="admClass" placeholder="Class (e.g. 8th)" />
+          <button onclick="addRecord('admissions')">Save & Sync</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Roll</th><th>Name</th><th>Class</th><th>Time</th></tr></thead><tbody id="admRows"></tbody></table></div>
+      </div>
+
+      <div id="modFees" class="mod-box hidden">
+        <h3 style="margin-top:0;">Fees & Receipts</h3>
+        <div class="grid">
+          <input id="feeRoll" placeholder="Roll No" />
+          <input id="feeName" placeholder="Student Name" />
+          <input id="feeAmount" type="number" placeholder="Fee Amount (₹)" />
+          <button onclick="addRecord('fees')">Record Fee & Sync</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Roll</th><th>Name</th><th>Amount (₹)</th><th>Time</th></tr></thead><tbody id="feeRows"></tbody></table></div>
+      </div>
+
+      <div id="modAttendance" class="mod-box hidden">
+        <h3 style="margin-top:0;">Attendance & Reports</h3>
+        <div class="grid">
+          <input id="attRoll" placeholder="Roll No" />
+          <input id="attName" placeholder="Student Name" />
+          <select id="attStatus"><option value="PRESENT">PRESENT</option><option value="ABSENT">ABSENT</option></select>
+          <button onclick="addRecord('attendance')">Mark & Sync</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Roll</th><th>Name</th><th>Status</th><th>Time</th></tr></thead><tbody id="attRows"></tbody></table></div>
+      </div>
+
+      <div id="modExam" class="mod-box hidden">
+        <h3 style="margin-top:0;">Online Exam Marks</h3>
+        <div class="grid">
+          <input id="exRoll" placeholder="Roll No" />
+          <input id="exName" placeholder="Student Name" />
+          <input id="exScore" placeholder="Score / Marks" />
+          <button onclick="addRecord('exam')">Save Score & Sync</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Roll</th><th>Name</th><th>Score</th><th>Time</th></tr></thead><tbody id="exRows"></tbody></table></div>
+      </div>
+      <div class="msg ok" id="schoolMsg"></div>
     </section>
 
     <section class="card hidden" id="adminPanel">
@@ -133,6 +190,7 @@
     const MAIN_ADMIN = "SUSHIL KUMAR";
     const ADMIN_PASSCODE = "ADMIN@2026";
     const STORAGE_KEY = "vidya_core_schools_v2";
+    const DATA_PREFIX = "school_office_master_school_office_app_";
 
     const DEFAULT_SCHOOLS = {
       SCH001: { code: "SCH001", schoolName: "Adarsh Vidya Mandir", logoText: "AVM", pin: "4829", udise: "", psp: "", shalaDarpan: "", webhook: "", active: true },
@@ -141,6 +199,23 @@
 
     let schools = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || structuredClone(DEFAULT_SCHOOLS);
     let session = null;
+
+    function getSchoolDataKey(code) {
+      return DATA_PREFIX + String(code || "DEFAULT").toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    }
+
+    function loadSchoolData(code) {
+      const def = { admissions: [], fees: [], attendance: [], exam: [] };
+      try {
+        return { ...def, ...(JSON.parse(localStorage.getItem(getSchoolDataKey(code)) || "{}")) };
+      } catch (_) {
+        return def;
+      }
+    }
+
+    function saveSchoolData(code, data) {
+      localStorage.setItem(getSchoolDataKey(code), JSON.stringify(data));
+    }
 
     async function sha256Hex(text) {
       const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
@@ -216,11 +291,105 @@
 
       session = { role: "school", code };
       document.getElementById("wsTitle").textContent = `${s.schoolName} — Office Dashboard`;
-      document.getElementById("modSchoolCode").textContent = `School ID: ${s.code}`;
       document.getElementById("portalCodesInfo").textContent =
         `UDISE: ${s.udise || "—"} | PSP: ${s.psp || "—"} | ShalaDarpan: ${s.shalaDarpan || "—"}`;
+      renderSchoolModules(code);
       showView("school");
-      setHeader(code, `${s.code} Locked`);
+      setHeader(code, `${s.code} Active`);
+    }
+
+    function switchModuleTab(tab) {
+      ["admissions", "fees", "attendance", "exam"].forEach(k => {
+        document.getElementById("tab" + k[0].toUpperCase() + k.slice(1)).classList.toggle("active", k === tab);
+        document.getElementById("mod" + k[0].toUpperCase() + k.slice(1)).classList.toggle("hidden", k !== tab);
+      });
+    }
+
+    function renderSchoolModules(code) {
+      const d = loadSchoolData(code);
+      document.getElementById("admRows").innerHTML = d.admissions.slice().reverse().map(r =>
+        `<tr><td>${r.roll}</td><td>${r.name}</td><td>${r.className || ""}</td><td>${r.time}</td></tr>`).join("");
+      document.getElementById("feeRows").innerHTML = d.fees.slice().reverse().map(r =>
+        `<tr><td>${r.roll}</td><td>${r.name}</td><td>${r.fee || ""}</td><td>${r.time}</td></tr>`).join("");
+      document.getElementById("attRows").innerHTML = d.attendance.slice().reverse().map(r =>
+        `<tr><td>${r.roll}</td><td>${r.name}</td><td>${r.status || ""}</td><td>${r.time}</td></tr>`).join("");
+      document.getElementById("exRows").innerHTML = d.exam.slice().reverse().map(r =>
+        `<tr><td>${r.roll}</td><td>${r.name}</td><td>${r.score || ""}</td><td>${r.time}</td></tr>`).join("");
+    }
+
+    async function addRecord(mod) {
+      if (session?.role !== "school") return;
+      const code = session.code;
+      const s = schools[code];
+      const data = loadSchoolData(code);
+      const time = new Date().toLocaleTimeString();
+      let record = { time };
+
+      if (mod === "admissions") {
+        record = { roll: admRoll.value.trim(), name: admName.value.trim(), className: admClass.value.trim(), time };
+        if (!record.roll || !record.name) return;
+        data.admissions.push(record);
+      } else if (mod === "fees") {
+        record = { roll: feeRoll.value.trim(), name: feeName.value.trim(), fee: feeAmount.value.trim(), time };
+        if (!record.roll || !record.name) return;
+        data.fees.push(record);
+      } else if (mod === "attendance") {
+        record = { roll: attRoll.value.trim(), name: attName.value.trim(), status: attStatus.value, time };
+        if (!record.roll || !record.name) return;
+        data.attendance.push(record);
+      } else if (mod === "exam") {
+        record = { roll: exRoll.value.trim(), name: exName.value.trim(), score: exScore.value.trim(), time };
+        if (!record.roll || !record.name) return;
+        data.exam.push(record);
+      }
+
+      saveSchoolData(code, data);
+      renderSchoolModules(code);
+      document.getElementById("schoolMsg").textContent = `${mod.toUpperCase()} सेव हो गया।`;
+
+      if (s?.webhook && s.webhook.startsWith("https://script.google.com/")) {
+        try {
+          await fetch(s.webhook, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain" },
+            body: JSON.stringify({ schoolCode: code, schoolName: s.schoolName, adminName: MAIN_ADMIN, module: mod.toUpperCase(), data: record })
+          });
+        } catch (_) {}
+      }
+    }
+
+    function exportFullJsonBackup() {
+      const code = session?.code || getRequestedCode();
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        mainAdmin: MAIN_ADMIN,
+        school: schools[code],
+        data: loadSchoolData(code)
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${code}-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    function restoreJsonBackup(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          const code = parsed.school?.code || session?.code || getRequestedCode();
+          if (parsed.data) saveSchoolData(code, parsed.data);
+          renderSchoolModules(code);
+          document.getElementById("schoolMsg").textContent = `Backup restored for ${code}.`;
+        } catch (_) {
+          document.getElementById("schoolMsg").textContent = "Invalid JSON backup file.";
+        }
+      };
+      reader.readAsText(file);
     }
 
     function copyPortalCodes() {
