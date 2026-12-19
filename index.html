@@ -3,514 +3,740 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>School Office Master App — RAJASTHAN SCHOOL</title>
+  <title>Vidya Core ERP — Complete Office &amp; Portals</title>
   <style>
-    :root {
-      --blue-1: #1d4ed8;
-      --blue-2: #1e40af;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --ink: #0f172a;
-      --muted: #475569;
-      --teal: #0f766e;
-      --indigo: #4338ca;
-      --rose-bg: #ffe4e6;
-      --rose-ink: #be123c;
-      --border: #cbd5e1;
-    }
+    :root { --bg:#f4f6f9; --card:#fff; --ink:#0f172a; --muted:#475569; --accent:#2563eb; --teal:#0f766e; --indigo:#4338ca; --danger:#dc2626; --border:#cbd5e1; }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      padding-bottom: 88px;
-    }
-    .hero {
-      background: linear-gradient(160deg, var(--blue-1), var(--blue-2));
-      color: #fff;
-      padding: 24px 18px 26px;
-      border-bottom-left-radius: 20px;
-      border-bottom-right-radius: 20px;
-      box-shadow: 0 8px 24px rgba(30, 64, 175, 0.22);
-    }
-    .hero-inner { max-width: 960px; margin: 0 auto; }
-    .hero h1 { margin: 0 0 8px; font-size: 30px; line-height: 1.15; font-weight: 800; }
-    .hero p { margin: 0 0 16px; font-size: 15px; line-height: 1.45; color: rgba(255,255,255,0.94); }
-    .admin-pill {
-      display: inline-flex;
-      flex-direction: column;
-      gap: 2px;
-      background: #fff;
-      color: var(--ink);
-      padding: 12px 18px;
-      border-radius: 16px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
-      font-weight: 700;
-      font-size: 18px;
-      margin-bottom: 12px;
-    }
-    .admin-pill span { font-size: 16px; color: var(--blue-2); }
-    .status-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: rgba(15, 23, 42, 0.34);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.22);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-    }
-    button.chip-btn { cursor: pointer; }
-    .wrap { max-width: 960px; margin: 18px auto 0; padding: 0 14px; }
-    .util-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .btn {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--ink);
-      padding: 12px 14px;
-      border-radius: 14px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 1px 3px rgba(15,23,42,0.06);
-      text-decoration: none;
-    }
-    .btn.primary { background: var(--blue-1); color: #fff; border-color: var(--blue-1); }
-    .btn.teal { background: var(--teal); color: #fff; border-color: var(--teal); }
-    .btn.indigo { background: var(--indigo); color: #fff; border-color: var(--indigo); }
-    .btn.danger-soft { background: var(--rose-bg); color: var(--rose-ink); border-color: #fecdd3; }
-    .mod-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 2px 8px rgba(15,23,42,0.05);
-    }
-    .card h2 { margin: 0 0 10px; font-size: 18px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 10px; }
-    label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
-    input, select, textarea {
-      padding: 10px 12px;
-      border: 1px solid #94a3b8;
-      border-radius: 10px;
-      font-size: 14px;
-      color: var(--ink);
-      background: #fff;
-      font-family: inherit;
-    }
+    body { margin: 0; font-family: system-ui, -apple-system, Arial, sans-serif; background: var(--bg); color: var(--ink); }
+    header { background: var(--ink); color: #fff; padding: 12px 18px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 280px; }
+    .logo { width: 42px; height: 42px; flex: 0 0 42px; border-radius: 9px; background: var(--accent); display: grid; place-items: center; font-weight: 700; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .badge { padding: 5px 11px; border-radius: 999px; font-size: 12px; background: #1e293b; color: #e2e8f0; border: 1px solid #334155; white-space: nowrap; }
+    .wrap { max-width: 1140px; margin: 16px auto; padding: 0 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
+    h2 { margin: 0 0 12px 0; font-size: 19px; color: #0f172a; }
+    h3 { margin: 0 0 10px 0; font-size: 16px; color: #0f172a; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 600; color: #1e293b; }
+    input, select, textarea { padding: 9px 11px; border: 1px solid #94a3b8; border-radius: 7px; font-size: 14px; background: #fff; color: #0f172a; font-family: inherit; }
+    textarea { min-height: 70px; resize: vertical; }
     input[readonly] { background: #f1f5f9; color: #334155; }
-    .portal-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    .portal-frame {
-      width: 100%;
-      height: 540px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: #f8fafc;
-    }
-    .portal-note {
-      font-size: 12px;
-      color: var(--muted);
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-top: 8px;
-    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0 12px; }
+    button { padding: 9px 14px; border: none; border-radius: 7px; font-size: 14px; font-weight: 600; cursor: pointer; background: var(--accent); color: #fff; }
+    button.teal { background: var(--teal); }
+    button.indigo { background: var(--indigo); }
+    button.danger { background: var(--danger); }
+    button.ghost { background: #e2e8f0; color: #0f172a; }
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .nav-tab { background: #e2e8f0; color: #0f172a; }
+    .nav-tab.active { background: var(--accent); color: #fff; }
+    .check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .key-box { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; border-radius: 8px; padding: 11px 14px; font-size: 13px; }
+    .portal-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; padding: 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+    .portal-link { display: inline-block; padding: 8px 12px; border-radius: 7px; text-decoration: none; font-weight: 600; font-size: 13px; color: #fff; background: #1e3a8a; }
+    .portal-link.teal { background: #0f766e; }
+    .portal-link.indigo { background: #4338ca; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    th, td { padding: 8px; border-bottom: 1px solid #e2e8f0; font-size: 13px; text-align: left; white-space: nowrap; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; font-size: 13px; white-space: nowrap; }
     .hidden { display: none; }
-    .msg { margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--teal); }
-    .lock-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.72);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-    .lock-box {
-      width: 100%;
-      max-width: 380px;
-      background: #fff;
-      border-radius: 18px;
-      padding: 20px;
-      box-shadow: 0 16px 36px rgba(15,23,42,0.3);
-    }
-    .fab {
-      position: fixed;
-      right: 16px;
-      bottom: 16px;
-      background: var(--teal);
-      color: #fff;
-      border: none;
-      border-radius: 999px;
-      padding: 13px 18px;
-      font-size: 14px;
-      font-weight: 800;
-      box-shadow: 0 8px 20px rgba(15, 118, 110, 0.35);
-      cursor: pointer;
-      z-index: 20;
-    }
-    @media print { .no-print, .fab, .lock-overlay { display: none !important; } body { background: #fff; } }
+    .status { margin-top: 8px; font-size: 13px; color: #15803d; font-weight: 600; }
+    .err { color: #dc2626; }
+    .q-box { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-bottom: 10px; background: #f8fafc; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 12px; }
+    @media print { header, .nav-tabs, .no-print { display: none !important; } body { background: #fff; } }
   </style>
 </head>
 <body>
-  <div class="lock-overlay" id="lockOverlay">
-    <div class="lock-box">
-      <h2 style="margin:0 0 6px;">🔒 RAJASTHAN SCHOOL</h2>
-      <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">Code: <strong>school1</strong> • Managed by SUSHIL KUMAR</p>
-      <label style="margin-bottom:10px;">School PIN
-        <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN डालें" />
-      </label>
-      <button type="button" class="btn primary" style="width:100%;" onclick="unlockApp()">Unlock ERP</button>
-      <div class="msg" id="lockMsg" style="color:#be123c;"></div>
+  <header>
+    <div class="brand">
+      <div class="logo" id="hdrLogo">VC</div>
+      <div style="min-width:0;">
+        <div id="hdrTitle" style="font-size:17px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Vidya Core ERP</div>
+        <div id="hdrSub" style="font-size:12px;opacity:.85;">SUSHIL KUMAR • Multi-School Office &amp; Exam</div>
+      </div>
     </div>
-  </div>
-
-  <header class="hero">
-    <div class="hero-inner">
-      <h1>🏫 <span id="heroSchoolName">RAJASTHAN SCHOOL</span><br/>Master App</h1>
-      <p>Paper Maker (Logo) • Student • Exam &amp; Result • Fee • Teacher • Attendance • PSP • UDISE • Scholar • सभी 13 Excel Sheets</p>
-      <div class="admin-pill">
-        <div>👤 SUSHIL KUMAR</div>
-        <span>📞 8104924116</span>
-      </div>
-      <div class="status-row">
-        <span class="chip">🌐 Online (Drive Links Active)</span>
-        <span class="chip">💾 Auto-Save Active</span>
-        <button type="button" class="chip chip-btn" onclick="lockSession()">🔒 Logout</button>
-      </div>
+    <div class="header-actions no-print">
+      <span class="badge" id="hdrKeyBadge">school_office_master_school_office_app</span>
+      <button type="button" class="ghost" onclick="window.print()">Print / PDF</button>
     </div>
   </header>
 
   <main class="wrap">
-    <div class="util-grid no-print">
-      <button type="button" class="btn" onclick="exportBackup()">⬇ Full JSON Backup</button>
-      <button type="button" class="btn" onclick="document.getElementById('restoreInput').click()">⬆ Restore JSON</button>
-      <input id="restoreInput" type="file" accept="application/json" class="hidden" onchange="restoreBackup(event)" />
-      <button type="button" class="btn" onclick="window.print()">🖨 Print / Save PDF</button>
-      <button type="button" class="btn danger-soft" onclick="resetDemo()">♻ Reset Demo Data</button>
-    </div>
+    <nav class="nav-tabs no-print">
+      <button type="button" class="nav-tab active" id="tab-settings" onclick="switchSection('settings')">Settings &amp; Portals</button>
+      <button type="button" class="nav-tab" id="tab-admin" onclick="switchSection('admin')">Admin Form (Schools)</button>
+      <button type="button" class="nav-tab" id="tab-exam" onclick="switchSection('exam')">Online Exam Maker</button>
+      <button type="button" class="nav-tab" id="tab-office" onclick="switchSection('office')">Fees &amp; Attendance</button>
+      <button type="button" class="nav-tab" id="tab-handover" onclick="switchSection('handover')">School Handover (index-20)</button>
+    </nav>
 
-    <div class="mod-grid no-print">
-      <button type="button" class="btn primary" onclick="openTab('paper')">📝 Paper Maker</button>
-      <button type="button" class="btn" onclick="openTab('admission')">📄 Admission Form</button>
-      <button type="button" class="btn" onclick="openTab('students')">🎓 Students</button>
-      <button type="button" class="btn" onclick="openTab('exam')">📊 Exam &amp; Result</button>
-      <button type="button" class="btn" onclick="openTab('fee')">💰 Fee Register</button>
-      <button type="button" class="btn indigo" onclick="openTab('portals')">🏛 UDISE / PSP / ShalaDarpan</button>
-      <button type="button" class="btn teal" onclick="openTab('settings')">⚙ Settings &amp; Webhook</button>
-    </div>
+    <!-- 1. CLASSIC SETTINGS + PORTALS -->
+    <section class="card" id="sec-settings">
+      <h2>Settings, Google Sheets Webhook, Roll-Lock &amp; PIN</h2>
 
-    <section class="card" id="tab-paper">
-      <h2>Paper Maker (Locked School Header)</h2>
       <div class="grid">
-        <label>Subject / Exam <input id="pmSubject" value="Half Yearly Exam - 2026" /></label>
-        <label>Class <input id="pmClass" value="Class 8" /></label>
-        <label>Max Marks <input id="pmMarks" value="80" /></label>
+        <label>स्कूल का नाम (School Name)
+          <input id="schoolName" value="RAJASTHAN SCHOOL" />
+        </label>
+        <label>संचालक / Admin का नाम
+          <input id="adminName" value="SUSHIL KUMAR" readonly />
+        </label>
+        <label>फ़ोन
+          <input id="phone" value="8104924116" readonly />
+        </label>
+        <label>Google Apps Script Webhook URL
+          <input id="sheetWebhook" placeholder="https://script.google.com/macros/s/.../exec" />
+        </label>
+        <label>Exam Passcode (खाली = कोई नहीं)
+          <input id="examPasscode" placeholder="उदा. 2026" value="2026" />
+        </label>
       </div>
-      <textarea id="pmQuestions" rows="4">Q1. राजस्थान की राजधानी क्या है?
-Q2. 15 × 12 का मान बताइए।</textarea>
+
+      <div class="grid">
+        <label>नया PIN (SHA-256)
+          <input id="newPin" type="password" placeholder="4-8 अंक" />
+        </label>
+        <label>Absent SMS Webhook / Gateway URL
+          <input id="smsWebhook" placeholder="https://script.google.com/macros/s/.../exec" />
+        </label>
+      </div>
+
+      <div class="actions">
+        <button type="button" onclick="saveSettings()">सेव करें</button>
+        <button type="button" class="teal" onclick="downloadHtmlCopy()">कोड डाउनलोड (index.html)</button>
+        <button type="button" class="ghost" onclick="exportJsonBackup()">Full JSON Backup</button>
+        <button type="button" class="ghost" onclick="document.getElementById('restoreJsonInput').click()">Restore JSON</button>
+        <input id="restoreJsonInput" type="file" accept="application/json" class="hidden" onchange="restoreJsonBackup(event)" />
+        <label class="check"><input id="rollLock" type="checkbox" checked /> Roll-Lock चालू (एक रोल से एक बार सबमिट)</label>
+        <label class="check"><input id="autoSms" type="checkbox" /> Absent करते ही Auto SMS / WhatsApp ट्रिगर</label>
+      </div>
+
+      <div class="key-box" id="storageKeyInfo">
+        🔑 इस स्कूल का अलग डेटाबेस (localStorage Key): <code id="keyText">school_office_master_school_office_app</code> (दूसरे स्कूल के लिए URL में ?school=school2 जोड़कर भी अलग डेटा रखा जा सकता है)
+      </div>
+
+      <div class="portal-bar">
+        <strong>Direct Portals:</strong>
+        <a class="portal-link" href="https://udiseplus.gov.in/" target="_blank" rel="noopener noreferrer">UDISE+ Portal</a>
+        <a class="portal-link teal" href="https://rajpsp.rajasthan.gov.in/" target="_blank" rel="noopener noreferrer">PSP Portal (Rajasthan)</a>
+        <a class="portal-link indigo" href="https://rajshaladarpan.rajasthan.gov.in/" target="_blank" rel="noopener noreferrer">ShalaDarpan Portal</a>
+      </div>
+
+      <div class="status" id="statusMsg"></div>
     </section>
 
-    <section class="card hidden" id="tab-admission">
-      <h2>Admission Form</h2>
+    <!-- 2. ADMIN FORM (SCHOOLS MANAGEMENT) -->
+    <section class="card hidden" id="sec-admin">
+      <h2>Admin Form — Multi-School Handover (SUSHIL KUMAR)</h2>
       <div class="grid">
-        <label>SR No (Auto) <input id="admSr" readonly /></label>
-        <label>Roll No <input id="admRoll" placeholder="101" /></label>
-        <label>Student Name <input id="admName" placeholder="Ramesh Kumar" /></label>
-        <label>Class <input id="admClass" placeholder="8th" /></label>
+        <label>School Code <input id="admCode" placeholder="school2" /></label>
+        <label>School Name <input id="admSchoolName" placeholder="Adarsh Vidya Mandir" /></label>
+        <label>Logo Text <input id="admLogo" maxlength="4" placeholder="AVM" /></label>
+        <label>School PIN <input id="admPin" placeholder="4829" /></label>
+        <label>UDISE Code <input id="admUdise" placeholder="08120100101" /></label>
+        <label>PSP / ShalaDarpan ID <input id="admPortalId" placeholder="SD-12345" /></label>
       </div>
-      <button type="button" class="btn primary" onclick="addStudent()">Save Student</button>
-      <div class="msg" id="admMsg"></div>
-    </section>
-
-    <section class="card hidden" id="tab-students">
-      <h2>Students Directory</h2>
+      <div class="actions">
+        <button type="button" onclick="saveSchoolRegistry()">Add / Update School</button>
+        <button type="button" class="teal" onclick="exportSchoolsJson()">Export schools.json</button>
+      </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>SR No</th><th>Roll</th><th>Name</th><th>Class</th></tr></thead>
-          <tbody id="studentRows"></tbody>
+          <thead>
+            <tr><th>Code</th><th>School</th><th>Logo</th><th>PIN</th><th>UDISE</th><th>Portal ID</th><th>Link</th><th>Action</th></tr>
+          </thead>
+          <tbody id="schoolRegistryRows"></tbody>
         </table>
       </div>
+      <div class="status" id="adminStatusMsg"></div>
     </section>
 
-    <section class="card hidden" id="tab-exam">
-      <h2>Exam &amp; Result</h2>
+    <!-- 3. ONLINE EXAM MAKER & STUDENT MODE -->
+    <section class="card hidden" id="sec-exam">
+      <h2>Online Exam Maker &amp; Student Test Mode</h2>
       <div class="grid">
-        <label>Roll No <input id="exRoll" placeholder="101" /></label>
-        <label>Marks <input id="exMarks" placeholder="72/80" /></label>
+        <label>Exam Title <input id="examTitle" value="Unit Test - 2026" /></label>
+        <label>Roll No <input id="examRoll" placeholder="101" /></label>
+        <label>Student Name <input id="examStudent" placeholder="Ramesh Kumar" /></label>
+        <label>Enter Passcode (if set) <input id="examAttemptPass" type="password" placeholder="2026" /></label>
       </div>
-      <button type="button" class="btn primary" onclick="saveExam()">Save &amp; Sync</button>
+
+      <div class="q-box">
+        <strong>प्रश्न जोड़ें (MCQ)</strong>
+        <div class="grid" style="margin-top:8px;">
+          <input id="qText" placeholder="Question text" />
+          <input id="qOptA" placeholder="Option A" />
+          <input id="qOptB" placeholder="Option B" />
+          <select id="qAns"><option value="A">Correct: A</option><option value="B">Correct: B</option></select>
+        </div>
+        <button type="button" class="indigo" onclick="addExamQuestion()">+ Add Question</button>
+      </div>
+
+      <div id="examQuestionsList"></div>
+
+      <div class="actions">
+        <button type="button" class="teal" onclick="submitExamAttempt()">Submit Exam &amp; Sync</button>
+        <button type="button" class="ghost" onclick="exportExamCsv()">Exam → CSV/Excel</button>
+      </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Roll</th><th>Marks</th><th>Time</th></tr></thead>
-          <tbody id="examRows"></tbody>
+          <thead><tr><th>Roll</th><th>Student</th><th>Score</th><th>Time</th></tr></thead>
+          <tbody id="examResultsRows"></tbody>
         </table>
       </div>
-      <div class="msg" id="exMsg"></div>
+      <div class="status" id="examStatusMsg"></div>
     </section>
 
-    <section class="card hidden" id="tab-fee">
-      <h2>Fee Register</h2>
+    <!-- 4. FEES & ATTENDANCE -->
+    <section class="card hidden" id="sec-office">
+      <h2>Fees &amp; Attendance</h2>
       <div class="grid">
-        <label>Roll No <input id="feeRoll" placeholder="101" /></label>
-        <label>Amount (₹) <input id="feeAmt" type="number" placeholder="1200" /></label>
+        <label>Roll No <input id="offRoll" placeholder="101" /></label>
+        <label>Student Name <input id="offName" placeholder="Sita Devi" /></label>
+        <label>Fee Amount (₹) <input id="offFee" type="number" placeholder="500" /></label>
+        <label>Attendance <select id="offAtt"><option value="PRESENT">PRESENT</option><option value="ABSENT">ABSENT</option></select></label>
       </div>
-      <button type="button" class="btn primary" onclick="saveFee()">Record Fee &amp; Sync</button>
+      <div class="actions">
+        <button type="button" onclick="saveOfficeEntry()">Save &amp; Sync to Sheet</button>
+      </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Roll</th><th>Amount (₹)</th><th>Time</th></tr></thead>
-          <tbody id="feeRows"></tbody>
+          <thead><tr><th>Roll</th><th>Name</th><th>Fee (₹)</th><th>Attendance</th><th>Time</th></tr></thead>
+          <tbody id="officeRows"></tbody>
         </table>
       </div>
-      <div class="msg" id="feeMsg"></div>
+      <div class="status" id="officeStatusMsg"></div>
     </section>
 
-    <section class="card hidden" id="tab-portals">
-      <h2>UDISE+ / PSP / ShalaDarpan (In-App Viewer)</h2>
-      <div class="portal-bar no-print">
-        <button type="button" class="btn primary" onclick="loadPortalFrame('udise')">UDISE+ यहीं खोलें</button>
-        <button type="button" class="btn teal" onclick="loadPortalFrame('psp')">PSP यहीं खोलें</button>
-        <button type="button" class="btn indigo" onclick="loadPortalFrame('sd')">ShalaDarpan यहीं खोलें</button>
-        <a class="btn" id="portalExternalLink" href="https://udiseplus.gov.in/" target="_blank" rel="noopener noreferrer">↗ नए टैब में खोलें</a>
-      </div>
-      <iframe id="portalFrame" class="portal-frame" src="https://udiseplus.gov.in/" title="Government Portal Viewer"></iframe>
-      <div class="portal-note">
-        <strong>School Codes:</strong> UDISE: <code>08120100101</code> | PSP: <code>PSP-101</code> | ShalaDarpan: <code>SD-101</code><br/>
-        नोट: यदि कोई सरकारी पोर्टल सुरक्षा (X-Frame-Options) के कारण अंदर लोड न हो, तो साथ वाले <strong>↗ नए टैब में खोलें</strong> बटन का उपयोग करें।
-      </div>
-    </section>
-
-    <section class="card hidden" id="tab-settings">
-      <h2>Settings, Webhook &amp; Portals</h2>
+    
+    <!-- 5. SCHOOL HANDOVER PACKAGE GENERATOR (index-20.html) -->
+    <section class="card hidden" id="sec-handover">
+      <h2>School Handover Code Generator (index-20.html)</h2>
+      <p style="color:var(--muted);margin-top:0;">स्कूल को देने के लिए लॉक्ड <code>index-20.html</code> (या <code>index.html</code>) और हैंडओवर गाइड तैयार करें।</p>
       <div class="grid">
-        <label>School Name <input id="cfgSchoolName" value="RAJASTHAN SCHOOL" /></label>
-        <label>UDISE (Locked) <input value="08120100101" readonly /></label>
-        <label>PSP / ShalaDarpan <input value="PSP-101 / SD-101" readonly /></label>
-        <label>Google Apps Script Webhook (/exec) <input id="cfgWebhook" placeholder="https://script.google.com/macros/s/.../exec" /></label>
+        <label>Target School Code <input id="hoCode" value="school2" /></label>
+        <label>Target School Name <input id="hoName" value="Adarsh Vidya Mandir" /></label>
+        <label>Logo Text <input id="hoLogo" maxlength="4" value="AVM" /></label>
+        <label>School PIN <input id="hoPin" value="4829" /></label>
+        <label>UDISE Code <input id="hoUdise" placeholder="08120100101" /></label>
+        <label>PSP / ShalaDarpan ID <input id="hoPortalId" placeholder="SD-12345" /></label>
       </div>
-      <button type="button" class="btn primary" onclick="saveCfg()">Save Settings</button>
-      <div class="portal-bar" style="margin-top:10px;">
-        <button type="button" class="btn" onclick="openPortalTab('udise')">UDISE+</button>
-        <button type="button" class="btn" onclick="openPortalTab('psp')">PSP Portal</button>
-        <button type="button" class="btn" onclick="openPortalTab('sd')">ShalaDarpan</button>
+      <div class="actions">
+        <button type="button" class="teal" onclick="generateHandoverHtml()">Download School index-20.html</button>
+        <button type="button" class="ghost" onclick="copyHandoverNote()">Copy Handover Note</button>
       </div>
-      <div class="msg" id="cfgMsg"></div>
-      <p style="font-size:12px;color:var(--muted);margin-top:10px;">
-        Locked Storage Key: <code>school_office_master_school_office_app_school1</code>
-      </p>
+      <textarea id="hoNote" readonly></textarea>
+      <div class="status" id="hoStatusMsg"></div>
+    </section>
+
+    <!-- GOOGLE APPS SCRIPT -->
+    <section class="card no-print">
+      <h2>Google Apps Script (doPost) कोड</h2>
+      <pre id="gsCode">function doPost(e) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const body = JSON.parse((e &amp;&amp; e.postData &amp;&amp; e.postData.contents) || "{}");
+    const rowData = body.data || body;
+    const schoolCode = String(body.schoolCode || rowData.schoolCode || "DEFAULT").replace(/[^A-Za-z0-9_-]/g, "");
+    const moduleName = String(body.module || rowData.module || "ERP_LOG").replace(/[^A-Za-z0-9_-]/g, "");
+    const sheetName = `${schoolCode}_${moduleName}`.slice(0, 95);
+    let sheet = ss.getSheetByName(sheetName);
+    if (!sheet) {
+      sheet = ss.insertSheet(sheetName);
+      sheet.appendRow(["Timestamp","School Code","School Name","Admin","Module","Roll","Student Name","Status / Absent","Fee Amount","Score / Exam","Raw JSON"]);
+    }
+    sheet.appendRow([
+      new Date().toISOString(), schoolCode, body.schoolName || rowData.schoolName || "",
+      body.adminName || "SUSHIL KUMAR", moduleName, rowData.roll || "",
+      rowData.name || rowData.studentName || "", rowData.status || (rowData.absent ? "ABSENT" : ""),
+      rowData.fee || rowData.amount || "", rowData.score || rowData.marks || "", JSON.stringify(rowData)
+    ]);
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, sheet: sheetName })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message })).setMimeType(ContentService.MimeType.JSON);
+  }
+}</pre>
     </section>
   </main>
 
-  <button type="button" class="fab no-print" onclick="assistantHelp()">🤖 Office Assistant</button>
-
   <script>
-    const FIXED_SCHOOL_CODE = "school1";
-    const FIXED_KEY = "school_office_master_school_office_app_school1";
-    const FIXED_PIN = "1101";
     const MAIN_ADMIN = "SUSHIL KUMAR";
-    const PORTAL_URLS = {
-      udise: "https://udiseplus.gov.in/",
-      psp: "https://rajpsp.rajasthan.gov.in/",
-      sd: "https://rajshaladarpan.rajasthan.gov.in/"
-    };
+    const BASE_KEY = "school_office_master_school_office_app";
+    const REGISTRY_KEY = "vidya_core_school_registry_v1";
 
-    function loadData() {
-      const def = { nextSr: 1, schoolName: "RAJASTHAN SCHOOL", webhook: "", students: [], exams: [], fees: [] };
-      try { return { ...def, ...(JSON.parse(localStorage.getItem(FIXED_KEY) || "{}")) }; } catch (_) { return def; }
+    function getSchoolParam() {
+      return (new URLSearchParams(location.search).get("school") || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
     }
-    function saveData(d) { localStorage.setItem(FIXED_KEY, JSON.stringify(d)); }
+    function getStorageKey() {
+      const p = getSchoolParam();
+      return p ? `${BASE_KEY}_${p}` : BASE_KEY;
+    }
+    function loadStore() {
+      const def = { schoolName: "RAJASTHAN SCHOOL", adminName: MAIN_ADMIN, phone: "8104924116", sheetWebhook: "", examPasscode: "2026", smsWebhook: "", rollLock: true, autoSms: false, pinHash: "", questions: [{ q: "Rajasthan ki rajdhani kya hai?", a: "Jaipur", b: "Jodhpur", ans: "A" }], examResults: [], submittedRolls: [], officeEntries: [] };
+      try { return { ...def, ...(JSON.parse(localStorage.getItem(getStorageKey()) || "{}")) }; } catch (_) { return def; }
+    }
+    function saveStore(obj) { localStorage.setItem(getStorageKey(), JSON.stringify(obj)); }
+    function loadRegistry() {
+      const def = { school1: { code: "school1", name: "RAJASTHAN SCHOOL", logo: "RS", pin: "1234", udise: "", portalId: "" } };
+      try { return { ...def, ...(JSON.parse(localStorage.getItem(REGISTRY_KEY) || "{}")) }; } catch (_) { return def; }
+    }
+    function saveRegistry(reg) { localStorage.setItem(REGISTRY_KEY, JSON.stringify(reg)); }
 
-    function unlockApp() {
-      const v = document.getElementById("pinInput").value.trim();
-      if (v !== FIXED_PIN) {
-        document.getElementById("lockMsg").textContent = "गलत PIN।";
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function switchSection(sec) {
+      ["settings", "admin", "exam", "office", "handover"].forEach(k => {
+        document.getElementById("sec-" + k).classList.toggle("hidden", k !== sec);
+        document.getElementById("tab-" + k).classList.toggle("active", k === sec);
+      });
+      if (sec === "admin") renderRegistry();
+      if (sec === "exam") renderExam();
+      if (sec === "office") renderOffice();
+      if (sec === "handover") syncHandoverNote();
+    }
+
+    function loadSettings() {
+      const key = getStorageKey();
+      const s = loadStore();
+      document.getElementById("keyText").textContent = key;
+      document.getElementById("hdrKeyBadge").textContent = key;
+      document.getElementById("hdrTitle").textContent = s.schoolName || "Vidya Core ERP";
+      document.getElementById("schoolName").value = s.schoolName || "RAJASTHAN SCHOOL";
+      document.getElementById("adminName").value = MAIN_ADMIN;
+      document.getElementById("phone").value = s.phone || "8104924116";
+      document.getElementById("sheetWebhook").value = (s.sheetWebhook && s.sheetWebhook.startsWith("https://script.google.com/")) ? s.sheetWebhook : "";
+      document.getElementById("examPasscode").value = s.examPasscode ?? "2026";
+      document.getElementById("smsWebhook").value = (s.smsWebhook && s.smsWebhook.startsWith("https://script.google.com/")) ? s.smsWebhook : "";
+      document.getElementById("rollLock").checked = s.rollLock !== false;
+      document.getElementById("autoSms").checked = Boolean(s.autoSms);
+    }
+
+    async function saveSettings() {
+      const s = loadStore();
+      const msg = document.getElementById("statusMsg");
+      const webhookVal = document.getElementById("sheetWebhook").value.trim();
+      const smsVal = document.getElementById("smsWebhook").value.trim();
+      if (webhookVal && !webhookVal.startsWith("https://script.google.com/")) {
+        msg.className = "status err";
+        msg.textContent = "Google Apps Script Webhook URL में /exec लिंक डालें (GitHub URL नहीं)।";
         return;
       }
-      sessionStorage.setItem("unlocked_" + FIXED_CODE, "1");
-      document.getElementById("lockOverlay").classList.add("hidden");
-    }
-    function lockSession() {
-      sessionStorage.removeItem("unlocked_" + FIXED_CODE);
-      document.getElementById("pinInput").value = "";
-      document.getElementById("lockOverlay").classList.remove("hidden");
-    }
-
-    function openTab(name) {
-      ["paper", "admission", "students", "exam", "fee", "portals", "settings"].forEach(t => {
-        document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
-      });
-      renderAll();
-    }
-
-    function loadPortalFrame(key) {
-      const url = PORTAL_URLS[key] || PORTAL_URLS.udise;
-      document.getElementById("portalFrame").src = url;
-      document.getElementById("portalExternalLink").href = url;
-    }
-
-    function openPortalTab(key) {
-      openTab("portals");
-      loadPortalFrame(key);
+      const rawPin = document.getElementById("newPin").value.trim();
+      const updated = {
+        ...s,
+        schoolName: document.getElementById("schoolName").value.trim() || "RAJASTHAN SCHOOL",
+        adminName: MAIN_ADMIN,
+        phone: document.getElementById("phone").value.trim() || "8104924116",
+        sheetWebhook: webhookVal,
+        examPasscode: document.getElementById("examPasscode").value.trim(),
+        smsWebhook: smsVal,
+        rollLock: document.getElementById("rollLock").checked,
+        autoSms: document.getElementById("autoSms").checked,
+        pinHash: rawPin ? await sha256Hex(rawPin) : (s.pinHash || ""),
+        updatedAt: new Date().toISOString()
+      };
+      saveStore(updated);
+      document.getElementById("newPin").value = "";
+      document.getElementById("hdrTitle").textContent = updated.schoolName;
+      msg.className = "status";
+      msg.textContent = `सेव हो गया (${getStorageKey()})।`;
     }
 
-    function getNextSr(d) {
-      const nums = (d.students || []).map(s => parseInt(s.sr, 10)).filter(n => !isNaN(n));
-      const maxExisting = nums.length ? Math.max(...nums) : 0;
-      return Math.max(parseInt(d.nextSr || 1, 10), maxExisting + 1);
-    }
-
-    function renderAll() {
-      const d = loadData();
-      const srEl = document.getElementById("admSr");
-      if (srEl) srEl.value = String(getNextSr(d));
-      document.getElementById("heroSchoolName").textContent = d.schoolName || "RAJASTHAN SCHOOL";
-      document.getElementById("cfgSchoolName").value = d.schoolName || "RAJASTHAN SCHOOL";
-      document.getElementById("cfgWebhook").value = d.webhook || "";
-      document.getElementById("studentRows").innerHTML = (d.students || []).map(s => `<tr><td>${s.sr || "-"}</td><td>${s.roll}</td><td>${s.name}</td><td>${s.cls}</td></tr>`).join("");
-      document.getElementById("examRows").innerHTML = (d.exams || []).map(e => `<tr><td>${e.roll}</td><td>${e.marks}</td><td>${e.time}</td></tr>`).join("");
-      document.getElementById("feeRows").innerHTML = (d.fees || []).map(f => `<tr><td>${f.roll}</td><td>₹${f.amt}</td><td>${f.time}</td></tr>`).join("");
-    }
-
-    async function syncWebhook(moduleName, payload) {
-      const d = loadData();
-      if (!d.webhook || !d.webhook.startsWith("https://script.google.com/")) return;
+    async function postToWebhook(moduleName, data) {
+      const s = loadStore();
+      if (!s.sheetWebhook || !s.sheetWebhook.startsWith("https://script.google.com/")) return;
       try {
-        await fetch(d.webhook, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({ schoolCode: FIXED_SCHOOL_CODE, schoolName: d.schoolName, adminName: MAIN_ADMIN, module: moduleName, data: payload })
+        await fetch(s.sheetWebhook, {
+          method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ schoolCode: getSchoolParam() || "DEFAULT", schoolName: s.schoolName, adminName: MAIN_ADMIN, module: moduleName, data })
         });
       } catch (_) {}
     }
 
-    function saveCfg() {
-      const d = loadData();
-      const wh = document.getElementById("cfgWebhook").value.trim();
-      if (wh && !wh.startsWith("https://script.google.com/")) {
-        document.getElementById("cfgMsg").textContent = "कृपया /exec वाला Google Apps Script URL डालें।";
-        return;
-      }
-      d.schoolName = document.getElementById("cfgSchoolName").value.trim() || "RAJASTHAN SCHOOL";
-      d.webhook = wh;
-      saveData(d);
-      renderAll();
-      document.getElementById("cfgMsg").textContent = "सेटिंग्स सेव हो गईं।";
+    function saveSchoolRegistry() {
+      const code = document.getElementById("admCode").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+      const name = document.getElementById("admSchoolName").value.trim();
+      if (!code || !name) return;
+      const reg = loadRegistry();
+      reg[code] = {
+        code, name,
+        logo: (document.getElementById("admLogo").value.trim() || code.slice(0, 3)).toUpperCase(),
+        pin: document.getElementById("admPin").value.trim() || "1234",
+        udise: document.getElementById("admUdise").value.trim(),
+        portalId: document.getElementById("admPortalId").value.trim()
+      };
+      saveRegistry(reg);
+      renderRegistry();
+      document.getElementById("adminStatusMsg").textContent = `${name} (${code}) सेव हो गया।`;
     }
 
-    function addStudent() {
-      const roll = document.getElementById("admRoll").value.trim();
-      const name = document.getElementById("admName").value.trim();
-      const cls = document.getElementById("admClass").value.trim();
+    function deleteSchool(code) {
+      const reg = loadRegistry();
+      delete reg[code];
+      saveRegistry(reg);
+      renderRegistry();
+    }
+
+    function renderRegistry() {
+      const reg = loadRegistry();
+      const base = location.origin + location.pathname;
+      document.getElementById("schoolRegistryRows").innerHTML = Object.values(reg).map(r => `
+        <tr>
+          <td>${r.code}</td><td>${r.name}</td><td>${r.logo}</td><td>${r.pin}</td><td>${r.udise || "-"}</td><td>${r.portalId || "-"}</td>
+          <td><a href="${base}?school=${r.code}" target="_blank">Open</a></td>
+          <td><button type="button" class="danger" onclick="deleteSchool('${r.code}')">Delete</button></td>
+        </tr>`).join("");
+    }
+
+    function exportSchoolsJson() {
+      const blob = new Blob([JSON.stringify({ mainAdmin: MAIN_ADMIN, schools: loadRegistry() }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "schools.json"; a.click();
+    }
+
+    function addExamQuestion() {
+      const q = document.getElementById("qText").value.trim();
+      const a = document.getElementById("qOptA").value.trim();
+      const b = document.getElementById("qOptB").value.trim();
+      const ans = document.getElementById("qAns").value;
+      if (!q || !a || !b) return;
+      const s = loadStore();
+      s.questions.push({ q, a, b, ans });
+      saveStore(s);
+      document.getElementById("qText").value = ""; document.getElementById("qOptA").value = ""; document.getElementById("qOptB").value = "";
+      renderExam();
+    }
+
+    function renderExam() {
+      const s = loadStore();
+      document.getElementById("examQuestionsList").innerHTML = (s.questions || []).map((item, idx) => `
+        <div class="q-box">
+          <div><strong>Q${idx + 1}: ${item.q}</strong></div>
+          <label class="check"><input type="radio" name="q_${idx}" value="A" /> A) ${item.a}</label>
+          <label class="check"><input type="radio" name="q_${idx}" value="B" /> B) ${item.b}</label>
+        </div>`).join("");
+      document.getElementById("examResultsRows").innerHTML = (s.examResults || []).slice().reverse().map(r =>
+        `<tr><td>${r.roll}</td><td>${r.name}</td><td>${r.score}</td><td>${r.time}</td></tr>`).join("");
+    }
+
+    async function submitExamAttempt() {
+      const s = loadStore();
+      const msg = document.getElementById("examStatusMsg");
+      const roll = document.getElementById("examRoll").value.trim();
+      const name = document.getElementById("examStudent").value.trim();
+      const pass = document.getElementById("examAttemptPass").value.trim();
+      if (!roll || !name) { msg.className = "status err"; msg.textContent = "Roll No और Student Name डालें।"; return; }
+      if (s.examPasscode && pass !== s.examPasscode) { msg.className = "status err"; msg.textContent = "गलत Exam Passcode।"; return; }
+      if (s.rollLock && (s.submittedRolls || []).includes(roll)) { msg.className = "status err"; msg.textContent = "Roll-Lock चालू है: इस Roll No से पहले ही सबमिट हो चुका है।"; return; }
+
+      let correct = 0;
+      const qs = s.questions || [];
+      qs.forEach((item, idx) => {
+        const picked = document.querySelector(`input[name="q_${idx}"]:checked`)?.value;
+        if (picked === item.ans) correct++;
+      });
+      const score = `${correct}/${qs.length}`;
+      const time = new Date().toLocaleTimeString();
+      s.submittedRolls = [...(s.submittedRolls || []), roll];
+      s.examResults = [...(s.examResults || []), { roll, name, score, time }];
+      saveStore(s);
+      await postToWebhook("EXAM", { roll, name, score, time });
+      renderExam();
+      msg.className = "status";
+      msg.textContent = `Exam submitted! Score: ${score}`;
+    }
+
+    function exportExamCsv() {
+      const s = loadStore();
+      const rows = [["Roll", "Student", "Score", "Time"], ...(s.examResults || []).map(r => [r.roll, r.name, r.score, r.time])];
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("
+");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "exam-results.csv"; a.click();
+    }
+
+    async function saveOfficeEntry() {
+      const s = loadStore();
+      const roll = document.getElementById("offRoll").value.trim();
+      const name = document.getElementById("offName").value.trim();
+      const fee = document.getElementById("offFee").value.trim();
+      const status = document.getElementById("offAtt").value;
       if (!roll || !name) return;
-      const d = loadData();
-      const sr = String(getNextSr(d));
-      d.students.push({ sr, roll, name, cls });
-      d.nextSr = parseInt(sr, 10) + 1;
-      saveData(d);
-      document.getElementById("admRoll").value = "";
-      document.getElementById("admName").value = "";
-      document.getElementById("admClass").value = "";
-      renderAll();
-      document.getElementById("admMsg").textContent = `Student सेव हो गया (SR No: ${sr})।`;
+      const time = new Date().toLocaleTimeString();
+      s.officeEntries = [...(s.officeEntries || []), { roll, name, fee, status, time }];
+      saveStore(s);
+      await postToWebhook("FEES_ATTENDANCE", { roll, name, fee, status, absent: status === "ABSENT", time });
+      renderOffice();
+      document.getElementById("officeStatusMsg").textContent = "Entry saved.";
     }
 
-    async function saveExam() {
-      const roll = document.getElementById("exRoll").value.trim();
-      const marks = document.getElementById("exMarks").value.trim();
-      if (!roll || !marks) return;
-      const d = loadData();
-      const item = { roll, marks, time: new Date().toLocaleTimeString() };
-      d.exams.push(item);
-      saveData(d);
-      await syncWebhook("EXAM", item);
-      renderAll();
-      document.getElementById("exMsg").textContent = "Exam Result सेव व सिंक हो गया।";
+    function renderOffice() {
+      const s = loadStore();
+      document.getElementById("officeRows").innerHTML = (s.officeEntries || []).slice().reverse().map(r =>
+        `<tr><td>${r.roll}</td><td>${r.name}</td><td>${r.fee || "-"}</td><td>${r.status}</td><td>${r.time}</td></tr>`).join("");
     }
 
-    async function saveFee() {
-      const roll = document.getElementById("feeRoll").value.trim();
-      const amt = document.getElementById("feeAmt").value.trim();
-      if (!roll || !amt) return;
-      const d = loadData();
-      const item = { roll, amt, time: new Date().toLocaleTimeString() };
-      d.fees.push(item);
-      saveData(d);
-      await syncWebhook("FEE", item);
-      renderAll();
-      document.getElementById("feeMsg").textContent = "Fee सेव व सिंक हो गई।";
+    function exportJsonBackup() {
+      const key = getStorageKey();
+      const blob = new Blob([JSON.stringify({ key, exportedAt: new Date().toISOString(), data: loadStore() }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${key}-backup.json`; a.click();
     }
 
-    function exportBackup() {
-      const payload = JSON.stringify({ key: FIXED_KEY, exportedAt: new Date().toISOString(), data: loadData() }, null, 2);
-      const blob = new Blob([payload], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `${FIXED_KEY}-backup.json`;
-      a.click();
-    }
-
-    function restoreBackup(ev) {
+    function restoreJsonBackup(ev) {
       const file = ev.target.files?.[0];
       if (!file) return;
-      const r = new FileReader();
-      r.onload = () => {
+      const reader = new FileReader();
+      reader.onload = () => {
         try {
-          const parsed = JSON.parse(String(r.result || "{}"));
-          if (parsed.data) { saveData(parsed.data); renderAll(); alert("Backup restored."); }
-        } catch (_) { alert("Invalid JSON file."); }
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          if (parsed.data) { saveStore(parsed.data); 
+    function buildHandoverNote(code, name, pin, udise, portalId) {
+      const baseUrl = location.origin + location.pathname.replace(/[^/]+$/, "");
+      const schoolUrl = `${baseUrl}index-20.html?school=${encodeURIComponent(code)}`;
+      return [
+        `Vidya Core ERP — School Handover (${name})`,
+        `Managed by: ${MAIN_ADMIN} (8104924116)`,
+        `School Code: ${code}`,
+        `URL: ${schoolUrl}`,
+        `PIN: ${pin}`,
+        `UDISE: ${udise || "-"} | PSP/ShalaDarpan: ${portalId || "-"}`,
+        `Storage Key: ${BASE_KEY}_${code}`,
+        `Note: Keep google228e3d4d6d5d3491.html & sitemap.xml untouched. Take Full JSON Backup regularly.`
+      ].join("\n");
+    }
+
+    function syncHandoverNote() {
+      const code = (document.getElementById("hoCode").value.trim() || "school2").toLowerCase().replace(/[^a-z0-9_-]/g, "");
+      const name = document.getElementById("hoName").value.trim() || "SCHOOL";
+      const pin = document.getElementById("hoPin").value.trim() || "1234";
+      const udise = document.getElementById("hoUdise").value.trim();
+      const portalId = document.getElementById("hoPortalId").value.trim();
+      document.getElementById("hoNote").value = buildHandoverNote(code, name, pin, udise, portalId);
+    }
+
+    async function generateHandoverHtml() {
+      const code = (document.getElementById("hoCode").value.trim() || "school2").toLowerCase().replace(/[^a-z0-9_-]/g, "");
+      const name = document.getElementById("hoName").value.trim() || "SCHOOL";
+      const logo = (document.getElementById("hoLogo").value.trim() || code.slice(0, 3)).toUpperCase();
+      const pin = document.getElementById("hoPin").value.trim() || "1234";
+      const udise = document.getElementById("hoUdise").value.trim();
+      const portalId = document.getElementById("hoPortalId").value.trim();
+      const store = loadStore();
+      const pinHash = await sha256Hex(pin);
+
+      const preset = {
+        schoolCode: code,
+        schoolName: name,
+        logo,
+        adminName: MAIN_ADMIN,
+        phone: store.phone || "8104924116",
+        sheetWebhook: store.sheetWebhook || "",
+        smsWebhook: store.smsWebhook || "",
+        examPasscode: store.examPasscode || "2026",
+        rollLock: store.rollLock !== false,
+        autoSms: Boolean(store.autoSms),
+        udise,
+        portalId,
+        pinHash,
+        lockedByAdmin: true
       };
-      r.readAsText(file);
+
+      let clonedHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      clonedHtml = clonedHtml.replace(
+        "loadSettings();",
+        `(() => { const p = ${JSON.stringify(preset)}; const k = "${BASE_KEY}_" + p.schoolCode; const prev = JSON.parse(localStorage.getItem(k) || "{}"); localStorage.setItem(k, JSON.stringify({ ...prev, ...p })); if (!location.search.includes("school=")) { history.replaceState(null, "", "?school=" + encodeURIComponent(p.schoolCode)); } loadSettings(); })();`
+      );
+
+      const blob = new Blob([clonedHtml], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "index-20.html";
+      a.click();
+      syncHandoverNote();
+      document.getElementById("hoStatusMsg").textContent = `index-20.html (${code}) डाउनलोड हो गया।`;
     }
 
-    function resetDemo() {
-      if (!confirm("क्या आप इस स्कूल का डेमो डेटा रीसेट करना चाहते हैं?")) return;
-      localStorage.removeItem(FIXED_KEY);
-      renderAll();
+    function copyHandoverNote() {
+      syncHandoverNote();
+      navigator.clipboard?.writeText(document.getElementById("hoNote").value).catch(() => {});
+      document.getElementById("hoStatusMsg").textContent = "Handover Note कॉपी हो गया।";
     }
 
-    function assistantHelp() {
-      alert("Office Assistant: RAJASTHAN SCHOOL (school1) के लिए UDISE/PSP/ShalaDarpan टैब से पोर्टल खोलें, /exec Webhook रखें और Full JSON Backup लें।");
+    loadSettings(); renderExam(); renderOffice(); }
+          document.getElementById("statusMsg").textContent = "Backup restored.";
+        } catch (_) { document.getElementById("statusMsg").textContent = "Invalid JSON."; }
+      };
+      reader.readAsText(file);
     }
 
-    if (!location.search.includes("school=")) {
-      history.replaceState(null, "", "?school=" + FIXED_SCHOOL_CODE);
+    function downloadHtmlCopy() {
+      const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "index.html"; a.click();
     }
-    if (sessionStorage.getItem("unlocked_" + FIXED_CODE) === "1") {
-      document.getElementById("lockOverlay").classList.add("hidden");
+
+    
+    function buildHandoverNote(code, name, pin, udise, portalId) {
+      const baseUrl = location.origin + location.pathname.replace(/[^/]+$/, "");
+      const schoolUrl = `${baseUrl}index-20.html?school=${encodeURIComponent(code)}`;
+      return [
+        `Vidya Core ERP — School Handover (${name})`,
+        `Managed by: ${MAIN_ADMIN} (8104924116)`,
+        `School Code: ${code}`,
+        `URL: ${schoolUrl}`,
+        `PIN: ${pin}`,
+        `UDISE: ${udise || "-"} | PSP/ShalaDarpan: ${portalId || "-"}`,
+        `Storage Key: ${BASE_KEY}_${code}`,
+        `Note: Keep google228e3d4d6d5d3491.html & sitemap.xml untouched. Take Full JSON Backup regularly.`
+      ].join("\n");
     }
-    renderAll();
+
+    function syncHandoverNote() {
+      const code = (document.getElementById("hoCode").value.trim() || "school2").toLowerCase().replace(/[^a-z0-9_-]/g, "");
+      const name = document.getElementById("hoName").value.trim() || "SCHOOL";
+      const pin = document.getElementById("hoPin").value.trim() || "1234";
+      const udise = document.getElementById("hoUdise").value.trim();
+      const portalId = document.getElementById("hoPortalId").value.trim();
+      document.getElementById("hoNote").value = buildHandoverNote(code, name, pin, udise, portalId);
+    }
+
+    async function generateHandoverHtml() {
+      const code = (document.getElementById("hoCode").value.trim() || "school2").toLowerCase().replace(/[^a-z0-9_-]/g, "");
+      const name = document.getElementById("hoName").value.trim() || "SCHOOL";
+      const logo = (document.getElementById("hoLogo").value.trim() || code.slice(0, 3)).toUpperCase();
+      const pin = document.getElementById("hoPin").value.trim() || "1234";
+      const udise = document.getElementById("hoUdise").value.trim();
+      const portalId = document.getElementById("hoPortalId").value.trim();
+      const store = loadStore();
+      const pinHash = await sha256Hex(pin);
+
+      const preset = {
+        schoolCode: code,
+        schoolName: name,
+        logo,
+        adminName: MAIN_ADMIN,
+        phone: store.phone || "8104924116",
+        sheetWebhook: store.sheetWebhook || "",
+        smsWebhook: store.smsWebhook || "",
+        examPasscode: store.examPasscode || "2026",
+        rollLock: store.rollLock !== false,
+        autoSms: Boolean(store.autoSms),
+        udise,
+        portalId,
+        pinHash,
+        lockedByAdmin: true
+      };
+
+      let clonedHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      clonedHtml = clonedHtml.replace(
+        "loadSettings();",
+        `(() => { const p = ${JSON.stringify(preset)}; const k = "${BASE_KEY}_" + p.schoolCode; const prev = JSON.parse(localStorage.getItem(k) || "{}"); localStorage.setItem(k, JSON.stringify({ ...prev, ...p })); if (!location.search.includes("school=")) { history.replaceState(null, "", "?school=" + encodeURIComponent(p.schoolCode)); } loadSettings(); })();`
+      );
+
+      const blob = new Blob([clonedHtml], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "index-20.html";
+      a.click();
+      syncHandoverNote();
+      document.getElementById("hoStatusMsg").textContent = `index-20.html (${code}) डाउनलोड हो गया।`;
+    }
+
+    function copyHandoverNote() {
+      syncHandoverNote();
+      navigator.clipboard?.writeText(document.getElementById("hoNote").value).catch(() => {});
+      document.getElementById("hoStatusMsg").textContent = "Handover Note कॉपी हो गया।";
+    }
+
+    loadSettings();
   </script>
+
+    <section class="card" id="master-portals-viewer" style="margin:16px 0;padding:16px;border-radius:16px;background:#fff;border:1px solid #cbd5e1;">
+      <h2 style="margin:0 0 10px;font-size:18px;">🏛 UDISE+ / PSP / ShalaDarpan (यहीं से खोलें)</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <button type="button" onclick="masterLoadPortal('udise')" style="padding:10px 14px;border-radius:10px;border:0;background:#1d4ed8;color:#fff;font-weight:700;cursor:pointer;">UDISE+ यहीं खोलें</button>
+        <button type="button" onclick="masterLoadPortal('psp')" style="padding:10px 14px;border-radius:10px;border:0;background:#0f766e;color:#fff;font-weight:700;cursor:pointer;">PSP यहीं खोलें</button>
+        <button type="button" onclick="masterLoadPortal('sd')" style="padding:10px 14px;border-radius:10px;border:0;background:#4338ca;color:#fff;font-weight:700;cursor:pointer;">ShalaDarpan यहीं खोलें</button>
+        <a id="masterPortalExternal" href="https://udiseplus.gov.in/" target="_blank" rel="noopener noreferrer" style="padding:10px 14px;border-radius:10px;border:1px solid #94a3b8;background:#f8fafc;color:#0f172a;font-weight:700;text-decoration:none;">↗ नए टैब में खोलें</a>
+      </div>
+      <iframe id="masterPortalFrame" src="https://udiseplus.gov.in/" title="UDISE PSP ShalaDarpan Viewer" style="width:100%;height:520px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;"></iframe>
+      <p style="margin:8px 0 0;font-size:12px;color:#475569;">नोट: यदि कोई सरकारी पोर्टल सुरक्षा (X-Frame-Options) के कारण अंदर न खुले, तो <strong>↗ नए टैब में खोलें</strong> बटन दबाएँ।</p>
+    </section>
+
+
+<script>
+(function(){
+  const PORTAL_MAP = {
+    udise: "https://udiseplus.gov.in/",
+    psp: "https://rajpsp.rajasthan.gov.in/",
+    sd: "https://rajshaladarpan.rajasthan.gov.in/"
+  };
+  window.masterLoadPortal = function(key){
+    const url = PORTAL_MAP[key] || PORTAL_MAP.udise;
+    const frame = document.getElementById("masterPortalFrame");
+    const link = document.getElementById("masterPortalExternal");
+    if (frame) frame.src = url;
+    if (link) link.href = url;
+    const sec = document.getElementById("master-portals-viewer");
+    if (sec) sec.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+
+  const SR_KEY = "master_erp_auto_sr_counter_v1";
+  function getSr(){
+    let v = parseInt(localStorage.getItem(SR_KEY) || "1", 10);
+    if (isNaN(v) || v < 1) v = 1;
+    return v;
+  }
+  function injectAutoSr(){
+    const inputs = Array.from(document.querySelectorAll("input, label"));
+    let targetInput = document.getElementById("admSr") || document.querySelector('input[name*="sr" i], input[id*="sr" i], input[placeholder*="sr" i]');
+    if (!targetInput) {
+      const formLike = Array.from(document.querySelectorAll("form, section, div")).find(el => /admission/i.test(el.textContent || "") && el.querySelector("input"));
+      if (formLike) {
+        const wrap = document.createElement("label");
+        wrap.style.cssText = "display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#475569;margin-bottom:8px;";
+        wrap.textContent = "SR No (Auto)";
+        targetInput = document.createElement("input");
+        targetInput.id = "admSr";
+        targetInput.readOnly = true;
+        targetInput.style.cssText = "padding:10px 12px;border:1px solid #94a3b8;border-radius:10px;background:#f1f5f9;color:#0f172a;font-weight:700;";
+        wrap.appendChild(targetInput);
+        formLike.prepend(wrap);
+      }
+    }
+    if (targetInput) {
+      targetInput.readOnly = true;
+      targetInput.value = String(getSr());
+    }
+  }
+
+  document.addEventListener("click", function(e){
+    const btn = e.target.closest("button, input[type=submit]");
+    if (!btn) return;
+    const txt = (btn.textContent || btn.value || "").toLowerCase();
+    if (txt.includes("save student") || txt.includes("admission") || txt.includes("submit") || txt.includes("save")) {
+      const admArea = btn.closest("section, form, .card, div");
+      if (admArea && /admission|sr no|student name/i.test(admArea.textContent || "")) {
+        setTimeout(() => {
+          const next = getSr() + 1;
+          localStorage.setItem(SR_KEY, String(next));
+          injectAutoSr();
+        }, 120);
+      }
+    }
+  }, true);
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", injectAutoSr);
+  } else {
+    injectAutoSr();
+  }
+})();
+</script>
+
 </body>
 </html>
