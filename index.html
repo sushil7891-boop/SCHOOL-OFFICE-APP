@@ -1504,7 +1504,12 @@
 
     function normalizeStudentKey(s) {
       const raw = (s && (s.srNo || s.roll || s.SR || s.Roll || s.id || "")) || "";
-      const cleaned = String(raw).trim().toLowerCase().replace(/^0+(?=\d)/, "");
+      const cleaned = String(raw)
+        .trim()
+        .toLowerCase()
+        .replace(/^(sr|roll|adm|sch)[-_:\s]*/i, "")
+        .replace(/^0+(?=\d)/, "")
+        .replace(/[^a-z0-9]/g, "");
       return cleaned;
     }
 
@@ -1704,9 +1709,11 @@
               };
             });
           }
-          db.portalImports[source] = parsedRows;
-          db.portalMeta = Object.assign({ udiseUploaded: false, pspUploaded: false }, db.portalMeta || {});
-          db.portalMeta[source + "Uploaded"] = true;
+          const strictSource = String(source || "").toLowerCase() === "psp" ? "psp" : "udise";
+          db.portalImports[strictSource] = parsedRows.map(r => Object.assign({}, r, { source: strictSource }));
+          db.portalMeta = Object.assign({ udiseUploaded: false, pspUploaded: false, udiseFile: "", pspFile: "" }, db.portalMeta || {});
+          db.portalMeta[strictSource + "Uploaded"] = true;
+          db.portalMeta[strictSource + "File"] = f.name;
           const flt = document.getElementById("portalFilterSelect");
           if (flt && flt.value !== "all") flt.value = "all";
           saveDb();
@@ -1768,14 +1775,26 @@
 
       const attachSource = (rows, field) => {
         (rows || []).forEach(row => {
-          let k = normalizeStudentKey(row);
-          const nk = normKeyVal(row.name);
+          const item = Object.assign({}, row, { source: field });
+          let k = normalizeStudentKey(item);
+          const nk = normKeyVal(item.name);
           if ((!k || k.startsWith("row")) && nk && nameToKey.has(nk)) {
             k = nameToKey.get(nk);
           }
-          if (!k) k = "name:" + nk;
-          const cur = map.get(k) || { key: k, udise: null, psp: null };
-          if (!cur[field]) cur[field] = row;
+          if (!k && nk) k = "name:" + nk;
+          if (!k) k = "row:" + Math.random().toString(36).slice(2, 8);
+
+          let cur = map.get(k);
+          if (!cur && nk && nameToKey.has(nk)) {
+            const existingKey = nameToKey.get(nk);
+            const existing = map.get(existingKey);
+            if (existing && !existing[field]) {
+              cur = existing;
+              k = existingKey;
+            }
+          }
+          if (!cur) cur = { key: k, udise: null, psp: null };
+          if (!cur[field]) cur[field] = item;
           map.set(k, cur);
           if (nk && !nameToKey.has(nk)) nameToKey.set(nk, k);
         });
@@ -1965,7 +1984,9 @@
       if (cntEl) cntEl.textContent = `दिख रहे हैं: ${rowsHtml.length} / ${entries.length}`;
 
       if (sumEl) {
-        sumEl.textContent = `कुल रिकॉर्ड: ${entries.length} | UDISE+: ${hasUdise ? imp.udise.length : "Pending"} | PSP: ${hasPsp ? imp.psp.length : "Pending"} | APAAR बनी: ${apaarDone} | APAAR Pending: ${apaarPending} | समान: ${matched} | अंतर: ${diffs}`;
+        const uFile = meta.udiseFile ? ` (${meta.udiseFile})` : "";
+        const pFile = meta.pspFile ? ` (${meta.pspFile})` : "";
+        sumEl.textContent = `कुल रिकॉर्ड: ${entries.length} | UDISE+${uFile}: ${hasUdise ? imp.udise.length : "Pending"} | PSP${pFile}: ${hasPsp ? imp.psp.length : "Pending"} | APAAR बनी: ${apaarDone} | APAAR Pending: ${apaarPending} | समान: ${matched} | अंतर: ${diffs}`;
       }
     }
 
