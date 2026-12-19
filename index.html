@@ -802,6 +802,8 @@
           <input type="file" id="udiseFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importPortalFile('udise', event)" />
           <input type="file" id="pspFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importPortalFile('psp', event)" />
           <input type="file" id="scholarFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importPortalFile('scholar', event)" />
+          <button class="action outline" type="button" onclick="document.getElementById('rbseFileInput').click()">📂 RBSE Excel/CSV अपलोड</button>
+          <input type="file" id="rbseFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importRbseFile(event)" />
           <button class="action" style="background:var(--green);" type="button" onclick="syncUdisePspAndScholar()">⚡ UDISE+ ↔ PSP ↔ Scholar समान करें</button>
           <button class="action outline" type="button" onclick="exportReconciledPortals()">📥 Unified Sheet (.xlsx)</button>
         </div>
@@ -934,7 +936,9 @@
           { roll: "103", name: "विकास जाट", cls: "10-B", phone: "9829000003", satrank: 12, external: 21, feeTotal: 12000, feePaid: 6000 }
         ],
         attendance: {},
-        exams: []
+        exams: [],
+        rbseImports: [],
+        portalMeta: { udiseUploaded: false, pspUploaded: false, scholarUploaded: false }
       };
     }
 
@@ -1586,11 +1590,50 @@
           }
           db.portalImports = db.portalImports || { udise: [], psp: [], scholar: [] };
           db.portalImports[source] = parsePortalRows(rows, source);
+          db.portalMeta = Object.assign({ udiseUploaded: false, pspUploaded: false, scholarUploaded: false }, db.portalMeta || {});
+          db.portalMeta[source + 'Uploaded'] = true;
           saveDb();
           renderPortalDiff();
           setStatus(`${source.toUpperCase()} से ${db.portalImports[source].length} छात्र रिकॉर्ड लोड हुए।`);
         } catch (err) {
           alert("फ़ाइल पढ़ने में त्रुटि: " + (err && err.message ? err.message : err));
+        } finally {
+          e.target.value = "";
+        }
+      };
+      if (f.name.toLowerCase().endsWith(".csv")) reader.readAsText(f);
+      else reader.readAsArrayBuffer(f);
+    }
+
+    function importRbseFile(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          let rows = [];
+          if (f.name.toLowerCase().endsWith(".csv")) {
+            rows = parseCsvSafe(String(reader.result || ""));
+          } else {
+            if (typeof XLSX === "undefined") { alert("Excel लाइब्रेरी लोड नहीं हुई।"); return; }
+            const wb = XLSX.read(reader.result, { type: "array" });
+            const sheet = wb.Sheets[wb.SheetNames[0]];
+            rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+          }
+          db.rbseImports = rows.map((r, i) => ({
+            roll: pickCol(r, ["Roll", "roll", "SR_No", "srNo", "SR"]) || `RBSE-${i + 1}`,
+            name: pickCol(r, ["Name", "Student_Name", "name"]),
+            cls: pickCol(r, ["Class", "cls"]),
+            satrank: Number(pickCol(r, ["Satrank", "satrank", "Internal"]) || 0),
+            external: Number(pickCol(r, ["External", "external", "Theory"]) || 0),
+            status: pickCol(r, ["Status", "status"]) || "RBSE Locked",
+            updatedAt: new Date().toLocaleString("hi-IN")
+          })).filter(x => x.name || x.roll);
+          saveDb();
+          render();
+          setStatus(`✅ RBSE Excel से ${db.rbseImports.length} रिकॉर्ड अलग से अपडेट हो गए।`);
+        } catch (err) {
+          alert("RBSE Excel पढ़ने में त्रुटि: " + (err && err.message ? err.message : err));
         } finally {
           e.target.value = "";
         }
@@ -1637,14 +1680,20 @@
       const sumEl = document.getElementById("portalSyncSummary");
       if (!tbody) return;
 
+      const imp = db.portalImports || { udise: [], psp: [], scholar: [] };
+      const meta = Object.assign({ udiseUploaded: false, pspUploaded: false, scholarUploaded: false }, db.portalMeta || {});
+      const hasUdise = Boolean(meta.udiseUploaded && (imp.udise || []).length);
+      const hasPsp = Boolean(meta.pspUploaded && (imp.psp || []).length);
+      const hasScholar = Boolean(meta.scholarUploaded && (imp.scholar || []).length);
+
       const entries = buildUnifiedPortalMap();
       let matched = 0, diffs = 0;
 
       tbody.innerHTML = entries.map((item, idx) => {
         const base = item.erp || item.udise || item.psp || item.scholar || {};
-        const u = item.udise;
-        const p = item.psp;
-        const sc = item.scholar;
+        const u = hasUdise ? item.udise : null;
+        const p = hasPsp ? item.psp : null;
+        const sc = hasScholar ? item.scholar : null;
         const reasons = [];
 
         if (!item.erp) reasons.push("ERP में नहीं");
@@ -1657,9 +1706,14 @@
           if (clss.size > 1) reasons.push("कक्षा अलग");
           if (phones.size > 1) reasons.push("फ़ोन अलग");
         }
-        if (!u) reasons.push("UDISE+ में नहीं");
-        if (!p) reasons.push("PSP में नहीं");
-        if (!sc) reasons.push("Scholar में नहीं");
+        if (!hasUdise) reasons.push("UDISE+ Pending");
+        else if (!u) reasons.push("UDISE+ में नहीं");
+
+        if (!hasPsp) reasons.push("PSP Pending");
+        else if (!p) reasons.push("PSP में नहीं");
+
+        if (!hasScholar) reasons.push("Scholar Pending");
+        else if (!sc) reasons.push("Scholar में नहीं");
 
         const isSame = reasons.length === 0 && Boolean(u) && Boolean(p) && Boolean(sc);
         if (isSame) matched++; else diffs++;
@@ -1667,19 +1721,16 @@
         return `<tr>
           <td><strong>${base.srNo || base.roll || item.key}</strong></td>
           <td>${base.name || "-"} (${base.cls || "-"})</td>
-          <td>${u ? `✅ ${u.name} / ${u.cls}` : "—"}</td>
-          <td>${p ? `✅ ${p.name} / ${p.cls}` : "—"}</td>
-          <td>${sc ? `✅ ${sc.name} / ${sc.cls}` : "—"}</td>
+          <td>${hasUdise ? (u ? `✅ ${u.name} / ${u.cls}` : "—") : '<span style="color:var(--muted);">Pending (Not Uploaded)</span>'}</td>
+          <td>${hasPsp ? (p ? `✅ ${p.name} / ${p.cls}` : "—") : '<span style="color:var(--muted);">Pending (Not Uploaded)</span>'}</td>
+          <td>${hasScholar ? (sc ? `✅ ${sc.name} / ${sc.cls}` : "—") : '<span style="color:var(--muted);">Pending (Not Uploaded)</span>'}</td>
           <td style="font-weight:700;color:${isSame ? 'var(--green)' : 'var(--amber)'};">${isSame ? "समान (Synced)" : reasons.join(", ")}</td>
           <td><button class="action outline" type="button" onclick="syncSinglePortalEntry(${idx})">समान करें</button></td>
         </tr>`;
       }).join("") || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">कोई छात्र रिकॉर्ड नहीं मिला।</td></tr>';
 
       if (sumEl) {
-        const uLen = ((db.portalImports && db.portalImports.udise) || []).length;
-        const pLen = ((db.portalImports && db.portalImports.psp) || []).length;
-        const scLen = ((db.portalImports && db.portalImports.scholar) || []).length;
-        sumEl.textContent = `कुल रिकॉर्ड: ${entries.length} | UDISE+: ${uLen} | PSP: ${pLen} | Scholar: ${scLen} | समान: ${matched} | अंतर: ${diffs}`;
+        sumEl.textContent = `कुल रिकॉर्ड: ${entries.length} | UDISE+: ${hasUdise ? imp.udise.length : "Pending"} | PSP: ${hasPsp ? imp.psp.length : "Pending"} | Scholar: ${hasScholar ? imp.scholar.length : "Pending"} | समान: ${matched} | अंतर: ${diffs}`;
       }
     }
 
@@ -1729,38 +1780,59 @@
       if (!item) return;
       const src = item.erp || item.psp || item.udise || item.scholar;
       if (!src) return;
-      applyCanonicalToSources({
-        srNo: src.srNo || src.roll || item.key,
-        roll: src.roll || src.srNo || item.key,
+      const key = normalizeStudentKey(src) || item.key;
+      const canonical = {
+        srNo: src.srNo || src.roll || key,
+        roll: src.roll || src.srNo || key,
         name: (item.erp && item.erp.name) || (item.psp && item.psp.name) || (item.udise && item.udise.name) || (item.scholar && item.scholar.name) || "",
         cls: (item.erp && item.erp.cls) || (item.psp && item.psp.cls) || (item.udise && item.udise.cls) || (item.scholar && item.scholar.cls) || "",
         phone: (item.erp && item.erp.phone) || (item.psp && item.psp.phone) || (item.udise && item.udise.phone) || (item.scholar && item.scholar.phone) || "",
         status: "Active"
+      };
+      const sIdx = (db.students || []).findIndex(s => normalizeStudentKey(s) === key);
+      if (sIdx >= 0) db.students[sIdx] = Object.assign({}, db.students[sIdx], canonical);
+      const imp = db.portalImports || { udise: [], psp: [], scholar: [] };
+      ["udise", "psp", "scholar"].forEach(sourceKey => {
+        if ((imp[sourceKey] || []).length) {
+          const i = imp[sourceKey].findIndex(x => normalizeStudentKey(x) === key);
+          const entry = Object.assign({}, canonical, { source: sourceKey });
+          if (i >= 0) imp[sourceKey][i] = entry;
+        }
       });
-      saveDb();
-      render();
-      renderPortalDiff();
-      setStatus(`Record ${item.key} UDISE+, PSP, Scholar और ERP में समान कर दिया गया।`);
+      db.portalImports = imp;
+      saveDb(); render(); renderPortalDiff();
+      setStatus(`Record ${item.key} ERP और मौजूद पोर्टल डेटा में समान हो गया (RBSE सुरक्षित)।`);
     }
 
     function syncUdisePspAndScholar() {
+      if (!confirm("यह केवल ERP + अपलोड किए गए UDISE+/PSP/Scholar को समान करेगा। RBSE Excel डेटा नहीं बदलेगा। जारी रखें?")) return;
       const entries = buildUnifiedPortalMap();
+      const imp = db.portalImports || { udise: [], psp: [], scholar: [] };
       entries.forEach(item => {
         const src = item.erp || item.psp || item.udise || item.scholar;
         if (!src) return;
-        applyCanonicalToSources({
-          srNo: src.srNo || src.roll || item.key,
-          roll: src.roll || src.srNo || item.key,
+        const key = normalizeStudentKey(src) || item.key;
+        const canonical = {
+          srNo: src.srNo || src.roll || key,
+          roll: src.roll || src.srNo || key,
           name: (item.erp && item.erp.name) || (item.psp && item.psp.name) || (item.udise && item.udise.name) || (item.scholar && item.scholar.name) || "",
           cls: (item.erp && item.erp.cls) || (item.psp && item.psp.cls) || (item.udise && item.udise.cls) || (item.scholar && item.scholar.cls) || "",
           phone: (item.erp && item.erp.phone) || (item.psp && item.psp.phone) || (item.udise && item.udise.phone) || (item.scholar && item.scholar.phone) || "",
           status: "Active"
+        };
+        const sIdx = (db.students || []).findIndex(s => normalizeStudentKey(s) === key);
+        if (sIdx >= 0) db.students[sIdx] = Object.assign({}, db.students[sIdx], canonical);
+        ["udise", "psp", "scholar"].forEach(sourceKey => {
+          if ((imp[sourceKey] || []).length) {
+            const i = imp[sourceKey].findIndex(x => normalizeStudentKey(x) === key);
+            const entry = Object.assign({}, canonical, { source: sourceKey });
+            if (i >= 0) imp[sourceKey][i] = entry;
+          }
         });
       });
-      saveDb();
-      render();
-      renderPortalDiff();
-      setStatus(`✅ सभी ${entries.length} छात्रों का डेटा UDISE+, PSP, Scholar और ERP में समान हो गया।`);
+      db.portalImports = imp;
+      saveDb(); render(); renderPortalDiff();
+      setStatus("✅ ERP और मौजूद पोर्टल डेटा समान हो गया (RBSE सुरक्षित)।");
     }
 
     function exportReconciledPortals() {
@@ -1775,7 +1847,7 @@
           Phone: base.phone || "",
           UDISE_Status: item.udise ? "Synced" : "Missing",
           PSP_Status: item.psp ? "Synced" : "Missing",
-          Scholar_Status: item.scholar ? "Synced" : "Missing",
+          Scholar_Status: (db.portalMeta && db.portalMeta.scholarUploaded && item.scholar) ? "Synced" : "Not Uploaded",
           ERP_Status: item.erp ? "Synced" : "Missing"
         };
       });
@@ -1961,20 +2033,20 @@
       const roll = document.getElementById("reportStudentSelect")?.value;
       const s = (db.students || []).find(x => x.roll === roll) || (db.students || [])[0];
       if (!box || !s) return;
-      const tot = Number(s.satrank || 0) + Number(s.external || 0);
+      const rbse = (db.rbseImports || []).find(x => String(x.roll) === String(s.roll));
+      const rbseHtml = rbse
+        ? `<strong>${rbse.satrank} + ${rbse.external} = ${Number(rbse.satrank || 0) + Number(rbse.external || 0)}/100 (${rbse.status || "RBSE Locked"})</strong>`
+        : `<strong style="color:var(--amber);">RBSE Excel Pending</strong>`;
       const examRec = (db.exams || []).slice().reverse().find(x => String(x.roll) === String(s.roll));
       const subs = (s.subjects && s.subjects.length) ? s.subjects.join(", ") : (db.subjects || []).map(x => x.name).join(", ");
       const photoHtml = s.photo ? `<img src="${s.photo}" alt="Photo" style="width:68px;height:80px;object-fit:cover;border:1px solid var(--border);border-radius:6px;" />` : "";
       box.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
-          <div>
-            <strong style="color:var(--blue-dark);">📄 Report Card — ${s.name}</strong><br/>
-            <span style="font-size:0.84rem;color:var(--muted);">Roll: ${s.roll} | Class: ${s.cls}</span>
-          </div>
+          <div><strong style="color:var(--blue-dark);">📄 Report Card — ${s.name}</strong><br/><span style="font-size:0.84rem;color:var(--muted);">Roll: ${s.roll} | Class: ${s.cls}</span></div>
           ${photoHtml}
         </div>
         <div class="receipt-row"><span>Subjects</span><span style="max-width:68%;text-align:right;">${subs || "-"}</span></div>
-        <div class="receipt-row"><span>RBSE Marks</span><strong>${s.satrank} + ${s.external} = ${tot}/100 (${tot >= 36 ? "PASS" : "FAIL"})</strong></div>
+        <div class="receipt-row"><span>RBSE Marks</span>${rbseHtml}</div>
         <div class="receipt-row"><span>Latest Online Exam</span><strong>${examRec ? `${examRec.examTitle}: ${examRec.score}/${examRec.total} (${examRec.pct}%)` : "Not Attempted"}</strong></div>
       `;
     }
@@ -2100,10 +2172,16 @@
     }
 
     function renderMarksheet() {
-      const s = db.students.find(x => x.roll === document.getElementById("msSelect").value);
+      const roll = document.getElementById("msSelect").value;
+      const rbse = (db.rbseImports || []).find(x => String(x.roll) === String(roll));
+      if (rbse) {
+        const tot = Number(rbse.satrank || 0) + Number(rbse.external || 0);
+        document.getElementById("msBox").innerHTML = `<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;"><div><strong>${rbse.name}</strong> (${rbse.roll} | ${rbse.cls})<br/>RBSE Excel Total: ${tot}/100</div><div class="qr-box">QR: RBSE-${rbse.roll}-${tot}</div></div>`;
+        return;
+      }
+      const s = db.students.find(x => x.roll === roll);
       if (!s) return;
-      const tot = s.satrank + s.external;
-      document.getElementById("msBox").innerHTML = `<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;"><div><strong>${s.name}</strong> (${s.roll} | ${s.cls})<br/>Total: ${tot}/100</div><div class="qr-box">QR: RBSE-${s.roll}-${tot}</div></div>`;
+      document.getElementById("msBox").innerHTML = `<div><strong>${s.name}</strong> (${s.roll} | ${s.cls}) — <span style="color:var(--amber);">RBSE Excel Pending (अलग से RBSE Excel अपलोड करें)</span></div>`;
     }
 
     function renderAttendance() {
@@ -2204,10 +2282,32 @@
       switch (name) {
         case "02_Students":
           return db.students.map(s => ({ Roll: s.roll, Name: s.name, Class: s.cls, Phone: s.phone || "" }));
-        case "03_RBSE_Marks":
-          return db.students.map(s => ({ Roll: s.roll, Name: s.name, Class: s.cls, Satrank: s.satrank, External: s.external, Total: s.satrank + s.external, Status: (s.satrank + s.external) >= 36 ? "PASS" : "FAIL" }));
-        case "04_Gazette":
-          return db.students.map(s => ({ Roll: s.roll, Name: s.name, Class: s.cls, Total: s.satrank + s.external, QR_Code: `RBSE-${s.roll}-${s.satrank + s.external}` }));
+        case "03_RBSE_Marks": {
+          if (Array.isArray(db.rbseImports) && db.rbseImports.length) {
+            return db.rbseImports.map(r => ({
+              Roll: r.roll,
+              Name: r.name,
+              Class: r.cls,
+              Satrank: r.satrank,
+              External: r.external,
+              Total: r.satrank + r.external,
+              Status: r.status || ((r.satrank + r.external) >= 36 ? "PASS" : "FAIL"),
+              Updated_At: r.updatedAt
+            }));
+          }
+          return [{ Note: "RBSE Excel अभी अपलोड नहीं हुई है" }];
+        }
+        case "04_Gazette": {
+          const src = (Array.isArray(db.rbseImports) && db.rbseImports.length) ? db.rbseImports : [];
+          if (!src.length) return [{ Note: "RBSE Excel अपलोड करने पर Gazette बनेगा" }];
+          return src.map(r => ({
+            Roll: r.roll,
+            Name: r.name,
+            Class: r.cls,
+            Total: r.satrank + r.external,
+            QR_Code: `RBSE-${r.roll}-${r.satrank + r.external}`
+          }));
+        }
         case "05_Attendance":
           return db.students.map(s => ({ Date: attDate, Roll: s.roll, Name: s.name, Class: s.cls, Status: dayAtt[s.roll] || "Present" }));
         case "06_Fee_Ledger":
@@ -2225,8 +2325,11 @@
           return db.students.map(s => ({ PSP_Roll: s.roll, Name: s.name, Class: s.cls, Session: "2026-27", Verified: "Yes" }));
         case "09_UDISE_Data":
           return db.students.map(s => ({ UDISE_Roll: s.roll, Name: s.name, Class: s.cls, Mobile: s.phone || "Pending" }));
-        case "10_Scholar_List":
-          return db.students.filter(s => (s.satrank + s.external) >= 70).map(s => ({ Roll: s.roll, Name: s.name, Class: s.cls, Total: s.satrank + s.external, Scholarship: "Eligible" }));
+        case "10_Scholar_List": {
+          const scRows = (db.portalMeta && db.portalMeta.scholarUploaded && db.portalImports && db.portalImports.scholar) || [];
+          if (!scRows.length) return [{ Note: "Scholar Excel अभी अपलोड नहीं हुई है" }];
+          return scRows.map(r => ({ Roll: r.roll || r.srNo || "", Name: r.name || "", Class: r.cls || "", Status: r.status || "Uploaded" }));
+        }
         case "12_TC_Register":
           return db.students.map(s => ({ TC_Ref: `TC-${s.roll}`, Roll: s.roll, Name: s.name, Class: s.cls, Fee_Cleared: s.feePaid >= s.feeTotal ? "Yes" : "Due" }));
         case "13_Audit_Log":
