@@ -1,0 +1,210 @@
+{
+  "schoolName": "Vidya Core ERP",
+  "owner": "SUSHIL KUMAR",
+  "phone": "8104924116",
+  "pinHash": "ef797c8118f02dfb649607dd5d3f8c7623048c9c063d532cc95c5ed7a898a64f",
+  "webhookUrl": "",
+  "examPasscode": "",
+  "rollLockEnabled": true,
+  "lockedKeys": [],
+  "syncQueue": [],
+  "smsWebhookUrl": "https://sushil7891-boop.github.io/SCHOOL-OFFICE-APP/",
+  "autoAbsentSms": true,
+  "smsLogs": [],
+  "lastBackupAt": "2026-12-19T06:20:00.712Z",
+  "activeSetId": "Set A",
+  "examSets": {
+    "Set A": {
+      "title": "Half-Yearly Test — Set A",
+      "pdfName": "",
+      "pdfDataUrl": "",
+      "questions": [
+        {
+          "q": "राजस्थान की राजधानी क्या है?",
+          "options": [
+            "जयपुर",
+            "जोधपुर",
+            "कोटा",
+            "उदयपुर"
+          ],
+          "ans": "जयपुर"
+        },
+        {
+          "q": "15 × 4 का मान कितना होता है?",
+          "options": [
+            "45",
+            "60",
+            "75",
+            "90"
+          ],
+          "ans": "60"
+        },
+        {
+          "q": "HTML का पूरा नाम क्या है?",
+          "options": [
+            "HyperText Markup Language",
+            "High Transfer Markup Logic",
+            "Home Tool Markup Link"
+          ],
+          "ans": "HyperText Markup Language"
+        }
+      ]
+    },
+    "Set B": {
+      "title": "Half-Yearly Test — Set B",
+      "pdfName": "",
+      "pdfDataUrl": "",
+      "questions": [
+        {
+          "q": "भारत का राष्ट्रीय पशु कौन है?",
+          "options": [
+            "शेर",
+            "बाघ",
+            "हाथी",
+            "घोड़ा"
+          ],
+          "ans": "बाघ"
+        },
+        {
+          "q": "12 × 5 कितना होता है?",
+          "options": [
+            "50",
+            "60",
+            "70",
+            "80"
+          ],
+          "ans": "60"
+        }
+      ]
+    }
+  },
+  "questions": [
+    {
+      "q": "राजस्थान की राजधानी क्या है?",
+      "options": [
+        "जयपुर",
+        "जोधपुर",
+        "कोटा",
+        "उदयपुर"
+      ],
+      "ans": "जयपुर"
+    },
+    {
+      "q": "15 × 4 का मान कितना होता है?",
+      "options": [
+        "45",
+        "60",
+        "75",
+        "90"
+      ],
+      "ans": "60"
+    },
+    {
+      "q": "HTML का पूरा नाम क्या है?",
+      "options": [
+        "HyperText Markup Language",
+        "High Transfer Markup Logic",
+        "Home Tool Markup Link"
+      ],
+      "ans": "HyperText Markup Language"
+    }
+  ],
+  "admissions": [
+    {
+      "formNo": "AF-DEMO-01",
+      "date": "2026-04-05",
+      "session": "2026-27",
+      "className": "कक्षा 3",
+      "section": "A",
+      "name": "आरव कुमार",
+      "gender": "Male",
+      "dob": "2017-04-10",
+      "category": "OBC",
+      "aadhaar": "",
+      "father": "मोहन कुमार",
+      "fatherOcc": "कृषि",
+      "mother": "सीमा देवी",
+      "mobile": "9000000001",
+      "prevSchool": "प्राथमिक विद्यालय",
+      "address": "झुंझुनू",
+      "fee": 1500,
+      "remark": "TC व आधार प्रति संलग्न"
+    },
+    {
+      "formNo": "56",
+      "date": "2020-12-25",
+      "session": "2026-27",
+      "className": "10",
+      "section": "B",
+      "name": "Xyz",
+      "gender": "Male",
+      "dob": "2026-12-18",
+      "category": "Obc",
+      "aadhaar": "",
+      "father": "Pgr",
+      "fatherOcc": "",
+      "mother": "Abc",
+      "mobile": "8104924116",
+      "prevSchool": "",
+      "address": "",
+      "fee": 0,
+      "remark": ""
+    }
+  ],
+  "students": [
+    {
+      "roll": "AF-DEMO-01",
+      "name": "आरव कुमार",
+      "cls": "कक्षा 3-A",
+      "phone": "9000000001",
+      "satrank": 18,
+      "external": 62,
+      "feeTotal": 1500,
+      "feePaid": 1500
+    },
+    {
+      "roll": "56",
+      "name": "Xyz",
+      "cls": "10-B",
+      "phone": "8104924116",
+      "satrank": 17,
+      "external": 55,
+      "feeTotal": 12000,
+      "feePaid": 6000
+    },
+    {
+      "roll": "101",
+      "name": "अमित शर्मा",
+      "cls": "10-A",
+      "phone": "9829000001",
+      "satrank": 19,
+      "external": 68,
+      "feeTotal": 12000,
+      "feePaid": 12000
+    },
+    {
+      "roll": "102",
+      "name": "पूजा वर्मा",
+      "cls": "10-A",
+      "phone": "",
+      "satrank": 16,
+      "external": 50,
+      "feeTotal": 12000,
+      "feePaid": 9000
+    },
+    {
+      "roll": "103",
+      "name": "विकास जाट",
+      "cls": "10-B",
+      "phone": "9829000003",
+      "satrank": 12,
+      "external": 21,
+      "feeTotal": 12000,
+      "feePaid": 6000
+    }
+  ],
+  "attendance": {
+    "2026-12-19": {}
+  },
+  "exams": []
+}
