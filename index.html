@@ -983,7 +983,14 @@
         return merged;
       } catch { return base; }
     }
-    function saveDb() { localStorage.setItem(KEY, JSON.stringify(db)); }
+    function saveDb() {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(db));
+      } catch (err) {
+        console.warn("localStorage save failed:", err);
+        setStatus("⚠️ ब्राउज़र स्टोरेज फुल है — JSON Backup लेकर डेटा सुरक्षित रखें।");
+      }
+    }
     function setStatus(m) { document.getElementById("statusBar").textContent = m; }
 
     async function sha256(str) {
@@ -1553,7 +1560,7 @@
     function parsePortalRows(rows, source) {
       return (rows || []).map((r, idx) => {
         const srNo = pickCol(r, [
-          "SR_No", "srNo", "SR", "SR No", "S.R.", "Admission_No", "Admission No",
+          "SR_No", "srNo", "SR", "SR No", "S.R.", "S.R. No", "SRNO", "Admission_No", "Admission No", "Scholar_No", "Scholar No",
           "Scholar_No", "PEN", "Student_PEN", "Student_ID", "Student_Code",
           "National_Code", "Roll", "roll", "Roll No", "Code", "एसआर", "प्रवेशांक"
         ]);
@@ -1677,10 +1684,31 @@
                 return obj;
               });
           }
+          if (!rows.length && typeof XLSX !== "undefined") {
+            const wbFallback = XLSX.read(reader.result, { type: "array" });
+            const firstSheet = wbFallback.Sheets[wbFallback.SheetNames[0]];
+            rows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+          }
           db.portalImports = db.portalImports || { udise: [], psp: [] };
-          db.portalImports[source] = parsePortalRows(rows, source);
+          let parsedRows = parsePortalRows(rows, source);
+          if (!parsedRows.length && rows.length) {
+            parsedRows = rows.map((r, i) => {
+              const vals = Object.values(r).map(v => String(v || "").trim()).filter(Boolean);
+              return {
+                srNo: vals[0] || `ROW-${i + 1}`,
+                roll: vals[0] || `ROW-${i + 1}`,
+                name: vals[1] || vals[0] || `Record ${i + 1}`,
+                cls: vals[2] || "",
+                phone: "", pen: "", dob: "", father: "", mother: "", apaar: "",
+                status: "Active", source
+              };
+            });
+          }
+          db.portalImports[source] = parsedRows;
           db.portalMeta = Object.assign({ udiseUploaded: false, pspUploaded: false }, db.portalMeta || {});
           db.portalMeta[source + "Uploaded"] = true;
+          const flt = document.getElementById("portalFilterSelect");
+          if (flt && flt.value !== "all") flt.value = "all";
           saveDb();
           renderPortalDiff();
           const loadedCount = db.portalImports[source].length;
