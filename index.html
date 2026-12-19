@@ -1476,15 +1476,70 @@
       return String((s && (s.srNo || s.roll || s.SR || s.Roll || s.id || "")) || "").trim().toLowerCase();
     }
 
+    function pickCol(row, aliases) {
+      if (!row || typeof row !== "object") return "";
+      const keys = Object.keys(row);
+      for (const alias of aliases) {
+        const aNorm = String(alias).toLowerCase().replace(/[^a-z0-9\u0900-\u097f]/g, "");
+        for (const k of keys) {
+          const kNorm = String(k).toLowerCase().replace(/[^a-z0-9\u0900-\u097f]/g, "");
+          if (kNorm === aNorm || (aNorm.length >= 3 && kNorm.includes(aNorm))) {
+            const val = row[k];
+            if (val !== undefined && val !== null && String(val).trim() !== "") {
+              return String(val).trim();
+            }
+          }
+        }
+      }
+      return "";
+    }
+
+    function parseCsvSafe(text) {
+      const clean = String(text || "").replace(/^\uFEFF/, "");
+      const lines = clean.split(/\r?\n/).filter(l => l.trim() !== "");
+      if (!lines.length) return [];
+      const parseLine = (line) => {
+        const out = [];
+        let cur = "", inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+            else inQuotes = !inQuotes;
+          } else if (ch === "," && !inQuotes) {
+            out.push(cur.trim());
+            cur = "";
+          } else {
+            cur += ch;
+          }
+        }
+        out.push(cur.trim());
+        return out;
+      };
+      const matrix = lines.map(parseLine);
+      let headerRowIdx = matrix.findIndex(r =>
+        r.some(c => /sr|roll|name|admission|scholar|pen|student|कक्षा|नाम/i.test(String(c)))
+      );
+      if (headerRowIdx < 0) headerRowIdx = 0;
+      const headers = (matrix[headerRowIdx] || []).map((h, i) => String(h || `Col_${i + 1}`).trim());
+      return matrix.slice(headerRowIdx + 1)
+        .filter(r => r.some(c => String(c).trim() !== ""))
+        .map(r => {
+          const obj = {};
+          headers.forEach((h, i) => obj[h] = r[i] ?? "");
+          return obj;
+        });
+    }
+
     function parsePortalRows(rows, source) {
-      return (rows || []).map(r => {
-        const srNo = String(r.SR_No || r.srNo || r.SR || r.Roll || r.roll || r.Code || "").trim();
-        const name = String(r.Name || r.Student_Name || r.name || "").trim();
-        const cls = String(r.Class || r.cls || r.Grade || "").trim();
-        const phone = String(r.Phone || r.Mobile || r.phone || "").trim();
-        const status = String(r.Status || r.status || "Active").trim();
-        return { srNo, roll: srNo, name, cls, phone, status, source };
-      }).filter(x => x.srNo || x.name);
+      return (rows || []).map((r, idx) => {
+        const srNo = pickCol(r, ["SR_No", "srNo", "SR", "SR No", "Admission_No", "Scholar_No", "PEN", "Student_ID", "Roll", "roll", "Code"]);
+        const name = pickCol(r, ["Name", "Student_Name", "Candidate_Name", "Child_Name", "name"]);
+        const cls = pickCol(r, ["Class", "cls", "Grade", "Class_Section", "Standard"]);
+        const phone = pickCol(r, ["Phone", "Mobile", "Mobile_No", "Contact", "Parent_Mobile", "phone"]);
+        const status = pickCol(r, ["Status", "status", "Enrollment_Status"]) || "Active";
+        return { srNo: srNo || `ROW-${idx + 1}`, roll: srNo || `ROW-${idx + 1}`, name, cls, phone, status, source };
+      }).filter(x => x.name || !x.srNo.startsWith("ROW-"));
     }
 
     function downloadPortalTemplate(source) {
@@ -1510,20 +1565,24 @@
         try {
           let rows = [];
           if (f.name.toLowerCase().endsWith(".csv")) {
-            const text = String(reader.result || "");
-            const lines = text.split(/\r?\n/).filter(Boolean);
-            const headers = lines[0].split(",").map(h => h.trim().replace(/^"|"$/g, ""));
-            rows = lines.slice(1).map(line => {
-              const vals = line.split(",").map(v => v.trim().replace(/^"|"$/g, ""));
-              const obj = {};
-              headers.forEach((h, i) => obj[h] = vals[i] || "");
-              return obj;
-            });
+            rows = parseCsvSafe(String(reader.result || ""));
           } else {
             if (typeof XLSX === "undefined") { alert("Excel लाइब्रेरी लोड नहीं हुई।"); return; }
             const wb = XLSX.read(reader.result, { type: "array" });
             const firstSheet = wb.Sheets[wb.SheetNames[0]];
-            rows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+            const matrix = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: "" });
+            let headerRowIdx = matrix.findIndex(r =>
+              r.some(c => /sr|roll|name|admission|scholar|pen|student|कक्षा|नाम/i.test(String(c)))
+            );
+            if (headerRowIdx < 0) headerRowIdx = 0;
+            const headers = (matrix[headerRowIdx] || []).map((h, i) => String(h || `Col_${i + 1}`).trim());
+            rows = matrix.slice(headerRowIdx + 1)
+              .filter(r => r.some(c => String(c).trim() !== ""))
+              .map(r => {
+                const obj = {};
+                headers.forEach((h, i) => obj[h] = r[i] ?? "");
+                return obj;
+              });
           }
           db.portalImports = db.portalImports || { udise: [], psp: [], scholar: [] };
           db.portalImports[source] = parsePortalRows(rows, source);
