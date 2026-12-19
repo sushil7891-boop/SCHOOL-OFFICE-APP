@@ -252,6 +252,92 @@
     body.printing-exam-pdf #panel-exam { display: block !important; }
     body.printing-exam-pdf #examForm, body.printing-exam-pdf .exam-banner, body.printing-exam-pdf #qBankSection { display: none !important; }
 
+    body.student-exam-mode .hero,
+    body.student-exam-mode .toolbar-grid,
+    body.student-exam-mode .quick-nav,
+    body.student-exam-mode .status-bar,
+    body.student-exam-mode .fab-assistant,
+    body.student-exam-mode .set-tabs,
+    body.student-exam-mode #setPdfInfo,
+    body.student-exam-mode #qBankSection,
+    body.student-exam-mode #panel-exam .grid.no-print,
+    body.student-exam-mode #panel-exam h2,
+    body.student-exam-mode .exam-banner label,
+    body.student-exam-mode #examForm button[type="button"] { display: none !important; }
+    body.student-exam-mode .panel { display: none !important; }
+    body.student-exam-mode #panel-exam { display: block !important; }
+    .student-exit-bar {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #1e3a8a;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+    body.student-exam-mode .student-exit-bar { display: flex; }
+    body.student-exam-mode {
+      user-select: none;
+      -webkit-user-select: none;
+      overflow-x: hidden;
+    }
+    body.student-exam-mode input[type="text"],
+    body.student-exam-mode input:not([type="radio"]):not([type="checkbox"]) {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .admin-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .admin-stat {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .admin-stat .num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--blue-dark);
+    }
+    .admin-stat .lbl {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .kiosk-warn {
+      display: none;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    body.student-exam-mode .kiosk-warn.show { display: block; }
+    @media print {
+      body.student-exam-mode * { display: none !important; }
+      body.student-exam-mode::after {
+        content: "Student Exam Mode में प्रिंट/सेव बंद है।";
+        display: block;
+        padding: 40px;
+        font-size: 1.4rem;
+        font-weight: 700;
+        text-align: center;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -304,6 +390,7 @@
       <button class="tool-btn" onclick="window.print()">🖨️ Print / Save PDF</button>
       <button class="tool-btn danger-soft" onclick="resetDemoData()">♻️ Reset Demo Data</button>
       <button class="tool-btn primary" onclick="openTab('exam')">📝 Online Exam → Excel</button>
+      <button class="tool-btn" style="background:#0f766e;color:#fff;border-color:#0f766e;" onclick="enterStudentExamMode()">🎓 Student Exam Mode</button>
     </div>
 
     <div class="quick-nav no-print">
@@ -315,6 +402,7 @@
       <button class="nav-chip" data-tab="gazette" onclick="openTab('gazette', this)">🪪 QR Marksheet</button>
       <button class="nav-chip" data-tab="paper" onclick="openTab('paper', this)">📝 Paper Maker</button>
       <button class="nav-chip" data-tab="sheets13" onclick="openTab('sheets13', this)">📑 13 Excel Sheets</button>
+      <button class="nav-chip" data-tab="admin" onclick="openTab('admin', this)">🛡️ Admin Panel</button>
       <button class="nav-chip" data-tab="settings" onclick="openTab('settings', this)">⚙️ Settings &amp; Webhook</button>
     </div>
 
@@ -322,6 +410,15 @@
 
     <!-- ONLINE EXAM WITH ROLL-LOCK + INSTANT EXCEL + GOOGLE SHEETS SYNC -->
     <section class="panel active" id="panel-exam">
+      <div class="student-exit-bar no-print">
+        <span>🔒 Strict Student Exam Mode — केवल परीक्षा दें (Copy, Print, Inspect, Right-Click व अन्य टैब बंद)</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <span id="cheatCountBadge" style="background:rgba(255,255,255,0.2);padding:4px 10px;border-radius:999px;font-size:0.82rem;">⚠️ Tab Switch: 0</span>
+          <button class="action outline" type="button" onclick="requestExamFullscreen()">⛶ Fullscreen</button>
+          <button class="action outline" type="button" onclick="exitStudentExamMode()">🔒 Teacher (PIN)</button>
+        </div>
+      </div>
+      <div id="kioskWarnBox" class="kiosk-warn no-print"></div>
       <div class="card">
         <h2>Online Exam — Roll-Lock, Instant Excel (.xlsx) &amp; Google Sheets Sync</h2>
         <div class="set-tabs no-print" id="examSetTabs"></div>
@@ -506,6 +603,38 @@
       </div>
     </section>
 
+    <!-- ADMIN PANEL -->
+    <section class="panel" id="panel-admin">
+      <div class="card">
+        <h2>🛡️ Admin Dashboard (प्रशासक नियंत्रण कक्ष)</h2>
+        <div class="admin-stats-grid">
+          <div class="admin-stat"><div class="num" id="admStatStudents">0</div><div class="lbl">कुल छात्र</div></div>
+          <div class="admin-stat"><div class="num" id="admStatExams">0</div><div class="lbl">परीक्षा सबमिशन</div></div>
+          <div class="admin-stat"><div class="num" id="admStatLocked">0</div><div class="lbl">Roll-Lock</div></div>
+          <div class="admin-stat"><div class="num" id="admStatCheats">0</div><div class="lbl">Tab-Switch अलर्ट</div></div>
+          <div class="admin-stat"><div class="num" id="admStatDue">₹0</div><div class="lbl">कुल बकाया फ़ीस</div></div>
+        </div>
+
+        <h3 style="margin:12px 0 8px;color:var(--blue-dark);">क्विक एडमिन कंट्रोल</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+          <button class="action green" type="button" onclick="enterStudentExamMode()">🎓 Student Exam Mode चालू करें</button>
+          <button class="action teal" type="button" onclick="copyStudentExamLink()">🔗 Student Exam Link कॉपी करें</button>
+          <button class="action amber" type="button" onclick="unlockAllRolls()">🔓 सभी Roll Unlock करें</button>
+          <button class="action" type="button" onclick="exportAllExamExcel()">📥 All Exam Excel</button>
+          <button class="action outline" type="button" onclick="clearAllExamResults()">🗑️ सभी Exam Results साफ़ करें</button>
+          <button class="action outline" type="button" onclick="openTab('settings')">⚙️ PIN / Webhook सेटिंग्स</button>
+        </div>
+
+        <h3 style="margin:14px 0 6px;color:var(--blue-dark);">छात्र परीक्षा निगरानी (Tab-Switch व स्कोर)</h3>
+        <table>
+          <thead>
+            <tr><th>#</th><th>Roll</th><th>Name</th><th>Class</th><th>Exam</th><th>Score</th><th>%</th><th>Tab Switch</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody id="adminExamRows"></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- SETTINGS & GOOGLE SHEETS WEBHOOK -->
     <section class="panel" id="panel-settings">
       <div class="card">
@@ -648,15 +777,27 @@
         db.pinHash = h; saveDb();
         document.getElementById("lockOverlay").classList.remove("show");
         document.getElementById("pinInput").value = ""; err.textContent = "";
+        if (window.__pendingTeacherExit) {
+          window.__pendingTeacherExit = false;
+          applyStudentExamMode(false);
+        }
       } else if (h === db.pinHash) {
         document.getElementById("lockOverlay").classList.remove("show");
         document.getElementById("pinInput").value = ""; err.textContent = "";
+        if (window.__pendingTeacherExit) {
+          window.__pendingTeacherExit = false;
+          applyStudentExamMode(false);
+        }
       } else {
         err.textContent = "ग़लत PIN।";
       }
     }
 
     function openTab(tab, el) {
+      if (db.studentExamMode && tab !== "exam") {
+        setStatus("Student Exam Mode में केवल Exam ही खुला रहेगा।");
+        tab = "exam";
+      }
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       document.getElementById("panel-" + tab).classList.add("active");
       document.querySelectorAll(".nav-chip").forEach(c => c.classList.remove("active"));
@@ -1017,7 +1158,7 @@
       const pct = Math.round((score / total) * 100);
       const status = pct >= 36 ? "PASS" : "FAIL";
       const submittedAt = new Date().toLocaleString("hi-IN");
-      const attempt = { roll, name, cls, examTitle, score, total, pct, status, submittedAt, syncStatus: "Pending", detailAnswers };
+      const attempt = { roll, name, cls, examTitle, score, total, pct, status, submittedAt, tabSwitches: __tabSwitchCount, syncStatus: "Pending", detailAnswers };
 
       attempt.syncStatus = await sendToWebhook(attempt);
       if (db.rollLockEnabled) db.lockedKeys.push(lockKey);
@@ -1117,6 +1258,8 @@
       if (prev) sel.value = prev;
       renderMarksheet();
       renderAttendance();
+
+      renderAdminPanel();
 
       document.getElementById("sheets13List").innerHTML = SHEETS_13.map(name =>
         `<button class="tool-btn" onclick="exportSingleSheet('${name}')">📊 ${name}.xlsx</button>`
@@ -1281,9 +1424,175 @@
       saveDb(); render(); setStatus("सेटिंग्स व Webhook सहेजे गए।");
     }
 
+    let __tabSwitchCount = 0;
+
+    function showKioskWarning(msg) {
+      const box = document.getElementById("kioskWarnBox");
+      if (!box) return;
+      box.textContent = "⚠️ " + msg;
+      box.classList.add("show");
+      setTimeout(() => box.classList.remove("show"), 4500);
+    }
+
+    function requestExamFullscreen() {
+      const el = document.documentElement;
+      if (el.requestFullscreen && !document.fullscreenElement) {
+        el.requestFullscreen().catch(() => {});
+      }
+    }
+
+    function applyStudentExamMode(enabled) {
+      db.studentExamMode = Boolean(enabled);
+      saveDb();
+      document.body.classList.toggle("student-exam-mode", db.studentExamMode);
+      if (db.studentExamMode) {
+        __tabSwitchCount = 0;
+        const badge = document.getElementById("cheatCountBadge");
+        if (badge) badge.textContent = "⚠️ Tab Switch: 0";
+        openTab("exam");
+        document.getElementById("lockOverlay").classList.remove("show");
+        requestExamFullscreen();
+        setStatus("Strict Student Exam Mode सक्रिय है।");
+      } else {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+        setStatus("Teacher Mode सक्रिय हो गया।");
+      }
+    }
+
+    // Strict kiosk event guards for Student Exam Mode
+    ["contextmenu", "copy", "cut", "paste", "dragstart"].forEach(evtName => {
+      document.addEventListener(evtName, (e) => {
+        if (!db.studentExamMode) return;
+        e.preventDefault();
+        showKioskWarning("परीक्षा मोड में " + evtName + " की अनुमति नहीं है।");
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!db.studentExamMode) return;
+      const key = (e.key || "").toLowerCase();
+      const blocked =
+        e.key === "F12" ||
+        (e.ctrlKey && ["c", "v", "x", "u", "s", "p", "a", "t", "n", "w"].includes(key)) ||
+        (e.ctrlKey && e.shiftKey && ["i", "j", "c"].includes(key));
+      if (blocked) {
+        e.preventDefault();
+        e.stopPropagation();
+        showKioskWarning("परीक्षा मोड में यह शॉर्टकट कुंजी बंद है।");
+      }
+    }, true);
+
+    document.addEventListener("visibilitychange", () => {
+      if (!db.studentExamMode) return;
+      if (document.hidden) {
+        __tabSwitchCount++;
+        const badge = document.getElementById("cheatCountBadge");
+        if (badge) badge.textContent = "⚠️ Tab Switch: " + __tabSwitchCount;
+        showKioskWarning("कृपया परीक्षा के दौरान दूसरा टैब/ऐप न खोलें! (काउंट: " + __tabSwitchCount + ")");
+      }
+    });
+
+    window.addEventListener("beforeunload", (e) => {
+      if (db.studentExamMode) {
+        e.preventDefault();
+        e.returnValue = "परीक्षा चल रही है — पेज बंद न करें।";
+      }
+    });
+
+    function enterStudentExamMode() {
+      applyStudentExamMode(true);
+    }
+
+    function exitStudentExamMode() {
+      if (!db.pinHash) {
+        applyStudentExamMode(false);
+        return;
+      }
+      window.__pendingTeacherExit = true;
+      openLock("unlock");
+    }
+
+
+    function renderAdminPanel() {
+      const sEl = document.getElementById("admStatStudents");
+      if (!sEl) return;
+      sEl.textContent = db.students.length;
+      document.getElementById("admStatExams").textContent = db.exams.length;
+      document.getElementById("admStatLocked").textContent = (db.lockedKeys || []).length;
+      const totalTabs = db.exams.reduce((sum, x) => sum + Number(x.tabSwitches || 0), 0);
+      document.getElementById("admStatCheats").textContent = totalTabs;
+      const totalDue = db.students.reduce((sum, s) => sum + Math.max(0, Number(s.feeTotal || 0) - Number(s.feePaid || 0)), 0);
+      document.getElementById("admStatDue").textContent = "₹" + totalDue;
+
+      const tbody = document.getElementById("adminExamRows");
+      if (tbody) {
+        tbody.innerHTML = db.exams.map((x, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${x.roll}</td>
+            <td>${x.name}</td>
+            <td>${x.cls}</td>
+            <td>${x.examTitle}</td>
+            <td>${x.score}/${x.total}</td>
+            <td>${x.pct}%</td>
+            <td style="font-weight:700;color:${(x.tabSwitches || 0) > 0 ? 'var(--red)' : 'var(--green)'};">${x.tabSwitches || 0}</td>
+            <td>${x.status}</td>
+            <td><button class="action outline" type="button" onclick="deleteExamResult(${i})">हटाएं</button></td>
+          </tr>
+        `).join("") || '<tr><td colspan="10" style="text-align:center;color:var(--muted);">अभी कोई परीक्षा सबमिट नहीं हुई है।</td></tr>';
+      }
+    }
+
+    function copyStudentExamLink() {
+      const baseUrl = window.location.href.split("#")[0];
+      const studentUrl = baseUrl + "#student-exam";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(studentUrl).then(() => {
+          setStatus("Student Exam Link कॉपी हो गया: " + studentUrl);
+          alert("Student Exam Link कॉपी हो गया:\n" + studentUrl);
+        }).catch(() => {
+          prompt("यह लिंक कॉपी करके छात्रों को भेजें:", studentUrl);
+        });
+      } else {
+        prompt("यह लिंक कॉपी करके छात्रों को भेजें:", studentUrl);
+      }
+    }
+
+    function unlockAllRolls() {
+      if (!confirm("क्या आप सभी लॉक किए गए Roll Nos अनलॉक करना चाहते हैं?")) return;
+      db.lockedKeys = [];
+      saveDb();
+      render();
+      setStatus("सभी Roll Nos अनलॉक हो गए।");
+    }
+
+    function deleteExamResult(idx) {
+      if (!confirm("इस परीक्षा रिकॉर्ड को हटाएं?")) return;
+      db.exams.splice(idx, 1);
+      saveDb();
+      render();
+      setStatus("परीक्षा रिकॉर्ड हटा दिया गया।");
+    }
+
+    function clearAllExamResults() {
+      if (!confirm("क्या आप सभी परीक्षा परिणाम (Exam Results) साफ़ करना चाहते हैं?")) return;
+      db.exams = [];
+      db.lockedKeys = [];
+      saveDb();
+      render();
+      setStatus("सभी परीक्षा परिणाम और Roll-Lock साफ़ हो गए।");
+    }
+
     window.addEventListener("load", () => {
       render();
-      openLock(db.pinHash ? "unlock" : "setup");
+      const hashStudent = window.location.hash === "#student-exam";
+      if (hashStudent || db.studentExamMode) {
+        applyStudentExamMode(true);
+      } else {
+        openLock(db.pinHash ? "unlock" : "setup");
+      }
     });
   </script>
 </body>
