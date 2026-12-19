@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>School Office Master App — ShalaPro ERP (Sheets Sync & Roll-Lock)</title>
+  <title>Vidya Core ERP (Sheets Sync & Roll-Lock)</title>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
@@ -365,12 +365,12 @@
 
   <header class="hero">
     <div class="hero-inner">
-      <h1>🏫 School Office Master App</h1>
+      <h1>🏫 Vidya Core ERP</h1>
       <p class="hero-sub">
         Paper Maker (Logo) • Student • Online Exam → Excel + Google Sheet Sync • Roll-Lock • Fee • Attendance • 13 Excel Sheets
       </p>
       <div class="profile-card">
-        <div class="profile-name" id="hdrSchool" style="color:var(--blue-1);">🏫 School Office Master App</div>
+        <div class="profile-name" id="hdrSchool" style="color:var(--blue-1);">🏫 Vidya Core ERP</div>
         <div class="profile-name" id="hdrOwner">👤 SUSHIL KUMAR</div>
         <div class="profile-phone" id="hdrPhone">📞 8104924116</div>
       </div>
@@ -735,7 +735,7 @@
 
     function initState() {
       return {
-        schoolName: "School Office Master App",
+        schoolName: "Vidya Core ERP",
         owner: "SUSHIL KUMAR",
         phone: "8104924116",
         pinHash: "",
@@ -1295,8 +1295,8 @@
     function delStudent(roll) { db.students = db.students.filter(s => s.roll !== roll); saveDb(); render(); }
 
     function render() {
-      const sch = (db.schoolName || "School Office Master App").trim();
-      document.title = `${sch} — ShalaPro ERP`;
+      const sch = (db.schoolName || "Vidya Core ERP").trim();
+      document.title = `${sch} — Vidya Core ERP`;
       const h1 = document.querySelector(".hero h1");
       if (h1) h1.textContent = "🏫 " + sch;
       document.getElementById("hdrSchool").textContent = "🏫 " + sch;
@@ -1567,7 +1567,7 @@
     }
 
     async function saveCfg() {
-      db.schoolName = document.getElementById("cfgSchoolName").value.trim() || "School Office Master App";
+      db.schoolName = document.getElementById("cfgSchoolName").value.trim() || "Vidya Core ERP";
       db.owner = document.getElementById("cfgOwner").value.trim() || db.owner;
       db.phone = document.getElementById("cfgPhone").value.trim() || db.phone;
       db.webhookUrl = document.getElementById("cfgWebhook").value.trim();
