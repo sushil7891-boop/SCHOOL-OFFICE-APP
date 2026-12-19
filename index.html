@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>School Office Master App — ShalaPro ERP (Sheets Sync & Roll-Lock)</title>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --bg: #eef2f7;
@@ -239,6 +240,18 @@
     body.printing-receipt .fab-assistant, body.printing-receipt .container, body.printing-receipt #lockOverlay { display: none !important; }
     body.printing-receipt #receiptOverlay { display: flex !important; position: static; background: #fff; padding: 0; }
 
+
+    .set-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; align-items: center; }
+    .set-chip { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border); background: #fff; color: var(--blue-dark); font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .set-chip.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .pdf-paper-box { border: 2px solid var(--blue-dark); border-radius: 12px; padding: 16px; background: #fff; margin-top: 12px; }
+    .pdf-paper-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 10px; font-size: 0.9rem; }
+    body.printing-exam-pdf .hero, body.printing-exam-pdf .toolbar-grid, body.printing-receipt .quick-nav,
+    body.printing-exam-pdf .quick-nav, body.printing-exam-pdf .fab-assistant, body.printing-exam-pdf .no-print,
+    body.printing-exam-pdf #lockOverlay, body.printing-exam-pdf #receiptOverlay { display: none !important; }
+    body.printing-exam-pdf #panel-exam { display: block !important; }
+    body.printing-exam-pdf #examForm, body.printing-exam-pdf .exam-banner, body.printing-exam-pdf #qBankSection { display: none !important; }
+
   </style>
 </head>
 <body>
@@ -311,6 +324,16 @@
     <section class="panel active" id="panel-exam">
       <div class="card">
         <h2>Online Exam — Roll-Lock, Instant Excel (.xlsx) &amp; Google Sheets Sync</h2>
+        <div class="set-tabs no-print" id="examSetTabs"></div>
+        <div class="grid no-print" style="margin-bottom:10px;">
+          <div><label>नया सेट नाम (जैसे Set B / Science)</label><input id="newSetName" placeholder="Set B" /></div>
+          <div><label>सेट की PDF डालें (PDF से प्रश्न जुड़ेंगे)</label><input type="file" id="setPdfInput" accept="application/pdf" onchange="importQuestionsFromPdf(event)" /></div>
+          <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
+            <button class="action" type="button" onclick="createExamSet()">+ नया सेट</button>
+            <button class="action teal" type="button" onclick="printExamSetPdf()">📄 Set PDF प्रिंट/सेव</button>
+          </div>
+        </div>
+        <div id="setPdfInfo" class="status-bar no-print" style="padding:8px 12px;margin-bottom:10px;">सेट PDF: कोई फ़ाइल नहीं जुड़ी।</div>
         <div class="exam-banner">
           <span id="examTitleDisp">परीक्षा: Half-Yearly Test</span>
           <span id="timerDisp">⏱️ समय: 15:00</span>
@@ -342,15 +365,30 @@
 
         <div class="result-box" id="instantResultBox"></div>
 
-        <h3 style="margin:18px 0 6px;color:var(--blue-dark);">प्रश्न बैंक में नया प्रश्न जोड़ें</h3>
+        <div id="qBankSection"><h3 style="margin:18px 0 6px;color:var(--blue-dark);">प्रश्न बैंक — PDF और Manual दोनों (वर्तमान सेट)</h3>
+        <div class="status-bar" style="padding:9px 12px;margin-bottom:8px;">
+          PDF फ़ॉर्मेट सुझाव: हर प्रश्न नई लाइन में लिखें, विकल्प <code>A) ... B) ...</code> और उत्तर <code>Ans: A</code> या <code>उत्तर: विकल्प</code> दें। आप नीचे मैनुअली भी प्रश्न जोड़ सकते हैं।
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+          <button class="action" type="button" onclick="document.getElementById('setPdfInput').click()">📥 PDF से प्रश्न Add करें</button>
+          <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
+            <input type="checkbox" id="replaceSetQuestionsOnPdf" checked style="width:auto;" />
+            नए PDF पर पुराने प्रश्न बदलें
+          </label>
+        </div>
+
+        <h4 style="margin:10px 0 6px;color:var(--blue-dark);">मैनुअली प्रश्न जोड़ें</h4>
         <div class="grid">
           <div><label>प्रश्न</label><input id="newQText" placeholder="भारत का राष्ट्रीय पशु कौन है?" /></div>
           <div><label>विकल्प (कॉमा से अलग)</label><input id="newQOpts" placeholder="शेर, बाघ, हाथी, घोड़ा" /></div>
           <div><label>सही उत्तर</label><input id="newQAns" placeholder="बाघ" /></div>
         </div>
-        <div style="margin-top:8px;">
-          <button class="action outline" onclick="addQuestionToBank()">+ प्रश्न जोड़ें</button>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button class="action teal" type="button" onclick="addQuestionToBank()">+ प्रश्न जोड़ें (Manual)</button>
+          <button class="action outline" type="button" onclick="restoreDefaultQuestions()">↩️ पहले वाले प्रश्न वापस लाएं</button>
+          <span id="qBankMsg" style="font-size:0.86rem;font-weight:700;color:var(--blue-dark);"></span>
         </div>
+        <div id="qBankList" style="margin-top:10px;"></div>
 
         <h3 style="margin:18px 0 6px;color:var(--blue-dark);">परीक्षा परिणाम सूची</h3>
         <table>
@@ -359,6 +397,8 @@
           </thead>
           <tbody id="examRows"></tbody>
         </table>
+        <div class="pdf-paper-box" id="examPaperPreview"></div>
+        </div>
       </div>
     </section>
 
@@ -519,6 +559,28 @@
         lockedKeys: [],
         syncQueue: [],
         lastBackupAt: null,
+        activeSetId: "Set A",
+        examSets: {
+          "Set A": {
+            title: "Half-Yearly Test — Set A",
+            pdfName: "",
+            pdfDataUrl: "",
+            questions: [
+              { q: "राजस्थान की राजधानी क्या है?", options: ["जयपुर", "जोधपुर", "कोटा", "उदयपुर"], ans: "जयपुर" },
+              { q: "15 × 4 का मान कितना होता है?", options: ["45", "60", "75", "90"], ans: "60" },
+              { q: "HTML का पूरा नाम क्या है?", options: ["HyperText Markup Language", "High Transfer Markup Logic", "Home Tool Markup Link"], ans: "HyperText Markup Language" }
+            ]
+          },
+          "Set B": {
+            title: "Half-Yearly Test — Set B",
+            pdfName: "",
+            pdfDataUrl: "",
+            questions: [
+              { q: "भारत का राष्ट्रीय पशु कौन है?", options: ["शेर", "बाघ", "हाथी", "घोड़ा"], ans: "बाघ" },
+              { q: "12 × 5 कितना होता है?", options: ["50", "60", "70", "80"], ans: "60" }
+            ]
+          }
+        },
         questions: [
           { q: "राजस्थान की राजधानी क्या है?", options: ["जयपुर", "जोधपुर", "कोटा", "उदयपुर"], ans: "जयपुर" },
           { q: "15 × 4 का मान कितना होता है?", options: ["45", "60", "75", "90"], ans: "60" },
@@ -602,9 +664,194 @@
       render();
     }
 
+    function ensureExamSets() {
+      db.examSets = db.examSets || {};
+      if (!Object.keys(db.examSets).length) {
+        db.examSets["Set A"] = { title: "Half-Yearly Test — Set A", pdfName: "", pdfDataUrl: "", questions: db.questions || [] };
+      }
+      if (!db.activeSetId || !db.examSets[db.activeSetId]) {
+        db.activeSetId = Object.keys(db.examSets)[0];
+      }
+      return db.examSets[db.activeSetId];
+    }
+
+    function createExamSet() {
+      const raw = document.getElementById("newSetName").value.trim();
+      if (!raw) { alert("कृपया सेट का नाम लिखें (जैसे Set C)।"); return; }
+      ensureExamSets();
+      if (db.examSets[raw]) { db.activeSetId = raw; saveDb(); render(); return; }
+      db.examSets[raw] = {
+        title: `${document.getElementById("exNameTitle").value.trim() || "Exam"} — ${raw}`,
+        pdfName: "",
+        pdfDataUrl: "",
+        questions: [{ q: "नया प्रश्न लिखें", options: ["विकल्प 1", "विकल्प 2"], ans: "विकल्प 1" }]
+      };
+      db.activeSetId = raw;
+      document.getElementById("newSetName").value = "";
+      saveDb();
+      render();
+      setStatus(`${raw} बन गया।`);
+    }
+
+    function switchExamSet(setId) {
+      ensureExamSets();
+      if (!db.examSets[setId]) return;
+      db.activeSetId = setId;
+      saveDb();
+      render();
+    }
+
+    async function extractTextFromPdfFile(file) {
+      if (!window.pdfjsLib) {
+        throw new Error("PDF लाइब्रेरी लोड नहीं हुई — इंटरनेट जाँचें।");
+      }
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      const buf = await file.arrayBuffer();
+      const doc = await pdfjsLib.getDocument({ data: buf }).promise;
+      let fullText = "";
+      for (let p = 1; p <= doc.numPages; p++) {
+        const page = await doc.getPage(p);
+        const content = await page.getTextContent();
+        const pageText = content.items.map(it => it.str).join(" ");
+        fullText += "\n" + pageText;
+      }
+      return fullText;
+    }
+
+    function parseQuestionsFromPdfText(text) {
+      const cleaned = text
+        .replace(/\r/g, "\n")
+        .replace(/\s+(?=(?:Q\.?\s*\d+|\d+[\).:-])\s*)/gi, "\n")
+        .replace(/\s+(?=(?:[A-Da-d][\).]|\([A-Da-d]\)|क[\).]|ख[\).]|ग[\).]|घ[\).]))/g, " | ")
+        .replace(/\s+(?=(?:Ans|Answer|उत्तर)\s*[:\-])/gi, " || ");
+
+      const lines = cleaned.split("\n").map(s => s.trim()).filter(s => s.length > 4);
+      const parsed = [];
+
+      for (let raw of lines) {
+        let ansPart = "";
+        const ansMatch = raw.match(/\|\|\s*(?:Ans|Answer|उत्तर)\s*[:\-]?\s*(.+)$/i);
+        if (ansMatch) {
+          ansPart = ansMatch[1].trim();
+          raw = raw.slice(0, ansMatch.index).trim();
+        }
+
+        const parts = raw.split(" | ").map(s => s.trim()).filter(Boolean);
+        let qText = parts[0] || "";
+        qText = qText.replace(/^(?:Q\.?\s*\d+|\d+[\).:-])\s*/i, "").trim();
+        if (qText.length < 3) continue;
+
+        let options = parts.slice(1).map(o => o.replace(/^(?:[A-Da-d][\).]|\([A-Da-d]\)|क[\).]|ख[\).]|ग[\).]|घ[\).])\s*/i, "").trim()).filter(Boolean);
+        if (options.length < 2) {
+          options = ["विकल्प A", "विकल्प B", "विकल्प C", "विकल्प D"];
+        }
+
+        let ans = options[0];
+        if (ansPart) {
+          const letterMap = { a: 0, b: 1, c: 2, d: 3, "क": 0, "ख": 1, "ग": 2, "घ": 3 };
+          const key = ansPart.replace(/[().:\s]/g, "").toLowerCase();
+          if (key in letterMap && options[letterMap[key]]) {
+            ans = options[letterMap[key]];
+          } else {
+            const matched = options.find(o => o.toLowerCase().includes(ansPart.toLowerCase()) || ansPart.toLowerCase().includes(o.toLowerCase()));
+            ans = matched || ansPart;
+          }
+        }
+
+        parsed.push({ q: qText, options, ans });
+      }
+      return parsed;
+    }
+
+    async function importQuestionsFromPdf(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      if (f.type !== "application/pdf" && !f.name.toLowerCase().endsWith(".pdf")) {
+        alert("कृपया केवल PDF फ़ाइल चुनें।");
+        return;
+      }
+
+      const msg = document.getElementById("qBankMsg");
+      setStatus(`PDF पढ़ी जा रही है: ${f.name}...`);
+      if (msg) { msg.style.color = "var(--blue-dark)"; msg.textContent = "PDF से प्रश्न निकाले जा रहे हैं..."; }
+
+      const setObj = ensureExamSets();
+      setObj.pdfName = f.name;
+      window.__setPdfUrls = window.__setPdfUrls || {};
+      window.__setPdfUrls[db.activeSetId] = URL.createObjectURL(f);
+
+      try {
+        const text = await extractTextFromPdfFile(f);
+        const extracted = parseQuestionsFromPdfText(text);
+        if (!extracted.length) {
+          const errMsg = "इस PDF से टेक्स्ट प्रश्न नहीं मिल सके (यदि यह स्कैन/इमेज PDF है तो टेक्स्ट वाली PDF चुनें)।";
+          setStatus(errMsg);
+          if (msg) { msg.style.color = "var(--red)"; msg.textContent = errMsg; }
+          alert(errMsg);
+          renderSetPdfUi();
+          return;
+        }
+
+        const replaceOld = document.getElementById("replaceSetQuestionsOnPdf")?.checked !== false;
+        setObj.questions = replaceOld ? extracted : [...(setObj.questions || []), ...extracted];
+        db.questions = setObj.questions;
+        saveDb();
+        render();
+
+        const okMsg = `✅ PDF से ${extracted.length} प्रश्न ${db.activeSetId} में जुड़ गए!`;
+        setStatus(okMsg);
+        if (msg) { msg.style.color = "var(--green)"; msg.textContent = okMsg; }
+      } catch (err) {
+        const errMsg = "PDF पढ़ने में त्रुटि: " + (err && err.message ? err.message : err);
+        setStatus(errMsg);
+        if (msg) { msg.style.color = "var(--red)"; msg.textContent = errMsg; }
+        alert(errMsg);
+      } finally {
+        e.target.value = "";
+      }
+    }
+
+    function openSetPdf() {
+      const url = window.__setPdfUrls && window.__setPdfUrls[db.activeSetId];
+      if (!url) {
+        alert("इस सेशन में अपलोड की गई PDF खोलने के लिए ऊपर से PDF दोबारा चुनें (ब्राउज़र सुरक्षा के कारण रीलोड के बाद फ़ाइल फिर चुननी पड़ती है)।");
+        return;
+      }
+      window.open(url, "_blank");
+    }
+
+    function printExamSetPdf() {
+      document.body.classList.add("printing-exam-pdf");
+      window.print();
+      setTimeout(() => document.body.classList.remove("printing-exam-pdf"), 400);
+    }
+
+    function renderSetPdfUi() {
+      const setObj = ensureExamSets();
+      const tabs = document.getElementById("examSetTabs");
+      if (tabs) {
+        tabs.innerHTML = Object.keys(db.examSets).map(id =>
+          `<button type="button" class="set-chip ${id === db.activeSetId ? "active" : ""}" onclick="switchExamSet('${id.replace(/'/g, "\'")}')">🗂️ ${id}</button>`
+        ).join("");
+      }
+      const info = document.getElementById("setPdfInfo");
+      if (info) {
+        const hasSessionUrl = Boolean(window.__setPdfUrls && window.__setPdfUrls[db.activeSetId]);
+        info.innerHTML = setObj.pdfName
+          ? `सेट PDF (<strong>${db.activeSetId}</strong>): ${setObj.pdfName} ${hasSessionUrl ? '<button type="button" class="action outline" style="margin-left:8px;padding:4px 10px;" onclick="openSetPdf()">PDF खोलें</button>' : '(रीलोड के बाद PDF फिर चुनें)'}`
+          : `सेट PDF (<strong>${db.activeSetId}</strong>): कोई PDF नहीं जुड़ी।`;
+      }
+      const titleDisp = document.getElementById("examTitleDisp");
+      if (titleDisp) titleDisp.textContent = `परीक्षा: ${setObj.title || db.activeSetId}`;
+    }
+
     function renderQuestions() {
+      const setObj = ensureExamSets();
+      const qs = setObj.questions || [];
+      renderSetPdfUi();
+
       const box = document.getElementById("questionsContainer");
-      box.innerHTML = db.questions.map((item, idx) => `
+      box.innerHTML = qs.map((item, idx) => `
         <div class="q-card">
           <p>Q${idx + 1}. ${item.q}</p>
           <div class="opt-row">
@@ -617,19 +864,82 @@
           </div>
         </div>
       `).join("");
+
+      const list = document.getElementById("qBankList");
+      if (list) {
+        list.innerHTML = qs.map((item, idx) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;margin-top:6px;background:#fff;font-size:0.86rem;">
+            <span><strong>Q${idx + 1}:</strong> ${item.q} <em>(उत्तर: ${item.ans})</em></span>
+            <button class="action outline" type="button" onclick="deleteQuestion(${idx})">हटाएं</button>
+          </div>
+        `).join("");
+      }
+
+      const paper = document.getElementById("examPaperPreview");
+      if (paper) {
+        paper.innerHTML = `
+          <div class="pdf-paper-meta">
+            <strong>${setObj.title || db.activeSetId}</strong>
+            <span>Set: ${db.activeSetId} | कुल प्रश्न: ${qs.length}</span>
+          </div>
+          ${qs.map((item, idx) => `<div style="margin-bottom:6px;"><strong>Q${idx + 1}.</strong> ${item.q} <span style="color:var(--muted);">(${item.options.join(" / ")})</span></div>`).join("")}
+        `;
+      }
+    }
+
+
+    function restoreDefaultQuestions() {
+      const baseQs = initState().questions;
+      const setObj = ensureExamSets();
+      setObj.questions = JSON.parse(JSON.stringify(baseQs));
+      db.questions = setObj.questions;
+      saveDb();
+      renderQuestions();
+      const msg = document.getElementById("qBankMsg");
+      if (msg) { msg.style.color = "var(--blue-dark)"; msg.textContent = "पहले वाले डिफ़ॉल्ट प्रश्न इस सेट में वापस आ गए।"; }
+      setStatus("पहले वाले डिफ़ॉल्ट प्रश्न वापस आ गए।");
+    }
+
+    function deleteQuestion(idx) {
+      const setObj = ensureExamSets();
+      if (setObj.questions.length <= 1) { setStatus("कम से कम 1 प्रश्न रहना ज़रूरी है।"); return; }
+      setObj.questions.splice(idx, 1);
+      db.questions = setObj.questions;
+      saveDb();
+      renderQuestions();
+      setStatus("प्रश्न हटा दिया गया।");
     }
 
     function addQuestionToBank() {
       const q = document.getElementById("newQText").value.trim();
-      const opts = document.getElementById("newQOpts").value.split(",").map(s => s.trim()).filter(Boolean);
+      const rawOpts = document.getElementById("newQOpts").value;
+      const opts = rawOpts.split(/[,،]/).map(s => s.trim()).filter(Boolean);
       const ans = document.getElementById("newQAns").value.trim();
-      if (!q || opts.length < 2 || !ans) { setStatus("कृपया प्रश्न, विकल्प और सही उत्तर भरें।"); return; }
-      db.questions.push({ q, options: opts, ans });
-      saveDb(); renderQuestions();
+      const msg = document.getElementById("qBankMsg");
+
+      if (!q || opts.length < 2 || !ans) {
+        const text = "कृपया तीनों बॉक्स में खुद लिखें (placeholder अपने-आप नहीं जुड़ता) — कम से कम 2 विकल्प और सही उत्तर ज़रूरी हैं।";
+        setStatus(text);
+        if (msg) { msg.style.color = "var(--red)"; msg.textContent = text; }
+        alert(text);
+        return;
+      }
+
+      const setObj = ensureExamSets();
+      setObj.questions.push({ q, options: opts, ans });
+      db.questions = setObj.questions;
+      saveDb();
+      renderQuestions();
       document.getElementById("newQText").value = "";
       document.getElementById("newQOpts").value = "";
       document.getElementById("newQAns").value = "";
+
+      const okText = `✅ ${db.activeSetId} में मैनुअल प्रश्न जुड़ गया! कुल प्रश्न: ${setObj.questions.length}`;
+      setStatus(okText);
+      if (msg) { msg.style.color = "var(--green)"; msg.textContent = okText; }
     }
+
+
 
     function unlockRollPrompt() {
       const roll = prompt("किस Roll No को अनलॉक करना है?");
@@ -691,17 +1001,19 @@
         return;
       }
 
+      const activeSet = ensureExamSets();
+      const setQuestions = activeSet.questions || [];
       let score = 0;
       const detailAnswers = [];
-      db.questions.forEach((item, idx) => {
+      setQuestions.forEach((item, idx) => {
         const chosenEl = document.querySelector(`input[name="q_${idx}"]:checked`);
         const chosen = chosenEl ? chosenEl.value : "";
         const ok = chosen === item.ans;
         if (ok) score++;
-        detailAnswers.push({ Roll: roll, Name: name, Class: cls, Exam: examTitle, Question: item.q, Chosen: chosen, CorrectAnswer: item.ans, Result: ok ? "Correct" : "Wrong" });
+        detailAnswers.push({ Roll: roll, Name: name, Class: cls, Exam: `${examTitle} (${db.activeSetId})`, Question: item.q, Chosen: chosen, CorrectAnswer: item.ans, Result: ok ? "Correct" : "Wrong" });
       });
 
-      const total = db.questions.length || 1;
+      const total = setQuestions.length || 1;
       const pct = Math.round((score / total) * 100);
       const status = pct >= 36 ? "PASS" : "FAIL";
       const submittedAt = new Date().toLocaleString("hi-IN");
