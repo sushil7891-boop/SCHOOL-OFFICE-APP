@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vidya Core ERP (Sheets Sync & Roll-Lock)</title>
+  <title>Vidya Core ERP — SUSHIL FAGEDIYA</title>
   <meta name="description" content="Vidya Core ERP — स्कूल एडमिशन, फ़ीस रसीद, अटेंडेंस, SMS अलर्ट, ऑनलाइन परीक्षा और 13 Excel शीट्स के लिए ERP ऐप।" />
   <meta name="keywords" content="Vidya Core ERP, School ERP, RBSE ERP, Online Exam, Fee Register, Attendance" />
   <meta name="robots" content="index, follow" />
@@ -408,6 +408,18 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
 .fee-bar { width:min(42px,75%); background:#8bc7d5; border-radius:8px 8px 0 0; min-height:3px; }
 @media(max-width:520px) { .dashboard-grid{gap:12px}.dash-tile{min-height:145px}.dash-tile .tile-main{padding:18px 8px 12px}.quick-nav{gap:6px}.nav-chip{padding:8px 11px} }
 
+
+/* Scholars ERP top navigation and floating module dropdown */
+.scholars-topnav{height:64px;background:#079f60;display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:relative;z-index:50;box-shadow:0 2px 5px rgba(0,0,0,.08)}
+.topnav-icon{border:0;background:transparent;color:#fff;font-size:1.55rem;min-width:48px;height:56px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
+.topnav-icon:active,.topnav-icon:focus{background:rgba(0,0,0,.10);outline:none}.gear-button{border-top:4px solid #2587a0;background:rgba(0,0,0,.07);height:64px}.tiny-caret{font-size:.85rem}.profile-dot{font-size:1.3rem;background:rgba(255,255,255,.2);border-radius:50%;width:48px;height:48px;min-width:48px}
+.sch-menu{display:none;position:absolute;top:62px;left:12px;width:min(360px,calc(100vw - 24px));max-height:75vh;overflow:auto;background:#fff;border:1px solid #e3e8eb;border-radius:7px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:8px 0;z-index:100}
+.sch-menu.open{display:block}.module-menu{left:58px;width:min(440px,calc(100vw - 70px));padding:8px 0}
+.sch-menu button{width:100%;border:0;background:#fff;text-align:left;padding:12px 16px;display:flex;align-items:center;gap:14px;color:#68747a;font:inherit;cursor:pointer;min-height:58px}
+.sch-menu button:hover{background:#f2faf6}.sch-menu button>i{font-style:normal;flex:0 0 48px;width:48px;height:48px;border-radius:50%;background:#079f60;color:white;display:grid;place-items:center;font-size:1.35rem;font-weight:600}
+.sch-menu button>span{display:flex;flex-direction:column;gap:2px}.sch-menu button b{font-size:1rem;font-weight:500;color:#68747a}.sch-menu button small{font-size:.84rem;color:#7c858a}.quick-nav{display:none!important}.container{margin-top:14px}
+@media(max-width:520px){.scholars-topnav{padding:0 10px}.topnav-icon{min-width:42px}.module-menu{left:56px}.sch-menu button{padding:10px 13px}}
+
   </style>
 </head>
 <body>
@@ -435,13 +447,13 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
 
   <header class="hero">
     <div class="hero-inner">
-      <h1 id="mainBrand">Scholars</h1>
+      <h1 id="mainBrand">Vidya Core ERP</h1>
       <p class="hero-sub">
-        Paper Maker (Logo) • Student • Online Exam → Excel + Google Sheet Sync • Roll-Lock • Fee • Attendance • 13 Excel Sheets
+        SUSHIL FAGEDIYA • Mobile: 8104924116
       </p>
       <div class="profile-card">
-        <div class="profile-name" id="hdrSchool" style="color:var(--blue-1);">🏫 Vidya Core ERP</div>
-        <div class="profile-name" id="hdrOwner">👤 SUSHIL KUMAR</div>
+        <div class="profile-name" id="hdrSchool" style="color:var(--blue-1);">👤 SUSHIL FAGEDIYA</div>
+        <div class="profile-name" id="hdrOwner" style="display:none;">👤 SUSHIL FAGEDIYA</div>
         <div class="profile-phone" id="hdrPhone">📞 8104924116</div>
       </div>
       <div class="pill-row">
@@ -452,6 +464,35 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
       </div>
     </div>
   </header>
+
+  <nav class="scholars-topnav no-print" aria-label="मुख्य मेन्यू">
+    <button class="topnav-icon" aria-label="मेन्यू" onclick="toggleSchMenu('mainMenu')">☰</button>
+    <button class="topnav-icon gear-button" aria-label="सेटिंग और मॉड्यूल" onclick="toggleSchMenu('moduleMenu')">⚙ <span class="tiny-caret">▾</span></button>
+    <button class="topnav-icon" aria-label="छात्र" onclick="schOpen('students')">🎓</button>
+    <button class="topnav-icon" aria-label="उपस्थिति" onclick="schOpen('attendance')">▦</button>
+    <button class="topnav-icon profile-dot" aria-label="एडमिन" onclick="schOpen('admin')">👤</button>
+    <div class="sch-menu" id="mainMenu">
+      <button onclick="schOpen('home')">⌂ <span>Dashboard / Home</span></button>
+      <button onclick="schOpen('admission')">📄 <span>Admission Form</span></button>
+      <button onclick="schOpen('students')">🎓 <span>Students &amp; Scholar Register</span></button>
+      <button onclick="schOpen('fees')">₹ <span>Fee Register</span></button>
+      <button onclick="schOpen('examination')">🎓 <span>Examination</span></button>
+      <button onclick="schOpen('attendance')">🗓 <span>Attendance</span></button>
+      <button onclick="schOpen('paper')">📝 <span>Paper Maker</span></button>
+      <button onclick="schOpen('exam')">📊 <span>Online Exam</span></button>
+      <button onclick="schOpen('sheets13')">📑 <span>13 Excel Sheets</span></button>
+      <button onclick="schOpen('portals')">🏛 <span>School Portals</span></button>
+      <button onclick="schOpen('settings')">⚙ <span>System Settings</span></button>
+    </div>
+    <div class="sch-menu module-menu" id="moduleMenu">
+      <button onclick="schOpen('settings')"><i>⚙</i><span><b>System Settings</b><small>System Settings Descriptions</small></span></button>
+      <button onclick="schOpen('students')"><i>🎓</i><span><b>Scholar Register</b><small>Scholar Register Descriptions</small></span></button>
+      <button onclick="schOpen('fees')"><i>$</i><span><b>Fees Module</b><small>Fees Module Descriptions</small></span></button>
+      <button onclick="schOpen('examination')"><i>🎓</i><span><b>Examination</b><small>Examination Descriptions</small></span></button>
+      <button onclick="showTransportInfo()"><i>🚌</i><span><b>Transport</b><small>Transport Module</small></span></button>
+      <button onclick="schOpen('attendance')"><i>🎓</i><span><b>Attendance</b><small>Attendance Descriptions</small></span></button>
+    </div>
+  </nav>
 
   <main class="container">
     <div class="toolbar-grid no-print">
@@ -1018,8 +1059,8 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
     function initState() {
       return {
         nextSr: 1,
-        schoolName: "Vidya Core ERP",
-        owner: "SUSHIL KUMAR",
+        schoolName: "SUSHIL FAGEDIYA",
+        owner: "SUSHIL FAGEDIYA",
         phone: "8104924116",
         pinHash: "",
         webhookUrl: "",
@@ -1144,6 +1185,25 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
         err.textContent = "ग़लत PIN।";
       }
     }
+
+
+    function toggleSchMenu(id){
+      document.querySelectorAll('.sch-menu').forEach(m=>{if(m.id!==id)m.classList.remove('open')});
+      const menu=document.getElementById(id); if(menu) menu.classList.toggle('open');
+    }
+    function schOpen(tab){
+      document.querySelectorAll('.sch-menu').forEach(m=>m.classList.remove('open'));
+      const nav=document.querySelector('.nav-chip[data-tab="'+tab+'"]');
+      openTab(tab,nav||null);
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    function showTransportInfo(){
+      document.querySelectorAll('.sch-menu').forEach(m=>m.classList.remove('open'));
+      setStatus('Transport का अलग रजिस्टर अभी इस ERP में उपलब्ध नहीं है। बाकी मॉड्यूल चालू हैं।');
+    }
+    document.addEventListener('click',function(e){
+      if(!e.target.closest('.scholars-topnav')) document.querySelectorAll('.sch-menu').forEach(m=>m.classList.remove('open'));
+    });
 
     function openTab(tab, el) {
       if (db.studentExamMode && tab !== "exam") {
@@ -2463,11 +2523,11 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
 
     function render() {
       const sch = (db.schoolName || "Vidya Core ERP").trim();
-      document.title = `${sch} — Vidya Core ERP`;
+      document.title = `Vidya Core ERP — ${db.owner || "SUSHIL FAGEDIYA"}`;
       const h1 = document.querySelector(".hero h1");
-      if (h1) h1.textContent = "Scholars";
+      if (h1) h1.textContent = "Vidya Core ERP";
       const homeTitle = document.getElementById("homeSchoolTitle"); if (homeTitle) homeTitle.textContent = sch;
-      document.getElementById("hdrSchool").textContent = "🏫 " + sch;
+      document.getElementById("hdrSchool").textContent = "👤 " + (db.owner || "SUSHIL FAGEDIYA");
       document.getElementById("hdrOwner").textContent = "👤 " + db.owner;
       document.getElementById("hdrPhone").textContent = "📞 " + db.phone;
       document.getElementById("cfgSchoolName").value = sch;
@@ -2853,7 +2913,7 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
     }
 
     async function saveCfg() {
-      db.schoolName = document.getElementById("cfgSchoolName").value.trim() || "Vidya Core ERP";
+      db.schoolName = document.getElementById("cfgSchoolName").value.trim() || "SUSHIL FAGEDIYA";
       db.owner = document.getElementById("cfgOwner").value.trim() || db.owner;
       db.phone = document.getElementById("cfgPhone").value.trim() || db.phone;
       db.webhookUrl = document.getElementById("cfgWebhook").value.trim();
