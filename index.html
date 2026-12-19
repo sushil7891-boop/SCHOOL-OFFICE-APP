@@ -416,7 +416,11 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
 .sch-menu{display:none;position:absolute;top:62px;left:12px;width:min(360px,calc(100vw - 24px));max-height:75vh;overflow:auto;background:#fff;border:1px solid #e3e8eb;border-radius:7px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:8px 0;z-index:100}
 .sch-menu.open{display:block}.module-menu{left:58px;width:min(440px,calc(100vw - 70px));padding:8px 0}
 .sch-menu button{width:100%;border:0;background:#fff;text-align:left;padding:12px 16px;display:flex;align-items:center;gap:14px;color:#68747a;font:inherit;cursor:pointer;min-height:58px}
-.sch-menu button:hover{background:#f2faf6}.sch-menu button>i{font-style:normal;flex:0 0 48px;width:48px;height:48px;border-radius:50%;background:#079f60;color:white;display:grid;place-items:center;font-size:1.35rem;font-weight:600}
+.sch-menu button:hover{background:#f2faf6}
+.sch-subheading{padding:10px 18px;background:#f5f7f8;color:#079f60;font-size:.9rem;font-weight:700}
+.sch-expand-group{width:100%}.sch-menu .sch-expand-toggle{position:relative}.sch-menu .sch-expand-toggle em{margin-left:auto;font-style:normal;font-size:1.4rem;color:#58636a;transform:rotate(-90deg);transition:transform .15s}.sch-menu .sch-expand-toggle[aria-expanded="true"] em{transform:rotate(90deg)}
+.sch-submenu{display:none;background:#f4f4f4;padding:2px 0 8px 26px}.sch-submenu.open{display:block}.sch-menu .sch-submenu button{min-height:48px;padding:9px 14px;gap:14px;background:#f4f4f4;color:#727b80;font-size:.94rem}.sch-menu .sch-submenu button:hover{background:#eaf5ef;color:#078d56}.sch-menu .sch-submenu button:first-letter{color:#079f60}
+.sch-menu button>i{font-style:normal;flex:0 0 48px;width:48px;height:48px;border-radius:50%;background:#079f60;color:white;display:grid;place-items:center;font-size:1.35rem;font-weight:600}
 .sch-menu button>span{display:flex;flex-direction:column;gap:2px}.sch-menu button b{font-size:1rem;font-weight:500;color:#68747a}.sch-menu button small{font-size:.84rem;color:#7c858a}.quick-nav{display:none!important}.container{margin-top:14px}
 @media(max-width:520px){.scholars-topnav{padding:0 10px}.topnav-icon{min-width:42px}.module-menu{left:56px}.sch-menu button{padding:10px 13px}}
 
@@ -518,9 +522,51 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
       <button onclick="openScholarService('branch')"><i>▤</i><span><b>Student Branch Link</b><small>शाखा से विद्यार्थी लिंक</small></span></button>
       <button onclick="openScholarService('house')"><i>▤</i><span><b>House Assign</b><small>हाउस आवंटन</small></span></button>
       <button onclick="openScholarService('log')"><i>▤</i><span><b>Student Log</b><small>विद्यार्थी गतिविधि लॉग</small></span></button>
-      <button onclick="openScholarService('report')"><i>▣</i><span><b>Report</b><small>विद्यार्थी रिपोर्ट</small></span></button>
-      <button onclick="openScholarService('certificate')"><i>▤</i><span><b>Issue Certificate</b><small>प्रमाण-पत्र</small></span></button>
-      <button onclick="openScholarService('gatepass')"><i>▤</i><span><b>Gate Pass</b><small>गेट पास</small></span></button>
+
+      <div class="sch-expand-group">
+        <button class="sch-expand-toggle" type="button" aria-expanded="false" onclick="toggleScholarSubmenu('schReportSub',this)"><i>▣</i><span><b>Report</b><small>विद्यार्थी रिपोर्ट</small></span><em>‹</em></button>
+        <div class="sch-submenu" id="schReportSub">
+          <button onclick="openScholarService('r_custom')">▤ <span>Custom Report</span></button>
+          <button onclick="openScholarService('r_sms')">▤ <span>Common SMS</span></button>
+          <button onclick="openScholarService('r_class')">▤ <span>Student Strength Class Wise</span></button>
+          <button onclick="openScholarService('r_category')">▤ <span>Student Strength Category Wise</span></button>
+          <button onclick="openScholarService('r_religion')">▤ <span>Student Strength Religion Wise</span></button>
+          <button onclick="openScholarService('r_age')">▤ <span>Student Strength Age Wise</span></button>
+          <button onclick="openScholarService('r_subject')">▤ <span>Student Subject Report</span></button>
+          <button onclick="openScholarService('r_tc')">▤ <span>Issued Transfer Certificate Report</span></button>
+          <button onclick="openScholarService('r_study')">▤ <span>Issued Study Certificate Report</span></button>
+          <button onclick="openScholarService('r_character')">▤ <span>Issued Character Certificate Report</span></button>
+          <button onclick="openScholarService('r_admission')">▤ <span>Admission Form</span></button>
+          <button onclick="openScholarService('r_sr')">▤ <span>SR Form</span></button>
+          <button onclick="openScholarService('r_blank')">▤ <span>Blank Admission Form</span></button>
+          <button onclick="openScholarService('r_id')">▤ <span>Student ID Card</span></button>
+          <button onclick="openScholarService('r_age_detail')">▤ <span>Age Report</span></button>
+          <button onclick="openScholarService('r_documents')">▤ <span>Documents Report</span></button>
+          <button onclick="openScholarService('r_house')">▤ <span>House Report</span></button>
+          <button onclick="openScholarService('r_sibling')">▤ <span>Sibling Report</span></button>
+          <button onclick="openScholarService('r_migration')">▤ <span>Migration Report</span></button>
+          <button onclick="openScholarService('r_log')">▤ <span>Student Log Report</span></button>
+        </div>
+      </div>
+
+      <div class="sch-expand-group">
+        <button class="sch-expand-toggle" type="button" aria-expanded="false" onclick="toggleScholarSubmenu('schCertificateSub',this)"><i>▣</i><span><b>Issue Certificate</b><small>प्रमाण-पत्र</small></span><em>‹</em></button>
+        <div class="sch-submenu" id="schCertificateSub">
+          <button onclick="openScholarService('certificate')">▤ <span>Study Certificate</span></button>
+          <button onclick="openScholarService('certificate')">▤ <span>Character Certificate</span></button>
+          <button onclick="openScholarService('certificate')">▤ <span>Transfer Certificate</span></button>
+          <button onclick="openScholarService('certificate')">▤ <span>Custom Certificate</span></button>
+        </div>
+      </div>
+
+      <div class="sch-expand-group">
+        <button class="sch-expand-toggle" type="button" aria-expanded="false" onclick="toggleScholarSubmenu('schGateSub',this)"><i>▤</i><span><b>Gate Pass</b><small>गेट पास</small></span><em>‹</em></button>
+        <div class="sch-submenu" id="schGateSub">
+          <button onclick="openScholarService('gatepass')">▤ <span>Gate Pass Format</span></button>
+          <button onclick="openScholarService('gatepass')">▤ <span>Gate Pass Create</span></button>
+          <button onclick="openScholarService('gatepass')">▤ <span>Gate Pass Report</span></button>
+        </div>
+      </div>
       <button onclick="schOpen('fees')"><i>$</i><span><b>Fees Module</b><small>Fees Module Descriptions</small></span></button>
       <button onclick="schOpen('examination')"><i>🎓</i><span><b>Examination</b><small>Examination Descriptions</small></span></button>
       <button onclick="schOpen('transport')"><i>🚌</i><span><b>Transport</b><small>Transport Module</small></span></button>
@@ -1252,6 +1298,13 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
     }
 
 
+    function toggleScholarSubmenu(id,btn){
+      const panel=document.getElementById(id); if(!panel)return;
+      const willOpen=!panel.classList.contains('open');
+      document.querySelectorAll('.sch-submenu').forEach(x=>x.classList.remove('open'));
+      document.querySelectorAll('.sch-expand-toggle').forEach(x=>x.setAttribute('aria-expanded','false'));
+      if(willOpen){panel.classList.add('open');btn.setAttribute('aria-expanded','true');}
+    }
     function toggleSchMenu(id){
       document.querySelectorAll('.sch-menu').forEach(m=>{if(m.id!==id)m.classList.remove('open')});
       const menu=document.getElementById(id); if(menu) menu.classList.toggle('open');
@@ -1283,6 +1336,30 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
       certificate:{title:'Issue Certificate — प्रमाण-पत्र जारी करें',fields:[['student','विद्यार्थी का नाम / SR','text',1],['cls','कक्षा','text',1],['certificate','प्रमाण-पत्र प्रकार','select','Bonafide|Character|Study|Transfer Certificate|Other'],['date','जारी दिनांक','date',1],['reference','प्रमाण-पत्र नंबर','text'],['remarks','टिप्पणी','textarea']]},
       gatepass:{title:'Gate Pass — गेट पास',fields:[['student','विद्यार्थी का नाम / SR','text',1],['cls','कक्षा','text'],['date','दिनांक','date',1],['time','समय','time'],['reason','बाहर जाने का कारण','textarea',1],['guardian','अभिभावक का नाम / मोबाइल','text'],['authorized','अनुमति देने वाले','text',1]]}
     };
+    // Individual report definitions: each menu item opens its own filters and print layout.
+    const SCHOLAR_REPORTS = {
+      r_custom:{title:'Custom Report — कस्टम रिपोर्ट',kind:'table',filters:['class','session','category','status']},
+      r_sms:{title:'Common SMS — SMS सूची',kind:'sms',filters:['class','session','category','status']},
+      r_class:{title:'Student Strength Class Wise — कक्षा अनुसार संख्या',kind:'group',group:'class',filters:['session']},
+      r_category:{title:'Student Strength Category Wise — श्रेणी अनुसार संख्या',kind:'group',group:'category',filters:['class','session']},
+      r_religion:{title:'Student Strength Religion Wise — धर्म अनुसार संख्या',kind:'group',group:'religion',filters:['class','session']},
+      r_age:{title:'Student Strength Age Wise — आयु अनुसार संख्या',kind:'group',group:'age',filters:['class','session']},
+      r_subject:{title:'Student Subject Report — विषय रिपोर्ट',kind:'table',filters:['class','session','subject']},
+      r_tc:{title:'Issued Transfer Certificate Report — टीसी रिपोर्ट',kind:'records',source:'certificate',match:'Transfer',filters:['class','session','fromDate','toDate']},
+      r_study:{title:'Issued Study Certificate Report — अध्ययन प्रमाण-पत्र रिपोर्ट',kind:'records',source:'certificate',match:'Study',filters:['class','session','fromDate','toDate']},
+      r_character:{title:'Issued Character Certificate Report — चरित्र प्रमाण-पत्र रिपोर्ट',kind:'records',source:'certificate',match:'Character',filters:['class','session','fromDate','toDate']},
+      r_admission:{title:'Admission Form — प्रवेश फॉर्म',kind:'form',source:'admissions',filters:['class','session']},
+      r_sr:{title:'SR Form — एसआर फॉर्म',kind:'form',source:'students',filters:['class','session']},
+      r_blank:{title:'Blank Admission Form — खाली प्रवेश फॉर्म',kind:'blank',filters:[]},
+      r_id:{title:'Student ID Card — विद्यार्थी पहचान पत्र',kind:'cards',filters:['class','session']},
+      r_age_detail:{title:'Age Report — आयु विवरण',kind:'table',filters:['class','session','fromDate','toDate']},
+      r_documents:{title:'Documents Report — दस्तावेज रिपोर्ट',kind:'table',filters:['class','session','documentStatus']},
+      r_house:{title:'House Report — हाउस रिपोर्ट',kind:'group',group:'house',filters:['class','session']},
+      r_sibling:{title:'Sibling Report — भाई-बहन रिपोर्ट',kind:'table',filters:['class','session','family']},
+      r_migration:{title:'Migration Report — माइग्रेशन रिपोर्ट',kind:'records',source:'transfer',filters:['class','session','fromDate','toDate']},
+      r_log:{title:'Student Log Report — विद्यार्थी गतिविधि रिपोर्ट',kind:'records',source:'log',filters:['class','session','fromDate','toDate']}
+    };
+    Object.entries(SCHOLAR_REPORTS).forEach(([key,def])=>{SCHOLAR_MODULES[key]={title:def.title,report:true,reportType:key};});
     let activeScholarModule='students';
     function scholarRecords(){ if(!db.scholarRecords) db.scholarRecords={}; return db.scholarRecords; }
     function openScholarService(key){
@@ -1293,13 +1370,50 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
     function escScholar(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
     function renderScholarForm(){
       const m=SCHOLAR_MODULES[activeScholarModule]; document.getElementById('scholarFormTitle').textContent=m.title;
-      if(m.report){document.getElementById('scholarFormHost').innerHTML=`<p>सभी विद्यार्थी-संबंधित रिकॉर्ड नीचे दिखेंगे। कक्षा या सत्र से फ़िल्टर करने के लिए:</p><div class="grid"><label>कक्षा<input id="schReportClass" placeholder="जैसे 8"></label><label>सत्र<input id="schReportSession" placeholder="जैसे 2026-27"></label></div><button class="action" onclick="renderScholarRecords()">रिपोर्ट दिखाएँ</button>`;}
+      if(m.report){renderScholarReportForm(m);}
       else {const fields=m.fields.map(([id,label,type,extra])=>{let required=extra===1?'required':'';let control=type==='textarea'?`<textarea id="sf_${id}" ${required} rows="2"></textarea>`:type==='select'?`<select id="sf_${id}" ${required}>${String(extra||'').split('|').map(x=>`<option>${escScholar(x)}</option>`).join('')}</select>`:`<input id="sf_${id}" type="${type}" ${required} ${type==='tel'?'inputmode="numeric"':''}>`;return `<label>${escScholar(label)}${control}</label>`;}).join('');
         document.getElementById('scholarFormHost').innerHTML=`<form class="grid" onsubmit="saveScholarRecord(event)">${fields}<div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button class="action" type="submit">💾 रिकॉर्ड सेव करें</button><button class="action outline" type="reset">फॉर्म साफ़ करें</button></div></form>`;}
       renderScholarRecords();
     }
     function saveScholarRecord(e){e.preventDefault();const m=SCHOLAR_MODULES[activeScholarModule];const obj={module:activeScholarModule,title:m.title,createdAt:new Date().toISOString()};m.fields.forEach(([id])=>{const el=document.getElementById('sf_'+id);if(el)obj[id]=el.value.trim();});const all=scholarRecords();if(!all[activeScholarModule])all[activeScholarModule]=[];all[activeScholarModule].push(obj);saveDb();e.target.reset();renderScholarRecords();setStatus(m.title+' का रिकॉर्ड सेव हो गया।');}
-    function renderScholarRecords(){const host=document.getElementById('scholarRecordsTable');if(!host)return;let rows=scholarRecords()[activeScholarModule]||[];if(activeScholarModule==='report'){const c=(document.getElementById('schReportClass')?.value||'').toLowerCase(),ss=(document.getElementById('schReportSession')?.value||'').toLowerCase();rows=Object.values(scholarRecords()).flat().filter(r=>(!c||String(r.cls||r.newClass||'').toLowerCase().includes(c))&&(!ss||String(r.session||r.toSession||r.fromSession||'').toLowerCase().includes(ss)));}const keys=rows.length?Object.keys(rows[0]).filter(k=>!['module','title','createdAt'].includes(k)):[];host.innerHTML=rows.length?`<div class="transport-table-wrap"><table class="transport-table"><thead><tr>${keys.map(k=>`<th>${escScholar(k)}</th>`).join('')}<th>Action</th></tr></thead><tbody>${rows.map((r,i)=>`<tr>${keys.map(k=>`<td>${escScholar(r[k])}</td>`).join('')}${activeScholarModule==='report'?'':'<td><button class="action danger-soft" onclick="deleteScholarRecord('+i+')">Delete</button></td>'}</tr>`).join('')}</tbody></table></div><p>कुल रिकॉर्ड: ${rows.length}</p>`:'<p>अभी कोई रिकॉर्ड सेव नहीं है।</p>'; }
+    function renderScholarRecords(){const host=document.getElementById('scholarRecordsTable');if(!host)return;if(SCHOLAR_REPORTS[activeScholarModule]){renderSpecialScholarReport();return;}let rows=scholarRecords()[activeScholarModule]||[];const keys=rows.length?Object.keys(rows[0]).filter(k=>!['module','title','createdAt'].includes(k)):[];host.innerHTML=rows.length?`<div class="transport-table-wrap"><table class="transport-table"><thead><tr>${keys.map(k=>`<th>${escScholar(k)}</th>`).join('')}<th>Action</th></tr></thead><tbody>${rows.map((r,i)=>`<tr>${keys.map(k=>`<td>${escScholar(r[k])}</td>`).join('')}${activeScholarModule==='report'?'':'<td><button class="action danger-soft" onclick="deleteScholarRecord('+i+')">Delete</button></td>'}</tr>`).join('')}</tbody></table></div><p>कुल रिकॉर्ड: ${rows.length}</p>`:'<p>अभी कोई रिकॉर्ड सेव नहीं है।</p>'; }
+    function renderScholarReportForm(m){
+      const d=SCHOLAR_REPORTS[m.reportType]||SCHOLAR_REPORTS.r_custom;
+      const labels={class:'कक्षा',session:'शैक्षणिक सत्र',category:'श्रेणी',status:'स्थिति',subject:'विषय',fromDate:'दिनांक से',toDate:'दिनांक तक',documentStatus:'दस्तावेज स्थिति',family:'परिवार / अभिभावक'};
+      const controls={class:'<input id="srp_class" placeholder="जैसे 8">',session:'<input id="srp_session" placeholder="2026-27">',category:'<select id="srp_category"><option value="">सभी</option><option>General</option><option>OBC</option><option>SC</option><option>ST</option><option>EWS</option></select>',status:'<select id="srp_status"><option value="">सभी</option><option>Active</option><option>Deactive</option></select>',subject:'<input id="srp_subject" placeholder="विषय का नाम">',fromDate:'<input id="srp_fromDate" type="date">',toDate:'<input id="srp_toDate" type="date">',documentStatus:'<select id="srp_documentStatus"><option value="">सभी</option><option>पूर्ण</option><option>अपूर्ण</option></select>',family:'<input id="srp_family" placeholder="पिता / परिवार का नाम">'};
+      const fields=(d.filters||[]).map(k=>`<label>${labels[k]||k}${controls[k]||'<input id="srp_'+k+'">'}</label>`).join('');
+      const sms=d.kind==='sms'?'<label style="grid-column:1/-1">SMS संदेश<textarea id="srp_message" rows="3" placeholder="अपना संदेश लिखें"></textarea></label>':'';
+      const blank=d.kind==='blank'?'<p>यह खाली प्रवेश फॉर्म प्रिंट करके हाथ से भरा जा सकता है।</p>':'';
+      document.getElementById('scholarFormHost').innerHTML=`<div class="card" style="margin:10px 0;background:#f8fbfa"><p><b>${escScholar(d.title)}</b></p>${blank}<form class="grid" onsubmit="event.preventDefault();renderScholarRecords();"><div class="grid" style="grid-column:1/-1">${fields}${sms}</div><div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button class="action" type="submit">🔎 रिपोर्ट तैयार करें</button><button class="action outline" type="button" onclick="clearScholarReportFilters()">फिल्टर साफ़ करें</button><button class="action teal" type="button" onclick="printSpecialScholarReport()">🖨️ रिपोर्ट प्रिंट करें</button></div></form></div>`;
+    }
+    function clearScholarReportFilters(){document.querySelectorAll('#scholarFormHost input,#scholarFormHost select,#scholarFormHost textarea').forEach(e=>e.value='');renderScholarRecords();}
+    function getScholarReportStudents(){
+      const a=(db.students||[]).map(x=>({sr:x.roll||x.sr||'',name:x.name||'',father:x.father||'',cls:x.cls||'',mobile:x.phone||x.mobile||'',category:x.category||'',religion:x.religion||'',dob:x.dob||'',house:x.house||'',subject:x.subject||'',session:x.session||'',status:x.status||'Active',address:x.address||'',raw:x}));
+      const b=(scholarRecords().students||[]).map(x=>({...x,sr:x.sr||'',mobile:x.mobile||'',status:x.status||'Active'}));
+      const seen=new Set();return [...b,...a].filter(x=>{const k=(x.sr||x.name)+'|'+x.cls;if(seen.has(k))return false;seen.add(k);return true;});
+    }
+    function scholarAge(dob){if(!dob)return '';const d=new Date(dob);if(isNaN(d))return '';const n=new Date();let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return a;}
+    function renderSpecialScholarReport(){
+      const d=SCHOLAR_REPORTS[activeScholarModule],host=document.getElementById('scholarRecordsTable');if(!d||!host)return;
+      const val=k=>(document.getElementById('srp_'+k)?.value||'').trim().toLowerCase();let rows=getScholarReportStudents();
+      if(val('class'))rows=rows.filter(x=>String(x.cls||'').toLowerCase().includes(val('class')));
+      if(val('session'))rows=rows.filter(x=>String(x.session||'').toLowerCase().includes(val('session')));
+      if(val('category'))rows=rows.filter(x=>String(x.category||'').toLowerCase()===val('category'));
+      if(val('status'))rows=rows.filter(x=>String(x.status||'').toLowerCase().includes(val('status')));
+      if(val('subject'))rows=rows.filter(x=>String(x.subject||'').toLowerCase().includes(val('subject')));
+      if(val('family'))rows=rows.filter(x=>String(x.father||'').toLowerCase().includes(val('family')));
+      if(val('documentStatus'))rows=rows.filter(x=>val('documentStatus')==='पूर्ण'?!!(x.documents||x.documentStatus):!(x.documents||x.documentStatus));
+      const all=scholarRecords();
+      if(d.kind==='records'){rows=(all[d.source]||[]).filter(x=>(!val('class')||String(x.cls||'').toLowerCase().includes(val('class')))&&(!val('session')||String(x.session||x.fromSession||x.toSession||'').toLowerCase().includes(val('session')))&&(!val('fromDate')||String(x.date||x.createdAt||'').slice(0,10)>=document.getElementById('srp_fromDate').value)&&(!val('toDate')||String(x.date||x.createdAt||'').slice(0,10)<=document.getElementById('srp_toDate').value));if(d.match)rows=rows.filter(x=>String(x.certificate||'').toLowerCase().includes(d.match.toLowerCase()));}
+      if(d.kind==='form'&&d.source==='admissions')rows=(db.admissions||[]).filter(x=>(!val('class')||String(x.className||'').toLowerCase().includes(val('class')))&&(!val('session')||String(x.session||'').toLowerCase().includes(val('session'))));
+      let html='';
+      if(d.kind==='group') {const key=d.group;const counts={};rows.forEach(x=>{let k=key==='age'?(scholarAge(x.dob)||'आयु उपलब्ध नहीं'):((x[key]||'विवरण उपलब्ध नहीं'));counts[k]=(counts[k]||0)+1;});html=`<table class="transport-table"><thead><tr><th>${escScholar(key==='age'?'आयु':key==='class'?'कक्षा':key==='category'?'श्रेणी':key==='religion'?'धर्म':'हाउस')}</th><th>विद्यार्थियों की संख्या</th></tr></thead><tbody>${Object.entries(counts).sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'hi')).map(([k,n])=>`<tr><td>${escScholar(k)}</td><td>${n}</td></tr>`).join('')}</tbody></table>`;}
+      else if(d.kind==='blank'){html=`<div class="print-admission-form"><h2>प्रवेश आवेदन फॉर्म</h2><p>सत्र: ____________　 फॉर्म नंबर: ____________　 दिनांक: ____________</p>${['विद्यार्थी का नाम','जन्म तिथि','लिंग','प्रवेश हेतु कक्षा','पिता का नाम','माता का नाम','मोबाइल नंबर','पता','पूर्व विद्यालय','जाति / श्रेणी','धर्म','अभिभावक हस्ताक्षर'].map(x=>`<p style="border-bottom:1px solid #999;padding:9px 0">${x}: </p>`).join('')}</div>`;}
+      else if(d.kind==='cards'){html=rows.map(x=>`<div style="display:inline-block;border:2px solid #168b61;border-radius:8px;padding:12px;margin:8px;width:260px;min-height:135px"><b>VIDYA CORE ERP</b><hr><b>${escScholar(x.name)}</b><br>SR: ${escScholar(x.sr)}<br>कक्षा: ${escScholar(x.cls)}<br>मोबाइल: ${escScholar(x.mobile)}</div>`).join('')||'<p>कोई विद्यार्थी नहीं मिला।</p>';}
+      else {let cols=d.kind==='form'&&d.source==='admissions'?['formNo','date','name','father','className','session','mobile','address']:['sr','name','father','cls','mobile','category','religion','dob','house','status'];if(d.kind==='records')cols=rows.length?Object.keys(rows[0]).filter(k=>!['module','title','createdAt'].includes(k)):['student','cls','certificate','date','reference'];if(activeScholarModule==='r_sms')cols=['sr','name','cls','mobile'];if(activeScholarModule==='r_sibling')cols=['sr','name','father','cls','mobile'];if(activeScholarModule==='r_documents')cols=['sr','name','cls','documents'];if(activeScholarModule==='r_log')cols=rows.length?Object.keys(rows[0]).filter(k=>!['module','title'].includes(k)):['student','activity','date'];html=`<div class="transport-table-wrap"><table class="transport-table"><thead><tr>${cols.map(k=>`<th>${escScholar(k)}</th>`).join('')}</tr></thead><tbody>${rows.map(x=>`<tr>${cols.map(k=>`<td>${escScholar(k==='age'?scholarAge(x.dob):x[k]|| (k==='age'?scholarAge(x.dob):''))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;if(!rows.length)html='<p>इस फ़िल्टर में कोई रिकॉर्ड नहीं मिला। पहले विद्यार्थी/संबंधित रिकॉर्ड दर्ज करें।</p>';if(d.kind==='sms')html+=`<p><b>संदेश:</b> ${escScholar(document.getElementById('srp_message')?.value||'संदेश अभी नहीं लिखा गया।')}</p><p>SMS भेजने की सुविधा के लिए SMS गेटवे/API जोड़ना होगा; यह स्क्रीन केवल मोबाइल सूची और संदेश प्रिंट करती है।</p>`;}
+      host.innerHTML=`<div id="scholarReportPrintArea"><div style="text-align:center"><h2 style="margin:0">VIDYA CORE ERP</h2><b>SUSHIL FAGEDIYA | 8104924116</b><h3>${escScholar(d.title)}</h3><p>दिनांक: ${new Date().toLocaleDateString('en-IN')}　 कुल रिकॉर्ड: ${rows.length}</p></div>${html}<p style="text-align:right;margin-top:28px">प्रभारी हस्ताक्षर: __________________</p></div>`;
+    }
+    function printSpecialScholarReport(){renderSpecialScholarReport();const area=document.getElementById('scholarReportPrintArea');if(!area)return;const w=window.open('','_blank');if(!w){alert('प्रिंट के लिए browser popup अनुमति दें।');return;}w.document.write(`<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>VIDYA CORE ERP Report</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#222}h2,h3{text-align:center;margin:6px}table{border-collapse:collapse;width:100%;margin-top:14px}th,td{border:1px solid #555;padding:7px;text-align:left;font-size:12px}th{background:#e8f3ee}.print-admission-form{max-width:760px;margin:auto}@page{size:A4;margin:14mm}@media print{body{padding:0}}</style></head><body>${area.innerHTML}</body></html>`);w.document.close();w.focus();setTimeout(()=>w.print(),300);}
     function deleteScholarRecord(i){if(!confirm('क्या यह रिकॉर्ड हटाना है?'))return;const a=scholarRecords()[activeScholarModule]||[];a.splice(i,1);saveDb();renderScholarRecords();}
     function exportScholarRecords(){const rows=scholarRecords()[activeScholarModule]||[];if(!rows.length){alert('एक्सपोर्ट करने के लिए रिकॉर्ड नहीं हैं।');return;}const keys=Object.keys(rows[0]).filter(k=>!['module','title'].includes(k));const csv=[keys.join(','),...rows.map(r=>keys.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\\r\\n');const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=activeScholarModule+'_records.csv';a.click();URL.revokeObjectURL(a.href);}
     function printScholarRecords(){const w=window.open('','_blank');if(!w){alert('Print के लिए browser popup अनुमति दें।');return;}w.document.write('<html><head><title>Scholar Register Report</title><style>body{font-family:Arial;padding:20px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #888;padding:6px;text-align:left}</style></head><body>'+document.getElementById('scholarRecordsTable').innerHTML+'</body></html>');w.document.close();w.print();}
@@ -2894,357 +3008,13 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
           return db.students.map(s => ({ Roll: s.roll, Name: s.name, Class: s.cls, Phone: s.phone || "" }));
         case "03_RBSE_Marks": {
           if (Array.isArray(db.rbseImports) && db.rbseImports.length) {
-            return db.rbseImports.map(r => ({
-              Roll: r.roll,
-              Name: r.name,
-              Class: r.cls,
-              Satrank: r.satrank,
-              External: r.external,
-              Total: r.satrank + r.external,
-              Status: r.status || ((r.satrank + r.external) >= 36 ? "PASS" : "FAIL"),
-              Updated_At: r.updatedAt
-            }));
-          }
-          return [{ Note: "RBSE Excel अभी अपलोड नहीं हुई है" }];
+          return [];
         }
-        case "04_Gazette": {
-          const src = (Array.isArray(db.rbseImports) && db.rbseImports.length) ? db.rbseImports : [];
-          if (!src.length) return [{ Note: "RBSE Excel अपलोड करने पर Gazette बनेगा" }];
-          return src.map(r => ({
-            Roll: r.roll,
-            Name: r.name,
-            Class: r.cls,
-            Total: r.satrank + r.external,
-            QR_Code: `RBSE-${r.roll}-${r.satrank + r.external}`
-          }));
         }
-        case "05_Attendance":
-          return db.students.map(s => ({ Date: attDate, Roll: s.roll, Name: s.name, Class: s.cls, Status: dayAtt[s.roll] || "Present" }));
-        case "06_Fee_Ledger":
-          return db.students.map(s => ({ Roll: s.roll, Name: s.name, Class: s.cls, Total_Fee: s.feeTotal, Paid_Fee: s.feePaid, Due_Fee: Math.max(0, s.feeTotal - s.feePaid) }));
-        case "11_Exam_Results":
-          return db.exams.map((x, i) => ({ S_No: i + 1, Roll: x.roll, Name: x.name, Class: x.cls, Exam: x.examTitle, Score: `${x.score}/${x.total}`, Percent: x.pct + "%", Status: x.status, Sync: x.syncStatus, Time: x.submittedAt }));
-        case "01_Admission":
-          return (db.admissions && db.admissions.length ? db.admissions : db.students.map((s, i) => ({
-            formNo: s.roll, date: new Date().toISOString().slice(0, 10), session: "2026-27",
-            className: s.cls, section: "", name: s.name, mobile: s.phone || "", fee: s.feeTotal
-          })));
-        case "07_Teachers":
-          return [{ Staff_ID: "T-01", Name: db.owner, Phone: db.phone, Role: "Principal / Admin", Status: "Active" }];
-        case "08_PSP_Data":
-          return db.students.map(s => ({ PSP_Roll: s.roll, Name: s.name, Class: s.cls, Session: "2026-27", Verified: "Yes" }));
-        case "09_UDISE_Data":
-          return db.students.map(s => ({ UDISE_Roll: s.roll, Name: s.name, Class: s.cls, Mobile: s.phone || "Pending" }));
-        case "10_Scholar_List": {
-          const scRows = (db.portalMeta && db.portalMeta.scholarUploaded && db.portalImports && db.portalImports.scholar) || [];
-          if (!scRows.length) return [{ Note: "Scholar Excel अभी अपलोड नहीं हुई है" }];
-          return scRows.map(r => ({ Roll: r.roll || r.srNo || "", Name: r.name || "", Class: r.cls || "", Status: r.status || "Uploaded" }));
-        }
-        case "12_TC_Register":
-          return db.students.map(s => ({ TC_Ref: `TC-${s.roll}`, Roll: s.roll, Name: s.name, Class: s.cls, Fee_Cleared: s.feePaid >= s.feeTotal ? "Yes" : "Due" }));
-        case "13_Audit_Log":
-          return db.students.map(s => ({ Roll: s.roll, Name: s.name, Missing_Phone: s.phone ? "No" : "Yes", Fee_Overpaid: s.feePaid > s.feeTotal ? "Yes" : "No", Checked_At: new Date().toISOString() }));
         default:
-          return db.students.map(s => ({ Sheet: name, Roll: s.roll, Name: s.name, Class: s.cls, Fee_Total: s.feeTotal, Fee_Paid: s.feePaid }));
+          return [];
       }
     }
-
-    function exportSingleSheet(name) {
-      if (typeof XLSX === "undefined") { setStatus("Excel लाइब्रेरी लोड नहीं हुई — इंटरनेट जाँचें।"); return; }
-      const wb = XLSX.utils.book_new();
-      const rows = getSheetRows(name);
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.length ? rows : [{ Note: "No records yet" }]), name);
-      XLSX.writeFile(wb, name + ".xlsx");
-      setStatus(`${name}.xlsx डाउनलोड हो गया।`);
-    }
-
-    function openReceipt(roll) {
-      const s = db.students.find(x => x.roll === roll);
-      if (!s) return;
-      const due = Math.max(0, s.feeTotal - s.feePaid);
-      const rcNo = `RCP-${s.roll}-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}`;
-      document.getElementById("receiptBody").innerHTML = `
-        <div class="receipt-sheet">
-          <div style="text-align:center;margin-bottom:8px;">
-            <strong style="font-size:1.05rem;color:var(--blue-dark);">🏫 ${db.schoolName || db.owner}</strong><br/>
-            <span style="font-size:0.82rem;color:var(--muted);">📞 ${db.phone} | Receipt No: ${rcNo}</span>
-          </div>
-          <div class="receipt-row"><span>छात्र का नाम</span><strong>${s.name}</strong></div>
-          <div class="receipt-row"><span>रोल / कक्षा</span><strong>${s.roll} (${s.cls})</strong></div>
-          <div class="receipt-row"><span>कुल फ़ीस</span><strong>₹${s.feeTotal}</strong></div>
-          <div class="receipt-row"><span>जमा फ़ीस</span><strong style="color:var(--green);">₹${s.feePaid}</strong></div>
-          <div class="receipt-row"><span>बकाया फ़ीस</span><strong style="color:var(--red);">₹${due}</strong></div>
-        </div>
-      `;
-      document.getElementById("receiptOverlay").classList.add("show");
-    }
-
-    function closeReceipt() {
-      document.getElementById("receiptOverlay").classList.remove("show");
-    }
-
-    function printReceiptOnly() {
-      document.body.classList.add("printing-receipt");
-      window.print();
-      setTimeout(() => document.body.classList.remove("printing-receipt"), 400);
-    }
-
-    function exportJsonBackup() {
-      db.lastBackupAt = new Date().toISOString(); saveDb(); render();
-      triggerDl(new Blob([JSON.stringify(db, null, 2)], { type: "application/json" }), "school_office_backup.json");
-    }
-
-    function restoreJsonBackup(e) {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = () => { db = Object.assign(initState(), JSON.parse(r.result)); saveDb(); render(); };
-      r.readAsText(f);
-    }
-
-    function exportBomCsv() {
-      db.lastBackupAt = new Date().toISOString(); saveDb(); render();
-      const lines = ["Roll,Name,Class,Satrank,External,Total,FeeTotal,FeePaid"]
-        .concat(db.students.map(s => [s.roll, s.name, s.cls, s.satrank, s.external, s.satrank+s.external, s.feeTotal, s.feePaid].join(",")));
-      triggerDl(new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" }), "students_bom.csv");
-    }
-
-    function triggerDl(blob, filename) {
-      const u = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = u; a.download = filename;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(u), 1000);
-    }
-
-    function downloadOwnCode(filename = "index.html") {
-      const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-      triggerDl(new Blob([html], { type: "text/html;charset=utf-8" }), filename);
-    }
-
-    function resetDemoData() { if (!confirm("डेमो डेटा रीसेट करें?")) return; db = initState(); saveDb(); render(); }
-    function runAudit() {
-      const issues = db.students.filter(s => !s.phone || s.feePaid > s.feeTotal).map(s => `${s.name} (${s.roll})`);
-      document.getElementById("auditBox").textContent = issues.length ? "जाँच आवश्यक: " + issues.join(", ") : "ऑडिट पास।";
-    }
-    function autoFix() { db.students.forEach(s => { if (s.feePaid > s.feeTotal) s.feePaid = s.feeTotal; }); saveDb(); render(); runAudit(); }
-    function simulateGrace() {
-      let c = 0;
-      db.students.forEach(s => { const t = s.satrank + s.external; if (t >= 33 && t < 36) { s.external += (36 - t); c++; } });
-      saveDb(); render();
-      document.getElementById("auditBox").textContent = `ग्रेस सिम्युलेटर: ${c} छात्र PASS।`;
-    }
-
-    async function saveCfg() {
-      db.schoolName = document.getElementById("cfgSchoolName").value.trim() || "SUSHIL FAGEDIYA";
-      db.owner = document.getElementById("cfgOwner").value.trim() || db.owner;
-      db.phone = document.getElementById("cfgPhone").value.trim() || db.phone;
-      db.webhookUrl = document.getElementById("cfgWebhook").value.trim();
-      db.examPasscode = document.getElementById("cfgExamPasscode").value.trim();
-      db.rollLockEnabled = document.getElementById("cfgRollLock").checked;
-      db.smsWebhookUrl = document.getElementById("cfgSmsWebhook").value.trim();
-      db.autoAbsentSms = document.getElementById("cfgAutoAbsentSms").checked;
-      const p = document.getElementById("cfgPin").value.trim();
-      if (p.length >= 4) { db.pinHash = await sha256(p); document.getElementById("cfgPin").value = ""; }
-      saveDb(); render(); setStatus("सेटिंग्स व Webhook सहेजे गए।");
-    }
-
-    let __tabSwitchCount = 0;
-
-    function showKioskWarning(msg) {
-      const box = document.getElementById("kioskWarnBox");
-      if (!box) return;
-      box.textContent = "⚠️ " + msg;
-      box.classList.add("show");
-      setTimeout(() => box.classList.remove("show"), 4500);
-    }
-
-    function requestExamFullscreen() {
-      const el = document.documentElement;
-      if (el.requestFullscreen && !document.fullscreenElement) {
-        el.requestFullscreen().catch(() => {});
-      }
-    }
-
-    function applyStudentExamMode(enabled) {
-      db.studentExamMode = Boolean(enabled);
-      saveDb();
-      document.body.classList.toggle("student-exam-mode", db.studentExamMode);
-      if (db.studentExamMode) {
-        __tabSwitchCount = 0;
-        const badge = document.getElementById("cheatCountBadge");
-        if (badge) badge.textContent = "⚠️ Tab Switch: 0";
-        openTab("exam");
-        document.getElementById("lockOverlay").classList.remove("show");
-        requestExamFullscreen();
-        setStatus("Strict Student Exam Mode सक्रिय है।");
-      } else {
-        if (document.fullscreenElement && document.exitFullscreen) {
-          document.exitFullscreen().catch(() => {});
-        }
-        setStatus("Teacher Mode सक्रिय हो गया।");
-      }
-    }
-
-    ["contextmenu", "copy", "cut", "paste", "dragstart"].forEach(evtName => {
-      document.addEventListener(evtName, (e) => {
-        if (!db.studentExamMode) return;
-        e.preventDefault();
-        showKioskWarning("परीक्षा मोड में " + evtName + " की अनुमति नहीं है।");
-      });
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if (!db.studentExamMode) return;
-      const key = (e.key || "").toLowerCase();
-      const blocked =
-        e.key === "F12" ||
-        (e.ctrlKey && ["c", "v", "x", "u", "s", "p", "a", "t", "n", "w"].includes(key)) ||
-        (e.ctrlKey && e.shiftKey && ["i", "j", "c"].includes(key));
-      if (blocked) {
-        e.preventDefault();
-        e.stopPropagation();
-        showKioskWarning("परीक्षा मोड में यह शॉर्टकट कुंजी बंद है।");
-      }
-    }, true);
-
-    document.addEventListener("visibilitychange", () => {
-      if (!db.studentExamMode) return;
-      if (document.hidden) {
-        __tabSwitchCount++;
-        const badge = document.getElementById("cheatCountBadge");
-        if (badge) badge.textContent = "⚠️ Tab Switch: " + __tabSwitchCount;
-        showKioskWarning("कृपया परीक्षा के दौरान दूसरा टैब/ऐप न खोलें! (काउंट: " + __tabSwitchCount + ")");
-      }
-    });
-
-    window.addEventListener("beforeunload", (e) => {
-      if (db.studentExamMode) {
-        e.preventDefault();
-        e.returnValue = "परीक्षा चल रही है — पेज बंद न करें।";
-      }
-    });
-
-    function enterStudentExamMode() {
-      applyStudentExamMode(true);
-    }
-
-    function exitStudentExamMode() {
-      if (!db.pinHash) {
-        applyStudentExamMode(false);
-        return;
-      }
-      window.__pendingTeacherExit = true;
-      openLock("unlock");
-    }
-
-    function renderAdminPanel() {
-      const sEl = document.getElementById("admStatStudents");
-      if (!sEl) return;
-      sEl.textContent = db.students.length;
-      document.getElementById("admStatExams").textContent = db.exams.length;
-      document.getElementById("admStatLocked").textContent = (db.lockedKeys || []).length;
-      const totalTabs = db.exams.reduce((sum, x) => sum + Number(x.tabSwitches || 0), 0);
-      document.getElementById("admStatCheats").textContent = totalTabs;
-      const totalDue = db.students.reduce((sum, s) => sum + Math.max(0, Number(s.feeTotal || 0) - Number(s.feePaid || 0)), 0);
-      document.getElementById("admStatDue").textContent = "₹" + totalDue;
-
-      const tbody = document.getElementById("adminExamRows");
-      if (tbody) {
-        tbody.innerHTML = db.exams.map((x, i) => `
-          <tr>
-            <td>${i + 1}</td>
-            <td>${x.roll}</td>
-            <td>${x.name}</td>
-            <td>${x.cls}</td>
-            <td>${x.examTitle}</td>
-            <td>${x.score}/${x.total}</td>
-            <td>${x.pct}%</td>
-            <td style="font-weight:700;color:${(x.tabSwitches || 0) > 0 ? 'var(--red)' : 'var(--green)'};">${x.tabSwitches || 0}</td>
-            <td>${x.status}</td>
-            <td><button class="action outline" type="button" onclick="deleteExamResult(${i})">हटाएं</button></td>
-          </tr>
-        `).join("") || '<tr><td colspan="10" style="text-align:center;color:var(--muted);">अभी कोई परीक्षा सबमिट नहीं हुई है।</td></tr>';
-      }
-    }
-
-    function copyStudentExamLink() {
-      const baseUrl = window.location.href.split("#")[0];
-      const studentUrl = baseUrl + "#student-exam";
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(studentUrl).then(() => {
-          setStatus("Student Exam Link कॉपी हो गया: " + studentUrl);
-          alert("Student Exam Link कॉपी हो गया:\n" + studentUrl);
-        }).catch(() => {
-          prompt("यह लिंक कॉपी करके छात्रों को भेजें:", studentUrl);
-        });
-      } else {
-        prompt("यह लिंक कॉपी करके छात्रों को भेजें:", studentUrl);
-      }
-    }
-
-    function unlockAllRolls() {
-      if (!confirm("क्या आप सभी लॉक किए गए Roll Nos अनलॉक करना चाहते हैं?")) return;
-      db.lockedKeys = [];
-      saveDb();
-      render();
-      setStatus("सभी Roll Nos अनलॉक हो गए।");
-    }
-
-    function deleteExamResult(idx) {
-      if (!confirm("इस परीक्षा रिकॉर्ड को हटाएं?")) return;
-      db.exams.splice(idx, 1);
-      saveDb();
-      render();
-      setStatus("परीक्षा रिकॉर्ड हटा दिया गया।");
-    }
-
-    function clearAllExamResults() {
-      if (!confirm("क्या आप सभी परीक्षा परिणाम (Exam Results) साफ़ करना चाहते हैं?")) return;
-      db.exams = [];
-      db.lockedKeys = [];
-      saveDb();
-      render();
-      setStatus("सभी परीक्षा परिणाम और Roll-Lock साफ़ हो गए।");
-    }
-
-    function quickSchoolHandover() {
-      const sch = prompt("नए स्कूल का नाम दर्ज करें:", db.schoolName || "");
-      if (sch === null) return;
-      const adminName = prompt("इस स्कूल के Admin / संचालक का नाम दर्ज करें:", db.owner || "");
-      if (adminName === null) return;
-      const phone = prompt("स्कूल / Admin का मोबाइल नंबर दर्ज करें:", db.phone || "");
-      if (phone === null) return;
-
-      db.schoolName = sch.trim() || "School Office Master App";
-      db.owner = adminName.trim() || db.owner;
-      db.phone = phone.trim() || db.phone;
-      saveDb();
-      render();
-      setStatus(`ऐप अब "${db.schoolName}" (Admin: ${db.owner}) के नाम से सेट हो गया है।`);
-    }
-
-    function exportSchoolTemplateJson() {
-      const cleanCopy = JSON.parse(JSON.stringify(db));
-      cleanCopy.exams = [];
-      cleanCopy.lockedKeys = [];
-      cleanCopy.syncQueue = [];
-      cleanCopy.smsLogs = [];
-      const safeName = (db.schoolName || "school").toLowerCase().replace(/[^a-z0-9]+/gi, "_");
-      triggerDl(
-        new Blob([JSON.stringify(cleanCopy, null, 2)], { type: "application/json" }),
-        `${safeName}_handover_template.json`
-      );
-      setStatus(`"${db.schoolName}" के लिए क्लीन हैंडओवर JSON डाउनलोड हो गया।`);
-    }
-
-    window.addEventListener("load", () => {
-      render();
-      const hashStudent = window.location.hash === "#student-exam";
-      if (hashStudent || db.studentExamMode) {
-        applyStudentExamMode(true);
-      } else {
-        openLock(db.pinHash ? "unlock" : "setup");
-      }
-    });
   </script>
 </body>
 </html>
