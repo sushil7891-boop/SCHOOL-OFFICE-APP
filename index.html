@@ -370,6 +370,44 @@
         text-align: center;
       }
     }
+
+/* Scholars-style green dashboard refresh */
+:root { --bg:#edf1f5; --surface:#fff; --blue-1:#079b61; --blue-2:#08a86b; --blue-dark:#08784f; --teal:#078b67; --green:#079b61; --border:#d9e1e7; --text:#263238; --muted:#66757d; }
+body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif; }
+.hero { background:#079f60; border-radius:0; box-shadow:none; padding:14px 18px 18px; }
+.hero-inner { max-width:1200px; }
+.hero h1 { text-align:center; font-family:Georgia,serif; font-style:italic; font-size:2rem; text-decoration:underline; letter-spacing:.3px; }
+.hero-sub { display:none; }
+.profile-card { display:none; }
+.pill-row { justify-content:center; margin-top:10px; }
+.pill { background:rgba(255,255,255,.16); border-color:rgba(255,255,255,.32); }
+.pill.white { color:#08784f; }
+.container { max-width:1200px; margin:14px auto 0; }
+.toolbar-grid { grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); }
+.quick-nav { background:#079f60; padding:10px 12px; margin:-14px -14px 14px; overflow-x:auto; flex-wrap:nowrap; }
+.nav-chip { flex:0 0 auto; color:#08784f; border:0; }
+.nav-chip.active { background:#e6fff3; color:#08784f; }
+.card { border:0; border-radius:4px; box-shadow:0 1px 5px rgba(0,0,0,.08); }
+.home-welcome { background:#fff; padding:16px 18px; margin-bottom:14px; border-top:4px solid #d7dfe5; border-radius:5px; }
+.home-welcome h2 { margin:0; color:#263238; font-size:1.25rem; }
+.home-welcome p { margin:5px 0 0; color:#718087; }
+.dashboard-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-bottom:18px; }
+.dash-tile { min-height:155px; border-radius:4px; color:#fff; display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; box-shadow:0 2px 5px rgba(0,0,0,.12); cursor:pointer; }
+.dash-tile .tile-main { padding:22px 12px 14px; text-align:center; }
+.dash-tile .tile-num { font-size:clamp(2.3rem,7vw,3.6rem); line-height:1; font-weight:800; }
+.dash-tile .tile-label { font-size:1.05rem; margin-top:12px; }
+.dash-tile .tile-more { background:rgba(0,0,0,.10); text-align:center; padding:10px; font-size:1rem; }
+.tile-cyan { background:#08b7d8; } .tile-green { background:#079f60; } .tile-red { background:#df493b; } .tile-blue { background:#347eb5; }
+.home-lower { display:grid; grid-template-columns:1fr; gap:14px; }
+.fee-chart { background:#fff; padding:18px; border-top:4px solid #4d9bb2; }
+.fee-chart h2 { margin:0 0 16px; color:#454b50; font-size:1.35rem; }
+.fee-summary-numbers { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+.fee-summary-numbers span { background:#f3f7f8; padding:9px 12px; border-radius:5px; color:#45545b; font-weight:700; }
+.fee-bars { display:flex; align-items:flex-end; gap:12px; height:150px; border-bottom:1px solid #ccd5da; padding:8px 8px 0; }
+.fee-bar-wrap { flex:1; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:5px; color:#64747b; font-size:.78rem; }
+.fee-bar { width:min(42px,75%); background:#8bc7d5; border-radius:8px 8px 0 0; min-height:3px; }
+@media(max-width:520px) { .dashboard-grid{gap:12px}.dash-tile{min-height:145px}.dash-tile .tile-main{padding:18px 8px 12px}.quick-nav{gap:6px}.nav-chip{padding:8px 11px} }
+
   </style>
 </head>
 <body>
@@ -397,7 +435,7 @@
 
   <header class="hero">
     <div class="hero-inner">
-      <h1>🏫 Vidya Core ERP</h1>
+      <h1 id="mainBrand">Scholars</h1>
       <p class="hero-sub">
         Paper Maker (Logo) • Student • Online Exam → Excel + Google Sheet Sync • Roll-Lock • Fee • Attendance • 13 Excel Sheets
       </p>
@@ -427,7 +465,8 @@
     </div>
 
     <div class="quick-nav no-print">
-      <button class="nav-chip active" data-tab="exam" onclick="openTab('exam', this)">📊 Online Exam → Excel</button>
+      <button class="nav-chip active" data-tab="home" onclick="openTab('home', this)">⌂ Home</button>
+      <button class="nav-chip" data-tab="exam" onclick="openTab('exam', this)">📊 Online Exam → Excel</button>
       <button class="nav-chip" data-tab="admission" onclick="openTab('admission', this)">📄 Admission Form</button>
       <button class="nav-chip" data-tab="students" onclick="openTab('students', this)">🎓 Students &amp; RBSE</button>
       <button class="nav-chip" data-tab="examination" onclick="openTab('examination', this)">📝 Examination</button>
@@ -443,7 +482,47 @@
 
     <div class="status-bar no-print" id="statusBar">तैयार — छात्र परीक्षा सबमिट करते ही तुरंत Excel (.xlsx) बनेगा और Webhook सेट होने पर Google Sheet में भी सिंक होगा।</div>
 
-    <section class="panel active" id="panel-exam">
+    <section class="panel active" id="panel-home">
+      <div class="home-welcome">
+        <h2 id="homeSchoolTitle">School Dashboard</h2>
+        <p>विद्यालय प्रबंधन • छात्र • उपस्थिति • फ़ीस</p>
+      </div>
+      <div class="dashboard-grid">
+        <div class="dash-tile tile-cyan" onclick="openTab('students')">
+          <div class="tile-main"><div class="tile-num" id="dashStudents">0</div><div class="tile-label">Total Student</div></div>
+          <div class="tile-more">More info ➜</div>
+        </div>
+        <div class="dash-tile tile-green" onclick="openTab('attendance')">
+          <div class="tile-main"><div class="tile-num"><span id="dashAttendance">0</span><small style="font-size:.48em">%</small></div><div class="tile-label">Student Attendance</div></div>
+          <div class="tile-more">More info ➜</div>
+        </div>
+        <div class="dash-tile tile-red" onclick="openTab('students')">
+          <div class="tile-main"><div class="tile-num" id="dashBirthdays">0</div><div class="tile-label">Student Birthday</div></div>
+          <div class="tile-more">More info ➜</div>
+        </div>
+        <div class="dash-tile tile-blue" onclick="openTab('fees')">
+          <div class="tile-main"><div class="tile-num" id="dashFeeReminder">0</div><div class="tile-label">Fee Reminder</div></div>
+          <div class="tile-more">More info ➜</div>
+        </div>
+      </div>
+      <div class="home-lower">
+        <div class="fee-chart">
+          <h2>₹ Fee Summary</h2>
+          <div class="fee-summary-numbers">
+            <span>Total: <b id="dashFeeTotal">₹0</b></span>
+            <span>Received: <b id="dashFeePaid">₹0</b></span>
+            <span>Due: <b id="dashFeeDue">₹0</b></span>
+          </div>
+          <div class="fee-bars" aria-label="Fee summary chart">
+            <div class="fee-bar-wrap"><div class="fee-bar" id="feeBarPaid"></div><span>Received</span></div>
+            <div class="fee-bar-wrap"><div class="fee-bar" id="feeBarDue"></div><span>Pending</span></div>
+            <div class="fee-bar-wrap"><div class="fee-bar" id="feeBarTotal"></div><span>Total</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-exam">
       <div class="student-exit-bar no-print">
         <span>🔒 Strict Student Exam Mode — केवल परीक्षा दें (Copy, Print, Inspect, Right-Click व अन्य टैब बंद)</span>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -1309,6 +1388,7 @@
       saveDb();
       const srEl = document.getElementById("admSr");
       if (srEl) srEl.value = String(getNextSrNo());
+      updateHomeDashboard();
       renderQuestions();
       const msg = document.getElementById("qBankMsg");
       if (msg) { msg.style.color = "var(--blue-dark)"; msg.textContent = "पहले वाले डिफ़ॉल्ट प्रश्न इस सेट में वापस आ गए।"; }
@@ -2385,7 +2465,8 @@
       const sch = (db.schoolName || "Vidya Core ERP").trim();
       document.title = `${sch} — Vidya Core ERP`;
       const h1 = document.querySelector(".hero h1");
-      if (h1) h1.textContent = "🏫 " + sch;
+      if (h1) h1.textContent = "Scholars";
+      const homeTitle = document.getElementById("homeSchoolTitle"); if (homeTitle) homeTitle.textContent = sch;
       document.getElementById("hdrSchool").textContent = "🏫 " + sch;
       document.getElementById("hdrOwner").textContent = "👤 " + db.owner;
       document.getElementById("hdrPhone").textContent = "📞 " + db.phone;
@@ -2431,6 +2512,37 @@
       document.getElementById("sheets13List").innerHTML = SHEETS_13.map(name =>
         `<button class="tool-btn" onclick="exportSingleSheet('${name}')">📊 ${name}.xlsx</button>`
       ).join("");
+    }
+
+    function updateHomeDashboard() {
+      const students = db.students || [];
+      const today = new Date();
+      const dateKey = today.toISOString().slice(0, 10);
+      const dayAttendance = (db.attendance && db.attendance[dateKey]) || {};
+      const present = students.filter(st => (dayAttendance[st.roll] || "Present") === "Present").length;
+      const attendancePct = students.length ? Math.round((present / students.length) * 1000) / 10 : 0;
+      const birthdays = (db.admissions || []).filter(a => {
+        if (!a.dob) return false;
+        const dob = new Date(a.dob + "T00:00:00");
+        return dob.getDate() === today.getDate() && dob.getMonth() === today.getMonth();
+      }).length;
+      const total = students.reduce((n, st) => n + (Number(st.feeTotal) || 0), 0);
+      const paid = students.reduce((n, st) => n + (Number(st.feePaid) || 0), 0);
+      const due = Math.max(0, total - paid);
+      const reminders = students.filter(st => (Number(st.feeTotal) || 0) > (Number(st.feePaid) || 0)).length;
+      const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+      setText("dashStudents", students.length);
+      setText("dashAttendance", attendancePct);
+      setText("dashBirthdays", birthdays);
+      setText("dashFeeReminder", reminders);
+      setText("dashFeeTotal", "₹" + total.toLocaleString("en-IN"));
+      setText("dashFeePaid", "₹" + paid.toLocaleString("en-IN"));
+      setText("dashFeeDue", "₹" + due.toLocaleString("en-IN"));
+      const max = Math.max(total, 1);
+      [["feeBarPaid",paid],["feeBarDue",due],["feeBarTotal",total]].forEach(([id,val]) => {
+        const el = document.getElementById(id);
+        if (el) el.style.height = Math.max(3, (val / max) * 130) + "px";
+      });
     }
 
     function getStudentParents(s) {
