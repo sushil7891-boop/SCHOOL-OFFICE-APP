@@ -776,6 +776,8 @@
           <input type="file" id="pspFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importPortalFile('psp', event)" />
           <button class="action" style="background:var(--green);" type="button" onclick="syncUdisePsp()">⚡ UDISE+ ↔ PSP समान करें</button>
           <button class="action outline" type="button" onclick="exportReconciledPortals()">📥 Unified Sheet (.xlsx)</button>
+          <button class="action outline" type="button" onclick="clearPortalSide('udise')">🗑️ UDISE+ साफ़ करें</button>
+          <button class="action outline" type="button" onclick="clearPortalSide('psp')">🗑️ PSP साफ़ करें</button>
         </div>
         <div id="portalSyncSummary" class="status-bar" style="margin-bottom:10px;">अभी UDISE+ या PSP फ़ाइल अपलोड नहीं हुई है — मिलान (UDISE+ ↔ PSP) के लिए Excel/CSV अपलोड करें।</div>
         <div style="overflow-x:auto;">
@@ -1749,10 +1751,10 @@
         const isSame = reasons.length === 0 && hasUdise && hasPsp && Boolean(u) && Boolean(p);
         if (isSame) matched++; else diffs++;
 
-        const fmtPortalCell = (hasFlag, rec, field) => {
+        const fmtPortalCell = (hasFlag, rec, field, tag) => {
           if (!hasFlag) return '<span style="color:var(--muted);">Pending</span>';
-          if (!rec) return "—";
-          if (field === "status") return `✅ ${rec.name || "-"} / ${rec.cls || "-"}`;
+          if (!rec) return '<span style="color:var(--red);">Missing</span>';
+          if (field === "status") return `✅ [${tag}] ${rec.name || "-"} / ${rec.cls || "-"}`;
           if (field === "pen") return rec.pen || "—";
           if (field === "sr") return rec.srNo || rec.roll || "—";
           if (field === "dob") return rec.dob || "—";
@@ -1761,14 +1763,14 @@
 
         return `<tr>
           <td><strong>${base.srNo || base.roll || item.key}</strong></td>
-          <td>${fmtPortalCell(hasUdise, u, "status")}</td>
-          <td>${fmtPortalCell(hasUdise, u, "pen")}</td>
-          <td>${fmtPortalCell(hasUdise, u, "sr")}</td>
-          <td>${fmtPortalCell(hasUdise, u, "dob")}</td>
-          <td>${fmtPortalCell(hasPsp, p, "status")}</td>
-          <td>${fmtPortalCell(hasPsp, p, "pen")}</td>
-          <td>${fmtPortalCell(hasPsp, p, "sr")}</td>
-          <td>${fmtPortalCell(hasPsp, p, "dob")}</td>
+          <td>${fmtPortalCell(hasUdise, u, "status", "UDISE")}</td>
+          <td>${fmtPortalCell(hasUdise, u, "pen", "UDISE")}</td>
+          <td>${fmtPortalCell(hasUdise, u, "sr", "UDISE")}</td>
+          <td>${fmtPortalCell(hasUdise, u, "dob", "UDISE")}</td>
+          <td>${fmtPortalCell(hasPsp, p, "status", "PSP")}</td>
+          <td>${fmtPortalCell(hasPsp, p, "pen", "PSP")}</td>
+          <td>${fmtPortalCell(hasPsp, p, "sr", "PSP")}</td>
+          <td>${fmtPortalCell(hasPsp, p, "dob", "PSP")}</td>
           <td style="font-weight:700;color:${isSame ? 'var(--green)' : 'var(--amber)'};">${isSame ? "समान (Synced)" : reasons.join(", ")}</td>
           <td><button class="action outline" type="button" onclick="syncSinglePortalEntry(${idx})">समान करें</button></td>
         </tr>`;
@@ -1777,6 +1779,16 @@
       if (sumEl) {
         sumEl.textContent = `कुल रिकॉर्ड: ${entries.length} | UDISE+: ${hasUdise ? imp.udise.length : "Pending"} | PSP: ${hasPsp ? imp.psp.length : "Pending"} | समान: ${matched} | अंतर: ${diffs}`;
       }
+    }
+
+    function clearPortalSide(source) {
+      db.portalImports = db.portalImports || { udise: [], psp: [] };
+      db.portalImports[source] = [];
+      db.portalMeta = Object.assign({ udiseUploaded: false, pspUploaded: false }, db.portalMeta || {});
+      db.portalMeta[source + "Uploaded"] = false;
+      saveDb();
+      renderPortalDiff();
+      setStatus(`${source.toUpperCase()} मिलान डेटा साफ़ कर दिया गया।`);
     }
 
     function reconcilePortalItemInPlace(item, imp) {
