@@ -401,7 +401,7 @@
       <button class="nav-chip active" data-tab="exam" onclick="openTab('exam', this)">📊 Online Exam → Excel</button>
       <button class="nav-chip" data-tab="admission" onclick="openTab('admission', this)">📄 Admission Form</button>
       <button class="nav-chip" data-tab="students" onclick="openTab('students', this)">🎓 Students &amp; RBSE</button>
-      <button class="nav-chip" data-tab="subjects" onclick="openTab('subjects', this)">📚 Subject Master</button>
+      <button class="nav-chip" data-tab="examination" onclick="openTab('examination', this)">📝 Examination</button>
       <button class="nav-chip" data-tab="fees" onclick="openTab('fees', this)">💰 Fee Register</button>
       <button class="nav-chip" data-tab="attendance" onclick="openTab('attendance', this)">🗓️ Attendance</button>
       <button class="nav-chip" data-tab="gazette" onclick="openTab('gazette', this)">🪪 QR Marksheet</button>
@@ -503,38 +503,6 @@
         <div class="pdf-paper-box" id="examPaperPreview"></div>
         </div>
 
-        <hr style="margin:20px 0;border:0;border-top:1px solid var(--border);" />
-        <h3 style="margin:0 0 8px;color:var(--blue-dark);">🆕 Create Exam / New Exam Add करें</h3>
-        <div class="grid no-print">
-          <div><label>New Exam Name</label><input id="newExamTitle" placeholder="Annual Exam 2027" /></div>
-          <div><label>Exam Date</label><input type="date" id="newExamDate" /></div>
-          <div><label>Duration (Min)</label><input type="number" id="newExamDuration" value="60" min="5" /></div>
-          <div><label>Class</label><input id="newExamClass" value="10" /></div>
-        </div>
-        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <button class="action" type="button" onclick="createNewExam()">+ New Exam जोड़ें</button>
-          <select id="examSelectList" style="max-width:260px;" onchange="selectSavedExam(this.value)"></select>
-        </div>
-
-        <div class="grid" style="margin-top:18px;">
-          <div class="card" style="margin:0;">
-            <h2>🪪 Student Exam Admission Card (Admit Card)</h2>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-              <select id="admitStudentSelect" style="max-width:240px;" onchange="renderAdmitCard()"></select>
-              <button class="action teal" type="button" onclick="printCardBox('admitCardBox')">🖨️ Print Admit Card</button>
-            </div>
-            <div id="admitCardBox" class="receipt-sheet"></div>
-          </div>
-
-          <div class="card" style="margin:0;">
-            <h2>📄 Student Report Card (रिपोर्ट कार्ड)</h2>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-              <select id="reportStudentSelect" style="max-width:240px;" onchange="renderReportCard()"></select>
-              <button class="action" type="button" onclick="printCardBox('reportCardBox')">🖨️ Print Report Card</button>
-            </div>
-            <div id="reportCardBox" class="receipt-sheet"></div>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -621,8 +589,43 @@
       </div>
     </section>
 
-    <!-- SUBJECT MASTER -->
-    <section class="panel" id="panel-subjects">
+    <!-- EXAMINATION -->
+    <section class="panel" id="panel-examination">
+      <div class="card">
+        <h2>📝 Examination Management (परीक्षा, एडमिट कार्ड, रिपोर्ट कार्ड व विषय)</h2>
+        <h3 style="margin:0 0 8px;color:var(--blue-dark);">🆕 Create Exam / New Exam Add करें</h3>
+        <div class="grid no-print">
+          <div><label>New Exam Name</label><input id="newExamTitle" placeholder="Annual Exam 2027" /></div>
+          <div><label>Exam Date</label><input type="date" id="newExamDate" /></div>
+          <div><label>Duration (Min)</label><input type="number" id="newExamDuration" value="60" min="5" /></div>
+          <div><label>Class</label><input id="newExamClass" value="10" /></div>
+        </div>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button class="action" type="button" onclick="createNewExam()">+ New Exam जोड़ें</button>
+          <select id="examSelectList" style="max-width:260px;" onchange="selectSavedExam(this.value)"></select>
+        </div>
+
+        <div class="grid" style="margin-top:18px;">
+          <div class="card" style="margin:0;">
+            <h2>🪪 Student Exam Admission Card (Admit Card)</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <select id="admitStudentSelect" style="max-width:240px;" onchange="renderAdmitCard()"></select>
+              <button class="action teal" type="button" onclick="printCardBox('admitCardBox')">🖨️ Print Admit Card</button>
+            </div>
+            <div id="admitCardBox" class="receipt-sheet"></div>
+          </div>
+
+          <div class="card" style="margin:0;">
+            <h2>📄 Student Report Card (रिपोर्ट कार्ड)</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <select id="reportStudentSelect" style="max-width:240px;" onchange="renderReportCard()"></select>
+              <button class="action" type="button" onclick="printCardBox('reportCardBox')">🖨️ Print Report Card</button>
+            </div>
+            <div id="reportCardBox" class="receipt-sheet"></div>
+          </div>
+
+      </div>
+
       <div class="card">
         <h2>📚 Subject Master (विषय सूची प्रबंधन)</h2>
         <div class="grid">
@@ -642,7 +645,7 @@
       </div>
     </section>
 
-        <!-- FEE REGISTER -->
+    <!-- FEE REGISTER -->
     <section class="panel" id="panel-fees">
       <div class="card">
         <h2>Fee Register &amp; Receipts</h2>
