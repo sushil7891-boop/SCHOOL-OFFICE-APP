@@ -553,8 +553,13 @@
           <button class="action teal" onclick="markAllPresent()">All Present</button>
         </div>
         <table>
-          <thead><tr><th>Roll</th><th>Name</th><th>Class</th><th>Status</th></tr></thead>
+          <thead><tr><th>Roll</th><th>Name</th><th>Class</th><th>Phone</th><th>Status</th><th>SMS</th></tr></thead>
           <tbody id="attRows"></tbody>
+        </table>
+        <h3 style="margin:16px 0 6px;color:var(--blue-dark);">Absent SMS लॉग</h3>
+        <table>
+          <thead><tr><th>Time</th><th>Date</th><th>Roll</th><th>Name</th><th>Phone</th><th>Status</th></tr></thead>
+          <tbody id="smsLogRows"></tbody>
         </table>
       </div>
     </section>
@@ -645,6 +650,7 @@
           <div><label>Google Apps Script Webhook URL</label><input id="cfgWebhook" placeholder="https://script.google.com/macros/s/.../exec" /></div>
           <div><label>Exam Passcode (खाली = कोई नहीं)</label><input id="cfgExamPasscode" placeholder="उदा. 2026" /></div>
           <div><label>नया PIN (SHA-256)</label><input type="password" id="cfgPin" placeholder="4-8 अंक" /></div>
+          <div><label>Absent SMS Webhook / Gateway URL</label><input id="cfgSmsWebhook" placeholder="https://script.google.com/macros/s/.../exec या SMS API" /></div>
         </div>
         <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
           <button class="action" onclick="saveCfg()">सेव करें</button>
@@ -652,6 +658,10 @@
           <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
             <input type="checkbox" id="cfgRollLock" checked style="width:auto;" />
             Roll-Lock चालू (एक रोल से एक बार सबमिट)
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
+            <input type="checkbox" id="cfgAutoAbsentSms" checked style="width:auto;" />
+            Absent करते ही Auto SMS / WhatsApp ट्रिगर
           </label>
         </div>
         <h3 style="margin:16px 0 6px;color:var(--blue-dark);">Google Apps Script (doPost) कोड</h3>
@@ -687,6 +697,9 @@
         rollLockEnabled: true,
         lockedKeys: [],
         syncQueue: [],
+        smsWebhookUrl: "",
+        autoAbsentSms: true,
+        smsLogs: [],
         lastBackupAt: null,
         activeSetId: "Set A",
         examSets: {
@@ -1230,6 +1243,8 @@
       document.getElementById("cfgOwner").value = db.owner;
       document.getElementById("cfgPhone").value = db.phone;
       document.getElementById("cfgWebhook").value = db.webhookUrl || "";
+      document.getElementById("cfgSmsWebhook").value = db.smsWebhookUrl || "";
+      document.getElementById("cfgAutoAbsentSms").checked = db.autoAbsentSms !== false;
       document.getElementById("cfgExamPasscode").value = db.examPasscode || "";
       document.getElementById("cfgRollLock").checked = Boolean(db.rollLockEnabled);
       document.getElementById("syncPill").textContent = db.webhookUrl ? "☁️ Sheets: Connected" : "☁️ Sheets: Not Configured";
@@ -1280,8 +1295,82 @@
       db.attendance[d] = db.attendance[d] || {};
       document.getElementById("attRows").innerHTML = db.students.map(s => {
         const st = db.attendance[d][s.roll] || "Present";
-        return `<tr><td>${s.roll}</td><td>${s.name}</td><td>${s.cls}</td><td><select onchange="db.attendance['${d}']['${s.roll}']=this.value;saveDb();" style="max-width:130px;"><option ${st==="Present"?"selected":""}>Present</option><option ${st==="Absent"?"selected":""}>Absent</option></select></td></tr>`;
+        const lastSms = (db.smsLogs || []).find(l => l.date === d && l.roll === s.roll);
+        const smsBadge = lastSms ? lastSms.status : "-";
+        return `<tr>
+          <td>${s.roll}</td>
+          <td>${s.name}</td>
+          <td>${s.cls}</td>
+          <td>${s.phone || "<span style='color:var(--red)'>नहीं है</span>"}</td>
+          <td><select onchange="handleAttendanceChange('${d}','${s.roll}',this.value)" style="max-width:130px;"><option ${st==="Present"?"selected":""}>Present</option><option ${st==="Absent"?"selected":""}>Absent</option></select></td>
+          <td>${smsBadge}</td>
+        </tr>`;
       }).join("");
+
+      const logBody = document.getElementById("smsLogRows");
+      if (logBody) {
+        logBody.innerHTML = (db.smsLogs || []).slice(0, 25).map(l => `
+          <tr><td>${l.time}</td><td>${l.date}</td><td>${l.roll}</td><td>${l.name}</td><td>${l.phone || "-"}</td><td>${l.status}</td></tr>
+        `).join("") || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">अभी कोई SMS नहीं भेजा गया।</td></tr>';
+      }
+    }
+
+    async function handleAttendanceChange(dateStr, roll, status) {
+      db.attendance[dateStr] = db.attendance[dateStr] || {};
+      db.attendance[dateStr][roll] = status;
+      saveDb();
+      if (status === "Absent" && db.autoAbsentSms !== false) {
+        await sendAbsentSms(dateStr, roll);
+      }
+      renderAttendance();
+    }
+
+    async function sendAbsentSms(dateStr, roll) {
+      const s = db.students.find(x => x.roll === roll);
+      if (!s) return;
+      const phone = (s.phone || "").trim();
+      const time = new Date().toLocaleTimeString("hi-IN");
+      const msg = `${db.owner}: सूचना — ${s.name} (Roll ${s.roll}, ${s.cls}) दिनांक ${dateStr} को विद्यालय में अनुपस्थित (Absent) हैं।`;
+
+      if (!phone) {
+        db.smsLogs = db.smsLogs || [];
+        db.smsLogs.unshift({ time, date: dateStr, roll: s.roll, name: s.name, phone: "", status: "No Phone" });
+        saveDb();
+        setStatus(`⚠️ ${s.name} का मोबाइल नंबर दर्ज नहीं है, SMS नहीं भेजा जा सका।`);
+        return;
+      }
+
+      const targetUrl = (db.smsWebhookUrl || db.webhookUrl || "").trim();
+      if (targetUrl) {
+        try {
+          await fetch(targetUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ type: "absent_sms", date: dateStr, roll: s.roll, name: s.name, cls: s.cls, phone, message: msg, school: db.owner })
+          });
+          db.smsLogs = db.smsLogs || [];
+          db.smsLogs.unshift({ time, date: dateStr, roll: s.roll, name: s.name, phone, status: "API Sent" });
+          saveDb();
+          setStatus(`📲 ${s.name} (${phone}) के नंबर पर Absent SMS API भेज दिया गया।`);
+          return;
+        } catch {
+          db.smsLogs = db.smsLogs || [];
+          db.smsLogs.unshift({ time, date: dateStr, roll: s.roll, name: s.name, phone, status: "API Failed" });
+          saveDb();
+        }
+      }
+
+      // Fallback: open device SMS composer so mobile/PC can send real carrier SMS immediately
+      const cleanPhone = phone.replace(/[^0-9+]/g, "");
+      const smsUri = `sms:${encodeURIComponent(cleanPhone)}?body=${encodeURIComponent(msg)}`;
+      db.smsLogs = db.smsLogs || [];
+      db.smsLogs.unshift({ time, date: dateStr, roll: s.roll, name: s.name, phone, status: "SMS Composer" });
+      saveDb();
+      setStatus(`📩 ${s.name} (${phone}) के लिए SMS तैयार है — Settings में SMS Webhook डालने पर ऑटो-सेंड होगा।`);
+      try {
+        window.open(smsUri, "_blank");
+      } catch {}
     }
 
     function markAllPresent() {
@@ -1419,6 +1508,8 @@
       db.webhookUrl = document.getElementById("cfgWebhook").value.trim();
       db.examPasscode = document.getElementById("cfgExamPasscode").value.trim();
       db.rollLockEnabled = document.getElementById("cfgRollLock").checked;
+      db.smsWebhookUrl = document.getElementById("cfgSmsWebhook").value.trim();
+      db.autoAbsentSms = document.getElementById("cfgAutoAbsentSms").checked;
       const p = document.getElementById("cfgPin").value.trim();
       if (p.length >= 4) { db.pinHash = await sha256(p); document.getElementById("cfgPin").value = ""; }
       saveDb(); render(); setStatus("सेटिंग्स व Webhook सहेजे गए।");
