@@ -788,21 +788,24 @@
         <p style="margin:8px 0 0;font-size:0.84rem;color:var(--muted);">नोट: यदि कोई सरकारी पोर्टल सुरक्षा (X-Frame-Options) के कारण iframe में ब्लॉक हो, तो <strong>↗ नए टैब में खोलें</strong> बटन दबाएँ।</p>
 
         <hr style="margin:18px 0;border:0;border-top:1px solid var(--border);" />
-        <h3 style="margin:0 0 8px;color:var(--blue-dark);">🔄 UDISE+ और PSP छात्र मिलान (One-Click Sync &amp; Diff)</h3>
+        <h3 style="margin:0 0 8px;color:var(--blue-dark);">🔄 UDISE+, PSP और Scholar छात्र मिलान (One-Click Sync &amp; Diff)</h3>
         <p style="margin:0 0 10px;font-size:0.88rem;color:var(--muted);">
           दोनों पोर्टल के छात्र रिकॉर्ड (SR / Roll, Name, Class, Phone, Status) को ERP Students डेटा से मिलाकर अंतर (Missing / Mismatch) देखें और एक-क्लिक में समान करें।
         </p>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
           <button class="action" type="button" onclick="downloadPortalTemplate('udise')">⬇️ UDISE+ Template (.xlsx)</button>
           <button class="action teal" type="button" onclick="downloadPortalTemplate('psp')">⬇️ PSP Template (.xlsx)</button>
+          <button class="action" style="background:#4338ca;" type="button" onclick="downloadPortalTemplate('scholar')">⬇️ Scholar Template (.xlsx)</button>
           <button class="action outline" type="button" onclick="document.getElementById('udiseFileInput').click()">📂 UDISE+ Excel/CSV अपलोड</button>
           <button class="action outline" type="button" onclick="document.getElementById('pspFileInput').click()">📂 PSP Excel/CSV अपलोड</button>
+          <button class="action outline" type="button" onclick="document.getElementById('scholarFileInput').click()">📂 Scholar Excel/CSV अपलोड</button>
           <input type="file" id="udiseFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importPortalFile('udise', event)" />
           <input type="file" id="pspFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importPortalFile('psp', event)" />
-          <button class="action" style="background:var(--green);" type="button" onclick="syncUdiseAndPsp()">⚡ UDISE+ ↔ PSP समान करें</button>
+          <input type="file" id="scholarFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importPortalFile('scholar', event)" />
+          <button class="action" style="background:var(--green);" type="button" onclick="syncUdisePspAndScholar()">⚡ UDISE+ ↔ PSP ↔ Scholar समान करें</button>
           <button class="action outline" type="button" onclick="exportReconciledPortals()">📥 Unified Sheet (.xlsx)</button>
         </div>
-        <div id="portalSyncSummary" class="status-bar" style="margin-bottom:10px;">अभी UDISE+ या PSP फ़ाइल अपलोड नहीं हुई है — ERP के मौजूदा छात्रों से तुलना तैयार है।</div>
+        <div id="portalSyncSummary" class="status-bar" style="margin-bottom:10px;">अभी UDISE+, PSP या Scholar फ़ाइल अपलोड नहीं हुई है — ERP के मौजूदा छात्रों से तुलना तैयार है।</div>
         <div style="overflow-x:auto;">
           <table>
             <thead>
@@ -811,6 +814,7 @@
                 <th>ERP Name / Class</th>
                 <th>UDISE+ Status</th>
                 <th>PSP Status</th>
+                <th>Scholar Status</th>
                 <th>अंतर (Diff)</th>
                 <th>Action</th>
               </tr>
@@ -1493,7 +1497,7 @@
         Status: "Active"
       }));
       const wb = XLSX.utils.book_new();
-      const sheetName = source === "udise" ? "UDISE_Students" : "PSP_Students";
+      const sheetName = source === "udise" ? "UDISE_Students" : (source === "psp" ? "PSP_Students" : "Scholar_Students");
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.length ? rows : [{ SR_No: "", Name: "", Class: "", Phone: "", Status: "Active" }]), sheetName);
       XLSX.writeFile(wb, `${sheetName}_Template.xlsx`);
     }
@@ -1521,7 +1525,7 @@
             const firstSheet = wb.Sheets[wb.SheetNames[0]];
             rows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
           }
-          db.portalImports = db.portalImports || { udise: [], psp: [] };
+          db.portalImports = db.portalImports || { udise: [], psp: [], scholar: [] };
           db.portalImports[source] = parsePortalRows(rows, source);
           saveDb();
           renderPortalDiff();
@@ -1537,25 +1541,32 @@
     }
 
     function buildUnifiedPortalMap() {
-      const imp = db.portalImports || { udise: [], psp: [] };
+      const imp = db.portalImports || { udise: [], psp: [], scholar: [] };
       const map = new Map();
 
       (db.students || []).forEach(s => {
         const k = normalizeStudentKey(s) || ("name:" + (s.name || "").toLowerCase());
-        map.set(k, { key: k, erp: s, udise: null, psp: null });
+        map.set(k, { key: k, erp: s, udise: null, psp: null, scholar: null });
       });
 
       (imp.udise || []).forEach(u => {
         const k = normalizeStudentKey(u) || ("name:" + (u.name || "").toLowerCase());
-        const cur = map.get(k) || { key: k, erp: null, udise: null, psp: null };
+        const cur = map.get(k) || { key: k, erp: null, udise: null, psp: null, scholar: null };
         cur.udise = u;
         map.set(k, cur);
       });
 
       (imp.psp || []).forEach(p => {
         const k = normalizeStudentKey(p) || ("name:" + (p.name || "").toLowerCase());
-        const cur = map.get(k) || { key: k, erp: null, udise: null, psp: null };
+        const cur = map.get(k) || { key: k, erp: null, udise: null, psp: null, scholar: null };
         cur.psp = p;
+        map.set(k, cur);
+      });
+
+      (imp.scholar || []).forEach(sc => {
+        const k = normalizeStudentKey(sc) || ("name:" + (sc.name || "").toLowerCase());
+        const cur = map.get(k) || { key: k, erp: null, udise: null, psp: null, scholar: null };
+        cur.scholar = sc;
         map.set(k, cur);
       });
 
@@ -1571,22 +1582,27 @@
       let matched = 0, diffs = 0;
 
       tbody.innerHTML = entries.map((item, idx) => {
-        const base = item.erp || item.udise || item.psp || {};
+        const base = item.erp || item.udise || item.psp || item.scholar || {};
         const u = item.udise;
         const p = item.psp;
+        const sc = item.scholar;
         const reasons = [];
 
         if (!item.erp) reasons.push("ERP में नहीं");
-        if (u && p) {
-          if ((u.name || "").trim() !== (p.name || "").trim()) reasons.push("नाम अलग");
-          if ((u.cls || "").trim() !== (p.cls || "").trim()) reasons.push("कक्षा अलग");
-          if ((u.phone || "").trim() && (p.phone || "").trim() && u.phone.trim() !== p.phone.trim()) reasons.push("फ़ोन अलग");
-        } else {
-          if (!u) reasons.push("UDISE+ में नहीं");
-          if (!p) reasons.push("PSP में नहीं");
+        const present = [u, p, sc].filter(Boolean);
+        if (present.length >= 2) {
+          const names = new Set(present.map(x => (x.name || "").trim()).filter(Boolean));
+          const clss = new Set(present.map(x => (x.cls || "").trim()).filter(Boolean));
+          const phones = new Set(present.map(x => (x.phone || "").trim()).filter(Boolean));
+          if (names.size > 1) reasons.push("नाम अलग");
+          if (clss.size > 1) reasons.push("कक्षा अलग");
+          if (phones.size > 1) reasons.push("फ़ोन अलग");
         }
+        if (!u) reasons.push("UDISE+ में नहीं");
+        if (!p) reasons.push("PSP में नहीं");
+        if (!sc) reasons.push("Scholar में नहीं");
 
-        const isSame = reasons.length === 0 && Boolean(u) && Boolean(p);
+        const isSame = reasons.length === 0 && Boolean(u) && Boolean(p) && Boolean(sc);
         if (isSame) matched++; else diffs++;
 
         return `<tr>
@@ -1594,15 +1610,17 @@
           <td>${base.name || "-"} (${base.cls || "-"})</td>
           <td>${u ? `✅ ${u.name} / ${u.cls}` : "—"}</td>
           <td>${p ? `✅ ${p.name} / ${p.cls}` : "—"}</td>
+          <td>${sc ? `✅ ${sc.name} / ${sc.cls}` : "—"}</td>
           <td style="font-weight:700;color:${isSame ? 'var(--green)' : 'var(--amber)'};">${isSame ? "समान (Synced)" : reasons.join(", ")}</td>
           <td><button class="action outline" type="button" onclick="syncSinglePortalEntry(${idx})">समान करें</button></td>
         </tr>`;
-      }).join("") || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">कोई छात्र रिकॉर्ड नहीं मिला।</td></tr>';
+      }).join("") || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">कोई छात्र रिकॉर्ड नहीं मिला।</td></tr>';
 
       if (sumEl) {
         const uLen = ((db.portalImports && db.portalImports.udise) || []).length;
         const pLen = ((db.portalImports && db.portalImports.psp) || []).length;
-        sumEl.textContent = `कुल रिकॉर्ड: ${entries.length} | UDISE+: ${uLen} | PSP: ${pLen} | समान: ${matched} | अंतर: ${diffs}`;
+        const scLen = ((db.portalImports && db.portalImports.scholar) || []).length;
+        sumEl.textContent = `कुल रिकॉर्ड: ${entries.length} | UDISE+: ${uLen} | PSP: ${pLen} | Scholar: ${scLen} | समान: ${matched} | अंतर: ${diffs}`;
       }
     }
 
@@ -1628,8 +1646,8 @@
         });
       }
 
-      db.portalImports = db.portalImports || { udise: [], psp: [] };
-      ["udise", "psp"].forEach(src => {
+      db.portalImports = db.portalImports || { udise: [], psp: [], scholar: [] };
+      ["udise", "psp", "scholar"].forEach(src => {
         const arr = db.portalImports[src] || [];
         const i = arr.findIndex(x => normalizeStudentKey(x) === key);
         const entry = {
@@ -1650,47 +1668,47 @@
       const entries = buildUnifiedPortalMap();
       const item = entries[idx];
       if (!item) return;
-      const src = item.erp || item.psp || item.udise;
+      const src = item.erp || item.psp || item.udise || item.scholar;
       if (!src) return;
       applyCanonicalToSources({
         srNo: src.srNo || src.roll || item.key,
         roll: src.roll || src.srNo || item.key,
-        name: (item.erp && item.erp.name) || (item.psp && item.psp.name) || (item.udise && item.udise.name) || "",
-        cls: (item.erp && item.erp.cls) || (item.psp && item.psp.cls) || (item.udise && item.udise.cls) || "",
-        phone: (item.erp && item.erp.phone) || (item.psp && item.psp.phone) || (item.udise && item.udise.phone) || "",
+        name: (item.erp && item.erp.name) || (item.psp && item.psp.name) || (item.udise && item.udise.name) || (item.scholar && item.scholar.name) || "",
+        cls: (item.erp && item.erp.cls) || (item.psp && item.psp.cls) || (item.udise && item.udise.cls) || (item.scholar && item.scholar.cls) || "",
+        phone: (item.erp && item.erp.phone) || (item.psp && item.psp.phone) || (item.udise && item.udise.phone) || (item.scholar && item.scholar.phone) || "",
         status: "Active"
       });
       saveDb();
       render();
       renderPortalDiff();
-      setStatus(`Record ${item.key} UDISE+, PSP और ERP में समान कर दिया गया।`);
+      setStatus(`Record ${item.key} UDISE+, PSP, Scholar और ERP में समान कर दिया गया।`);
     }
 
-    function syncUdiseAndPsp() {
+    function syncUdisePspAndScholar() {
       const entries = buildUnifiedPortalMap();
       entries.forEach(item => {
-        const src = item.erp || item.psp || item.udise;
+        const src = item.erp || item.psp || item.udise || item.scholar;
         if (!src) return;
         applyCanonicalToSources({
           srNo: src.srNo || src.roll || item.key,
           roll: src.roll || src.srNo || item.key,
-          name: (item.erp && item.erp.name) || (item.psp && item.psp.name) || (item.udise && item.udise.name) || "",
-          cls: (item.erp && item.erp.cls) || (item.psp && item.psp.cls) || (item.udise && item.udise.cls) || "",
-          phone: (item.erp && item.erp.phone) || (item.psp && item.psp.phone) || (item.udise && item.udise.phone) || "",
+          name: (item.erp && item.erp.name) || (item.psp && item.psp.name) || (item.udise && item.udise.name) || (item.scholar && item.scholar.name) || "",
+          cls: (item.erp && item.erp.cls) || (item.psp && item.psp.cls) || (item.udise && item.udise.cls) || (item.scholar && item.scholar.cls) || "",
+          phone: (item.erp && item.erp.phone) || (item.psp && item.psp.phone) || (item.udise && item.udise.phone) || (item.scholar && item.scholar.phone) || "",
           status: "Active"
         });
       });
       saveDb();
       render();
       renderPortalDiff();
-      setStatus(`✅ सभी ${entries.length} छात्रों का डेटा UDISE+, PSP और ERP में समान हो गया।`);
+      setStatus(`✅ सभी ${entries.length} छात्रों का डेटा UDISE+, PSP, Scholar और ERP में समान हो गया।`);
     }
 
     function exportReconciledPortals() {
       if (typeof XLSX === "undefined") { alert("Excel लाइब्रेरी लोड नहीं हुई।"); return; }
       const entries = buildUnifiedPortalMap();
       const unified = entries.map(item => {
-        const base = item.erp || item.psp || item.udise || {};
+        const base = item.erp || item.psp || item.udise || item.scholar || {};
         return {
           SR_No: base.srNo || base.roll || item.key,
           Name: base.name || "",
@@ -1698,12 +1716,13 @@
           Phone: base.phone || "",
           UDISE_Status: item.udise ? "Synced" : "Missing",
           PSP_Status: item.psp ? "Synced" : "Missing",
+          Scholar_Status: item.scholar ? "Synced" : "Missing",
           ERP_Status: item.erp ? "Synced" : "Missing"
         };
       });
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(unified), "Unified_UDISE_PSP");
-      XLSX.writeFile(wb, "UDISE_PSP_Unified_Students.xlsx");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(unified), "Unified_UDISE_PSP_Scholar");
+      XLSX.writeFile(wb, "UDISE_PSP_Scholar_Unified_Students.xlsx");
     }
 
 
