@@ -785,14 +785,20 @@
             <thead>
               <tr>
                 <th>Key (SR/Roll)</th>
-<th>UDISE+ Status</th>
+                <th>UDISE+ Status</th>
                 <th>UDISE+ PEN</th>
                 <th>UDISE+ SR</th>
                 <th>UDISE+ DOB</th>
+                <th>UDISE+ APAAR ID</th>
                 <th>PSP Status</th>
                 <th>PSP PEN</th>
                 <th>PSP SR</th>
                 <th>PSP DOB</th>
+                <th>PSP में है, UDISE में नहीं (Father)</th>
+                <th>UDISE में है, PSP में नहीं (Father)</th>
+                <th>PSP में है, UDISE में नहीं (Mother)</th>
+                <th>UDISE में है, PSP में नहीं (Mother)</th>
+                <th>APAAR Status</th>
                 <th>अंतर (Diff)</th>
                 <th>Action</th>
               </tr>
@@ -1539,6 +1545,9 @@
         const dob = pickCol(r, [
           "DOB", "D.O.B.", "Date_of_Birth", "Date of Birth", "Birth_Date", "Birth Date", "जन्मतिथि", "जन्म दिनांक"
         ]);
+        const father = pickCol(r, ["Father_Name", "Father Name", "Father's Name", "Fathers Name", "father", "पिता का नाम", "पिता"]);
+        const mother = pickCol(r, ["Mother_Name", "Mother Name", "Mother's Name", "Mothers Name", "mother", "माता का नाम", "माता"]);
+        const apaar = pickCol(r, ["APAAR_ID", "APAAR ID", "APAAR", "APAAR_No", "APAAR No", "ABC_ID", "ABC ID", "अपार", "अपार आईडी"]);
         const status = pickCol(r, ["Status", "status", "Enrollment_Status"]) || "Active";
         const cleanSr = srNo || "";
         return {
@@ -1546,6 +1555,9 @@
           roll: cleanSr || `ROW-${idx + 1}`,
           pen,
           dob,
+          father,
+          mother,
+          apaar,
           name,
           cls,
           phone,
@@ -1720,7 +1732,13 @@
       const hasPsp = Boolean(meta.pspUploaded && (imp.psp || []).length);
 
       const entries = buildUnifiedPortalMap();
-      let matched = 0, diffs = 0;
+      let matched = 0, diffs = 0, apaarDone = 0, apaarPending = 0;
+      const normVal = (v) => String(v || "").trim().toLowerCase().replace(/\s+/g, " ");
+      const isApaarGenerated = (v) => {
+        const t = String(v || "").trim();
+        if (!t) return false;
+        return !/^(pending|no|na|n\/a|not generated|nil|-|—)$/i.test(t);
+      };
 
       tbody.innerHTML = entries.map((item, idx) => {
         const base = item.udise || item.psp || {};
@@ -1729,24 +1747,47 @@
         const reasons = [];
 
         if (u && p) {
-          const names = new Set([u.name, p.name].map(x => String(x || "").trim()).filter(Boolean));
-          const clss = new Set([u.cls, p.cls].map(x => String(x || "").trim()).filter(Boolean));
-          const phones = new Set([u.phone, p.phone].map(x => String(x || "").trim()).filter(Boolean));
-          const pens = new Set([u.pen, p.pen].map(x => String(x || "").trim()).filter(Boolean));
-          const srs = new Set([u.srNo || u.roll, p.srNo || p.roll].map(x => String(x || "").trim()).filter(Boolean));
-          const dobs = new Set([u.dob, p.dob].map(x => String(x || "").trim()).filter(Boolean));
+          const names = new Set([u.name, p.name].map(normVal).filter(Boolean));
+          const clss = new Set([u.cls, p.cls].map(normVal).filter(Boolean));
+          const phones = new Set([u.phone, p.phone].map(normVal).filter(Boolean));
+          const pens = new Set([u.pen, p.pen].map(normVal).filter(Boolean));
+          const srs = new Set([u.srNo || u.roll, p.srNo || p.roll].map(normVal).filter(Boolean));
+          const dobs = new Set([u.dob, p.dob].map(normVal).filter(Boolean));
+          const fathers = new Set([u.father, p.father].map(normVal).filter(Boolean));
+          const mothers = new Set([u.mother, p.mother].map(normVal).filter(Boolean));
           if (names.size > 1) reasons.push("नाम अलग");
           if (clss.size > 1) reasons.push("कक्षा अलग");
           if (phones.size > 1) reasons.push("फ़ोन अलग");
           if (pens.size > 1) reasons.push("PEN अलग");
           if (srs.size > 1) reasons.push("SR अलग");
           if (dobs.size > 1) reasons.push("DOB अलग");
+          if (fathers.size > 1) reasons.push("Father अलग");
+          if (mothers.size > 1) reasons.push("Mother अलग");
         }
         if (!hasUdise) reasons.push("UDISE+ Pending");
         else if (!u) reasons.push("UDISE+ में नहीं");
 
         if (!hasPsp) reasons.push("PSP Pending");
         else if (!p) reasons.push("PSP में नहीं");
+
+        const uFather = (u && u.father) ? String(u.father).trim() : "";
+        const pFather = (p && p.father) ? String(p.father).trim() : "";
+        const uMother = (u && u.mother) ? String(u.mother).trim() : "";
+        const pMother = (p && p.mother) ? String(p.mother).trim() : "";
+
+        const pspOnlyFather = (hasPsp && pFather && (!hasUdise || !uFather)) ? pFather : "";
+        const udiseOnlyFather = (hasUdise && uFather && (!hasPsp || !pFather)) ? uFather : "";
+        const pspOnlyMother = (hasPsp && pMother && (!hasUdise || !uMother)) ? pMother : "";
+        const udiseOnlyMother = (hasUdise && uMother && (!hasPsp || !pMother)) ? uMother : "";
+
+        const apaarVal = (u && u.apaar) ? String(u.apaar).trim() : "";
+        const apaarOk = hasUdise && isApaarGenerated(apaarVal);
+        if (apaarOk) apaarDone++; else apaarPending++;
+        const apaarStatusHtml = !hasUdise
+          ? '<span style="color:var(--muted);">Pending</span>'
+          : (apaarOk
+              ? '<span style="color:var(--green);font-weight:700;">✅ बन गई</span>'
+              : '<span style="color:var(--amber);font-weight:700;">⏳ Pending</span>');
 
         const isSame = reasons.length === 0 && hasUdise && hasPsp && Boolean(u) && Boolean(p);
         if (isSame) matched++; else diffs++;
@@ -1758,6 +1799,7 @@
           if (field === "pen") return rec.pen || "—";
           if (field === "sr") return rec.srNo || rec.roll || "—";
           if (field === "dob") return rec.dob || "—";
+          if (field === "apaar") return rec.apaar || '<span style="color:var(--amber);">Pending</span>';
           return "—";
         };
 
@@ -1767,17 +1809,23 @@
           <td>${fmtPortalCell(hasUdise, u, "pen", "UDISE")}</td>
           <td>${fmtPortalCell(hasUdise, u, "sr", "UDISE")}</td>
           <td>${fmtPortalCell(hasUdise, u, "dob", "UDISE")}</td>
+          <td>${fmtPortalCell(hasUdise, u, "apaar", "UDISE")}</td>
           <td>${fmtPortalCell(hasPsp, p, "status", "PSP")}</td>
           <td>${fmtPortalCell(hasPsp, p, "pen", "PSP")}</td>
           <td>${fmtPortalCell(hasPsp, p, "sr", "PSP")}</td>
           <td>${fmtPortalCell(hasPsp, p, "dob", "PSP")}</td>
+          <td>${pspOnlyFather ? `<span style="color:var(--blue-dark);font-weight:700;">${pspOnlyFather}</span>` : "—"}</td>
+          <td>${udiseOnlyFather ? `<span style="color:var(--teal);font-weight:700;">${udiseOnlyFather}</span>` : "—"}</td>
+          <td>${pspOnlyMother ? `<span style="color:var(--blue-dark);font-weight:700;">${pspOnlyMother}</span>` : "—"}</td>
+          <td>${udiseOnlyMother ? `<span style="color:var(--teal);font-weight:700;">${udiseOnlyMother}</span>` : "—"}</td>
+          <td>${apaarStatusHtml}</td>
           <td style="font-weight:700;color:${isSame ? 'var(--green)' : 'var(--amber)'};">${isSame ? "समान (Synced)" : reasons.join(", ")}</td>
           <td><button class="action outline" type="button" onclick="syncSinglePortalEntry(${idx})">समान करें</button></td>
         </tr>`;
-      }).join("") || '<tr><td colspan="11" style="text-align:center;color:var(--muted);">कोई मिलान रिकॉर्ड नहीं मिला।</td></tr>';
+      }).join("") || '<tr><td colspan="17" style="text-align:center;color:var(--muted);">कोई मिलान रिकॉर्ड नहीं मिला।</td></tr>';
 
       if (sumEl) {
-        sumEl.textContent = `कुल रिकॉर्ड: ${entries.length} | UDISE+: ${hasUdise ? imp.udise.length : "Pending"} | PSP: ${hasPsp ? imp.psp.length : "Pending"} | समान: ${matched} | अंतर: ${diffs}`;
+        sumEl.textContent = `कुल रिकॉर्ड: ${entries.length} | UDISE+: ${hasUdise ? imp.udise.length : "Pending"} | PSP: ${hasPsp ? imp.psp.length : "Pending"} | APAAR बनी: ${apaarDone} | APAAR Pending: ${apaarPending} | समान: ${matched} | अंतर: ${diffs}`;
       }
     }
 
@@ -1804,6 +1852,9 @@
         roll: (u && (u.roll || u.srNo)) || (p && (p.roll || p.srNo)) || src.roll || key,
         pen: (u && u.pen) || (p && p.pen) || "",
         dob: (u && u.dob) || (p && p.dob) || "",
+        father: (u && u.father) || (p && p.father) || "",
+        mother: (u && u.mother) || (p && p.mother) || "",
+        apaar: (u && u.apaar) || (p && p.apaar) || "",
         name: (u && u.name) || (p && p.name) || "",
         cls: (u && u.cls) || (p && p.cls) || "",
         phone: (u && u.phone) || (p && p.phone) || "",
