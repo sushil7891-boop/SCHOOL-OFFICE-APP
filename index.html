@@ -1620,7 +1620,7 @@
           "Standard", "Course", "कक्षा", "श्रेणी"
         ]);
         const secRaw = pickCol(r, ["Section", "Sec", "वर्ग", "सेक्शन"]);
-        const cls = (secRaw && clsRaw && !clsRaw.includes("-") && !clsRaw.includes("/")) ? `${clsRaw}-${secRaw}` : clsRaw;
+        const cls = (secRaw && clsRaw && !/[-/\s]*[a-z0-9]+$/i.test(clsRaw)) ? `${clsRaw}-${secRaw}` : clsRaw;
         const phone = pickCol(r, [
           "Phone", "Mobile", "Mobile_No", "Mobile No", "Contact", "Contact_No",
           "Parent_Mobile", "Guardian_Mobile", "phone", "मोबाइल"
@@ -1696,7 +1696,7 @@
                 let score = 0;
                 if (/name|student|child|pupil|छात्र|विद्यार्थी|नाम/i.test(rowStr)) score += 5;
                 if (/sr|roll|admission|scholar|pen|code/i.test(rowStr)) score += 4;
-                if (/class|section|grade|कक्षा|वर्ग/i.test(rowStr)) score += 3;
+                if (/studying|class|section|grade|कक्षा|वर्ग|सेक्शन/i.test(rowStr)) score += 3;
                 if (/mobile|phone|contact|मोबाइल/i.test(rowStr)) score += 2;
                 score += Math.min(nonEmpty.length - rIdx, 50) * 0.05;
                 if (score > bestScore) {
@@ -1860,14 +1860,28 @@
       renderPortalDiff();
     }
 
+    function normalizeClassLabel(v) {
+      let s = String(v || "").trim().toLowerCase();
+      if (!s) return "";
+      const devMap = { "०":"0","१":"1","२":"2","३":"3","४":"4","५":"5","६":"6","७":"7","८":"8","९":"9" };
+      s = s.replace(/[०-९]/g, ch => devMap[ch]);
+      s = s.replace(/\b(studying\s*in\s*class|studying\s*in|studying|present\s*class|current\s*class|class|std|standard|grade|कक्षा|श्रेणी|अध्ययनरत\s*कक्षा)\b/gi, " ");
+      s = s.replace(/\s*[-–—/(),]+\s*/g, "-").replace(/\s+/g, " ").trim();
+      const romanMap = {
+        "xii": "12", "xi": "11", "x": "10", "ix": "9", "viii": "8",
+        "vii": "7", "vi": "6", "v": "5", "iv": "4", "iii": "3", "ii": "2", "i": "1"
+      };
+      s = s.replace(/\b(xii|xi|x|ix|viii|vii|vi|v|iv|iii|ii|i)\b(?=$|[-\s])/gi, m => romanMap[m.toLowerCase()] || m);
+      return s;
+    }
     function parseClassNum(v) {
-      const s = String(v || "").trim().toLowerCase();
-      if (!s) return null;
-      if (s.includes("nursery")) return -2;
-      if (s.includes("lkg")) return -1;
-      if (s.includes("ukg")) return 0;
-      const m = s.match(/\d+/);
-      return m ? Number(m[0]) : null;
+      const norm = normalizeClassLabel(v);
+      if (!norm) return null;
+      if (norm.includes("nursery")) return -2;
+      if (norm.includes("lkg")) return -1;
+      if (norm.includes("ukg")) return 0;
+      const m = norm.match(/\b(\d{1,2})\b/);
+      return m ? Number(m[1]) : null;
     }
 
     function getClassDiffBadge(udiseClass, pspClass, hasUdise, hasPsp) {
@@ -1928,7 +1942,7 @@
         const normV = (v) => String(v || "").trim().toLowerCase().replace(/\s+/g, " ");
         if (u && p) {
           if (new Set([u.name, p.name].map(normV).filter(Boolean)).size > 1) reasons.push("नाम अलग");
-          if (new Set([u.cls, p.cls].map(normV).filter(Boolean)).size > 1) reasons.push("कक्षा अलग");
+          if (u.cls && p.cls && normalizeClassLabel(u.cls) !== normalizeClassLabel(p.cls) && (parseClassNum(u.cls) === null || parseClassNum(u.cls) !== parseClassNum(p.cls))) reasons.push("कक्षा अलग");
           if (new Set([u.phone, p.phone].map(normV).filter(Boolean)).size > 1) reasons.push("फ़ोन अलग");
           if (new Set([u.pen, p.pen].map(normV).filter(Boolean)).size > 1) reasons.push("PEN अलग");
           if (new Set([u.srNo || u.roll, p.srNo || p.roll].map(normV).filter(Boolean)).size > 1) reasons.push("SR अलग");
@@ -1976,7 +1990,7 @@
 
         if (u && p) {
           const names = new Set([u.name, p.name].map(normVal).filter(Boolean));
-          const clss = new Set([u.cls, p.cls].map(normVal).filter(Boolean));
+          const clss = new Set([u.cls, p.cls].map(normalizeClassLabel).filter(Boolean));
           const phones = new Set([u.phone, p.phone].map(normVal).filter(Boolean));
           const pens = new Set([u.pen, p.pen].map(normVal).filter(Boolean));
           const srs = new Set([u.srNo || u.roll, p.srNo || p.roll].map(normVal).filter(Boolean));
