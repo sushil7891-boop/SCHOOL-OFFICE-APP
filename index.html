@@ -765,7 +765,7 @@
         <hr style="margin:18px 0;border:0;border-top:1px solid var(--border);" />
         <h3 style="margin:0 0 8px;color:var(--blue-dark);">🔄 UDISE+ और PSP छात्र मिलान (One-Click Sync &amp; Diff)</h3>
         <p style="margin:0 0 10px;font-size:0.88rem;color:var(--muted);">
-          दोनों पोर्टल के छात्र रिकॉर्ड (SR / Roll, Name, Class, Phone, Status) को ERP Students डेटा से मिलाकर अंतर (Missing / Mismatch) देखें और एक-क्लिक में समान करें।
+          केवल UDISE+ और PSP पोर्टल की Excel/CSV फ़ाइलों का आपसी मिलान (Missing / Mismatch) देखें और एक-क्लिक में समान करें — यह डेटा Students / RBSE सूची में नहीं जाएगा।
         </p>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
           <button class="action" type="button" onclick="downloadPortalTemplate('udise')">⬇️ UDISE+ Template (.xlsx)</button>
@@ -777,14 +777,13 @@
           <button class="action" style="background:var(--green);" type="button" onclick="syncUdisePsp()">⚡ UDISE+ ↔ PSP समान करें</button>
           <button class="action outline" type="button" onclick="exportReconciledPortals()">📥 Unified Sheet (.xlsx)</button>
         </div>
-        <div id="portalSyncSummary" class="status-bar" style="margin-bottom:10px;">अभी UDISE+ या PSP फ़ाइल अपलोड नहीं हुई है — ERP के मौजूदा छात्रों से तुलना तैयार है।</div>
+        <div id="portalSyncSummary" class="status-bar" style="margin-bottom:10px;">अभी UDISE+ या PSP फ़ाइल अपलोड नहीं हुई है — मिलान (UDISE+ ↔ PSP) के लिए Excel/CSV अपलोड करें।</div>
         <div style="overflow-x:auto;">
           <table>
             <thead>
               <tr>
                 <th>Key (SR/Roll)</th>
-                <th>ERP Name / Class</th>
-                <th>UDISE+ Status</th>
+<th>UDISE+ Status</th>
                 <th>UDISE+ PEN</th>
                 <th>UDISE+ SR</th>
                 <th>UDISE+ DOB</th>
@@ -1687,30 +1686,24 @@
       const map = new Map();
       const nameToKey = new Map();
 
-      (db.students || []).forEach(s => {
-        const k = normalizeStudentKey(s) || ("name:" + normKeyVal(s.name));
-        map.set(k, { key: k, erp: s, udise: null, psp: null });
-        const nk = normKeyVal(s.name);
-        if (nk && !nameToKey.has(nk)) nameToKey.set(nk, k);
-      });
-
       const attachSource = (rows, field) => {
         (rows || []).forEach(row => {
           let k = normalizeStudentKey(row);
           const nk = normKeyVal(row.name);
-          if (!map.has(k) && nk && nameToKey.has(nk)) {
+          if ((!k || k.startsWith("row")) && nk && nameToKey.has(nk)) {
             k = nameToKey.get(nk);
           }
           if (!k) k = "name:" + nk;
-          const cur = map.get(k) || { key: k, erp: null, udise: null, psp: null };
+          const cur = map.get(k) || { key: k, udise: null, psp: null };
           if (!cur[field]) cur[field] = row;
           map.set(k, cur);
+          if (nk && !nameToKey.has(nk)) nameToKey.set(nk, k);
         });
       };
 
       attachSource(imp.udise, "udise");
       attachSource(imp.psp, "psp");
-      
+
       return Array.from(map.values());
     }
 
@@ -1728,23 +1721,18 @@
       let matched = 0, diffs = 0;
 
       tbody.innerHTML = entries.map((item, idx) => {
-        const base = item.erp || item.udise || item.psp || {};
-        const erpDisp = item.erp
-          ? `${item.erp.name || "-"} (${item.erp.cls || "-"})`
-          : '<span style="color:var(--muted);">—</span>';
+        const base = item.udise || item.psp || {};
         const u = hasUdise ? item.udise : null;
         const p = hasPsp ? item.psp : null;
         const reasons = [];
 
-        if (!item.erp) reasons.push("ERP में नहीं");
-        const present = [u, p].filter(Boolean);
-        if (present.length >= 2) {
-          const names = new Set(present.map(x => (x.name || "").trim()).filter(Boolean));
-          const clss = new Set(present.map(x => (x.cls || "").trim()).filter(Boolean));
-          const phones = new Set(present.map(x => (x.phone || "").trim()).filter(Boolean));
-          const pens = new Set(present.map(x => String(x.pen || "").trim()).filter(Boolean));
-          const srs = new Set(present.map(x => String(x.srNo || x.roll || "").trim()).filter(Boolean));
-          const dobs = new Set(present.map(x => String(x.dob || "").trim()).filter(Boolean));
+        if (u && p) {
+          const names = new Set([u.name, p.name].map(x => String(x || "").trim()).filter(Boolean));
+          const clss = new Set([u.cls, p.cls].map(x => String(x || "").trim()).filter(Boolean));
+          const phones = new Set([u.phone, p.phone].map(x => String(x || "").trim()).filter(Boolean));
+          const pens = new Set([u.pen, p.pen].map(x => String(x || "").trim()).filter(Boolean));
+          const srs = new Set([u.srNo || u.roll, p.srNo || p.roll].map(x => String(x || "").trim()).filter(Boolean));
+          const dobs = new Set([u.dob, p.dob].map(x => String(x || "").trim()).filter(Boolean));
           if (names.size > 1) reasons.push("नाम अलग");
           if (clss.size > 1) reasons.push("कक्षा अलग");
           if (phones.size > 1) reasons.push("फ़ोन अलग");
@@ -1758,12 +1746,7 @@
         if (!hasPsp) reasons.push("PSP Pending");
         else if (!p) reasons.push("PSP में नहीं");
 
-        const uploadedChecks = [
-          hasUdise ? Boolean(u) : true,
-          hasPsp ? Boolean(p) : true
-        ];
-        const anyUploaded = hasUdise || hasPsp;
-        const isSame = reasons.length === 0 && anyUploaded && uploadedChecks.every(Boolean);
+        const isSame = reasons.length === 0 && hasUdise && hasPsp && Boolean(u) && Boolean(p);
         if (isSame) matched++; else diffs++;
 
         const fmtPortalCell = (hasFlag, rec, field) => {
@@ -1778,7 +1761,6 @@
 
         return `<tr>
           <td><strong>${base.srNo || base.roll || item.key}</strong></td>
-          <td>${erpDisp}</td>
           <td>${fmtPortalCell(hasUdise, u, "status")}</td>
           <td>${fmtPortalCell(hasUdise, u, "pen")}</td>
           <td>${fmtPortalCell(hasUdise, u, "sr")}</td>
@@ -1790,132 +1772,92 @@
           <td style="font-weight:700;color:${isSame ? 'var(--green)' : 'var(--amber)'};">${isSame ? "समान (Synced)" : reasons.join(", ")}</td>
           <td><button class="action outline" type="button" onclick="syncSinglePortalEntry(${idx})">समान करें</button></td>
         </tr>`;
-      }).join("") || '<tr><td colspan="12" style="text-align:center;color:var(--muted);">कोई छात्र रिकॉर्ड नहीं मिला।</td></tr>';
+      }).join("") || '<tr><td colspan="11" style="text-align:center;color:var(--muted);">कोई मिलान रिकॉर्ड नहीं मिला।</td></tr>';
 
       if (sumEl) {
         sumEl.textContent = `कुल रिकॉर्ड: ${entries.length} | UDISE+: ${hasUdise ? imp.udise.length : "Pending"} | PSP: ${hasPsp ? imp.psp.length : "Pending"} | समान: ${matched} | अंतर: ${diffs}`;
       }
     }
 
-    function syncSinglePortalEntry(idx) {
-      const entries = buildUnifiedPortalMap();
-      const item = entries[idx];
-      if (!item) return;
-      const src = item.erp || item.psp || item.udise;
+    function reconcilePortalItemInPlace(item, imp) {
+      const u = item.udise;
+      const p = item.psp;
+      const src = u || p;
       if (!src) return;
 
       const key = normalizeStudentKey(src) || item.key;
-      const canonicalName = (item.erp && item.erp.name) || (item.psp && item.psp.name) || (item.udise && item.udise.name) || "";
-      const canonicalCls = (item.erp && item.erp.cls) || (item.psp && item.psp.cls) || (item.udise && item.udise.cls) || "";
-      const canonicalPhone = (item.erp && item.erp.phone) || (item.psp && item.psp.phone) || (item.udise && item.udise.phone) || "";
-      const normCanonName = normKeyVal(canonicalName);
-
-      const canonical = {
-        srNo: src.srNo || src.roll || key,
-        roll: src.roll || src.srNo || key,
-        name: canonicalName,
-        cls: canonicalCls,
-        phone: canonicalPhone,
-        status: "Active"
+      const normName = normKeyVal((u && u.name) || (p && p.name) || "");
+      const merged = {
+        srNo: (u && (u.srNo || u.roll)) || (p && (p.srNo || p.roll)) || src.srNo || key,
+        roll: (u && (u.roll || u.srNo)) || (p && (p.roll || p.srNo)) || src.roll || key,
+        pen: (u && u.pen) || (p && p.pen) || "",
+        dob: (u && u.dob) || (p && p.dob) || "",
+        name: (u && u.name) || (p && p.name) || "",
+        cls: (u && u.cls) || (p && p.cls) || "",
+        phone: (u && u.phone) || (p && p.phone) || "",
+        status: "Synced"
       };
 
-      db.students = db.students || [];
-      const sIdx = db.students.findIndex(s => normalizeStudentKey(s) === key || (normCanonName && normKeyVal(s.name) === normCanonName));
-      if (sIdx >= 0) {
-        db.students[sIdx] = Object.assign({}, db.students[sIdx], canonical);
-      } else {
-        db.students.push(Object.assign({ satrank: 0, external: 0, feeTotal: 0, feePaid: 0 }, canonical));
-      }
-
-      const imp = Object.assign({ udise: [], psp: [] }, db.portalImports || {});
-      const meta = Object.assign({ udiseUploaded: false, pspUploaded: false }, db.portalMeta || {});
-
       ["udise", "psp"].forEach(sourceKey => {
-        const uploaded = Boolean(meta[sourceKey + "Uploaded"] || (imp[sourceKey] || []).length);
-        if (!uploaded) return;
         const arr = imp[sourceKey] || [];
-        const i = arr.findIndex(x => normalizeStudentKey(x) === key || (normCanonName && normKeyVal(x.name) === normCanonName));
-        const entry = Object.assign({}, canonical, { source: sourceKey });
+        if (!arr.length) return;
+        const i = arr.findIndex(x => normalizeStudentKey(x) === key || (normName && normKeyVal(x.name) === normName));
+        const entry = Object.assign({}, merged, { source: sourceKey });
         if (i >= 0) arr[i] = Object.assign({}, arr[i], entry);
         else arr.push(entry);
         imp[sourceKey] = arr;
       });
+    }
+
+    function syncSinglePortalEntry(idx) {
+      const entries = buildUnifiedPortalMap();
+      const item = entries[idx];
+      if (!item) return;
+      const imp = Object.assign({ udise: [], psp: [] }, db.portalImports || {});
+      reconcilePortalItemInPlace(item, imp);
       db.portalImports = imp;
-      saveDb(); render(); renderPortalDiff();
-      setStatus(`Record ${canonical.srNo || item.key} ERP और अपलोड किए गए पोर्टल कॉलम में समान हो गया (RBSE सुरक्षित)।`);
+      saveDb();
+      renderPortalDiff();
+      setStatus(`Record ${item.key} केवल UDISE+ ↔ PSP में समान हो गया (Students / RBSE नहीं बदला)।`);
     }
 
     function syncUdisePsp() {
-      if (!confirm("यह केवल ERP + अपलोड किए गए UDISE+/PSP को समान करेगा। RBSE Excel डेटा नहीं बदलेगा। जारी रखें?")) return;
       const entries = buildUnifiedPortalMap();
+      if (!entries.length) { alert("पहले UDISE+ या PSP फ़ाइल अपलोड करें।"); return; }
+      if (!confirm("यह केवल UDISE+ और PSP मिलान डेटा को समान करेगा। Students / RBSE डेटा नहीं बदलेगा। जारी रखें?")) return;
       const imp = Object.assign({ udise: [], psp: [] }, db.portalImports || {});
-      const meta = Object.assign({ udiseUploaded: false, pspUploaded: false }, db.portalMeta || {});
-
-      entries.forEach(item => {
-        const src = item.erp || item.psp || item.udise;
-        if (!src) return;
-        const key = normalizeStudentKey(src) || item.key;
-        const canonicalName = (item.erp && item.erp.name) || (item.psp && item.psp.name) || (item.udise && item.udise.name) || "";
-        const canonicalCls = (item.erp && item.erp.cls) || (item.psp && item.psp.cls) || (item.udise && item.udise.cls) || "";
-        const canonicalPhone = (item.erp && item.erp.phone) || (item.psp && item.psp.phone) || (item.udise && item.udise.phone) || "";
-        const normCanonName = normKeyVal(canonicalName);
-
-        const canonical = {
-          srNo: src.srNo || src.roll || key,
-          roll: src.roll || src.srNo || key,
-          name: canonicalName,
-          cls: canonicalCls,
-          phone: canonicalPhone,
-          status: "Active"
-        };
-
-        db.students = db.students || [];
-        const sIdx = db.students.findIndex(s => normalizeStudentKey(s) === key || (normCanonName && normKeyVal(s.name) === normCanonName));
-        if (sIdx >= 0) db.students[sIdx] = Object.assign({}, db.students[sIdx], canonical);
-        else db.students.push(Object.assign({ satrank: 0, external: 0, feeTotal: 0, feePaid: 0 }, canonical));
-
-        ["udise", "psp"].forEach(sourceKey => {
-          const uploaded = Boolean(meta[sourceKey + "Uploaded"] || (imp[sourceKey] || []).length);
-          if (!uploaded) return;
-          const arr = imp[sourceKey] || [];
-          const i = arr.findIndex(x => normalizeStudentKey(x) === key || (normCanonName && normKeyVal(x.name) === normCanonName));
-          const entry = Object.assign({}, canonical, { source: sourceKey });
-          if (i >= 0) arr[i] = Object.assign({}, arr[i], entry);
-          else arr.push(entry);
-          imp[sourceKey] = arr;
-        });
-      });
+      entries.forEach(item => reconcilePortalItemInPlace(item, imp));
       db.portalImports = imp;
-      saveDb(); render(); renderPortalDiff();
-      setStatus("✅ ERP और मौजूद पोर्टल डेटा समान हो गया (RBSE सुरक्षित)।");
+      saveDb();
+      renderPortalDiff();
+      setStatus("✅ UDISE+ ↔ PSP मिलान डेटा समान हो गया (Students / RBSE सुरक्षित)।");
     }
 
     function exportReconciledPortals() {
       if (typeof XLSX === "undefined") { alert("Excel लाइब्रेरी लोड नहीं हुई।"); return; }
       const entries = buildUnifiedPortalMap();
       const unified = entries.map(item => {
-        const base = item.erp || item.psp || item.udise || {};
+        const u = item.udise || {};
+        const p = item.psp || {};
         return {
-          SR_No: base.srNo || base.roll || item.key,
-          PEN_No: (item.udise && item.udise.pen) || (item.psp && item.psp.pen) || base.pen || "",
-          DOB: (item.udise && item.udise.dob) || (item.psp && item.psp.dob) || base.dob || "",
-          Name: base.name || "",
-          Class: base.cls || "",
-          Phone: base.phone || "",
-          UDISE_Status: item.udise ? "Synced" : "Missing",
-          UDISE_PEN: (item.udise && item.udise.pen) || "",
-          UDISE_SR: (item.udise && (item.udise.srNo || item.udise.roll)) || "",
-          UDISE_DOB: (item.udise && item.udise.dob) || "",
-          PSP_Status: item.psp ? "Synced" : "Missing",
-          PSP_PEN: (item.psp && item.psp.pen) || "",
-          PSP_SR: (item.psp && (item.psp.srNo || item.psp.roll)) || "",
-          PSP_DOB: (item.psp && item.psp.dob) || "",
-          ERP_Status: item.erp ? "Synced" : "Missing"
+          Match_Key: item.key,
+          UDISE_Status: item.udise ? "Present" : "Missing",
+          UDISE_Name: u.name || "",
+          UDISE_Class: u.cls || "",
+          UDISE_PEN: u.pen || "",
+          UDISE_SR: u.srNo || u.roll || "",
+          UDISE_DOB: u.dob || "",
+          PSP_Status: item.psp ? "Present" : "Missing",
+          PSP_Name: p.name || "",
+          PSP_Class: p.cls || "",
+          PSP_PEN: p.pen || "",
+          PSP_SR: p.srNo || p.roll || "",
+          PSP_DOB: p.dob || ""
         };
       });
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(unified), "Unified_UDISE_PSP");
-      XLSX.writeFile(wb, "UDISE_PSP_Unified_Students.xlsx");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(unified), "UDISE_PSP_Diff");
+      XLSX.writeFile(wb, "UDISE_PSP_Reconciliation.xlsx");
     }
 
     let __admPhotoDataUrl = "";
