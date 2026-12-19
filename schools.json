@@ -1,0 +1,19 @@
+{
+  "mainAdmin": "SUSHIL KUMAR",
+  "schools": {
+    "SCH001": {
+      "code": "SCH001",
+      "schoolName": "Adarsh Vidya Mandir",
+      "logoText": "AVM",
+      "pin": "4829",
+      "active": true
+    },
+    "SCH002": {
+      "code": "SCH002",
+      "schoolName": "Saraswati Public School",
+      "logoText": "SPS",
+      "pin": "7391",
+      "active": true
+    }
+  }
+}
