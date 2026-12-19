@@ -401,6 +401,7 @@
       <button class="nav-chip active" data-tab="exam" onclick="openTab('exam', this)">📊 Online Exam → Excel</button>
       <button class="nav-chip" data-tab="admission" onclick="openTab('admission', this)">📄 Admission Form</button>
       <button class="nav-chip" data-tab="students" onclick="openTab('students', this)">🎓 Students &amp; RBSE</button>
+      <button class="nav-chip" data-tab="subjects" onclick="openTab('subjects', this)">📚 Subject Master</button>
       <button class="nav-chip" data-tab="fees" onclick="openTab('fees', this)">💰 Fee Register</button>
       <button class="nav-chip" data-tab="attendance" onclick="openTab('attendance', this)">🗓️ Attendance</button>
       <button class="nav-chip" data-tab="gazette" onclick="openTab('gazette', this)">🪪 QR Marksheet</button>
@@ -501,6 +502,39 @@
         </table>
         <div class="pdf-paper-box" id="examPaperPreview"></div>
         </div>
+
+        <hr style="margin:20px 0;border:0;border-top:1px solid var(--border);" />
+        <h3 style="margin:0 0 8px;color:var(--blue-dark);">🆕 Create Exam / New Exam Add करें</h3>
+        <div class="grid no-print">
+          <div><label>New Exam Name</label><input id="newExamTitle" placeholder="Annual Exam 2027" /></div>
+          <div><label>Exam Date</label><input type="date" id="newExamDate" /></div>
+          <div><label>Duration (Min)</label><input type="number" id="newExamDuration" value="60" min="5" /></div>
+          <div><label>Class</label><input id="newExamClass" value="10" /></div>
+        </div>
+        <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button class="action" type="button" onclick="createNewExam()">+ New Exam जोड़ें</button>
+          <select id="examSelectList" style="max-width:260px;" onchange="selectSavedExam(this.value)"></select>
+        </div>
+
+        <div class="grid" style="margin-top:18px;">
+          <div class="card" style="margin:0;">
+            <h2>🪪 Student Exam Admission Card (Admit Card)</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <select id="admitStudentSelect" style="max-width:240px;" onchange="renderAdmitCard()"></select>
+              <button class="action teal" type="button" onclick="printCardBox('admitCardBox')">🖨️ Print Admit Card</button>
+            </div>
+            <div id="admitCardBox" class="receipt-sheet"></div>
+          </div>
+
+          <div class="card" style="margin:0;">
+            <h2>📄 Student Report Card (रिपोर्ट कार्ड)</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <select id="reportStudentSelect" style="max-width:240px;" onchange="renderReportCard()"></select>
+              <button class="action" type="button" onclick="printCardBox('reportCardBox')">🖨️ Print Report Card</button>
+            </div>
+            <div id="reportCardBox" class="receipt-sheet"></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -511,6 +545,14 @@
         <form onsubmit="saveAdmission(event)">
           <div class="grid">
             <div><label>SR No (Auto)</label><input id="admSr" readonly style="background:#f1f5f9;font-weight:800;color:var(--blue-dark);" /></div>
+            <div>
+              <label>Student Photo (छात्र की फ़ोटो)</label>
+              <input type="file" id="admPhotoInput" accept="image/*" onchange="handleAdmissionPhoto(event)" />
+              <div style="margin-top:6px;display:flex;align-items:center;gap:8px;">
+                <img id="admPhotoPreview" src="" alt="Photo" style="width:54px;height:64px;object-fit:cover;border:1px solid var(--border);border-radius:6px;display:none;" />
+                <button class="action outline" type="button" style="padding:4px 8px;font-size:0.78rem;" onclick="clearAdmissionPhoto()">फ़ोटो हटाएं</button>
+              </div>
+            </div>
             <div><label>रोल / SR No.</label><input id="admRoll" required placeholder="104" /></div>
             <div><label>Student Name (छात्र का नाम)</label><input id="admName" required placeholder="सुनीता देवी" /></div>
             <div><label>Father Name (पिता का नाम)</label><input id="admFather" required placeholder="पिता का नाम" /></div>
@@ -552,6 +594,10 @@
             <div><label>कुल फ़ीस (₹)</label><input type="number" id="admFeeTotal" min="0" value="12000" /></div>
             <div><label>जमा फ़ीस (₹)</label><input type="number" id="admFeePaid" min="0" value="6000" /></div>
           </div>
+          <div style="margin-top:12px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);">
+            <label style="margin-bottom:6px;color:var(--blue-dark);">📚 Subjects Choose करें (Admission Form में ही विषय चुनें)</label>
+            <div id="admSubjectChecks" style="display:flex;flex-wrap:wrap;gap:10px;"></div>
+          </div>
           <div style="margin-top:10px;">
             <label>Student Address (छात्र का पता)</label>
             <textarea id="admAddress" rows="2" placeholder="पूरा पता लिखें..."></textarea>
@@ -569,13 +615,34 @@
       <div class="card">
         <h2>Students &amp; RBSE Marks</h2>
         <table>
-          <thead><tr><th>Roll</th><th>Name</th><th>Class</th><th>Satrank</th><th>External</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
+          <thead><tr><th>Photo</th><th>Roll</th><th>Name</th><th>Class</th><th>Subjects</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
           <tbody id="studentRows"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- FEE REGISTER -->
+    <!-- SUBJECT MASTER -->
+    <section class="panel" id="panel-subjects">
+      <div class="card">
+        <h2>📚 Subject Master (विषय सूची प्रबंधन)</h2>
+        <div class="grid">
+          <div><label>Subject Code</label><input id="subCode" placeholder="SUB-101" /></div>
+          <div><label>Subject Name (विषय का नाम)</label><input id="subName" placeholder="Mathematics / विज्ञान" /></div>
+          <div><label>Class / Stream</label><input id="subClass" placeholder="10 / Science" /></div>
+          <div><label>Max Marks</label><input type="number" id="subMax" value="100" min="1" /></div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="action green" type="button" onclick="addSubjectMaster()">+ Subject जोड़ें</button>
+          <button class="action outline" type="button" onclick="resetDefaultSubjects()">↩️ Default Subjects</button>
+        </div>
+        <table>
+          <thead><tr><th>Code</th><th>Subject</th><th>Class/Stream</th><th>Max Marks</th><th>Action</th></tr></thead>
+          <tbody id="subjectMasterRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+        <!-- FEE REGISTER -->
     <section class="panel" id="panel-fees">
       <div class="card">
         <h2>Fee Register &amp; Receipts</h2>
@@ -1333,7 +1400,9 @@
         satrank: Number(document.getElementById("admSat").value || 0),
         external: Number(document.getElementById("admExt").value || 0),
         feeTotal: Number(document.getElementById("admFeeTotal").value || 0),
-        feePaid: Number(document.getElementById("admFeePaid").value || 0)
+        feePaid: Number(document.getElementById("admFeePaid").value || 0),
+        photo: __admPhotoDataUrl || "",
+        subjects: Array.from(document.querySelectorAll(".adm-sub-chk:checked")).map(c => c.value)
       };
       const i = db.students.findIndex(s => s.roll === item.roll);
       if (i >= 0) db.students[i] = item; else db.students.push(item);
@@ -1614,6 +1683,212 @@
       XLSX.writeFile(wb, "UDISE_PSP_Unified_Students.xlsx");
     }
 
+
+    let __admPhotoDataUrl = "";
+
+    function ensureSubjectsAndExams() {
+      if (!Array.isArray(db.subjects) || !db.subjects.length) {
+        db.subjects = [
+          { code: "SUB-01", name: "Hindi", cls: "All", maxMarks: 100 },
+          { code: "SUB-02", name: "English", cls: "All", maxMarks: 100 },
+          { code: "SUB-03", name: "Mathematics", cls: "10", maxMarks: 100 },
+          { code: "SUB-04", name: "Science", cls: "10", maxMarks: 100 },
+          { code: "SUB-05", name: "Social Science", cls: "10", maxMarks: 100 }
+        ];
+      }
+      if (!Array.isArray(db.examsCatalog) || !db.examsCatalog.length) {
+        db.examsCatalog = [
+          { title: "Half-Yearly Test", date: "2026-10-15", duration: 90, cls: "10" }
+        ];
+      }
+    }
+
+    function addSubjectMaster() {
+      ensureSubjectsAndExams();
+      const code = (document.getElementById("subCode").value || "").trim() || ("SUB-" + (db.subjects.length + 1));
+      const name = (document.getElementById("subName").value || "").trim();
+      const cls = (document.getElementById("subClass").value || "").trim() || "All";
+      const maxMarks = Number(document.getElementById("subMax").value || 100);
+      if (!name) { alert("कृपया Subject Name लिखें।"); return; }
+      db.subjects.push({ code, name, cls, maxMarks });
+      document.getElementById("subCode").value = "";
+      document.getElementById("subName").value = "";
+      saveDb();
+      renderSubjectMaster();
+      renderAdmissionSubjects();
+      setStatus(`Subject "${name}" जोड़ दिया गया।`);
+    }
+
+    function deleteSubjectMaster(idx) {
+      ensureSubjectsAndExams();
+      db.subjects.splice(idx, 1);
+      saveDb();
+      renderSubjectMaster();
+      renderAdmissionSubjects();
+    }
+
+    function resetDefaultSubjects() {
+      db.subjects = [
+        { code: "SUB-01", name: "Hindi", cls: "All", maxMarks: 100 },
+        { code: "SUB-02", name: "English", cls: "All", maxMarks: 100 },
+        { code: "SUB-03", name: "Mathematics", cls: "10", maxMarks: 100 },
+        { code: "SUB-04", name: "Science", cls: "10", maxMarks: 100 },
+        { code: "SUB-05", name: "Social Science", cls: "10", maxMarks: 100 }
+      ];
+      saveDb();
+      renderSubjectMaster();
+      renderAdmissionSubjects();
+    }
+
+    function renderSubjectMaster() {
+      ensureSubjectsAndExams();
+      const tbody = document.getElementById("subjectMasterRows");
+      if (!tbody) return;
+      tbody.innerHTML = db.subjects.map((s, i) => `
+        <tr><td>${s.code}</td><td><strong>${s.name}</strong></td><td>${s.cls}</td><td>${s.maxMarks}</td>
+        <td><button class="action outline" type="button" onclick="deleteSubjectMaster(${i})">हटाएं</button></td></tr>
+      `).join("");
+    }
+
+    function handleAdmissionPhoto(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        __admPhotoDataUrl = String(reader.result || "");
+        const img = document.getElementById("admPhotoPreview");
+        if (img) { img.src = __admPhotoDataUrl; img.style.display = "block"; }
+      };
+      reader.readAsDataURL(f);
+    }
+
+    function clearAdmissionPhoto() {
+      __admPhotoDataUrl = "";
+      const inp = document.getElementById("admPhotoInput");
+      if (inp) inp.value = "";
+      const img = document.getElementById("admPhotoPreview");
+      if (img) { img.src = ""; img.style.display = "none"; }
+    }
+
+    function renderAdmissionSubjects(selectedList = []) {
+      ensureSubjectsAndExams();
+      const box = document.getElementById("admSubjectChecks");
+      if (!box) return;
+      const selSet = new Set(selectedList || []);
+      box.innerHTML = db.subjects.map(s => `
+        <label style="display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--border);padding:6px 10px;border-radius:8px;cursor:pointer;margin:0;">
+          <input type="checkbox" class="adm-sub-chk" value="${s.name.replace(/"/g, "&quot;")}" ${selSet.has(s.name) ? "checked" : ""} style="width:auto;" />
+          ${s.name}
+        </label>
+      `).join("");
+    }
+
+    function createNewExam() {
+      ensureSubjectsAndExams();
+      const title = (document.getElementById("newExamTitle").value || "").trim();
+      const date = document.getElementById("newExamDate").value || new Date().toISOString().slice(0, 10);
+      const duration = Number(document.getElementById("newExamDuration").value || 60);
+      const cls = (document.getElementById("newExamClass").value || "").trim() || "10";
+      if (!title) { alert("कृपया New Exam Name लिखें।"); return; }
+      db.examsCatalog.push({ title, date, duration, cls });
+      document.getElementById("newExamTitle").value = "";
+      const titleInp = document.getElementById("exNameTitle");
+      if (titleInp) { titleInp.value = title; titleInp.dispatchEvent(new Event("change")); }
+      secondsLeft = Math.max(60, duration * 60);
+      saveDb();
+      renderExamCatalogAndCards();
+      setStatus(`नई परीक्षा "${title}" जुड़ गई।`);
+    }
+
+    function selectSavedExam(title) {
+      if (!title) return;
+      const item = (db.examsCatalog || []).find(x => x.title === title);
+      const titleInp = document.getElementById("exNameTitle");
+      if (titleInp) { titleInp.value = title; titleInp.dispatchEvent(new Event("change")); }
+      if (item && item.duration) secondsLeft = Math.max(60, Number(item.duration) * 60);
+    }
+
+    function renderExamCatalogAndCards() {
+      ensureSubjectsAndExams();
+      const sel = document.getElementById("examSelectList");
+      if (sel) {
+        const cur = document.getElementById("exNameTitle")?.value || "";
+        sel.innerHTML = db.examsCatalog.map(x => `<option value="${x.title.replace(/"/g, "&quot;")}" ${x.title === cur ? "selected" : ""}>${x.title} (${x.date || "-"} | ${x.cls})</option>`).join("");
+      }
+      const admSel = document.getElementById("admitStudentSelect");
+      const repSel = document.getElementById("reportStudentSelect");
+      const opts = (db.students || []).map(s => `<option value="${s.roll}">${s.roll} - ${s.name} (${s.cls})</option>`).join("");
+      if (admSel) {
+        const prev = admSel.value;
+        admSel.innerHTML = opts;
+        if (prev) admSel.value = prev;
+      }
+      if (repSel) {
+        const prev = repSel.value;
+        repSel.innerHTML = opts;
+        if (prev) repSel.value = prev;
+      }
+      renderAdmitCard();
+      renderReportCard();
+    }
+
+    function renderAdmitCard() {
+      const box = document.getElementById("admitCardBox");
+      const roll = document.getElementById("admitStudentSelect")?.value;
+      const s = (db.students || []).find(x => x.roll === roll) || (db.students || [])[0];
+      if (!box || !s) return;
+      const examTitle = document.getElementById("exNameTitle")?.value || "Half-Yearly Test";
+      const subs = (s.subjects && s.subjects.length) ? s.subjects.join(", ") : (db.subjects || []).map(x => x.name).join(", ");
+      const photoHtml = s.photo ? `<img src="${s.photo}" alt="Photo" style="width:72px;height:86px;object-fit:cover;border:1px solid var(--border);border-radius:6px;" />` : `<div style="width:72px;height:86px;border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:0.75rem;color:var(--muted);">Photo</div>`;
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+          <div>
+            <strong style="color:var(--blue-dark);">🏫 ${db.schoolName || db.owner}</strong><br/>
+            <span style="font-size:0.84rem;color:var(--muted);">Admit Card — ${examTitle}</span>
+          </div>
+          ${photoHtml}
+        </div>
+        <div class="receipt-row"><span>Roll / SR</span><strong>${s.roll}</strong></div>
+        <div class="receipt-row"><span>Student Name</span><strong>${s.name}</strong></div>
+        <div class="receipt-row"><span>Class</span><strong>${s.cls}</strong></div>
+        <div class="receipt-row"><span>Subjects</span><span style="max-width:68%;text-align:right;">${subs || "-"}</span></div>
+      `;
+    }
+
+    function renderReportCard() {
+      const box = document.getElementById("reportCardBox");
+      const roll = document.getElementById("reportStudentSelect")?.value;
+      const s = (db.students || []).find(x => x.roll === roll) || (db.students || [])[0];
+      if (!box || !s) return;
+      const tot = Number(s.satrank || 0) + Number(s.external || 0);
+      const examRec = (db.exams || []).slice().reverse().find(x => String(x.roll) === String(s.roll));
+      const subs = (s.subjects && s.subjects.length) ? s.subjects.join(", ") : (db.subjects || []).map(x => x.name).join(", ");
+      const photoHtml = s.photo ? `<img src="${s.photo}" alt="Photo" style="width:68px;height:80px;object-fit:cover;border:1px solid var(--border);border-radius:6px;" />` : "";
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+          <div>
+            <strong style="color:var(--blue-dark);">📄 Report Card — ${s.name}</strong><br/>
+            <span style="font-size:0.84rem;color:var(--muted);">Roll: ${s.roll} | Class: ${s.cls}</span>
+          </div>
+          ${photoHtml}
+        </div>
+        <div class="receipt-row"><span>Subjects</span><span style="max-width:68%;text-align:right;">${subs || "-"}</span></div>
+        <div class="receipt-row"><span>RBSE Marks</span><strong>${s.satrank} + ${s.external} = ${tot}/100 (${tot >= 36 ? "PASS" : "FAIL"})</strong></div>
+        <div class="receipt-row"><span>Latest Online Exam</span><strong>${examRec ? `${examRec.examTitle}: ${examRec.score}/${examRec.total} (${examRec.pct}%)` : "Not Attempted"}</strong></div>
+      `;
+    }
+
+    function printCardBox(boxId) {
+      const el = document.getElementById(boxId);
+      if (!el) return;
+      const w = window.open("", "_blank", "width=650,height=700");
+      if (!w) { window.print(); return; }
+      w.document.write(`<html><head><title>Print</title><style>body{font-family:sans-serif;padding:24px;}.receipt-sheet{border:2px solid #1e3a8a;border-radius:10px;padding:16px;}.receipt-row{display:flex;justify-content:space-between;border-bottom:1px dashed #cbd5e1;padding:6px 0;}</style></head><body>${el.outerHTML}</body></html>`);
+      w.document.close();
+      w.focus();
+      w.print();
+    }
+
     function render() {
       const sch = (db.schoolName || "Vidya Core ERP").trim();
       document.title = `${sch} — Vidya Core ERP`;
@@ -1643,7 +1918,9 @@
 
       document.getElementById("studentRows").innerHTML = db.students.map(s => {
         const tot = s.satrank + s.external;
-        return `<tr><td>${s.roll}</td><td>${s.name}</td><td>${s.cls}</td><td>${s.satrank}</td><td>${s.external}</td><td>${tot}</td><td>${tot>=36?"PASS":"FAIL"}</td><td><button class="action outline" onclick="delStudent('${s.roll}')">Del</button></td></tr>`;
+        const pImg = s.photo ? `<img src="${s.photo}" style="width:36px;height:44px;object-fit:cover;border-radius:4px;" />` : "—";
+        const subs = (s.subjects && s.subjects.length) ? s.subjects.join(", ") : "-";
+        return `<tr><td>${pImg}</td><td>${s.roll}</td><td>${s.name}</td><td>${s.cls}</td><td>${subs}</td><td>${tot}</td><td>${tot>=36?"PASS":"FAIL"}</td><td><button class="action outline" onclick="delStudent('${s.roll}')">Del</button></td></tr>`;
       }).join("");
 
       document.getElementById("feeRows").innerHTML = db.students.map(s => {
@@ -1658,6 +1935,9 @@
       renderMarksheet();
       renderAttendance();
 
+      renderSubjectMaster();
+      renderAdmissionSubjects();
+      renderExamCatalogAndCards();
       renderAdminPanel();
       renderPortalDiff();
 
