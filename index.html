@@ -1439,6 +1439,118 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
       if(!e.target.closest('.scholars-topnav')) document.querySelectorAll('.sch-menu').forEach(m=>m.classList.remove('open'));
     });
 
+    // Student Exam Mode: functions used by the dashboard buttons and exam screen.
+    let __tabSwitchCount = 0;
+    let __examModeActive = false;
+    let __examModeSubmitting = false;
+
+    function applyStudentExamMode(enabled) {
+      __examModeActive = !!enabled;
+      db.studentExamMode = __examModeActive;
+      document.body.classList.toggle("student-exam-mode", __examModeActive);
+      saveDb();
+      if (__examModeActive) {
+        const examPanel = document.getElementById("panel-exam");
+        if (examPanel) {
+          document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+          examPanel.classList.add("active");
+        }
+        setStatus("🎓 Student Exam Mode चालू है। परीक्षा पूरी होने पर Teacher (PIN) से बाहर आएँ।");
+      } else {
+        document.body.classList.remove("student-exam-mode");
+        const exitBar = document.querySelector(".student-exit-bar");
+        if (exitBar) exitBar.style.display = "none";
+      }
+    }
+
+    function enterStudentExamMode() {
+      __tabSwitchCount = 0;
+      const badge = document.getElementById("cheatCountBadge");
+      if (badge) badge.textContent = "⚠️ Tab Switch: 0";
+      const warn = document.getElementById("kioskWarnBox");
+      if (warn) { warn.textContent = ""; warn.classList.remove("show"); }
+      applyStudentExamMode(true);
+      const roll = document.getElementById("exRoll");
+      if (roll) roll.focus({preventScroll:true});
+    }
+
+    function exitStudentExamMode() {
+      if (!db.studentExamMode && !document.body.classList.contains("student-exam-mode")) return;
+      window.__pendingTeacherExit = true;
+      if (!db.pinHash) openLock("setup");
+      else openLock("unlock");
+    }
+
+    function requestExamFullscreen() {
+      const el = document.documentElement;
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.().catch(() => {});
+        return;
+      }
+      if (el.requestFullscreen) el.requestFullscreen().catch(() => setStatus("इस ब्राउज़र में Fullscreen उपलब्ध नहीं है।"));
+      else setStatus("इस ब्राउज़र में Fullscreen उपलब्ध नहीं है।");
+    }
+
+    async function copyStudentExamLink() {
+      const u = new URL(location.href);
+      u.searchParams.set("studentExam", "1");
+      try {
+        await navigator.clipboard.writeText(u.toString());
+        setStatus("Student Exam Link कॉपी हो गया। लिंक खोलने पर Student Exam Mode शुरू होगा।");
+      } catch {
+        window.prompt("इस लिंक को कॉपी करें:", u.toString());
+      }
+    }
+
+    function unlockRollPrompt() {
+      const roll = window.prompt("जिस विद्यार्थी का Roll Unlock करना है, उसका Roll No. डालें:");
+      if (!roll) return;
+      const examTitle = document.getElementById("exNameTitle")?.value.trim() || "Half-Yearly Test";
+      const key = `${examTitle}::${roll.trim()}`;
+      db.lockedKeys = (db.lockedKeys || []).filter(x => x !== key);
+      saveDb();
+      setStatus(`Roll ${roll.trim()} का लॉक हटाया गया।`);
+    }
+
+    function unlockAllRolls() {
+      if (!confirm("सभी परीक्षाओं के Roll-Lock हटाएँ?")) return;
+      db.lockedKeys = [];
+      saveDb();
+      setStatus("सभी Roll-Lock हटा दिए गए।");
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && (db.studentExamMode || __examModeActive)) {
+        __tabSwitchCount++;
+        const badge = document.getElementById("cheatCountBadge");
+        if (badge) badge.textContent = `⚠️ Tab Switch: ${__tabSwitchCount}`;
+        const warn = document.getElementById("kioskWarnBox");
+        if (warn) { warn.textContent = `चेतावनी: आपने परीक्षा स्क्रीन छोड़ी है। Tab Switch: ${__tabSwitchCount}`; warn.classList.add("show"); }
+      }
+    });
+
+    document.addEventListener("contextmenu", e => {
+      if (db.studentExamMode || __examModeActive) e.preventDefault();
+    });
+
+    document.addEventListener("keydown", e => {
+      if (!(db.studentExamMode || __examModeActive)) return;
+      const key = (e.key || "").toLowerCase();
+      if (key === "printscreen" || (e.ctrlKey && ["p", "s", "u"].includes(key))) {
+        e.preventDefault();
+        setStatus("Student Exam Mode में यह shortcut उपलब्ध नहीं है।");
+      }
+    });
+
+    // Open directly in student mode when the copied student link is used.
+    if (new URLSearchParams(location.search).get("studentExam") === "1") {
+      setTimeout(() => enterStudentExamMode(), 250);
+    } else if (db.studentExamMode) {
+      // A refresh should not leave the interface stuck in a hidden state.
+      db.studentExamMode = false;
+      saveDb();
+    }
+
     function openTab(tab, el) {
       if (db.studentExamMode && tab !== "exam") {
         setStatus("Student Exam Mode में केवल Exam ही खुला रहेगा।");
