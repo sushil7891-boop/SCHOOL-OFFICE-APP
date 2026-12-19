@@ -420,6 +420,22 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
 .sch-menu button>span{display:flex;flex-direction:column;gap:2px}.sch-menu button b{font-size:1rem;font-weight:500;color:#68747a}.sch-menu button small{font-size:.84rem;color:#7c858a}.quick-nav{display:none!important}.container{margin-top:14px}
 @media(max-width:520px){.scholars-topnav{padding:0 10px}.topnav-icon{min-width:42px}.module-menu{left:56px}.sch-menu button{padding:10px 13px}}
 
+
+    .transport-shell{display:grid;grid-template-columns:minmax(250px,34%) 1fr;gap:0;background:#fff;border:1px solid var(--border);border-radius:10px;overflow:hidden;min-height:520px}
+    .transport-side{background:#f8fafc;border-right:1px solid var(--border);padding:14px 0}
+    .transport-side-title{font-size:1.15rem;font-weight:700;padding:12px 18px 20px;color:#334155}
+    .transport-link{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;border-radius:0;background:transparent;text-align:left;padding:18px 16px;color:#374151;font-size:1rem;font-weight:600;cursor:pointer}
+    .transport-link:hover,.transport-link.active{background:#eef2f7;color:#079f60}
+    .transport-link span{font-size:1.3rem}
+    .transport-content{padding:22px;min-width:0}
+    .transport-content h2{margin:0 0 16px;color:#334155}
+    .transport-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:12px 0 20px}
+    .transport-form label{display:flex;flex-direction:column;gap:5px;font-size:.9rem;color:#475569}
+    .transport-form input,.transport-form select{width:100%;padding:10px;border:1px solid var(--border);border-radius:7px;font:inherit}
+    .transport-table-wrap{overflow:auto;margin-top:12px}.transport-table{width:100%;border-collapse:collapse;min-width:520px}.transport-table th,.transport-table td{padding:10px;border-bottom:1px solid var(--border);text-align:left}.transport-table th{background:#f1f5f9}
+    .transport-actions{display:flex;gap:8px;flex-wrap:wrap}.transport-note{background:#f0fdf4;border-left:4px solid #079f60;padding:12px;border-radius:6px;color:#365b49}
+    @media(max-width:700px){.transport-shell{grid-template-columns:1fr}.transport-side{border-right:0;border-bottom:1px solid var(--border)}.transport-link{padding:13px 16px}.transport-content{padding:16px}}
+
   </style>
 </head>
 <body>
@@ -483,13 +499,14 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
       <button onclick="schOpen('sheets13')">📑 <span>13 Excel Sheets</span></button>
       <button onclick="schOpen('portals')">🏛 <span>School Portals</span></button>
       <button onclick="schOpen('settings')">⚙ <span>System Settings</span></button>
+      <button onclick="schOpen('transport')">🚌 <span>Transport</span></button>
     </div>
     <div class="sch-menu module-menu" id="moduleMenu">
       <button onclick="schOpen('settings')"><i>⚙</i><span><b>System Settings</b><small>System Settings Descriptions</small></span></button>
       <button onclick="schOpen('students')"><i>🎓</i><span><b>Scholar Register</b><small>Scholar Register Descriptions</small></span></button>
       <button onclick="schOpen('fees')"><i>$</i><span><b>Fees Module</b><small>Fees Module Descriptions</small></span></button>
       <button onclick="schOpen('examination')"><i>🎓</i><span><b>Examination</b><small>Examination Descriptions</small></span></button>
-      <button onclick="showTransportInfo()"><i>🚌</i><span><b>Transport</b><small>Transport Module</small></span></button>
+      <button onclick="schOpen('transport')"><i>🚌</i><span><b>Transport</b><small>Transport Module</small></span></button>
       <button onclick="schOpen('attendance')"><i>🎓</i><span><b>Attendance</b><small>Attendance Descriptions</small></span></button>
     </div>
   </nav>
@@ -519,6 +536,7 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
       <button class="nav-chip" data-tab="admin" onclick="openTab('admin', this)">🛡️ Admin Panel</button>
       <button class="nav-chip" data-tab="portals" onclick="openTab('portals', this)">🏛 Portals (UDISE+/PSP/SD)</button>
       <button class="nav-chip" data-tab="settings" onclick="openTab('settings', this)">⚙️ Settings &amp; Webhook</button>
+      <button class="nav-chip" data-tab="transport" onclick="openTab('transport', this)">🚌 Transport</button>
     </div>
 
     <div class="status-bar no-print" id="statusBar">तैयार — छात्र परीक्षा सबमिट करते ही तुरंत Excel (.xlsx) बनेगा और Webhook सेट होने पर Google Sheet में भी सिंक होगा।</div>
@@ -1042,6 +1060,21 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
 }</pre>
       </div>
     </section>
+
+    <section class="panel" id="panel-transport">
+      <div class="transport-shell">
+        <aside class="transport-side">
+          <div class="transport-side-title">🚌 Transport</div>
+          <button class="transport-link active" onclick="showTransportView('settings',this)">☷　Transport Settings <span>‹</span></button>
+          <button class="transport-link" onclick="showTransportView('drivers',this)">▣　Driver Settings <span>‹</span></button>
+          <button class="transport-link" onclick="showTransportView('charges',this)">▤　Allotment &amp; Charges</button>
+          <button class="transport-link" onclick="showTransportView('multi',this)">▤　Allotment &amp; Charges (Multi)</button>
+          <button class="transport-link" onclick="showTransportView('manage',this)">🚕　Transport Management <span>‹</span></button>
+          <button class="transport-link" onclick="showTransportView('reports',this)">▣　Reports <span>‹</span></button>
+        </aside>
+        <div class="transport-content" id="transportContent"></div>
+      </div>
+    </section>
   </main>
 
   <button class="fab-assistant" onclick="openTab('assistant')">🤖 Office Assistant</button>
@@ -1197,10 +1230,24 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
       openTab(tab,nav||null);
       window.scrollTo({top:0,behavior:'smooth'});
     }
-    function showTransportInfo(){
-      document.querySelectorAll('.sch-menu').forEach(m=>m.classList.remove('open'));
-      setStatus('Transport का अलग रजिस्टर अभी इस ERP में उपलब्ध नहीं है। बाकी मॉड्यूल चालू हैं।');
+
+    const transportState = (() => { try { return JSON.parse(localStorage.getItem(KEY + '_transport') || '{"vehicles":[],"drivers":[],"routes":[],"allocations":[]}'); } catch { return {vehicles:[],drivers:[],routes:[],allocations:[]}; } })();
+    function saveTransport(){ localStorage.setItem(KEY + '_transport', JSON.stringify(transportState)); }
+    function showTransportView(view, btn){
+      document.querySelectorAll('.transport-link').forEach(x=>x.classList.remove('active')); if(btn) btn.classList.add('active');
+      const box=document.getElementById('transportContent'); if(!box) return;
+      const table=(rows,heads)=>`<div class="transport-table-wrap"><table class="transport-table"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${r.map(v=>`<td>${String(v??'')}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${heads.length}">अभी कोई रिकॉर्ड नहीं है।</td></tr>`}</tbody></table></div>`;
+      if(view==='settings') box.innerHTML=`<h2>Transport Settings</h2><p class="transport-note">यहाँ वाहन और रूट की मूल जानकारी दर्ज करें। जानकारी इसी ब्राउज़र में सेव होगी।</p><h3>Vehicle / वाहन जोड़ें</h3><form class="transport-form" onsubmit="addTransportVehicle(event)"><label>Vehicle Number<input required id="tvNo" placeholder="RJ18 PA 1234"></label><label>Vehicle Type<select id="tvType"><option>Bus</option><option>Van</option><option> अन्य</option></select></label><label>Capacity<input type="number" id="tvCap" min="1" placeholder="40"></label><label>Route Name<input id="tvRoute" placeholder="Route 1"></label><div class="transport-actions"><button class="action" type="submit">+ वाहन सेव करें</button></div></form><h3>वाहनों की सूची</h3>${table(transportState.vehicles.map(x=>[x.no,x.type,x.capacity,x.route]),['Vehicle Number','Type','Capacity','Route'])}`;
+      else if(view==='drivers') box.innerHTML=`<h2>Driver Settings</h2><form class="transport-form" onsubmit="addTransportDriver(event)"><label>Driver Name<input required id="tdName"></label><label>Mobile Number<input id="tdMobile" inputmode="numeric"></label><label>Licence Number<input id="tdLicence"></label><label>Assigned Vehicle<input id="tdVehicle" placeholder="RJ18 PA 1234"></label><div><button class="action" type="submit">+ Driver सेव करें</button></div></form><h3>Driver List</h3>${table(transportState.drivers.map(x=>[x.name,x.mobile,x.licence,x.vehicle]),['Driver','Mobile','Licence','Vehicle'])}`;
+      else if(view==='charges'||view==='multi') box.innerHTML=`<h2>${view==='multi'?'Allotment & Charges (Multi)':'Allotment & Charges'}</h2><form class="transport-form" onsubmit="addTransportAllocation(event)"><label>Student Name<input required id="taStudent"></label><label>Class<input id="taClass" placeholder="Class 5"></label><label>Route<input id="taRoute"></label><label>Vehicle Number<input id="taVehicle"></label><label>Monthly Charge (₹)<input type="number" min="0" id="taCharge"></label><label>From Date<input type="date" id="taDate"></label><div><button class="action" type="submit">+ Allotment सेव करें</button></div></form><h3>Student Transport Allotment</h3>${table(transportState.allocations.map(x=>[x.student,x.cls,x.route,x.vehicle,'₹'+x.charge,x.date]),['Student','Class','Route','Vehicle','Monthly Charge','From Date'])}`;
+      else if(view==='manage') box.innerHTML=`<h2>Transport Management</h2><p class="transport-note">वाहन और ड्राइवर की उपलब्ध जानकारी यहाँ देखें। पहले Transport Settings और Driver Settings में रिकॉर्ड जोड़ें।</p><h3>Vehicles</h3>${table(transportState.vehicles.map(x=>[x.no,x.type,x.route]),['Vehicle','Type','Route'])}<h3 style="margin-top:22px">Drivers</h3>${table(transportState.drivers.map(x=>[x.name,x.mobile,x.vehicle]),['Driver','Mobile','Vehicle'])}`;
+      else box.innerHTML=`<h2>Transport Reports</h2><div class="dashboard-grid"><div class="dash-tile tile-cyan"><div class="tile-main"><div class="tile-num">${transportState.vehicles.length}</div><div class="tile-label">Total Vehicles</div></div></div><div class="dash-tile tile-green"><div class="tile-main"><div class="tile-num">${transportState.drivers.length}</div><div class="tile-label">Total Drivers</div></div></div><div class="dash-tile tile-red"><div class="tile-main"><div class="tile-num">${transportState.allocations.length}</div><div class="tile-label">Student Allotments</div></div></div></div><h3>Allotment Report</h3>${table(transportState.allocations.map(x=>[x.student,x.cls,x.route,x.vehicle,'₹'+x.charge]),['Student','Class','Route','Vehicle','Charge'])}`;
     }
+    function addTransportVehicle(e){e.preventDefault();transportState.vehicles.push({no:tvNo.value.trim(),type:tvType.value,capacity:tvCap.value,route:tvRoute.value.trim()});saveTransport();showTransportView('settings',document.querySelector('.transport-link'));setStatus('वाहन की जानकारी सेव हो गई।');}
+    function addTransportDriver(e){e.preventDefault();transportState.drivers.push({name:tdName.value.trim(),mobile:tdMobile.value.trim(),licence:tdLicence.value.trim(),vehicle:tdVehicle.value.trim()});saveTransport();showTransportView('drivers',document.querySelectorAll('.transport-link')[1]);setStatus('Driver की जानकारी सेव हो गई।');}
+    function addTransportAllocation(e){e.preventDefault();transportState.allocations.push({student:taStudent.value.trim(),cls:taClass.value.trim(),route:taRoute.value.trim(),vehicle:taVehicle.value.trim(),charge:taCharge.value,date:taDate.value});saveTransport();showTransportView('charges',document.querySelectorAll('.transport-link')[2]);setStatus('Student का transport allotment सेव हो गया।');}
+
+    function showTransportInfo(){ document.querySelectorAll('.sch-menu').forEach(m=>m.classList.remove('open')); schOpen('transport'); }
     document.addEventListener('click',function(e){
       if(!e.target.closest('.scholars-topnav')) document.querySelectorAll('.sch-menu').forEach(m=>m.classList.remove('open'));
     });
@@ -1212,6 +1259,7 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
       }
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       document.getElementById("panel-" + tab).classList.add("active");
+      if(tab === "transport") showTransportView("settings", document.querySelector(".transport-link"));
       document.querySelectorAll(".nav-chip").forEach(c => c.classList.remove("active"));
       if (el) el.classList.add("active");
       render();
