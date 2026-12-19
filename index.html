@@ -3,218 +3,126 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vidya Core ERP</title>
-  <meta name="description" content="Multi-school white-label office ERP managed by SUSHIL KUMAR." />
+  <title>Vidya Core ERP — Settings & Portals</title>
   <style>
-    :root { --bg:#f4f6f9; --card:#fff; --ink:#0f172a; --muted:#475569; --accent:#2563eb; --danger:#dc2626; --border:#cbd5e1; }
+    :root { --bg:#f4f6f9; --card:#fff; --ink:#0f172a; --muted:#475569; --accent:#2563eb; --teal:#0f766e; --border:#cbd5e1; }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, Arial, sans-serif; background: var(--bg); color: var(--ink); }
-    header { background: var(--ink); color: #fff; padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
-    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 260px; }
-    .logo { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 10px; background: var(--accent); display: grid; place-items: center; font-weight: 700; font-size: 16px; }
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .wrap { max-width: 1080px; margin: 20px auto; padding: 0 16px; }
-    .card { background: var(--card); border-radius: 12px; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(15,23,42,.08); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 12px; }
-    input, select, textarea, button { padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); font-size: 14px; font-family: inherit; }
-    textarea { width: 100%; min-height: 76px; resize: vertical; }
-    button { background: var(--accent); color: #fff; border: none; font-weight: 600; cursor: pointer; }
-    button.secondary { background: var(--muted); }
-    button.danger { background: var(--danger); }
-    button.ghost { background: #e2e8f0; color: var(--ink); }
-    button.green { background: #0f766e; }
-    .badge { padding: 6px 12px; border-radius: 999px; font-size: 12px; background: #1e293b; color: #e2e8f0; border: 1px solid #334155; white-space: nowrap; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    th, td { padding: 9px 8px; border-bottom: 1px solid #e5e7eb; text-align: left; font-size: 13px; white-space: nowrap; }
-    .hidden { display: none; }
-    .msg { margin-top: 8px; font-size: 13px; color: var(--danger); }
-    .ok { color: #15803d; }
-    .mod-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; }
-    .portal-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 11px 14px; border-radius: 9px; background: #0f172a; color: #fff; text-decoration: none; font-weight: 600; font-size: 14px; }
-    .portal-btn.blue { background: #1d4ed8; }
-    .portal-btn.teal { background: #0f766e; }
-    .portal-btn.indigo { background: #4338ca; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .tab-btn { background: #e2e8f0; color: var(--ink); }
-    .tab-btn.active { background: var(--accent); color: #fff; }
-    @media print { header, #loginCard, #adminPanel, .no-print { display: none !important; } body { background: #fff; } }
+    .wrap { max-width: 1120px; margin: 18px auto; padding: 0 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
+    h2 { margin: 0 0 14px 0; font-size: 20px; color: #0f172a; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 600; color: #1e293b; }
+    input, select { padding: 9px 11px; border: 1px solid #94a3b8; border-radius: 7px; font-size: 14px; background: #fff; color: #0f172a; }
+    input[readonly] { background: #f1f5f9; color: #334155; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0 12px; }
+    button { padding: 9px 14px; border: none; border-radius: 7px; font-size: 14px; font-weight: 600; cursor: pointer; background: var(--accent); color: #fff; }
+    button.teal { background: var(--teal); }
+    button.ghost { background: #e2e8f0; color: #0f172a; }
+    .check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .key-box { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; border-radius: 8px; padding: 11px 14px; font-size: 13px; }
+    .portal-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; padding: 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+    .portal-link { display: inline-block; padding: 8px 12px; border-radius: 7px; text-decoration: none; font-weight: 600; font-size: 13px; color: #fff; background: #1e3a8a; }
+    .portal-link.teal { background: #0f766e; }
+    .portal-link.indigo { background: #4338ca; }
+    .status { margin-top: 8px; font-size: 13px; color: #15803d; font-weight: 600; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 12px; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <div class="logo" id="brandLogo">VC</div>
-      <div style="min-width:0;">
-        <div id="brandName" style="font-size:18px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Vidya Core ERP</div>
-        <div id="brandSub" style="font-size:12px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Multi-School Portal</div>
-      </div>
-    </div>
-    <div class="header-actions no-print">
-      <span class="badge" id="sessionBadge">Locked</span>
-      <button class="secondary hidden" id="logoutBtn" onclick="logout()">Logout</button>
-    </div>
-  </header>
-
-  <main class="wrap">
-    <section class="card" id="loginCard">
-      <h2 style="margin-top:0;">Portal Login</h2>
-      <div class="grid">
-        <select id="loginMode" onchange="toggleMode()">
-          <option value="school">School Staff (PIN)</option>
-          <option value="admin">Main Admin (SUSHIL KUMAR)</option>
-        </select>
-        <select id="schoolPicker"></select>
-        <input id="schoolPin" type="password" inputmode="numeric" placeholder="School PIN" />
-        <input id="adminName" type="text" class="hidden" placeholder="Main Admin (SUSHIL KUMAR)" />
-        <input id="adminKey" type="password" class="hidden" placeholder="Admin Passcode" />
-      </div>
-      <button onclick="login()">Open ERP</button>
-      <div class="msg" id="loginMsg"></div>
-    </section>
-
-    <section class="card hidden" id="schoolView">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-        <h2 id="wsTitle" style="margin:0;">School Dashboard</h2>
-        <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button class="green" onclick="exportFullJsonBackup()">Full JSON Backup</button>
-          <button class="ghost" onclick="document.getElementById('restoreFileInput').click()">Restore JSON</button>
-          <input id="restoreFileInput" type="file" accept="application/json" class="hidden" onchange="restoreJsonBackup(event)" />
-          <button class="ghost" onclick="window.print()">Print / PDF</button>
-        </div>
-      </div>
-      <p style="color:var(--muted);">नाम, लोगो और एक्सेस स्टेटस <strong>SUSHIL KUMAR</strong> द्वारा लॉक हैं।</p>
-
-      <div class="card" style="background:#f8fafc;border:1px solid #e2e8f0;margin-bottom:14px;">
-        <h3 style="margin:0 0 8px 0;">Direct Government Portals</h3>
-        <div class="grid" style="margin-bottom:8px;">
-          <a class="portal-btn blue" href="https://udiseplus.gov.in/" target="_blank" rel="noopener noreferrer">UDISE+ Portal</a>
-          <a class="portal-btn teal" href="https://rajpsp.rajasthan.gov.in/" target="_blank" rel="noopener noreferrer">PSP Portal (Rajasthan)</a>
-          <a class="portal-btn indigo" href="https://rajshaladarpan.rajasthan.gov.in/" target="_blank" rel="noopener noreferrer">ShalaDarpan Portal</a>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted);">
-          <span id="portalCodesInfo">Codes: —</span>
-          <button class="ghost" style="padding:6px 10px;font-size:12px;" onclick="copyPortalCodes()">Copy Codes</button>
-        </div>
-      </div>
-
-      <div class="tabs no-print">
-        <button class="tab-btn active" id="tabAdmissions" onclick="switchModuleTab('admissions')">Admissions</button>
-        <button class="tab-btn" id="tabFees" onclick="switchModuleTab('fees')">Fees & Receipts</button>
-        <button class="tab-btn" id="tabAttendance" onclick="switchModuleTab('attendance')">Attendance & Reports</button>
-        <button class="tab-btn" id="tabExam" onclick="switchModuleTab('exam')">Online Exam</button>
-      </div>
-
-      <div id="modAdmissions" class="mod-box">
-        <h3 style="margin-top:0;">Student Admissions</h3>
-        <div class="grid">
-          <input id="admRoll" placeholder="Roll No (e.g. 101)" />
-          <input id="admName" placeholder="Student Name" />
-          <input id="admClass" placeholder="Class (e.g. 8th)" />
-          <button onclick="addRecord('admissions')">Save & Sync</button>
-        </div>
-        <div class="table-wrap"><table><thead><tr><th>Roll</th><th>Name</th><th>Class</th><th>Time</th></tr></thead><tbody id="admRows"></tbody></table></div>
-      </div>
-
-      <div id="modFees" class="mod-box hidden">
-        <h3 style="margin-top:0;">Fees & Receipts</h3>
-        <div class="grid">
-          <input id="feeRoll" placeholder="Roll No" />
-          <input id="feeName" placeholder="Student Name" />
-          <input id="feeAmount" type="number" placeholder="Fee Amount (₹)" />
-          <button onclick="addRecord('fees')">Record Fee & Sync</button>
-        </div>
-        <div class="table-wrap"><table><thead><tr><th>Roll</th><th>Name</th><th>Amount (₹)</th><th>Time</th></tr></thead><tbody id="feeRows"></tbody></table></div>
-      </div>
-
-      <div id="modAttendance" class="mod-box hidden">
-        <h3 style="margin-top:0;">Attendance & Reports</h3>
-        <div class="grid">
-          <input id="attRoll" placeholder="Roll No" />
-          <input id="attName" placeholder="Student Name" />
-          <select id="attStatus"><option value="PRESENT">PRESENT</option><option value="ABSENT">ABSENT</option></select>
-          <button onclick="addRecord('attendance')">Mark & Sync</button>
-        </div>
-        <div class="table-wrap"><table><thead><tr><th>Roll</th><th>Name</th><th>Status</th><th>Time</th></tr></thead><tbody id="attRows"></tbody></table></div>
-      </div>
-
-      <div id="modExam" class="mod-box hidden">
-        <h3 style="margin-top:0;">Online Exam Marks</h3>
-        <div class="grid">
-          <input id="exRoll" placeholder="Roll No" />
-          <input id="exName" placeholder="Student Name" />
-          <input id="exScore" placeholder="Score / Marks" />
-          <button onclick="addRecord('exam')">Save Score & Sync</button>
-        </div>
-        <div class="table-wrap"><table><thead><tr><th>Roll</th><th>Name</th><th>Score</th><th>Time</th></tr></thead><tbody id="exRows"></tbody></table></div>
-      </div>
-      <div class="msg ok" id="schoolMsg"></div>
-    </section>
-
-    <section class="card hidden" id="adminPanel">
-      <h2 style="margin-top:0;">Main Admin — SUSHIL KUMAR</h2>
-      <p style="color:var(--muted);">नया स्कूल जोड़ें, UDISE/PSP/ShalaDarpan कोड सेव करें, PIN बदलें और <code>schools.json</code> एक्सपोर्ट करें।</p>
+  <div class="wrap">
+    <section class="card">
+      <h2>Settings, Google Sheets Webhook, Roll-Lock &amp; PIN</h2>
 
       <div class="grid">
-        <input id="cfgCode" data-admin-lock placeholder="Code (e.g. SCH003)" />
-        <input id="cfgName" data-admin-lock placeholder="School Name" />
-        <input id="cfgLogo" data-admin-lock placeholder="Logo (max 4 chars)" maxlength="4" />
-        <input id="cfgPin" data-admin-lock placeholder="School PIN" />
-        <input id="cfgUdise" data-admin-lock placeholder="UDISE Code (optional)" />
-        <input id="cfgPsp" data-admin-lock placeholder="PSP Code (optional)" />
-        <input id="cfgSd" data-admin-lock placeholder="ShalaDarpan ID (optional)" />
-        <input id="cfgWebhook" data-admin-lock placeholder="Apps Script /exec URL" />
-        <button data-admin-lock onclick="upsertSchool()">Save School</button>
+        <label>स्कूल का नाम (School Name)
+          <input id="schoolName" value="RAJASTHAN SCHOOL" />
+        </label>
+        <label>संचालक / Admin का नाम
+          <input id="adminName" value="SUSHIL KUMAR" readonly />
+        </label>
+        <label>फ़ोन
+          <input id="phone" value="8104924116" readonly />
+        </label>
+        <label>Google Apps Script Webhook URL
+          <input id="sheetWebhook" placeholder="https://script.google.com/macros/s/.../exec" />
+        </label>
+        <label>Exam Passcode (खाली = कोई नहीं)
+          <input id="examPasscode" placeholder="उदा. 2026" value="2026" />
+        </label>
       </div>
 
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-        <button class="secondary" onclick="downloadJson()">Export schools.json</button>
-        <button class="ghost" onclick="reloadFromJsonFile()">Reload ./schools.json</button>
+      <div class="grid">
+        <label>नया PIN (SHA-256)
+          <input id="newPin" type="password" placeholder="4-8 अंक" />
+        </label>
+        <label>Absent SMS Webhook / Gateway URL
+          <input id="smsWebhook" placeholder="https://script.google.com/macros/s/.../exec" />
+        </label>
       </div>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Code</th><th>School</th><th>Logo</th><th>PIN</th><th>UDISE</th><th>PSP</th><th>ShalaDarpan</th><th>Status</th><th>Link</th><th>Control</th>
-            </tr>
-          </thead>
-          <tbody id="schoolRows"></tbody>
-        </table>
+      <div class="actions">
+        <button type="button" onclick="saveSettings()">सेव करें</button>
+        <button type="button" class="teal" onclick="downloadHtmlCopy()">कोड डाउनलोड (index.html)</button>
+        <button type="button" class="ghost" onclick="exportJsonBackup()">Full JSON Backup</button>
+        <label class="check"><input id="rollLock" type="checkbox" checked /> Roll-Lock चालू (एक रोल से एक बार सबमिट)</label>
+        <label class="check"><input id="autoSms" type="checkbox" /> Absent करते ही Auto SMS / WhatsApp ट्रिगर</label>
       </div>
-      <div class="msg ok" id="adminMsg"></div>
+
+      <div class="key-box" id="storageKeyInfo">
+        🔑 इस स्कूल का अलग डेटाबेस (localStorage Key): <code id="keyText">school_office_master_school_office_app</code> (दूसरे स्कूल के लिए URL में ?school=school2 जोड़कर भी अलग डेटा रखा जा सकता है)
+      </div>
+
+      <div class="portal-bar">
+        <strong>Direct Portals:</strong>
+        <a class="portal-link" href="https://udiseplus.gov.in/" target="_blank" rel="noopener noreferrer">UDISE+ Portal</a>
+        <a class="portal-link teal" href="https://rajpsp.rajasthan.gov.in/" target="_blank" rel="noopener noreferrer">PSP Portal (Rajasthan)</a>
+        <a class="portal-link indigo" href="https://rajshaladarpan.rajasthan.gov.in/" target="_blank" rel="noopener noreferrer">ShalaDarpan Portal</a>
+      </div>
+
+      <div class="status" id="statusMsg"></div>
     </section>
-  </main>
+
+    <section class="card">
+      <h2>Google Apps Script (doPost) कोड</h2>
+      <pre id="gsCode">function doPost(e) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const body = JSON.parse((e &amp;&amp; e.postData &amp;&amp; e.postData.contents) || "{}");
+    const rowData = body.data || body;
+    const schoolCode = String(body.schoolCode || rowData.schoolCode || "DEFAULT").replace(/[^A-Za-z0-9_-]/g, "");
+    const moduleName = String(body.module || rowData.module || "ERP_LOG").replace(/[^A-Za-z0-9_-]/g, "");
+    const sheetName = `${schoolCode}_${moduleName}`.slice(0, 95);
+    let sheet = ss.getSheetByName(sheetName);
+    if (!sheet) {
+      sheet = ss.insertSheet(sheetName);
+      sheet.appendRow(["Timestamp","School Code","School Name","Admin","Module","Roll","Student Name","Status / Absent","Fee Amount","Score / Exam","Raw JSON"]);
+    }
+    sheet.appendRow([
+      new Date().toISOString(), schoolCode, body.schoolName || rowData.schoolName || "",
+      body.adminName || "SUSHIL KUMAR", moduleName, rowData.roll || "",
+      rowData.name || rowData.studentName || "", rowData.status || (rowData.absent ? "ABSENT" : ""),
+      rowData.fee || rowData.amount || "", rowData.score || rowData.marks || "", JSON.stringify(rowData)
+    ]);
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, sheet: sheetName })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message })).setMimeType(ContentService.MimeType.JSON);
+  }
+}</pre>
+    </section>
+  </div>
 
   <script>
     const MAIN_ADMIN = "SUSHIL KUMAR";
-    const ADMIN_PASSCODE = "ADMIN@2026";
-    const STORAGE_KEY = "vidya_core_schools_v2";
-    const DATA_PREFIX = "school_office_master_school_office_app_";
+    const BASE_KEY = "school_office_master_school_office_app";
 
-    const DEFAULT_SCHOOLS = {
-      SCH001: { code: "SCH001", schoolName: "Adarsh Vidya Mandir", logoText: "AVM", pin: "4829", udise: "", psp: "", shalaDarpan: "", webhook: "", active: true },
-      SCH002: { code: "SCH002", schoolName: "Saraswati Public School", logoText: "SPS", pin: "7391", udise: "", psp: "", shalaDarpan: "", webhook: "", active: true }
-    };
-
-    let schools = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || structuredClone(DEFAULT_SCHOOLS);
-    let session = null;
-
-    function getSchoolDataKey(code) {
-      return DATA_PREFIX + String(code || "DEFAULT").toLowerCase().replace(/[^a-z0-9_-]/g, "");
+    function getSchoolParam() {
+      return (new URLSearchParams(location.search).get("school") || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
     }
 
-    function loadSchoolData(code) {
-      const def = { admissions: [], fees: [], attendance: [], exam: [] };
-      try {
-        return { ...def, ...(JSON.parse(localStorage.getItem(getSchoolDataKey(code)) || "{}")) };
-      } catch (_) {
-        return def;
-      }
-    }
-
-    function saveSchoolData(code, data) {
-      localStorage.setItem(getSchoolDataKey(code), JSON.stringify(data));
+    function getStorageKey() {
+      const param = getSchoolParam();
+      return param ? `${BASE_KEY}_${param}` : BASE_KEY;
     }
 
     async function sha256Hex(text) {
@@ -222,276 +130,77 @@
       return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
     }
 
-    async function loadRemoteJson() {
-      try {
-        const res = await fetch("./schools.json?t=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data && data.schools && typeof data.schools === "object") {
-          schools = data.schools;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(schools));
-        }
-      } catch (_) {}
+    function loadSettings() {
+      const key = getStorageKey();
+      document.getElementById("keyText").textContent = key;
+      const saved = JSON.parse(localStorage.getItem(key) || "{}");
+      if (saved.schoolName) document.getElementById("schoolName").value = saved.schoolName;
+      document.getElementById("adminName").value = MAIN_ADMIN;
+      if (saved.phone) document.getElementById("phone").value = saved.phone;
+      if (saved.sheetWebhook && saved.sheetWebhook.startsWith("https://script.google.com/")) {
+        document.getElementById("sheetWebhook").value = saved.sheetWebhook;
+      }
+      if (saved.examPasscode !== undefined) document.getElementById("examPasscode").value = saved.examPasscode;
+      if (saved.smsWebhook && saved.smsWebhook.startsWith("https://script.google.com/")) {
+        document.getElementById("smsWebhook").value = saved.smsWebhook;
+      }
+      if (typeof saved.rollLock === "boolean") document.getElementById("rollLock").checked = saved.rollLock;
+      if (typeof saved.autoSms === "boolean") document.getElementById("autoSms").checked = saved.autoSms;
     }
 
-    function getRequestedCode() {
-      const code = (new URLSearchParams(location.search).get("school") || "").toUpperCase();
-      return schools[code] ? code : Object.keys(schools)[0];
-    }
+    async function saveSettings() {
+      const key = getStorageKey();
+      const prev = JSON.parse(localStorage.getItem(key) || "{}");
+      const rawPin = document.getElementById("newPin").value.trim();
+      const webhookVal = document.getElementById("sheetWebhook").value.trim();
+      const smsVal = document.getElementById("smsWebhook").value.trim();
 
-    function renderPicker() {
-      const sel = document.getElementById("schoolPicker");
-      const activeCode = getRequestedCode();
-      sel.innerHTML = Object.values(schools)
-        .map(s => `<option value="${s.code}" ${s.code === activeCode ? "selected" : ""}>${s.schoolName} (${s.code})</option>`)
-        .join("");
-    }
-
-    function setHeader(code, label) {
-      const s = schools[code];
-      document.getElementById("brandLogo").textContent = s ? s.logoText : "VC";
-      document.getElementById("brandName").textContent = s ? s.schoolName : "Vidya Core ERP";
-      document.getElementById("brandSub").textContent = s ? `${s.code} • Locked by ${MAIN_ADMIN}` : "Multi-School Portal";
-      document.getElementById("sessionBadge").textContent = label;
-    }
-
-    function toggleMode() {
-      const isAdmin = document.getElementById("loginMode").value === "admin";
-      document.getElementById("schoolPicker").classList.toggle("hidden", isAdmin);
-      document.getElementById("schoolPin").classList.toggle("hidden", isAdmin);
-      document.getElementById("adminName").classList.toggle("hidden", !isAdmin);
-      document.getElementById("adminKey").classList.toggle("hidden", !isAdmin);
-      document.getElementById("loginMsg").textContent = "";
-    }
-
-    function login() {
-      const mode = document.getElementById("loginMode").value;
-      const msg = document.getElementById("loginMsg");
-
-      if (mode === "admin") {
-        const name = document.getElementById("adminName").value.trim().toUpperCase();
-        const key = document.getElementById("adminKey").value;
-        if (name !== MAIN_ADMIN || key !== ADMIN_PASSCODE) {
-          msg.textContent = "केवल SUSHIL KUMAR और सही Admin Passcode मान्य है।";
-          return;
-        }
-        session = { role: "admin" };
-        showView("admin");
-        setHeader(getRequestedCode(), `Admin: ${MAIN_ADMIN}`);
-        renderTable();
+      if (webhookVal && !webhookVal.startsWith("https://script.google.com/")) {
+        document.getElementById("statusMsg").style.color = "#dc2626";
+        document.getElementById("statusMsg").textContent = "Google Apps Script Webhook URL में /exec लिंक डालें (GitHub URL नहीं)।";
         return;
       }
 
-      const code = document.getElementById("schoolPicker").value;
-      const pin = document.getElementById("schoolPin").value.trim();
-      const s = schools[code];
-      if (!s) return (msg.textContent = "स्कूल नहीं मिला।");
-      if (!s.active) return (msg.textContent = "यह स्कूल Admin द्वारा लॉक है।");
-      if (pin !== s.pin) return (msg.textContent = "गलत PIN।");
-
-      session = { role: "school", code };
-      document.getElementById("wsTitle").textContent = `${s.schoolName} — Office Dashboard`;
-      document.getElementById("portalCodesInfo").textContent =
-        `UDISE: ${s.udise || "—"} | PSP: ${s.psp || "—"} | ShalaDarpan: ${s.shalaDarpan || "—"}`;
-      renderSchoolModules(code);
-      showView("school");
-      setHeader(code, `${s.code} Active`);
-    }
-
-    function switchModuleTab(tab) {
-      ["admissions", "fees", "attendance", "exam"].forEach(k => {
-        document.getElementById("tab" + k[0].toUpperCase() + k.slice(1)).classList.toggle("active", k === tab);
-        document.getElementById("mod" + k[0].toUpperCase() + k.slice(1)).classList.toggle("hidden", k !== tab);
-      });
-    }
-
-    function renderSchoolModules(code) {
-      const d = loadSchoolData(code);
-      document.getElementById("admRows").innerHTML = d.admissions.slice().reverse().map(r =>
-        `<tr><td>${r.roll}</td><td>${r.name}</td><td>${r.className || ""}</td><td>${r.time}</td></tr>`).join("");
-      document.getElementById("feeRows").innerHTML = d.fees.slice().reverse().map(r =>
-        `<tr><td>${r.roll}</td><td>${r.name}</td><td>${r.fee || ""}</td><td>${r.time}</td></tr>`).join("");
-      document.getElementById("attRows").innerHTML = d.attendance.slice().reverse().map(r =>
-        `<tr><td>${r.roll}</td><td>${r.name}</td><td>${r.status || ""}</td><td>${r.time}</td></tr>`).join("");
-      document.getElementById("exRows").innerHTML = d.exam.slice().reverse().map(r =>
-        `<tr><td>${r.roll}</td><td>${r.name}</td><td>${r.score || ""}</td><td>${r.time}</td></tr>`).join("");
-    }
-
-    async function addRecord(mod) {
-      if (session?.role !== "school") return;
-      const code = session.code;
-      const s = schools[code];
-      const data = loadSchoolData(code);
-      const time = new Date().toLocaleTimeString();
-      let record = { time };
-
-      if (mod === "admissions") {
-        record = { roll: admRoll.value.trim(), name: admName.value.trim(), className: admClass.value.trim(), time };
-        if (!record.roll || !record.name) return;
-        data.admissions.push(record);
-      } else if (mod === "fees") {
-        record = { roll: feeRoll.value.trim(), name: feeName.value.trim(), fee: feeAmount.value.trim(), time };
-        if (!record.roll || !record.name) return;
-        data.fees.push(record);
-      } else if (mod === "attendance") {
-        record = { roll: attRoll.value.trim(), name: attName.value.trim(), status: attStatus.value, time };
-        if (!record.roll || !record.name) return;
-        data.attendance.push(record);
-      } else if (mod === "exam") {
-        record = { roll: exRoll.value.trim(), name: exName.value.trim(), score: exScore.value.trim(), time };
-        if (!record.roll || !record.name) return;
-        data.exam.push(record);
-      }
-
-      saveSchoolData(code, data);
-      renderSchoolModules(code);
-      document.getElementById("schoolMsg").textContent = `${mod.toUpperCase()} सेव हो गया।`;
-
-      if (s?.webhook && s.webhook.startsWith("https://script.google.com/")) {
-        try {
-          await fetch(s.webhook, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain" },
-            body: JSON.stringify({ schoolCode: code, schoolName: s.schoolName, adminName: MAIN_ADMIN, module: mod.toUpperCase(), data: record })
-          });
-        } catch (_) {}
-      }
-    }
-
-    function exportFullJsonBackup() {
-      const code = session?.code || getRequestedCode();
       const payload = {
-        exportedAt: new Date().toISOString(),
-        mainAdmin: MAIN_ADMIN,
-        school: schools[code],
-        data: loadSchoolData(code)
+        ...prev,
+        schoolName: document.getElementById("schoolName").value.trim(),
+        adminName: MAIN_ADMIN,
+        phone: document.getElementById("phone").value.trim(),
+        sheetWebhook: webhookVal,
+        examPasscode: document.getElementById("examPasscode").value.trim(),
+        smsWebhook: smsVal,
+        rollLock: document.getElementById("rollLock").checked,
+        autoSms: document.getElementById("autoSms").checked,
+        pinHash: rawPin ? await sha256Hex(rawPin) : (prev.pinHash || ""),
+        updatedAt: new Date().toISOString()
       };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+
+      localStorage.setItem(key, JSON.stringify(payload));
+      document.getElementById("newPin").value = "";
+      document.getElementById("statusMsg").style.color = "#15803d";
+      document.getElementById("statusMsg").textContent = `सेव हो गया (${key})।`;
+    }
+
+    function exportJsonBackup() {
+      const key = getStorageKey();
+      const data = JSON.parse(localStorage.getItem(key) || "{}");
+      const blob = new Blob([JSON.stringify({ key, exportedAt: new Date().toISOString(), data }, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `${code}-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `${key}-backup.json`;
       a.click();
     }
 
-    function restoreJsonBackup(ev) {
-      const file = ev.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || "{}"));
-          const code = parsed.school?.code || session?.code || getRequestedCode();
-          if (parsed.data) saveSchoolData(code, parsed.data);
-          renderSchoolModules(code);
-          document.getElementById("schoolMsg").textContent = `Backup restored for ${code}.`;
-        } catch (_) {
-          document.getElementById("schoolMsg").textContent = "Invalid JSON backup file.";
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function copyPortalCodes() {
-      const text = document.getElementById("portalCodesInfo").textContent;
-      navigator.clipboard?.writeText(text).catch(() => {});
-    }
-
-    function showView(view) {
-      document.getElementById("loginCard").classList.toggle("hidden", view !== "login");
-      document.getElementById("schoolView").classList.toggle("hidden", view !== "school");
-      document.getElementById("adminPanel").classList.toggle("hidden", view !== "admin");
-      document.getElementById("logoutBtn").classList.toggle("hidden", view === "login");
-    }
-
-    function logout() {
-      session = null;
-      document.getElementById("schoolPin").value = "";
-      document.getElementById("adminKey").value = "";
-      showView("login");
-      setHeader(getRequestedCode(), "Locked");
-    }
-
-    async function upsertSchool() {
-      if (session?.role !== "admin") return;
-      const code = document.getElementById("cfgCode").value.trim().toUpperCase();
-      const schoolName = document.getElementById("cfgName").value.trim();
-      const logoText = (document.getElementById("cfgLogo").value.trim() || code.slice(0, 3)).toUpperCase();
-      const pin = document.getElementById("cfgPin").value.trim();
-      const udise = document.getElementById("cfgUdise").value.trim();
-      const psp = document.getElementById("cfgPsp").value.trim();
-      const shalaDarpan = document.getElementById("cfgSd").value.trim();
-      const webhook = document.getElementById("cfgWebhook").value.trim();
-
-      if (!code || !schoolName || !pin) {
-        document.getElementById("adminMsg").textContent = "Code, School Name और PIN ज़रूरी हैं।";
-        return;
-      }
-      const prev = schools[code] || {};
-      schools[code] = {
-        code,
-        schoolName,
-        logoText,
-        pin,
-        pinHash: await sha256Hex(pin),
-        udise: udise || prev.udise || "",
-        psp: psp || prev.psp || "",
-        shalaDarpan: shalaDarpan || prev.shalaDarpan || "",
-        webhook: webhook || prev.webhook || "",
-        active: prev.active ?? true
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(schools));
-      renderPicker();
-      renderTable();
-      document.getElementById("adminMsg").textContent = `${schoolName} (${code}) सेव हो गया।`;
-    }
-
-    function toggleSchool(code) {
-      if (session?.role !== "admin") return;
-      schools[code].active = !schools[code].active;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(schools));
-      renderTable();
-    }
-
-    function downloadJson() {
-      const payload = JSON.stringify({ mainAdmin: MAIN_ADMIN, updatedAt: new Date().toISOString(), schools }, null, 2);
-      const blob = new Blob([payload], { type: "application/json" });
+    function downloadHtmlCopy() {
+      const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "schools.json";
+      a.download = "index.html";
       a.click();
     }
 
-    async function reloadFromJsonFile() {
-      await loadRemoteJson();
-      renderPicker();
-      renderTable();
-      document.getElementById("adminMsg").textContent = "./schools.json रीलोड हो गया।";
-    }
-
-    function renderTable() {
-      const base = location.origin + location.pathname;
-      document.getElementById("schoolRows").innerHTML = Object.values(schools).map(s => `
-        <tr>
-          <td>${s.code}</td>
-          <td>${s.schoolName}</td>
-          <td>${s.logoText}</td>
-          <td>${s.pin}</td>
-          <td>${s.udise || "-"}</td>
-          <td>${s.psp || "-"}</td>
-          <td>${s.shalaDarpan || "-"}</td>
-          <td>${s.active ? "Active" : "Locked"}</td>
-          <td><a href="${base}?school=${s.code}" target="_blank">Open</a></td>
-          <td><button class="danger" onclick="toggleSchool('${s.code}')">${s.active ? "Lock" : "Unlock"}</button></td>
-        </tr>
-      `).join("");
-    }
-
-    (async () => {
-      await loadRemoteJson();
-      renderPicker();
-      setHeader(getRequestedCode(), "Locked");
-    })();
+    loadSettings();
   </script>
 </body>
 </html>
