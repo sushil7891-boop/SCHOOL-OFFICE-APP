@@ -370,6 +370,7 @@
         Paper Maker (Logo) • Student • Online Exam → Excel + Google Sheet Sync • Roll-Lock • Fee • Attendance • 13 Excel Sheets
       </p>
       <div class="profile-card">
+        <div class="profile-name" id="hdrSchool" style="color:var(--blue-1);">🏫 School Office Master App</div>
         <div class="profile-name" id="hdrOwner">👤 SUSHIL KUMAR</div>
         <div class="profile-phone" id="hdrPhone">📞 8104924116</div>
       </div>
@@ -506,13 +507,49 @@
         <form onsubmit="saveAdmission(event)">
           <div class="grid">
             <div><label>रोल / SR No.</label><input id="admRoll" required placeholder="104" /></div>
-            <div><label>छात्र का नाम</label><input id="admName" required placeholder="सुनीता देवी" /></div>
-            <div><label>कक्षा</label><input id="admClass" required value="10-A" /></div>
-            <div><label>मोबाइल</label><input id="admPhone" placeholder="8104924116" /></div>
+            <div><label>Student Name (छात्र का नाम)</label><input id="admName" required placeholder="सुनीता देवी" /></div>
+            <div><label>Father Name (पिता का नाम)</label><input id="admFather" required placeholder="पिता का नाम" /></div>
+            <div><label>Mother Name (माता का नाम)</label><input id="admMother" required placeholder="माता का नाम" /></div>
+            <div><label>Mobile Number 1</label><input id="admPhone" required placeholder="8104924116" /></div>
+            <div><label>Mobile Number 2</label><input id="admPhone2" placeholder="वैकल्पिक मोबाइल नंबर" /></div>
+            <div>
+              <label>Class (कक्षा)</label>
+              <select id="admClass" required>
+                <option value="Nursery">Nursery</option>
+                <option value="LKG">LKG</option>
+                <option value="UKG">UKG</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+                <option value="9">9</option>
+                <option value="10" selected>10</option>
+                <option value="11">11</option>
+                <option value="12">12</option>
+              </select>
+            </div>
+            <div><label>Aadhaar Number</label><input id="admAadhaar" maxlength="14" placeholder="12 अंकों का आधार नंबर" /></div>
+            <div><label>Jan Aadhaar Number</label><input id="admJanAadhaar" placeholder="जन आधार नंबर" /></div>
+            <div><label>Previous School (पहले की स्कूल)</label><input id="admPrevSchool" placeholder="पहले की स्कूल का नाम" /></div>
+            <div>
+              <label>RTE</label>
+              <select id="admRte">
+                <option value="No" selected>No</option>
+                <option value="Yes">Yes</option>
+              </select>
+            </div>
             <div><label>सत्रांक (20)</label><input type="number" id="admSat" min="0" max="20" value="18" /></div>
             <div><label>बाहरी (80)</label><input type="number" id="admExt" min="0" max="80" value="60" /></div>
             <div><label>कुल फ़ीस (₹)</label><input type="number" id="admFeeTotal" min="0" value="12000" /></div>
             <div><label>जमा फ़ीस (₹)</label><input type="number" id="admFeePaid" min="0" value="6000" /></div>
+          </div>
+          <div style="margin-top:10px;">
+            <label>Student Address (छात्र का पता)</label>
+            <textarea id="admAddress" rows="2" placeholder="पूरा पता लिखें..."></textarea>
           </div>
           <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
             <button class="action" type="submit">प्रवेश सुरक्षित करें</button>
@@ -627,6 +664,8 @@
           <button class="action amber" type="button" onclick="unlockAllRolls()">🔓 सभी Roll Unlock करें</button>
           <button class="action" type="button" onclick="exportAllExamExcel()">📥 All Exam Excel</button>
           <button class="action outline" type="button" onclick="clearAllExamResults()">🗑️ सभी Exam Results साफ़ करें</button>
+          <button class="action" type="button" onclick="quickSchoolHandover()">🏫 स्कूल के नाम से सेट करें</button>
+          <button class="action outline" type="button" onclick="exportSchoolTemplateJson()">📦 स्कूल हैंडओवर JSON</button>
           <button class="action outline" type="button" onclick="openTab('settings')">⚙️ PIN / Webhook सेटिंग्स</button>
         </div>
 
@@ -645,7 +684,8 @@
       <div class="card">
         <h2>Settings, Google Sheets Webhook, Roll-Lock &amp; PIN</h2>
         <div class="grid">
-          <div><label>संचालक का नाम</label><input id="cfgOwner" value="SUSHIL KUMAR" /></div>
+          <div><label>स्कूल का नाम (School Name)</label><input id="cfgSchoolName" placeholder="उदा. आदर्श विद्या मंदिर" /></div>
+          <div><label>संचालक / Admin का नाम</label><input id="cfgOwner" value="SUSHIL KUMAR" /></div>
           <div><label>फ़ोन</label><input id="cfgPhone" value="8104924116" /></div>
           <div><label>Google Apps Script Webhook URL</label><input id="cfgWebhook" placeholder="https://script.google.com/macros/s/.../exec" /></div>
           <div><label>Exam Passcode (खाली = कोई नहीं)</label><input id="cfgExamPasscode" placeholder="उदा. 2026" /></div>
@@ -689,6 +729,7 @@
 
     function initState() {
       return {
+        schoolName: "School Office Master App",
         owner: "SUSHIL KUMAR",
         phone: "8104924116",
         pinHash: "",
@@ -1216,8 +1257,16 @@
       const item = {
         roll: document.getElementById("admRoll").value.trim(),
         name: document.getElementById("admName").value.trim(),
+        father: document.getElementById("admFather").value.trim(),
+        mother: document.getElementById("admMother").value.trim(),
         cls: document.getElementById("admClass").value.trim(),
         phone: document.getElementById("admPhone").value.trim(),
+        phone2: document.getElementById("admPhone2").value.trim(),
+        aadhaar: document.getElementById("admAadhaar").value.trim(),
+        janAadhaar: document.getElementById("admJanAadhaar").value.trim(),
+        prevSchool: document.getElementById("admPrevSchool").value.trim(),
+        rte: document.getElementById("admRte").value || "No",
+        address: document.getElementById("admAddress").value.trim(),
         satrank: Number(document.getElementById("admSat").value || 0),
         external: Number(document.getElementById("admExt").value || 0),
         feeTotal: Number(document.getElementById("admFeeTotal").value || 0),
@@ -1228,7 +1277,9 @@
       db.admissions = db.admissions || [];
       const admRec = {
         formNo: item.roll, date: new Date().toISOString().slice(0, 10), session: "2026-27",
-        className: item.cls, section: "", name: item.name, mobile: item.phone, fee: item.feeTotal
+        className: item.cls, section: "", name: item.name, father: item.father, mother: item.mother,
+        mobile: item.phone, mobile2: item.phone2, aadhaar: item.aadhaar, janAadhaar: item.janAadhaar,
+        prevSchool: item.prevSchool, rte: item.rte, address: item.address, fee: item.feeTotal
       };
       const ai = db.admissions.findIndex(a => a.formNo === admRec.formNo);
       if (ai >= 0) db.admissions[ai] = admRec; else db.admissions.push(admRec);
@@ -1238,8 +1289,14 @@
     function delStudent(roll) { db.students = db.students.filter(s => s.roll !== roll); saveDb(); render(); }
 
     function render() {
+      const sch = (db.schoolName || "School Office Master App").trim();
+      document.title = `${sch} — ShalaPro ERP`;
+      const h1 = document.querySelector(".hero h1");
+      if (h1) h1.textContent = "🏫 " + sch;
+      document.getElementById("hdrSchool").textContent = "🏫 " + sch;
       document.getElementById("hdrOwner").textContent = "👤 " + db.owner;
       document.getElementById("hdrPhone").textContent = "📞 " + db.phone;
+      document.getElementById("cfgSchoolName").value = sch;
       document.getElementById("cfgOwner").value = db.owner;
       document.getElementById("cfgPhone").value = db.phone;
       document.getElementById("cfgWebhook").value = db.webhookUrl || "";
@@ -1330,7 +1387,7 @@
       if (!s) return;
       const phone = (s.phone || "").trim();
       const time = new Date().toLocaleTimeString("hi-IN");
-      const msg = `${db.owner}: सूचना — ${s.name} (Roll ${s.roll}, ${s.cls}) दिनांक ${dateStr} को विद्यालय में अनुपस्थित (Absent) हैं।`;
+      const msg = `${db.schoolName || db.owner}: सूचना — ${s.name} (Roll ${s.roll}, ${s.cls}) दिनांक ${dateStr} को विद्यालय में अनुपस्थित (Absent) हैं।`;
 
       if (!phone) {
         db.smsLogs = db.smsLogs || [];
@@ -1347,7 +1404,7 @@
             method: "POST",
             mode: "no-cors",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ type: "absent_sms", date: dateStr, roll: s.roll, name: s.name, cls: s.cls, phone, message: msg, school: db.owner })
+            body: JSON.stringify({ type: "absent_sms", date: dateStr, roll: s.roll, name: s.name, cls: s.cls, phone, message: msg, school: db.schoolName || db.owner })
           });
           db.smsLogs = db.smsLogs || [];
           db.smsLogs.unshift({ time, date: dateStr, roll: s.roll, name: s.name, phone, status: "API Sent" });
@@ -1435,7 +1492,7 @@
       document.getElementById("receiptBody").innerHTML = `
         <div class="receipt-sheet">
           <div style="text-align:center;margin-bottom:8px;">
-            <strong style="font-size:1.05rem;color:var(--blue-dark);">🏫 ${db.owner}</strong><br/>
+            <strong style="font-size:1.05rem;color:var(--blue-dark);">🏫 ${db.schoolName || db.owner}</strong><br/>
             <span style="font-size:0.82rem;color:var(--muted);">📞 ${db.phone} | Receipt No: ${rcNo}</span>
           </div>
           <div class="receipt-row"><span>छात्र का नाम</span><strong>${s.name}</strong></div>
@@ -1503,6 +1560,7 @@
     }
 
     async function saveCfg() {
+      db.schoolName = document.getElementById("cfgSchoolName").value.trim() || "School Office Master App";
       db.owner = document.getElementById("cfgOwner").value.trim() || db.owner;
       db.phone = document.getElementById("cfgPhone").value.trim() || db.phone;
       db.webhookUrl = document.getElementById("cfgWebhook").value.trim();
@@ -1674,6 +1732,37 @@
       saveDb();
       render();
       setStatus("सभी परीक्षा परिणाम और Roll-Lock साफ़ हो गए।");
+    }
+
+
+    function quickSchoolHandover() {
+      const sch = prompt("नए स्कूल का नाम दर्ज करें:", db.schoolName || "");
+      if (sch === null) return;
+      const adminName = prompt("इस स्कूल के Admin / संचालक का नाम दर्ज करें:", db.owner || "");
+      if (adminName === null) return;
+      const phone = prompt("स्कूल / Admin का मोबाइल नंबर दर्ज करें:", db.phone || "");
+      if (phone === null) return;
+
+      db.schoolName = sch.trim() || "School Office Master App";
+      db.owner = adminName.trim() || db.owner;
+      db.phone = phone.trim() || db.phone;
+      saveDb();
+      render();
+      setStatus(`ऐप अब "${db.schoolName}" (Admin: ${db.owner}) के नाम से सेट हो गया है।`);
+    }
+
+    function exportSchoolTemplateJson() {
+      const cleanCopy = JSON.parse(JSON.stringify(db));
+      cleanCopy.exams = [];
+      cleanCopy.lockedKeys = [];
+      cleanCopy.syncQueue = [];
+      cleanCopy.smsLogs = [];
+      const safeName = (db.schoolName || "school").toLowerCase().replace(/[^a-z0-9]+/gi, "_");
+      triggerDl(
+        new Blob([JSON.stringify(cleanCopy, null, 2)], { type: "application/json" }),
+        `${safeName}_handover_template.json`
+      );
+      setStatus(`"${db.schoolName}" के लिए क्लीन हैंडओवर JSON डाउनलोड हो गया।`);
     }
 
     window.addEventListener("load", () => {
