@@ -704,6 +704,10 @@
             Absent करते ही Auto SMS / WhatsApp ट्रिगर
           </label>
         </div>
+        <div class="status-bar" style="margin-top:12px;">
+          🔑 इस स्कूल का अलग डेटाबेस (localStorage Key): <code id="storageKeyDisp"></code>
+          (दूसरे स्कूल के लिए URL में <code>?school=school2</code> जोड़कर भी अलग डेटा रखा जा सकता है)
+        </div>
         <h3 style="margin:16px 0 6px;color:var(--blue-dark);">Google Apps Script (doPost) कोड</h3>
         <pre class="code-box">function doPost(e) {
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Results")
@@ -720,7 +724,9 @@
   <button class="fab-assistant" onclick="openTab('assistant')">🤖 Office Assistant</button>
 
   <script>
-    const KEY = "school_office_master_v5";
+    const _schoolSlug = (location.pathname + "|" + (new URLSearchParams(location.search).get("school") || ""))
+      .toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "default";
+    const KEY = "school_office_master_" + _schoolSlug;
     const SHEETS_13 = [
       "01_Admission", "02_Students", "03_RBSE_Marks", "04_Gazette",
       "05_Attendance", "06_Fee_Ledger", "07_Teachers", "08_PSP_Data",
@@ -1298,6 +1304,7 @@
       document.getElementById("hdrPhone").textContent = "📞 " + db.phone;
       document.getElementById("cfgSchoolName").value = sch;
       document.getElementById("cfgOwner").value = db.owner;
+      const skEl = document.getElementById("storageKeyDisp"); if (skEl) skEl.textContent = KEY;
       document.getElementById("cfgPhone").value = db.phone;
       document.getElementById("cfgWebhook").value = db.webhookUrl || "";
       document.getElementById("cfgSmsWebhook").value = db.smsWebhookUrl || "";
