@@ -582,8 +582,28 @@
     <section class="panel" id="panel-students">
       <div class="card">
         <h2>Students &amp; RBSE Marks</h2>
+        <div class="grid no-print" style="margin-bottom:10px;">
+          <div>
+            <label>🔍 Student Search (Name / SR / Father / Mother)</label>
+            <input id="stuSearchInput" placeholder="नाम, SR/Roll, पिता या माता का नाम लिखें..." oninput="renderStudentsTable()" />
+          </div>
+          <div>
+            <label>Search By (फ़िल्टर)</label>
+            <select id="stuSearchField" onchange="renderStudentsTable()">
+              <option value="all">सभी (Name / SR / Father / Mother)</option>
+              <option value="name">Student Name (नाम)</option>
+              <option value="sr">SR / Roll No.</option>
+              <option value="father">Father Name (पिता का नाम)</option>
+              <option value="mother">Mother Name (माता का नाम)</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
+            <button class="action outline" type="button" onclick="clearStudentSearch()">Reset Search</button>
+            <span id="stuSearchCount" style="font-size:0.86rem;font-weight:700;color:var(--blue-dark);"></span>
+          </div>
+        </div>
         <table>
-          <thead><tr><th>Photo</th><th>Roll</th><th>Name</th><th>Class</th><th>Subjects</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
+          <thead><tr><th>Photo</th><th>SR / Roll</th><th>Name</th><th>Father / Mother</th><th>Class</th><th>Subjects</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
           <tbody id="studentRows"></tbody>
         </table>
       </div>
@@ -1919,12 +1939,7 @@
         <tr><td>${i+1}</td><td>${x.roll}</td><td>${x.name}</td><td>${x.cls}</td><td>${x.examTitle}</td><td>${x.score}/${x.total}</td><td>${x.pct}%</td><td>${x.status}</td><td>${x.syncStatus||""}</td><td>${x.submittedAt}</td></tr>
       `).join("");
 
-      document.getElementById("studentRows").innerHTML = db.students.map(s => {
-        const tot = s.satrank + s.external;
-        const pImg = s.photo ? `<img src="${s.photo}" style="width:36px;height:44px;object-fit:cover;border-radius:4px;" />` : "—";
-        const subs = (s.subjects && s.subjects.length) ? s.subjects.join(", ") : "-";
-        return `<tr><td>${pImg}</td><td>${s.roll}</td><td>${s.name}</td><td>${s.cls}</td><td>${subs}</td><td>${tot}</td><td>${tot>=36?"PASS":"FAIL"}</td><td><button class="action outline" onclick="delStudent('${s.roll}')">Del</button></td></tr>`;
-      }).join("");
+      renderStudentsTable();
 
       document.getElementById("feeRows").innerHTML = db.students.map(s => {
         const due = Math.max(0, s.feeTotal - s.feePaid);
@@ -1947,6 +1962,63 @@
       document.getElementById("sheets13List").innerHTML = SHEETS_13.map(name =>
         `<button class="tool-btn" onclick="exportSingleSheet('${name}')">📊 ${name}.xlsx</button>`
       ).join("");
+    }
+
+
+    function getStudentParents(s) {
+      const adm = (db.admissions || []).find(a =>
+        String(a.formNo || "").trim().toLowerCase() === String(s.roll || "").trim().toLowerCase() ||
+        (a.srNo && s.srNo && String(a.srNo).trim() === String(s.srNo).trim()) ||
+        (a.name && s.name && a.name.trim().toLowerCase() === s.name.trim().toLowerCase())
+      );
+      return {
+        sr: String(s.srNo || s.roll || "").trim(),
+        father: String(s.father || (adm && adm.father) || "").trim(),
+        mother: String(s.mother || (adm && adm.mother) || "").trim()
+      };
+    }
+
+    function clearStudentSearch() {
+      const inp = document.getElementById("stuSearchInput");
+      const sel = document.getElementById("stuSearchField");
+      if (inp) inp.value = "";
+      if (sel) sel.value = "all";
+      renderStudentsTable();
+    }
+
+    function renderStudentsTable() {
+      const tbody = document.getElementById("studentRows");
+      if (!tbody) return;
+      const q = (document.getElementById("stuSearchInput")?.value || "").trim().toLowerCase();
+      const field = document.getElementById("stuSearchField")?.value || "all";
+
+      const filtered = (db.students || []).filter(s => {
+        if (!q) return true;
+        const p = getStudentParents(s);
+        const name = String(s.name || "").toLowerCase();
+        const roll = String(s.roll || "").toLowerCase();
+        const sr = p.sr.toLowerCase();
+        const father = p.father.toLowerCase();
+        const mother = p.mother.toLowerCase();
+        if (field === "name") return name.includes(q);
+        if (field === "sr") return sr.includes(q) || roll.includes(q);
+        if (field === "father") return father.includes(q);
+        if (field === "mother") return mother.includes(q);
+        return name.includes(q) || sr.includes(q) || roll.includes(q) || father.includes(q) || mother.includes(q);
+      });
+
+      const countEl = document.getElementById("stuSearchCount");
+      if (countEl) countEl.textContent = `दिख रहे हैं: ${filtered.length} / ${(db.students || []).length}`;
+
+      tbody.innerHTML = filtered.map(s => {
+        const tot = Number(s.satrank || 0) + Number(s.external || 0);
+        const p = getStudentParents(s);
+        const pImg = s.photo ? `<img src="${s.photo}" style="width:36px;height:44px;object-fit:cover;border-radius:4px;" />` : "—";
+        const subs = (s.subjects && s.subjects.length) ? s.subjects.join(", ") : "-";
+        const srDisp = (s.srNo && String(s.srNo) !== String(s.roll)) ? `${s.srNo} / ${s.roll}` : s.roll;
+        const fmDisp = `${p.father || "-"} / ${p.mother || "-"}`;
+        return `<tr><td>${pImg}</td><td>${srDisp}</td><td><strong>${s.name}</strong></td><td>${fmDisp}</td><td>${s.cls}</td><td>${subs}</td><td>${tot}</td><td>${tot>=36?"PASS":"FAIL"}</td><td><button class="action outline" onclick="delStudent('${s.roll}')">Del</button></td></tr>`;
+      }).join("") || '<tr><td colspan="9" style="text-align:center;color:var(--muted);">कोई छात्र नहीं मिला।</td></tr>';
     }
 
     function renderMarksheet() {
