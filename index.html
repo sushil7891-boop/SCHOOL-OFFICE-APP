@@ -216,6 +216,35 @@
       width: 100%;
       max-width: 360px;
     }
+    .portal-filter-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 6px 0 12px;
+      padding: 9px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.85rem;
+      align-items: center;
+    }
+    .pfs-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+    }
+    .pfs-chip.total { background: #eff6ff; color: var(--blue-dark); border-color: #bfdbfe; }
+    .pfs-chip.diff { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .pfs-chip.missing { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .pfs-chip.class-diff { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
+    .pfs-chip.synced { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .pfs-chip.active-filter { outline: 2px solid var(--blue-1); }
     .class-diff-badge {
       display: inline-flex;
       align-items: center;
@@ -809,6 +838,13 @@
               <option value="apaar_done">APAAR बनी हुई</option>
               <option value="class_diff">केवल Class Diff</option>
             </select>
+          </div>
+          <div id="portalFilterStats" class="portal-filter-stats" style="grid-column: 1 / -1; margin: 0;">
+            <span class="pfs-chip total">Total: 0</span>
+            <span class="pfs-chip diff">Diff: 0</span>
+            <span class="pfs-chip missing">Missing: 0</span>
+            <span class="pfs-chip class-diff">Class Diff: 0</span>
+            <span class="pfs-chip synced">Synced: 0</span>
           </div>
           <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
             <button class="action outline" type="button" onclick="clearPortalSearch()">Reset Search</button>
@@ -1882,6 +1918,56 @@
         return !/^(pending|no|na|n\/a|not generated|nil|-|—)$/i.test(t);
       };
 
+      let totalDiffCount = 0, totalMissingCount = 0, totalClassDiffCount = 0, totalSyncedCount = 0;
+      let udiseMissingCount = 0, pspMissingCount = 0;
+      const metaEntries = entries.map((item, idx) => {
+        const base = item.udise || item.psp || {};
+        const u = hasUdise ? item.udise : null;
+        const p = hasPsp ? item.psp : null;
+        const reasons = [];
+        const normV = (v) => String(v || "").trim().toLowerCase().replace(/\s+/g, " ");
+        if (u && p) {
+          if (new Set([u.name, p.name].map(normV).filter(Boolean)).size > 1) reasons.push("नाम अलग");
+          if (new Set([u.cls, p.cls].map(normV).filter(Boolean)).size > 1) reasons.push("कक्षा अलग");
+          if (new Set([u.phone, p.phone].map(normV).filter(Boolean)).size > 1) reasons.push("फ़ोन अलग");
+          if (new Set([u.pen, p.pen].map(normV).filter(Boolean)).size > 1) reasons.push("PEN अलग");
+          if (new Set([u.srNo || u.roll, p.srNo || p.roll].map(normV).filter(Boolean)).size > 1) reasons.push("SR अलग");
+          if (new Set([u.dob, p.dob].map(normV).filter(Boolean)).size > 1) reasons.push("DOB अलग");
+          if (new Set([u.father, p.father].map(normV).filter(Boolean)).size > 1) reasons.push("Father अलग");
+          if (new Set([u.mother, p.mother].map(normV).filter(Boolean)).size > 1) reasons.push("Mother अलग");
+        }
+        let isMissing = false;
+        if (!hasUdise) { reasons.push("UDISE+ Pending"); isMissing = true; udiseMissingCount++; }
+        else if (!u) { reasons.push("UDISE+ में नहीं"); isMissing = true; udiseMissingCount++; }
+        if (!hasPsp) { reasons.push("PSP Pending"); isMissing = true; pspMissingCount++; }
+        else if (!p) { reasons.push("PSP में नहीं"); isMissing = true; pspMissingCount++; }
+        const classDiffInfo = getClassDiffBadge(u && u.cls, p && p.cls, hasUdise, hasPsp);
+        const isSame = reasons.length === 0 && hasUdise && hasPsp && Boolean(u) && Boolean(p);
+        if (isSame) totalSyncedCount++; else totalDiffCount++;
+        if (isMissing) totalMissingCount++;
+        if (classDiffInfo.hasDiff) totalClassDiffCount++;
+        return { item, idx, base, u, p, reasons, isMissing, classDiffInfo, isSame };
+      });
+      const statsEl = document.getElementById("portalFilterStats");
+      if (statsEl) {
+        const filterLabels = {
+          all: "सभी रिकॉर्ड",
+          diff: "केवल अंतर (Diff / Missing)",
+          synced: "केवल समान (Synced)",
+          apaar_pending: "APAAR Pending",
+          apaar_done: "APAAR बनी हुई",
+          class_diff: "केवल Class Diff"
+        };
+        const fLabel = filterLabels[filterMode] || filterMode;
+        statsEl.innerHTML = `
+          <span class="pfs-chip total ${filterMode === "all" ? "active-filter" : ""}">Total: ${entries.length}</span>
+          <span class="pfs-chip diff ${filterMode === "diff" ? "active-filter" : ""}">Diff: ${totalDiffCount}</span>
+          <span class="pfs-chip missing">Missing: ${totalMissingCount} (UDISE: ${udiseMissingCount}, PSP: ${pspMissingCount})</span>
+          <span class="pfs-chip class-diff ${filterMode === "class_diff" ? "active-filter" : ""}">Class Diff: ${totalClassDiffCount}</span>
+          <span class="pfs-chip synced ${filterMode === "synced" ? "active-filter" : ""}">Synced: ${totalSyncedCount}</span>
+          <span style="margin-left:auto;font-weight:700;color:var(--blue-dark);">फ़िल्टर: ${fLabel}</span>
+        `;
+      }
       const rowsHtml = entries.map((item, idx) => {
         const base = item.udise || item.psp || {};
         const u = hasUdise ? item.udise : null;
