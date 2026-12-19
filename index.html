@@ -1770,40 +1770,50 @@
 
     function buildUnifiedPortalMap() {
       const imp = db.portalImports || { udise: [], psp: [] };
-      const map = new Map();
-      const nameToKey = new Map();
+      const bucketsBySr = new Map();
+      const order = [];
+
+      const getSrBucket = (srKey, fallbackNameKey, rowIdx, field) => {
+        const baseKey = srKey || (fallbackNameKey ? "name:" + fallbackNameKey : `${field}:row:${rowIdx}`);
+        let list = bucketsBySr.get(baseKey);
+        if (!list) {
+          list = [];
+          bucketsBySr.set(baseKey, list);
+          order.push(baseKey);
+        }
+        return list;
+      };
 
       const attachSource = (rows, field) => {
-        (rows || []).forEach(row => {
+        (rows || []).forEach((row, idx) => {
           const item = Object.assign({}, row, { source: field });
-          let k = normalizeStudentKey(item);
+          const srKey = normalizeStudentKey(item);
           const nk = normKeyVal(item.name);
-          if ((!k || k.startsWith("row")) && nk && nameToKey.has(nk)) {
-            k = nameToKey.get(nk);
-          }
-          if (!k && nk) k = "name:" + nk;
-          if (!k) k = "row:" + Math.random().toString(36).slice(2, 8);
+          const list = getSrBucket(srKey, nk, idx, field);
 
-          let cur = map.get(k);
-          if (!cur && nk && nameToKey.has(nk)) {
-            const existingKey = nameToKey.get(nk);
-            const existing = map.get(existingKey);
-            if (existing && !existing[field]) {
-              cur = existing;
-              k = existingKey;
-            }
+          // Same SR par multiple students (ya duplicate SR) ho to unhe bhi alag-alag slot me rakho
+          let slot = list.find(entry => !entry[field]);
+          if (!slot) {
+            slot = {
+              key: (srKey || nk || `row_${idx}`) + (list.length ? `#${list.length + 1}` : ""),
+              udise: null,
+              psp: null
+            };
+            list.push(slot);
           }
-          if (!cur) cur = { key: k, udise: null, psp: null };
-          if (!cur[field]) cur[field] = item;
-          map.set(k, cur);
-          if (nk && !nameToKey.has(nk)) nameToKey.set(nk, k);
+          slot[field] = item;
         });
       };
 
       attachSource(imp.udise, "udise");
       attachSource(imp.psp, "psp");
 
-      return Array.from(map.values());
+      const out = [];
+      for (const k of order) {
+        const list = bucketsBySr.get(k) || [];
+        for (const entry of list) out.push(entry);
+      }
+      return out;
     }
 
     function clearPortalSearch() {
