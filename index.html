@@ -503,7 +503,24 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
     </div>
     <div class="sch-menu module-menu" id="moduleMenu">
       <button onclick="schOpen('settings')"><i>⚙</i><span><b>System Settings</b><small>System Settings Descriptions</small></span></button>
-      <button onclick="schOpen('students')"><i>🎓</i><span><b>Scholar Register</b><small>Scholar Register Descriptions</small></span></button>
+      <button onclick="openScholarService('students')"><i>🎓</i><span><b>Scholar Register</b><small>Scholar Register Descriptions</small></span></button>
+      <div class="sch-subheading">Scholar Register — Student Services</div>
+      <button onclick="openScholarService('students')"><i>👤</i><span><b>Students</b><small>विद्यार्थी विवरण और रिकॉर्ड</small></span></button>
+      <button onclick="openScholarService('session_record')"><i>▣</i><span><b>Session Record</b><small>सत्र का विद्यार्थी रिकॉर्ड</small></span></button>
+      <button onclick="openScholarService('complaints')"><i>▤</i><span><b>Student Complaints (All)</b><small>शिकायत रिकॉर्ड</small></span></button>
+      <button onclick="openScholarService('rte')"><i>☺</i><span><b>RTE Students</b><small>RTE विद्यार्थियों की सूची</small></span></button>
+      <button onclick="openScholarService('bpl')"><i>☺</i><span><b>BPL Students</b><small>BPL विद्यार्थियों की सूची</small></span></button>
+      <button onclick="openScholarService('status')"><i>↔</i><span><b>Active/Deactive Students</b><small>सक्रिय / निष्क्रिय विद्यार्थी</small></span></button>
+      <button onclick="openScholarService('restudy')"><i>⟳</i><span><b>Re-Study Students</b><small>पुनः अध्ययन विद्यार्थी</small></span></button>
+      <button onclick="openScholarService('transfer')"><i>➜</i><span><b>Session Transfer</b><small>सत्र स्थानांतरण</small></span></button>
+      <button onclick="openScholarService('subject_class')"><i>☷</i><span><b>Subject Assign (Subject wise)</b><small>विषय अनुसार आवंटन</small></span></button>
+      <button onclick="openScholarService('subject_student')"><i>☷</i><span><b>Subject Assign (Student wise)</b><small>विद्यार्थी अनुसार आवंटन</small></span></button>
+      <button onclick="openScholarService('branch')"><i>▤</i><span><b>Student Branch Link</b><small>शाखा से विद्यार्थी लिंक</small></span></button>
+      <button onclick="openScholarService('house')"><i>▤</i><span><b>House Assign</b><small>हाउस आवंटन</small></span></button>
+      <button onclick="openScholarService('log')"><i>▤</i><span><b>Student Log</b><small>विद्यार्थी गतिविधि लॉग</small></span></button>
+      <button onclick="openScholarService('report')"><i>▣</i><span><b>Report</b><small>विद्यार्थी रिपोर्ट</small></span></button>
+      <button onclick="openScholarService('certificate')"><i>▤</i><span><b>Issue Certificate</b><small>प्रमाण-पत्र</small></span></button>
+      <button onclick="openScholarService('gatepass')"><i>▤</i><span><b>Gate Pass</b><small>गेट पास</small></span></button>
       <button onclick="schOpen('fees')"><i>$</i><span><b>Fees Module</b><small>Fees Module Descriptions</small></span></button>
       <button onclick="schOpen('examination')"><i>🎓</i><span><b>Examination</b><small>Examination Descriptions</small></span></button>
       <button onclick="schOpen('transport')"><i>🚌</i><span><b>Transport</b><small>Transport Module</small></span></button>
@@ -1061,6 +1078,21 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
       </div>
     </section>
 
+
+    <section class="panel" id="panel-scholar">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div><h2 id="scholarFormTitle">Scholar Register — Data Entry</h2><p class="transport-note">यहाँ दर्ज रिकॉर्ड इसी ब्राउज़र में सेव होंगे। नियमित JSON Backup लेते रहें।</p></div>
+          <button class="action outline" type="button" onclick="schOpen('students')">मौजूदा Student List</button>
+        </div>
+        <div id="scholarFormHost"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+          <button class="action teal" type="button" onclick="exportScholarRecords()">⬇️ इस मॉड्यूल की Excel/CSV रिपोर्ट</button>
+          <button class="action outline" type="button" onclick="printScholarRecords()">🖨️ Print Report</button>
+        </div>
+        <h3 style="margin-top:22px">सेव किए गए रिकॉर्ड</h3><div id="scholarRecordsTable"></div>
+      </div>
+    </section>
     <section class="panel" id="panel-transport">
       <div class="transport-shell">
         <aside class="transport-side">
@@ -1230,6 +1262,47 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
       openTab(tab,nav||null);
       window.scrollTo({top:0,behavior:'smooth'});
     }
+
+
+    // Scholar Register sub-modules: data-entry forms and local records
+    const SCHOLAR_MODULES = {
+      students:{title:'Students — विद्यार्थी पंजीकरण',fields:[['sr','SR / Admission No.','text',1],['name','विद्यार्थी का नाम','text',1],['father','पिता का नाम','text',1],['mother','माता का नाम','text'],['dob','जन्म तिथि','date'],['gender','लिंग','select','लड़का|लड़की|अन्य'],['cls','कक्षा','text',1],['section','सेक्शन','text'],['session','शैक्षणिक सत्र','text'],['mobile','मोबाइल नंबर','tel'],['category','श्रेणी','select','General|OBC|SC|ST|EWS'],['rte','RTE विद्यार्थी?','select','नहीं|हाँ'],['bpl','BPL विद्यार्थी?','select','नहीं|हाँ'],['address','पता','textarea']]},
+      session_record:{title:'Session Record — सत्र रिकॉर्ड',fields:[['student','विद्यार्थी का नाम / SR','text',1],['cls','कक्षा','text',1],['session','शैक्षणिक सत्र','text',1],['result','परिणाम / अगली कक्षा','text'],['status','स्थिति','select','Promoted|Detained|Left|Continuing'],['remarks','टिप्पणी','textarea']]},
+      complaints:{title:'Student Complaints — शिकायत रजिस्टर',fields:[['student','विद्यार्थी का नाम / SR','text',1],['cls','कक्षा','text'],['date','शिकायत दिनांक','date',1],['complaint','शिकायत का विवरण','textarea',1],['action','की गई कार्रवाई','textarea'],['status','स्थिति','select','Pending|Under Review|Resolved']]},
+      rte:{title:'RTE Students — RTE विद्यार्थी',fields:[['sr','SR / Admission No.','text',1],['name','विद्यार्थी का नाम','text',1],['father','पिता का नाम','text'],['cls','कक्षा','text',1],['session','सत्र','text'],['admissionDate','प्रवेश दिनांक','date'],['rteNo','RTE संदर्भ / आवेदन नंबर','text'],['remarks','टिप्पणी','textarea']]},
+      bpl:{title:'BPL Students — BPL विद्यार्थी',fields:[['sr','SR / Admission No.','text',1],['name','विद्यार्थी का नाम','text',1],['father','पिता का नाम','text'],['cls','कक्षा','text',1],['session','सत्र','text'],['bplNo','BPL कार्ड नंबर','text'],['remarks','टिप्पणी','textarea']]},
+      status:{title:'Active / Deactive Students',fields:[['student','विद्यार्थी का नाम / SR','text',1],['cls','कक्षा','text'],['status','नई स्थिति','select','Active|Deactive'],['date','दिनांक','date',1],['reason','कारण','textarea']]},
+      restudy:{title:'Re-Study Students — पुनः अध्ययन',fields:[['student','विद्यार्थी का नाम / SR','text',1],['oldClass','पुरानी कक्षा','text'],['newClass','वर्तमान कक्षा','text',1],['oldSession','पुराना सत्र','text'],['session','वर्तमान सत्र','text'],['reason','कारण','textarea']]},
+      transfer:{title:'Session Transfer — सत्र स्थानांतरण',fields:[['student','विद्यार्थी का नाम / SR','text',1],['fromSession','किस सत्र से','text',1],['toSession','किस सत्र में','text',1],['fromClass','पुरानी कक्षा','text'],['toClass','नई कक्षा','text'],['date','स्थानांतरण दिनांक','date']]},
+      subject_class:{title:'Subject Assign — Subject wise',fields:[['cls','कक्षा','text',1],['session','सत्र','text'],['subject','विषय का नाम','text',1],['teacher','विषय अध्यापक','text'],['periods','साप्ताहिक पीरियड','number'],['remarks','टिप्पणी','textarea']]},
+      subject_student:{title:'Subject Assign — Student wise',fields:[['sr','SR / Admission No.','text',1],['student','विद्यार्थी का नाम','text',1],['cls','कक्षा','text',1],['subjects','विषय (कॉमा से अलग करें)','textarea',1],['session','सत्र','text']]},
+      branch:{title:'Student Branch Link — शाखा आवंटन',fields:[['sr','SR / Admission No.','text',1],['student','विद्यार्थी का नाम','text',1],['branch','शाखा का नाम / कोड','text',1],['date','लिंक दिनांक','date'],['remarks','टिप्पणी','textarea']]},
+      house:{title:'House Assign — हाउस आवंटन',fields:[['sr','SR / Admission No.','text',1],['student','विद्यार्थी का नाम','text',1],['cls','कक्षा','text'],['house','हाउस का नाम','select','Red|Blue|Green|Yellow'],['session','सत्र','text']]},
+      log:{title:'Student Log — विद्यार्थी गतिविधि लॉग',fields:[['student','विद्यार्थी का नाम / SR','text',1],['activity','गतिविधि','text',1],['date','दिनांक','date',1],['by','दर्ज करने वाले कर्मचारी','text'],['remarks','विवरण','textarea']]},
+      report:{title:'Student Reports — रिपोर्ट',report:true,fields:[['session','सत्र (वैकल्पिक)','text'],['cls','कक्षा (वैकल्पिक)','text']]},
+      certificate:{title:'Issue Certificate — प्रमाण-पत्र जारी करें',fields:[['student','विद्यार्थी का नाम / SR','text',1],['cls','कक्षा','text',1],['certificate','प्रमाण-पत्र प्रकार','select','Bonafide|Character|Study|Transfer Certificate|Other'],['date','जारी दिनांक','date',1],['reference','प्रमाण-पत्र नंबर','text'],['remarks','टिप्पणी','textarea']]},
+      gatepass:{title:'Gate Pass — गेट पास',fields:[['student','विद्यार्थी का नाम / SR','text',1],['cls','कक्षा','text'],['date','दिनांक','date',1],['time','समय','time'],['reason','बाहर जाने का कारण','textarea',1],['guardian','अभिभावक का नाम / मोबाइल','text'],['authorized','अनुमति देने वाले','text',1]]}
+    };
+    let activeScholarModule='students';
+    function scholarRecords(){ if(!db.scholarRecords) db.scholarRecords={}; return db.scholarRecords; }
+    function openScholarService(key){
+      document.querySelectorAll('.sch-menu').forEach(m=>m.classList.remove('open'));
+      activeScholarModule=SCHOLAR_MODULES[key]?key:'students';
+      openTab('scholar',null); renderScholarForm(); window.scrollTo({top:0,behavior:'smooth'});
+    }
+    function escScholar(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+    function renderScholarForm(){
+      const m=SCHOLAR_MODULES[activeScholarModule]; document.getElementById('scholarFormTitle').textContent=m.title;
+      if(m.report){document.getElementById('scholarFormHost').innerHTML=`<p>सभी विद्यार्थी-संबंधित रिकॉर्ड नीचे दिखेंगे। कक्षा या सत्र से फ़िल्टर करने के लिए:</p><div class="grid"><label>कक्षा<input id="schReportClass" placeholder="जैसे 8"></label><label>सत्र<input id="schReportSession" placeholder="जैसे 2026-27"></label></div><button class="action" onclick="renderScholarRecords()">रिपोर्ट दिखाएँ</button>`;}
+      else {const fields=m.fields.map(([id,label,type,extra])=>{let required=extra===1?'required':'';let control=type==='textarea'?`<textarea id="sf_${id}" ${required} rows="2"></textarea>`:type==='select'?`<select id="sf_${id}" ${required}>${String(extra||'').split('|').map(x=>`<option>${escScholar(x)}</option>`).join('')}</select>`:`<input id="sf_${id}" type="${type}" ${required} ${type==='tel'?'inputmode="numeric"':''}>`;return `<label>${escScholar(label)}${control}</label>`;}).join('');
+        document.getElementById('scholarFormHost').innerHTML=`<form class="grid" onsubmit="saveScholarRecord(event)">${fields}<div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button class="action" type="submit">💾 रिकॉर्ड सेव करें</button><button class="action outline" type="reset">फॉर्म साफ़ करें</button></div></form>`;}
+      renderScholarRecords();
+    }
+    function saveScholarRecord(e){e.preventDefault();const m=SCHOLAR_MODULES[activeScholarModule];const obj={module:activeScholarModule,title:m.title,createdAt:new Date().toISOString()};m.fields.forEach(([id])=>{const el=document.getElementById('sf_'+id);if(el)obj[id]=el.value.trim();});const all=scholarRecords();if(!all[activeScholarModule])all[activeScholarModule]=[];all[activeScholarModule].push(obj);saveDb();e.target.reset();renderScholarRecords();setStatus(m.title+' का रिकॉर्ड सेव हो गया।');}
+    function renderScholarRecords(){const host=document.getElementById('scholarRecordsTable');if(!host)return;let rows=scholarRecords()[activeScholarModule]||[];if(activeScholarModule==='report'){const c=(document.getElementById('schReportClass')?.value||'').toLowerCase(),ss=(document.getElementById('schReportSession')?.value||'').toLowerCase();rows=Object.values(scholarRecords()).flat().filter(r=>(!c||String(r.cls||r.newClass||'').toLowerCase().includes(c))&&(!ss||String(r.session||r.toSession||r.fromSession||'').toLowerCase().includes(ss)));}const keys=rows.length?Object.keys(rows[0]).filter(k=>!['module','title','createdAt'].includes(k)):[];host.innerHTML=rows.length?`<div class="transport-table-wrap"><table class="transport-table"><thead><tr>${keys.map(k=>`<th>${escScholar(k)}</th>`).join('')}<th>Action</th></tr></thead><tbody>${rows.map((r,i)=>`<tr>${keys.map(k=>`<td>${escScholar(r[k])}</td>`).join('')}${activeScholarModule==='report'?'':'<td><button class="action danger-soft" onclick="deleteScholarRecord('+i+')">Delete</button></td>'}</tr>`).join('')}</tbody></table></div><p>कुल रिकॉर्ड: ${rows.length}</p>`:'<p>अभी कोई रिकॉर्ड सेव नहीं है।</p>'; }
+    function deleteScholarRecord(i){if(!confirm('क्या यह रिकॉर्ड हटाना है?'))return;const a=scholarRecords()[activeScholarModule]||[];a.splice(i,1);saveDb();renderScholarRecords();}
+    function exportScholarRecords(){const rows=scholarRecords()[activeScholarModule]||[];if(!rows.length){alert('एक्सपोर्ट करने के लिए रिकॉर्ड नहीं हैं।');return;}const keys=Object.keys(rows[0]).filter(k=>!['module','title'].includes(k));const csv=[keys.join(','),...rows.map(r=>keys.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\\r\\n');const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=activeScholarModule+'_records.csv';a.click();URL.revokeObjectURL(a.href);}
+    function printScholarRecords(){const w=window.open('','_blank');if(!w){alert('Print के लिए browser popup अनुमति दें।');return;}w.document.write('<html><head><title>Scholar Register Report</title><style>body{font-family:Arial;padding:20px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #888;padding:6px;text-align:left}</style></head><body>'+document.getElementById('scholarRecordsTable').innerHTML+'</body></html>');w.document.close();w.print();}
 
     const transportState = (() => { try { return JSON.parse(localStorage.getItem(KEY + '_transport') || '{"vehicles":[],"drivers":[],"routes":[],"allocations":[]}'); } catch { return {vehicles:[],drivers:[],routes:[],allocations:[]}; } })();
     function saveTransport(){ localStorage.setItem(KEY + '_transport', JSON.stringify(transportState)); }
