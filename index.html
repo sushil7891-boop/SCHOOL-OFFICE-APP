@@ -1777,7 +1777,13 @@
         if (!hasScholar) reasons.push("Scholar Pending");
         else if (!sc) reasons.push("Scholar में नहीं");
 
-        const isSame = reasons.length === 0 && Boolean(u) && Boolean(p) && Boolean(sc);
+        const uploadedChecks = [
+          hasUdise ? Boolean(u) : true,
+          hasPsp ? Boolean(p) : true,
+          hasScholar ? Boolean(sc) : true
+        ];
+        const anyUploaded = hasUdise || hasPsp || hasScholar;
+        const isSame = reasons.length === 0 && anyUploaded && uploadedChecks.every(Boolean);
         if (isSame) matched++; else diffs++;
 
         return `<tr>
@@ -1842,54 +1848,86 @@
       if (!item) return;
       const src = item.erp || item.psp || item.udise || item.scholar;
       if (!src) return;
+
       const key = normalizeStudentKey(src) || item.key;
+      const canonicalName = (item.erp && item.erp.name) || (item.psp && item.psp.name) || (item.udise && item.udise.name) || (item.scholar && item.scholar.name) || "";
+      const canonicalCls = (item.erp && item.erp.cls) || (item.psp && item.psp.cls) || (item.udise && item.udise.cls) || (item.scholar && item.scholar.cls) || "";
+      const canonicalPhone = (item.erp && item.erp.phone) || (item.psp && item.psp.phone) || (item.udise && item.udise.phone) || (item.scholar && item.scholar.phone) || "";
+      const normCanonName = normKeyVal(canonicalName);
+
       const canonical = {
         srNo: src.srNo || src.roll || key,
         roll: src.roll || src.srNo || key,
-        name: (item.erp && item.erp.name) || (item.psp && item.psp.name) || (item.udise && item.udise.name) || (item.scholar && item.scholar.name) || "",
-        cls: (item.erp && item.erp.cls) || (item.psp && item.psp.cls) || (item.udise && item.udise.cls) || (item.scholar && item.scholar.cls) || "",
-        phone: (item.erp && item.erp.phone) || (item.psp && item.psp.phone) || (item.udise && item.udise.phone) || (item.scholar && item.scholar.phone) || "",
+        name: canonicalName,
+        cls: canonicalCls,
+        phone: canonicalPhone,
         status: "Active"
       };
-      const sIdx = (db.students || []).findIndex(s => normalizeStudentKey(s) === key);
-      if (sIdx >= 0) db.students[sIdx] = Object.assign({}, db.students[sIdx], canonical);
-      const imp = db.portalImports || { udise: [], psp: [], scholar: [] };
+
+      db.students = db.students || [];
+      const sIdx = db.students.findIndex(s => normalizeStudentKey(s) === key || (normCanonName && normKeyVal(s.name) === normCanonName));
+      if (sIdx >= 0) {
+        db.students[sIdx] = Object.assign({}, db.students[sIdx], canonical);
+      } else {
+        db.students.push(Object.assign({ satrank: 0, external: 0, feeTotal: 0, feePaid: 0 }, canonical));
+      }
+
+      const imp = Object.assign({ udise: [], psp: [], scholar: [] }, db.portalImports || {});
+      const meta = Object.assign({ udiseUploaded: false, pspUploaded: false, scholarUploaded: false }, db.portalMeta || {});
+
       ["udise", "psp", "scholar"].forEach(sourceKey => {
-        if ((imp[sourceKey] || []).length) {
-          const i = imp[sourceKey].findIndex(x => normalizeStudentKey(x) === key);
-          const entry = Object.assign({}, canonical, { source: sourceKey });
-          if (i >= 0) imp[sourceKey][i] = entry;
-        }
+        const uploaded = Boolean(meta[sourceKey + "Uploaded"] || (imp[sourceKey] || []).length);
+        if (!uploaded) return;
+        const arr = imp[sourceKey] || [];
+        const i = arr.findIndex(x => normalizeStudentKey(x) === key || (normCanonName && normKeyVal(x.name) === normCanonName));
+        const entry = Object.assign({}, canonical, { source: sourceKey });
+        if (i >= 0) arr[i] = Object.assign({}, arr[i], entry);
+        else arr.push(entry);
+        imp[sourceKey] = arr;
       });
       db.portalImports = imp;
       saveDb(); render(); renderPortalDiff();
-      setStatus(`Record ${item.key} ERP और मौजूद पोर्टल डेटा में समान हो गया (RBSE सुरक्षित)।`);
+      setStatus(`Record ${canonical.srNo || item.key} ERP और अपलोड किए गए पोर्टल कॉलम में समान हो गया (RBSE सुरक्षित)।`);
     }
 
     function syncUdisePspAndScholar() {
       if (!confirm("यह केवल ERP + अपलोड किए गए UDISE+/PSP/Scholar को समान करेगा। RBSE Excel डेटा नहीं बदलेगा। जारी रखें?")) return;
       const entries = buildUnifiedPortalMap();
-      const imp = db.portalImports || { udise: [], psp: [], scholar: [] };
+      const imp = Object.assign({ udise: [], psp: [], scholar: [] }, db.portalImports || {});
+      const meta = Object.assign({ udiseUploaded: false, pspUploaded: false, scholarUploaded: false }, db.portalMeta || {});
+
       entries.forEach(item => {
         const src = item.erp || item.psp || item.udise || item.scholar;
         if (!src) return;
         const key = normalizeStudentKey(src) || item.key;
+        const canonicalName = (item.erp && item.erp.name) || (item.psp && item.psp.name) || (item.udise && item.udise.name) || (item.scholar && item.scholar.name) || "";
+        const canonicalCls = (item.erp && item.erp.cls) || (item.psp && item.psp.cls) || (item.udise && item.udise.cls) || (item.scholar && item.scholar.cls) || "";
+        const canonicalPhone = (item.erp && item.erp.phone) || (item.psp && item.psp.phone) || (item.udise && item.udise.phone) || (item.scholar && item.scholar.phone) || "";
+        const normCanonName = normKeyVal(canonicalName);
+
         const canonical = {
           srNo: src.srNo || src.roll || key,
           roll: src.roll || src.srNo || key,
-          name: (item.erp && item.erp.name) || (item.psp && item.psp.name) || (item.udise && item.udise.name) || (item.scholar && item.scholar.name) || "",
-          cls: (item.erp && item.erp.cls) || (item.psp && item.psp.cls) || (item.udise && item.udise.cls) || (item.scholar && item.scholar.cls) || "",
-          phone: (item.erp && item.erp.phone) || (item.psp && item.psp.phone) || (item.udise && item.udise.phone) || (item.scholar && item.scholar.phone) || "",
+          name: canonicalName,
+          cls: canonicalCls,
+          phone: canonicalPhone,
           status: "Active"
         };
-        const sIdx = (db.students || []).findIndex(s => normalizeStudentKey(s) === key);
+
+        db.students = db.students || [];
+        const sIdx = db.students.findIndex(s => normalizeStudentKey(s) === key || (normCanonName && normKeyVal(s.name) === normCanonName));
         if (sIdx >= 0) db.students[sIdx] = Object.assign({}, db.students[sIdx], canonical);
+        else db.students.push(Object.assign({ satrank: 0, external: 0, feeTotal: 0, feePaid: 0 }, canonical));
+
         ["udise", "psp", "scholar"].forEach(sourceKey => {
-          if ((imp[sourceKey] || []).length) {
-            const i = imp[sourceKey].findIndex(x => normalizeStudentKey(x) === key);
-            const entry = Object.assign({}, canonical, { source: sourceKey });
-            if (i >= 0) imp[sourceKey][i] = entry;
-          }
+          const uploaded = Boolean(meta[sourceKey + "Uploaded"] || (imp[sourceKey] || []).length);
+          if (!uploaded) return;
+          const arr = imp[sourceKey] || [];
+          const i = arr.findIndex(x => normalizeStudentKey(x) === key || (normCanonName && normKeyVal(x.name) === normCanonName));
+          const entry = Object.assign({}, canonical, { source: sourceKey });
+          if (i >= 0) arr[i] = Object.assign({}, arr[i], entry);
+          else arr.push(entry);
+          imp[sourceKey] = arr;
         });
       });
       db.portalImports = imp;
