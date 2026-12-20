@@ -482,6 +482,8 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
     .login-brand-name{font-family:Georgia,serif;font-size:36px;font-weight:800;font-style:italic;letter-spacing:-1.4px;text-decoration:underline;text-decoration-color:#079f60;text-decoration-thickness:3px;text-underline-offset:5px}
     .login-brand-name span{font-family:system-ui,sans-serif;font-size:13px;font-style:normal;vertical-align:top;color:#078d56;letter-spacing:0}
     .login-brand-line{font-size:10px;letter-spacing:2.5px;color:#718096;margin-top:8px}
+    .login-owner-line{font-size:13px;font-weight:800;color:#1e3a8a;margin-top:8px;text-align:center;letter-spacing:.2px}
+    @media(max-width:520px){.login-owner-line{font-size:12px}.login-brand{height:124px}}
     .login-banner{height:210px;background:linear-gradient(120deg,#0a684e,#079f60 52%,#b8d8cc);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
     .login-banner:before,.login-banner:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.12)}
     .login-banner:before{width:260px;height:260px;left:-75px;top:-100px}.login-banner:after{width:330px;height:330px;right:-110px;bottom:-210px}
@@ -518,7 +520,7 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
 
   <div class="lock-overlay" id="lockOverlay">
     <div class="login-page-card">
-      <div class="login-brand"><div class="login-brand-name">VIDYA CORE <span>ERP</span></div><div class="login-brand-line">SCHOOL MANAGEMENT SYSTEM</div></div>
+      <div class="login-brand"><div class="login-brand-name">VIDYA CORE <span>ERP</span></div><div class="login-brand-line">SCHOOL MANAGEMENT SYSTEM</div><div class="login-owner-line">SUSHIL FAGERIYA&nbsp; | &nbsp;📞 8104924116</div></div>
       <div class="login-banner"><div class="login-banner-art">📚</div><div class="login-banner-copy">शिक्षा • प्रबंधन • प्रगति</div></div>
       <div class="login-form-area">
         <h2 id="lockTitle">Sign In</h2>
@@ -3032,8 +3034,8 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
       if (h1) h1.textContent = "Vidya Core ERP";
       const homeTitle = document.getElementById("homeSchoolTitle"); if (homeTitle) homeTitle.textContent = sch;
       document.getElementById("hdrSchool").textContent = "👤 " + (db.owner || "SUSHIL FAGERIYA");
-      document.getElementById("hdrOwner").textContent = "👤 " + db.owner;
-      document.getElementById("hdrPhone").textContent = "📞 " + db.phone;
+      document.getElementById("hdrOwner").textContent = "👤 SUSHIL FAGERIYA";
+      document.getElementById("hdrPhone").textContent = "📞 8104924116";
       document.getElementById("cfgSchoolName").value = sch;
       document.getElementById("cfgOwner").value = db.owner;
       const skEl = document.getElementById("storageKeyDisp"); if (skEl) skEl.textContent = KEY;
