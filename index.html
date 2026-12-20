@@ -502,6 +502,7 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
     .login-input-wrap span{position:absolute;right:17px;top:16px;font-size:22px}
     .login-submit{width:100%;height:58px;background:#079f60;color:#fff;border:0;border-radius:0;font-size:19px;cursor:pointer;margin-top:4px}
     .login-submit:hover{background:#078b55}
+    .forgot-password-link{display:block;margin:16px auto 0;padding:0;border:0;background:transparent;color:#087f5b;font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer}
     .login-error{min-height:24px;color:#b91c1c;font-size:14px;margin-top:10px}
     .login-foot{margin-top:36px;color:#809099;font-size:12px;text-align:center;border-top:1px solid #e5e7eb;padding-top:16px}
     @media(max-width:520px){.login-brand{height:104px}.login-banner{height:210px}.login-form-area{padding:42px 16px 54px}.login-form-area h2{font-size:32px}}
@@ -535,6 +536,7 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
         <label class="login-label" for="pinInput">Password</label>
         <div class="login-input-wrap"><input type="password" id="pinInput" autocomplete="current-password" placeholder="Password" onkeydown="if(event.key==='Enter')submitPin()" /><span>🔒</span></div>
         <button class="login-submit" onclick="submitPin()">Sign In</button>
+        <div class="forgot-links"><button type="button" class="forgot-password-link" onclick="forgotPassword('password')">I forgot my Password?</button><button type="button" class="forgot-password-link" onclick="forgotPassword('id')">I forgot my Institute ID?</button><button type="button" class="forgot-password-link" onclick="forgotPassword('username')">I forgot my User Name?</button></div>
         <div id="lockErr" class="login-error"></div>
         <div class="login-foot">VIDYA CORE ERP · सुरक्षित स्कूल डैशबोर्ड</div>
       </div>
@@ -1388,6 +1390,17 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
       document.getElementById("lockOverlay").classList.add("show");
     }
     function lockApp() { openLock("unlock"); }
+
+    function forgotPassword(type) {
+      const err = document.getElementById("lockErr");
+      const messages = {
+        password: "पासवर्ड रीसेट कराने के लिए ERP Administrator से संपर्क करें: 8104924116",
+        id: "Institute ID प्राप्त करने के लिए ERP Administrator से संपर्क करें: 8104924116",
+        username: "User Name प्राप्त करने के लिए ERP Administrator से संपर्क करें: 8104924116"
+      };
+      err.textContent = messages[type] || messages.password;
+      err.style.color = "#087f5b";
+    }
 
     async function submitPin() {
       const instituteId = document.getElementById("instituteIdInput").value.trim();
