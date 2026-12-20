@@ -80,6 +80,14 @@
       margin-bottom: 12px;
     }
     .profile-name { font-weight: 800; font-size: 1.1rem; }
+    .brand-lockup{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 auto 8px;}
+    .brand-mark{width:66px;height:66px;flex:0 0 66px;filter:drop-shadow(0 7px 12px rgba(0,0,0,.18));}
+    .brand-mark svg{display:block;width:100%;height:100%;}
+    .brand-title-wrap{text-align:left;}
+    .brand-title-wrap h1{margin:0;line-height:1.08;}
+    .brand-tagline{margin:5px 0 0;font-size:.72rem;font-weight:800;letter-spacing:2px;color:#dbeafe;}
+    .hero-sub strong{color:#fff;letter-spacing:.5px;}
+    @media(max-width:520px){.brand-mark{width:52px;height:52px;flex-basis:52px}.brand-title-wrap h1{font-size:1.65rem}.brand-tagline{font-size:.58rem;letter-spacing:1.2px}.brand-lockup{gap:10px}}
     .profile-phone { font-weight: 800; font-size: 1.2rem; color: var(--teal); }
     .pill-row { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
     .pill {
@@ -526,13 +534,24 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
 
   <header class="hero">
     <div class="hero-inner">
-      <h1 id="mainBrand">Vidya Core ERP</h1>
-      <p class="hero-sub">
-        SUSHIL FAGEDIYA • Mobile: 8104924116
-      </p>
+      <div class="brand-lockup" aria-label="Vidya Core ERP by Sushil Fageriya">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" role="img" focusable="false">
+            <defs><linearGradient id="vcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#14b8a6"/></linearGradient></defs>
+            <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#vcg)"/>
+            <path d="M13 20h8l11 25 11-25h8L35 51h-6z" fill="#fff"/>
+            <path d="M42 13h9v7h-9z" fill="#fef3c7"/>
+          </svg>
+        </div>
+        <div class="brand-title-wrap">
+          <h1 id="mainBrand">Vidya Core ERP</h1>
+          <p class="brand-tagline">SMART SCHOOL MANAGEMENT SYSTEM</p>
+        </div>
+      </div>
+      <p class="hero-sub">Developed &amp; Managed by <strong>SUSHIL FAGERIYA</strong> <span aria-hidden="true">•</span> Mobile: <strong>8104924116</strong></p>
       <div class="profile-card">
-        <div class="profile-name" id="hdrSchool" style="color:var(--blue-1);">👤 SUSHIL FAGEDIYA</div>
-        <div class="profile-name" id="hdrOwner" style="display:none;">👤 SUSHIL FAGEDIYA</div>
+        <div class="profile-name" id="hdrSchool" style="color:var(--blue-1);">👤 SUSHIL FAGERIYA</div>
+        <div class="profile-name" id="hdrOwner" style="display:none;">👤 SUSHIL FAGERIYA</div>
         <div class="profile-phone" id="hdrPhone">📞 8104924116</div>
       </div>
       <div class="pill-row">
@@ -1264,8 +1283,8 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
     function initState() {
       return {
         nextSr: 1,
-        schoolName: "SUSHIL FAGEDIYA",
-        owner: "SUSHIL FAGEDIYA",
+        schoolName: "SUSHIL FAGERIYA",
+        owner: "SUSHIL FAGERIYA",
         phone: "8104924116",
         pinHash: "",
         webhookUrl: "",
@@ -1529,7 +1548,7 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
       else if(d.kind==='blank'){html=`<div class="print-admission-form"><h2>प्रवेश आवेदन फॉर्म</h2><p>सत्र: ____________　 फॉर्म नंबर: ____________　 दिनांक: ____________</p>${['विद्यार्थी का नाम','जन्म तिथि','लिंग','प्रवेश हेतु कक्षा','पिता का नाम','माता का नाम','मोबाइल नंबर','पता','पूर्व विद्यालय','जाति / श्रेणी','धर्म','अभिभावक हस्ताक्षर'].map(x=>`<p style="border-bottom:1px solid #999;padding:9px 0">${x}: </p>`).join('')}</div>`;}
       else if(d.kind==='cards'){html=rows.map(x=>`<div style="display:inline-block;border:2px solid #168b61;border-radius:8px;padding:12px;margin:8px;width:260px;min-height:135px"><b>VIDYA CORE ERP</b><hr><b>${escScholar(x.name)}</b><br>SR: ${escScholar(x.sr)}<br>कक्षा: ${escScholar(x.cls)}<br>मोबाइल: ${escScholar(x.mobile)}</div>`).join('')||'<p>कोई विद्यार्थी नहीं मिला।</p>';}
       else {let cols=d.kind==='form'&&d.source==='admissions'?['formNo','date','name','father','className','session','mobile','address']:['sr','name','father','cls','mobile','category','religion','dob','house','status'];if(activeScholarModule==='r_custom'){const selected=[...document.querySelectorAll('.srp-col:checked')].map(e=>e.value);cols=selected.length?selected:['sr','name','father'];}if(d.kind==='records')cols=rows.length?Object.keys(rows[0]).filter(k=>!['module','title','createdAt'].includes(k)):['student','cls','certificate','date','reference'];if(activeScholarModule==='r_sms')cols=['sr','name','cls','mobile'];if(activeScholarModule==='r_sibling')cols=['sr','name','father','cls','mobile'];if(activeScholarModule==='r_documents')cols=['sr','name','cls','documents'];if(activeScholarModule==='r_log')cols=rows.length?Object.keys(rows[0]).filter(k=>!['module','title'].includes(k)):['student','activity','date'];html=`<div class="transport-table-wrap"><table class="transport-table"><thead><tr>${cols.map(k=>`<th>${escScholar(k)}</th>`).join('')}</tr></thead><tbody>${rows.map(x=>`<tr>${cols.map(k=>`<td>${escScholar(k==='age'?scholarAge(x.dob):x[k]|| (k==='age'?scholarAge(x.dob):''))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;if(!rows.length)html='<p>इस फ़िल्टर में कोई रिकॉर्ड नहीं मिला। पहले विद्यार्थी/संबंधित रिकॉर्ड दर्ज करें।</p>';if(d.kind==='sms')html+=`<p><b>संदेश:</b> ${escScholar(document.getElementById('srp_message')?.value||'संदेश अभी नहीं लिखा गया।')}</p><p>SMS भेजने की सुविधा के लिए SMS गेटवे/API जोड़ना होगा; यह स्क्रीन केवल मोबाइल सूची और संदेश प्रिंट करती है।</p>`;}
-      host.innerHTML=`<div id="scholarReportPrintArea"><div style="text-align:center"><h2 style="margin:0">VIDYA CORE ERP</h2><b>SUSHIL FAGEDIYA | 8104924116</b><h3>${escScholar(d.title)}</h3><p>दिनांक: ${new Date().toLocaleDateString('en-IN')}　 कुल रिकॉर्ड: ${rows.length}</p></div>${html}<p style="text-align:right;margin-top:28px">प्रभारी हस्ताक्षर: __________________</p></div>`;
+      host.innerHTML=`<div id="scholarReportPrintArea"><div style="text-align:center"><h2 style="margin:0">VIDYA CORE ERP</h2><b>SUSHIL FAGERIYA | 8104924116</b><h3>${escScholar(d.title)}</h3><p>दिनांक: ${new Date().toLocaleDateString('en-IN')}　 कुल रिकॉर्ड: ${rows.length}</p></div>${html}<p style="text-align:right;margin-top:28px">प्रभारी हस्ताक्षर: __________________</p></div>`;
     }
     function printSpecialScholarReport(){renderSpecialScholarReport();const area=document.getElementById('scholarReportPrintArea');if(!area)return;const w=window.open('','_blank');if(!w){alert('प्रिंट के लिए browser popup अनुमति दें।');return;}w.document.write(`<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>VIDYA CORE ERP Report</title><style>body{font-family:Arial,sans-serif;padding:20px;color:#222}h2,h3{text-align:center;margin:6px}table{border-collapse:collapse;width:100%;margin-top:14px}th,td{border:1px solid #555;padding:7px;text-align:left;font-size:12px}th{background:#e8f3ee}.print-admission-form{max-width:760px;margin:auto}@page{size:A4;margin:14mm}@media print{body{padding:0}}</style></head><body>${area.innerHTML}</body></html>`);w.document.close();w.focus();setTimeout(()=>w.print(),300);}
     function deleteScholarRecord(i){if(!confirm('क्या यह रिकॉर्ड हटाना है?'))return;const a=scholarRecords()[activeScholarModule]||[];a.splice(i,1);saveDb();renderScholarRecords();}
@@ -3008,11 +3027,11 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
 
     function render() {
       const sch = (db.schoolName || "Vidya Core ERP").trim();
-      document.title = `Vidya Core ERP — ${db.owner || "SUSHIL FAGEDIYA"}`;
+      document.title = `Vidya Core ERP — ${db.owner || "SUSHIL FAGERIYA"}`;
       const h1 = document.querySelector(".hero h1");
       if (h1) h1.textContent = "Vidya Core ERP";
       const homeTitle = document.getElementById("homeSchoolTitle"); if (homeTitle) homeTitle.textContent = sch;
-      document.getElementById("hdrSchool").textContent = "👤 " + (db.owner || "SUSHIL FAGEDIYA");
+      document.getElementById("hdrSchool").textContent = "👤 " + (db.owner || "SUSHIL FAGERIYA");
       document.getElementById("hdrOwner").textContent = "👤 " + db.owner;
       document.getElementById("hdrPhone").textContent = "📞 " + db.phone;
       document.getElementById("cfgSchoolName").value = sch;
