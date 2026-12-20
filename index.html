@@ -602,7 +602,20 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
           <button onclick="openScholarService('gatepass')">▤ <span>Gate Pass Report</span></button>
         </div>
       </div>
-      <button onclick="schOpen('fees')"><i>$</i><span><b>Fees Module</b><small>Fees Module Descriptions</small></span></button>
+      <div class="sch-expand-group">
+        <button class="sch-expand-toggle" type="button" aria-expanded="false" onclick="toggleScholarSubmenu('schFeesSub',this)"><i>₹</i><span><b>Fees Module</b><small>Fee collection &amp; ledger</small></span><em>‹</em></button>
+        <div class="sch-submenu" id="schFeesSub">
+          <button onclick="schOpen('fees')">₹ <span>Fee Deposit</span></button>
+          <button onclick="showFeeView('discount')">₹ <span>Fee Discount</span></button>
+          <button onclick="showFeeView('ledger')">₹ <span>Fees Ledger Reports</span></button>
+          <button onclick="showFeeView('demand')">▤ <span>Print Demand Slip</span></button>
+          <button onclick="showFeeView('due')">▤ <span>Due Fee Report</span></button>
+          <button onclick="showFeeView('head')">▤ <span>Due Fee (Head Wise)</span></button>
+          <button onclick="showFeeView('installment')">▤ <span>Due Report Instalment Wise</span></button>
+          <button onclick="showFeeView('daybook')">▤ <span>Day Book (Admission Form)</span></button>
+          <button onclick="showFeeView('nodues')">₹ <span>No Dues Receipt</span></button>
+        </div>
+      </div>
       <button onclick="schOpen('examination')"><i>🎓</i><span><b>Examination</b><small>Examination Descriptions</small></span></button>
       <button onclick="schOpen('transport')"><i>🚌</i><span><b>Transport</b><small>Transport Module</small></span></button>
       <button onclick="schOpen('attendance')"><i>🎓</i><span><b>Attendance</b><small>Attendance Descriptions</small></span></button>
@@ -929,12 +942,34 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
 
     <section class="panel" id="panel-fees">
       <div class="card">
-        <h2>Fee Register &amp; Receipts</h2>
-        <table>
-          <thead><tr><th>Roll</th><th>Name</th><th>Class</th><th>Total</th><th>Paid</th><th>Due</th><th>Receipt</th></tr></thead>
-          <tbody id="feeRows"></tbody>
-        </table>
+        <h2>₹ Fees Module</h2>
+        <div class="quick-nav no-print" style="margin:10px 0;">
+          <button class="nav-chip active" onclick="showFeeView('deposit')">Fee Deposit</button><button class="nav-chip" onclick="showFeeView('discount')">Fee Discount</button><button class="nav-chip" onclick="showFeeView('ledger')">Fees Ledger Reports</button><button class="nav-chip" onclick="showFeeView('due')">Due Fee Report</button><button class="nav-chip" onclick="showFeeView('demand')">Print Demand Slip</button><button class="nav-chip" onclick="showFeeView('head')">Due Fee (Head Wise)</button><button class="nav-chip" onclick="showFeeView('installment')">Instalment Wise</button><button class="nav-chip" onclick="showFeeView('daybook')">Day Book</button><button class="nav-chip" onclick="showFeeView('nodues')">No Dues Receipt</button>
+        </div>
+        <div id="feeViewDeposit">
+          <h3>Fee Deposit / जमा फीस</h3>
+          <div class="grid">
+            <div><label>विद्यार्थी</label><select id="feeStudent" onchange="updateFeeStudentInfo()"></select></div>
+            <div><label>Fee Head</label><select id="feeHead"><option>Tuition Fee</option><option>Admission Fee</option><option>Annual Fee</option><option>Exam Fee</option><option>Transport Fee</option><option>Other</option></select></div>
+            <div><label>जमा राशि (₹)</label><input type="number" id="feeAmount" min="1" placeholder="राशि" /></div>
+            <div><label>जमा दिनांक</label><input type="date" id="feeDate" /></div>
+            <div><label>Payment Mode</label><select id="feeMode"><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Cheque</option><option>Card</option></select></div>
+            <div><label>Transaction / Cheque No.</label><input id="feeTxn" placeholder="वैकल्पिक" /></div>
+            <div><label>Remarks</label><input id="feeRemark" placeholder="विवरण" /></div>
+          </div>
+          <div class="button-row" style="margin:12px 0"><button class="action green" onclick="depositFee()">Save Fee &amp; Generate Receipt</button><button class="action outline" onclick="printFeeDemand()">Print Demand Slip</button></div>
+          <div id="feeStudentInfo" class="fee-summary-numbers"></div>
+        </div>
+        <div id="feeViewDiscount" hidden><h3>Fee Discount</h3><div class="grid"><div><label>विद्यार्थी</label><select id="discountStudent"></select></div><div><label>Discount राशि (₹)</label><input id="discountAmount" type="number" min="1" /></div><div><label>कारण</label><input id="discountReason" /></div><div><label>दिनांक</label><input id="discountDate" type="date" /></div></div><button class="action green" onclick="saveFeeDiscount()">Save Discount</button></div>
+        <div id="feeViewLedger" hidden><h3>Fees Ledger Reports</h3><div class="grid"><div><label>From Date</label><input type="date" id="ledgerFrom" /></div><div><label>To Date</label><input type="date" id="ledgerTo" /></div><div><label>Class Filter</label><input id="ledgerClass" placeholder="जैसे 10-A" /></div></div><button class="action" onclick="renderFeeLedger()">Show Ledger</button><button class="action outline" onclick="exportFeeLedger()">Export CSV</button><div id="feeLedgerSummary" class="fee-summary-numbers"></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Receipt</th><th>Student</th><th>Class</th><th>Head</th><th>Mode</th><th>Amount</th></tr></thead><tbody id="feeLedgerRows"></tbody></table></div></div>
+        <div id="feeViewDue" hidden><h3>Due Fee Report</h3><button class="action" onclick="renderFeeDue()">Show Due Students</button><button class="action outline" onclick="printFeeReport('due')">Print Report</button><div class="table-wrap"><table><thead><tr><th>Roll</th><th>Student</th><th>Class</th><th>Total</th><th>Paid</th><th>Discount</th><th>Due</th></tr></thead><tbody id="feeDueRows"></tbody></table></div></div>
+        <div id="feeViewDemand" hidden><h3>Print Demand Slip</h3><label>विद्यार्थी</label><select id="demandStudent"></select><button class="action" onclick="printFeeDemand()">Print Demand Slip</button></div>
+        <div id="feeViewHead" hidden><h3>Due Fee (Head Wise)</h3><p>Fee head wise जमा राशि ledger में सुरक्षित होगी। विद्यार्थी चुनकर उसकी फीस स्थिति देखें।</p><select id="headStudent"></select><button class="action" onclick="renderFeeHeadWise()">Show Head Wise</button><div id="feeHeadRows"></div></div>
+        <div id="feeViewInstallment" hidden><h3>Due Report Instalment Wise</h3><p>बाकी फीस को किस्तों में दर्ज करने के लिए Fee Deposit में अलग-अलग भुगतान दर्ज करें।</p><button class="action" onclick="renderFeeDue()">Show Pending Fees</button><div id="feeInstallmentRows"></div></div>
+        <div id="feeViewDaybook" hidden><h3>Day Book (Admission Form)</h3><label>दिनांक</label><input type="date" id="dayBookDate" /><button class="action" onclick="renderFeeDayBook()">Show Day Book</button><div id="feeDayBookRows"></div></div>
+        <div id="feeViewNodues" hidden><h3>No Dues Receipt</h3><label>विद्यार्थी</label><select id="noDuesStudent"></select><button class="action green" onclick="printNoDues()">Print No Dues Receipt</button></div>
       </div>
+      <div class="card"><h3>Student Fee Register</h3><div class="table-wrap"><table><thead><tr><th>Roll</th><th>Name</th><th>Class</th><th>Total</th><th>Paid</th><th>Due</th><th>Receipt</th></tr></thead><tbody id="feeRows"></tbody></table></div></div>
     </section>
 
     <section class="panel" id="panel-attendance">
@@ -2927,6 +2962,26 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
       w.print();
     }
 
+    function feeLedger(){ db.feeLedger=Array.isArray(db.feeLedger)?db.feeLedger:[]; return db.feeLedger; }
+    function feeDiscounts(){ db.feeDiscounts=Array.isArray(db.feeDiscounts)?db.feeDiscounts:[]; return db.feeDiscounts; }
+    function feeDiscountFor(roll){return feeDiscounts().filter(x=>x.roll===roll).reduce((a,x)=>a+Number(x.amount||0),0);}
+    function feeDueFor(st){return Math.max(0,Number(st.feeTotal||0)-Number(st.feePaid||0)-feeDiscountFor(st.roll));}
+    function feeStudentOptions(){return db.students.map(s=>`<option value="${String(s.roll).replace(/"/g,'&quot;')}">${s.roll} — ${s.name} (${s.cls})</option>`).join('');}
+    function renderFeeModule(){['feeStudent','discountStudent','demandStudent','headStudent','noDuesStudent'].forEach(id=>{const e=document.getElementById(id);if(e){const v=e.value;e.innerHTML=feeStudentOptions();if(v)e.value=v;}});const d=document.getElementById('feeDate');if(d&&!d.value)d.value=new Date().toISOString().slice(0,10);const dd=document.getElementById('discountDate');if(dd&&!dd.value)dd.value=new Date().toISOString().slice(0,10);const day=document.getElementById('dayBookDate');if(day&&!day.value)day.value=new Date().toISOString().slice(0,10);updateFeeStudentInfo();}
+    function updateFeeStudentInfo(){const s=db.students.find(x=>String(x.roll)===String(document.getElementById('feeStudent')?.value));const box=document.getElementById('feeStudentInfo');if(box&&s)box.innerHTML=`<span>कुल फीस: ₹${Number(s.feeTotal||0)}</span><span>जमा: ₹${Number(s.feePaid||0)}</span><span>छूट: ₹${feeDiscountFor(s.roll)}</span><span>बाकी: ₹${feeDueFor(s)}</span>`;}
+    function showFeeView(view){schOpen('fees');document.querySelectorAll('[id^="feeView"]').forEach(x=>x.hidden=true);const el=document.getElementById('feeView'+view.charAt(0).toUpperCase()+view.slice(1));if(el)el.hidden=false; if(view==='ledger')renderFeeLedger();if(view==='due'||view==='installment')renderFeeDue();if(view==='daybook')renderFeeDayBook();renderFeeModule();}
+    function depositFee(){const roll=document.getElementById('feeStudent').value,s=db.students.find(x=>String(x.roll)===String(roll)),amount=Number(document.getElementById('feeAmount').value);if(!s||!amount||amount<=0){alert('विद्यार्थी और सही राशि चुनें।');return;}if(amount>feeDueFor(s)){if(!confirm('जमा राशि वर्तमान बाकी फीस से अधिक है। फिर भी सेव करें?'))return;}s.feePaid=Number(s.feePaid||0)+amount;const rec={receipt:'VCR-'+Date.now().toString().slice(-8),roll:s.roll,name:s.name,cls:s.cls,head:document.getElementById('feeHead').value,amount,date:document.getElementById('feeDate').value,mode:document.getElementById('feeMode').value,txn:document.getElementById('feeTxn').value,remark:document.getElementById('feeRemark').value,createdAt:new Date().toISOString()};feeLedger().push(rec);saveDb();render();document.getElementById('feeAmount').value='';document.getElementById('feeTxn').value='';document.getElementById('feeRemark').value='';printFeeReceipt(rec);}
+    function printFeeReceipt(r){const w=window.open('','_blank');if(!w){alert('Receipt print करने के लिए pop-up allow करें।');return;}w.document.write(`<html><head><title>Fee Receipt</title><style>body{font:16px Arial;padding:25px}h2{text-align:center}table{width:100%;border-collapse:collapse}td,th{border:1px solid #777;padding:9px}</style></head><body><h2>${db.schoolName||'VIDYA CORE ERP'}</h2><h3 style="text-align:center">FEE RECEIPT</h3><p>Receipt No: ${r.receipt}　Date: ${r.date}</p><p>Student: ${r.name}　Roll: ${r.roll}　Class: ${r.cls}</p><table><tr><th>Fee Head</th><th>Mode</th><th>Amount</th></tr><tr><td>${r.head}</td><td>${r.mode}</td><td>₹${r.amount}</td></tr></table><p>Transaction: ${r.txn||'-'}</p><p>Authorized Signatory: __________</p><script>window.print()<\/script></body></html>`);w.document.close();}
+    function saveFeeDiscount(){const roll=document.getElementById('discountStudent').value,s=db.students.find(x=>String(x.roll)===String(roll)),amount=Number(document.getElementById('discountAmount').value);if(!s||!amount||amount<=0){alert('विद्यार्थी और छूट राशि भरें।');return;}if(amount>Math.max(0,Number(s.feeTotal||0)-Number(s.feePaid||0)-feeDiscountFor(s.roll))){alert('छूट बाकी फीस से अधिक नहीं हो सकती।');return;}feeDiscounts().push({roll:s.roll,name:s.name,cls:s.cls,amount,reason:document.getElementById('discountReason').value,date:document.getElementById('discountDate').value});saveDb();render();alert('Fee discount सेव हो गई।');}
+    function renderFeeLedger(){const from=document.getElementById('ledgerFrom')?.value,to=document.getElementById('ledgerTo')?.value,cl=(document.getElementById('ledgerClass')?.value||'').toLowerCase();const rows=feeLedger().filter(x=>(!from||x.date>=from)&&(!to||x.date<=to)&&(!cl||String(x.cls).toLowerCase().includes(cl)));document.getElementById('feeLedgerRows').innerHTML=rows.map(x=>`<tr><td>${x.date}</td><td>${x.receipt}</td><td>${x.name}</td><td>${x.cls}</td><td>${x.head}</td><td>${x.mode}</td><td>₹${x.amount}</td></tr>`).join('')||'<tr><td colspan="7">कोई रिकॉर्ड नहीं</td></tr>';document.getElementById('feeLedgerSummary').innerHTML=`<span>कुल जमा: ₹${rows.reduce((a,x)=>a+Number(x.amount),0)}</span><span>कुल रसीदें: ${rows.length}</span>`;}
+    function renderFeeDue(){const rows=db.students.filter(s=>feeDueFor(s)>0);const html=rows.map(s=>`<tr><td>${s.roll}</td><td>${s.name}</td><td>${s.cls}</td><td>₹${s.feeTotal||0}</td><td>₹${s.feePaid||0}</td><td>₹${feeDiscountFor(s.roll)}</td><td>₹${feeDueFor(s)}</td></tr>`).join('')||'<tr><td colspan="7">कोई बकाया फीस नहीं</td></tr>';const e=document.getElementById('feeDueRows');if(e)e.innerHTML=html;const i=document.getElementById('feeInstallmentRows');if(i)i.innerHTML='<table><thead><tr><th>विद्यार्थी</th><th>कक्षा</th><th>बाकी फीस</th></tr></thead><tbody>'+rows.map(s=>`<tr><td>${s.name}</td><td>${s.cls}</td><td>₹${feeDueFor(s)}</td></tr>`).join('')+'</tbody></table>';}
+    function printFeeReport(type){renderFeeDue();const content=document.getElementById('feeDueRows').parentElement.outerHTML;const w=window.open('','_blank');w.document.write('<html><body><h2>Due Fee Report</h2>'+content+'<script>window.print()<\\/script></body></html>');w.document.close();}
+    function printFeeDemand(){const roll=document.getElementById('demandStudent')?.value||document.getElementById('feeStudent')?.value,s=db.students.find(x=>String(x.roll)===String(roll));if(!s){alert('विद्यार्थी चुनें।');return;}const w=window.open('','_blank');w.document.write(`<html><body style="font:16px Arial;padding:25px"><h2 style="text-align:center">${db.schoolName||'VIDYA CORE ERP'}</h2><h3>FEE DEMAND SLIP</h3><p>Student: ${s.name}　Roll: ${s.roll}　Class: ${s.cls}</p><p>Total Fee: ₹${s.feeTotal||0}</p><p>Paid: ₹${s.feePaid||0}</p><h2>Due: ₹${feeDueFor(s)}</h2><script>window.print()<\\/script></body></html>`);w.document.close();}
+    function renderFeeHeadWise(){const roll=document.getElementById('headStudent').value,s=db.students.find(x=>String(x.roll)===String(roll));if(!s)return;const grouped={};feeLedger().filter(x=>String(x.roll)===String(roll)).forEach(x=>grouped[x.head]=(grouped[x.head]||0)+Number(x.amount));document.getElementById('feeHeadRows').innerHTML='<table><tr><th>Fee Head</th><th>जमा राशि</th></tr>'+Object.entries(grouped).map(([k,v])=>`<tr><td>${k}</td><td>₹${v}</td></tr>`).join('')+'</table><p>कुल बकाया: ₹${feeDueFor(s)}</p>';}
+    function renderFeeDayBook(){const date=document.getElementById('dayBookDate').value,rows=feeLedger().filter(x=>x.date===date);document.getElementById('feeDayBookRows').innerHTML='<table><tr><th>Receipt</th><th>Student</th><th>Mode</th><th>Amount</th></tr>'+rows.map(x=>`<tr><td>${x.receipt}</td><td>${x.name}</td><td>${x.mode}</td><td>₹${x.amount}</td></tr>`).join('')+'</table><h3>Total: ₹'+rows.reduce((a,x)=>a+Number(x.amount),0)+'</h3>';}
+    function printNoDues(){const s=db.students.find(x=>String(x.roll)===String(document.getElementById('noDuesStudent').value));if(!s)return;if(feeDueFor(s)>0){alert('इस विद्यार्थी की ₹'+feeDueFor(s)+' फीस बाकी है। No Dues जारी नहीं हो सकती।');return;}const w=window.open('','_blank');w.document.write(`<html><body style="font:17px Arial;padding:35px"><h2 style="text-align:center">${db.schoolName||'VIDYA CORE ERP'}</h2><h3 style="text-align:center">NO DUES CERTIFICATE</h3><p>प्रमाणित किया जाता है कि ${s.name}, Roll ${s.roll}, Class ${s.cls} की फीस पूर्ण जमा है। कोई बकाया नहीं है।</p><p>Date: ${new Date().toLocaleDateString('en-IN')}</p><p>Authorized Signatory: __________</p><script>window.print()<\\/script></body></html>`);w.document.close();}
+    function exportFeeLedger(){const rows=feeLedger(),head=['Date','Receipt','Roll','Name','Class','Head','Mode','Amount'];const csv=[head,...rows.map(x=>[x.date,x.receipt,x.roll,x.name,x.cls,x.head,x.mode,x.amount])].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='VIDYA_CORE_Fee_Ledger.csv';a.click();URL.revokeObjectURL(a.href);}
+
     function render() {
       const sch = (db.schoolName || "Vidya Core ERP").trim();
       document.title = `Vidya Core ERP — ${db.owner || "SUSHIL FAGEDIYA"}`;
@@ -2961,6 +3016,7 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
         const due = Math.max(0, s.feeTotal - s.feePaid);
         return `<tr><td>${s.roll}</td><td>${s.name}</td><td>${s.cls}</td><td>₹${s.feeTotal}</td><td>₹${s.feePaid}</td><td>₹${due}</td><td><button class="action outline" onclick="openReceipt('${s.roll}')">Receipt</button></td></tr>`;
       }).join("");
+      renderFeeModule();
 
       const sel = document.getElementById("msSelect");
       const prev = sel.value;
