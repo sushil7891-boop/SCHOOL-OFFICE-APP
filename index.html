@@ -527,9 +527,13 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
       <div class="login-banner"><div class="login-banner-art">📚</div><div class="login-banner-copy">शिक्षा • प्रबंधन • प्रगति</div></div>
       <div class="login-form-area">
         <h2 id="lockTitle">Sign In</h2>
-        <p class="login-subtitle">अपने स्कूल का सुरक्षित पासवर्ड / PIN दर्ज करें।</p>
+        <p class="login-subtitle">Institute ID, User Name और Password दर्ज करें।</p>
+        <label class="login-label" for="instituteIdInput">Institute ID</label>
+        <div class="login-input-wrap"><input type="text" id="instituteIdInput" autocomplete="username" placeholder="Institute ID" onkeydown="if(event.key==='Enter')submitPin()" /></div>
+        <label class="login-label" for="userNameInput">User Name</label>
+        <div class="login-input-wrap"><input type="text" id="userNameInput" autocomplete="username" placeholder="User Name" onkeydown="if(event.key==='Enter')submitPin()" /></div>
         <label class="login-label" for="pinInput">Password</label>
-        <div class="login-input-wrap"><input type="password" id="pinInput" maxlength="8" autocomplete="off" data-lpignore="true" data-form-type="other" placeholder="4-8 अंकों का PIN" onkeydown="if(event.key==='Enter')submitPin()" /><span>🔒</span></div>
+        <div class="login-input-wrap"><input type="password" id="pinInput" autocomplete="current-password" placeholder="Password" onkeydown="if(event.key==='Enter')submitPin()" /><span>🔒</span></div>
         <button class="login-submit" onclick="submitPin()">Sign In</button>
         <div id="lockErr" class="login-error"></div>
         <div class="login-foot">VIDYA CORE ERP · सुरक्षित स्कूल डैशबोर्ड</div>
@@ -1386,27 +1390,20 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
     function lockApp() { openLock("unlock"); }
 
     async function submitPin() {
-      const pin = document.getElementById("pinInput").value.trim();
+      const instituteId = document.getElementById("instituteIdInput").value.trim();
+      const userName = document.getElementById("userNameInput").value.trim();
+      const password = document.getElementById("pinInput").value;
       const err = document.getElementById("lockErr");
-      if (pin.length < 4) { err.textContent = "कम से कम 4 अंकों का PIN डालें।"; return; }
-      const h = await sha256(pin);
-      if (pinMode === "setup") {
-        db.pinHash = h; saveDb();
+      if (instituteId === "Yaksh123" && userName === "8104924116" && password === "Yaksh@8890") {
         document.getElementById("lockOverlay").classList.remove("show");
-        document.getElementById("pinInput").value = ""; err.textContent = "";
-        if (window.__pendingTeacherExit) {
-          window.__pendingTeacherExit = false;
-          applyStudentExamMode(false);
-        }
-      } else if (h === db.pinHash) {
-        document.getElementById("lockOverlay").classList.remove("show");
-        document.getElementById("pinInput").value = ""; err.textContent = "";
+        document.getElementById("pinInput").value = "";
+        err.textContent = "";
         if (window.__pendingTeacherExit) {
           window.__pendingTeacherExit = false;
           applyStudentExamMode(false);
         }
       } else {
-        err.textContent = "ग़लत PIN।";
+        err.textContent = "Institute ID, User Name या Password गलत है।";
       }
     }
 
@@ -1614,8 +1611,7 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
     function exitStudentExamMode() {
       if (!db.studentExamMode && !document.body.classList.contains("student-exam-mode")) return;
       window.__pendingTeacherExit = true;
-      if (!db.pinHash) openLock("setup");
-      else openLock("unlock");
+      openLock("unlock");
     }
 
     function requestExamFullscreen() {
