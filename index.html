@@ -430,7 +430,7 @@
     .topnav-icon{border:0;background:transparent;color:#fff;font-size:1.55rem;min-width:48px;height:56px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px}
     .topnav-icon:active,.topnav-icon:focus{background:rgba(0,0,0,.10);outline:none}.gear-button{border-top:4px solid #2587a0;background:rgba(0,0,0,.07);height:64px}.tiny-caret{font-size:.85rem}.profile-dot{font-size:1.3rem;background:rgba(255,255,255,.2);border-radius:50%;width:48px;height:48px;min-width:48px}
     .sch-menu{display:none;position:absolute;top:62px;left:12px;width:min(360px,calc(100vw - 24px));max-height:75vh;overflow:auto;background:#fff;border:1px solid #e3e8eb;border-radius:7px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:8px 0;z-index:100}
-    .sch-menu.open{display:block}.module-menu{left:58px;width:min(440px,calc(100vw - 70px));padding:8px 0}
+    .sch-menu.open{display:block !important;z-index:1200}.module-menu{left:58px;width:min(440px,calc(100vw - 70px));padding:8px 0}
     .sch-menu button{width:100%;border:0;background:#fff;text-align:left;padding:12px 16px;display:flex;align-items:center;gap:14px;color:#68747a;font:inherit;cursor:pointer;min-height:58px}
     .sch-menu button:hover{background:#f2faf6}
     .sch-subheading{padding:10px 18px;background:#f5f7f8;color:#079f60;font-size:.9rem;font-weight:700}
@@ -485,6 +485,462 @@
     .login-error{min-height:24px;color:#b91c1c;font-size:14px;margin-top:10px}
     .login-foot{margin-top:36px;color:#809099;font-size:12px;text-align:center;border-top:1px solid #e5e7eb;padding-top:16px}
     @media(max-width:520px){.login-brand{height:104px}.login-banner{height:210px}.login-form-area{padding:42px 16px 54px}.login-form-area h2{font-size:32px}}
+
+    /* Birth Card, A4 4-up Admission Card, Character Certificate & Gate Pass */
+    .doc-tools-bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+    .a4-sheet {
+      width: 100%;
+      max-width: 210mm;
+      min-height: 297mm;
+      margin: 12px auto;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      padding: 8mm;
+      box-shadow: 0 4px 16px rgba(15,23,42,.08);
+    }
+    .a4-four-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 6mm;
+      min-height: 278mm;
+    }
+    .adm-card-4up {
+      border: 2px solid #08784f;
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 24%);
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .adm-card-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid #079f60;
+      padding-bottom: 5px;
+      margin-bottom: 6px;
+    }
+    .adm-card-hdr b { color: #08784f; font-size: 0.92rem; }
+    .adm-card-body { display: grid; grid-template-columns: 1fr 64px; gap: 8px; align-items: start; font-size: 0.78rem; line-height: 1.38; }
+    .adm-photo-box {
+      width: 64px; height: 76px; border: 1.5px solid #08784f; border-radius: 4px;
+      display: flex; align-items: center; justify-content: center; font-size: 0.68rem; color: #475569;
+      background: #f8fafc; overflow: hidden; text-align: center;
+    }
+    .adm-photo-box img { width: 100%; height: 100%; object-fit: cover; }
+    .adm-card-ftr {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      border-top: 1px dashed #94a3b8; padding-top: 6px; margin-top: 6px; font-size: 0.72rem; color: #334155;
+    }
+    .birth-card-design {
+      max-width: 680px; margin: 12px auto; border: 6px double #0f766e; border-radius: 14px;
+      padding: 20px 24px; background: radial-gradient(circle at top right, #f0fdfa, #ffffff 60%);
+    }
+    .birth-card-title { text-align:center; color:#0f766e; margin:0; font-size:1.45rem; letter-spacing:.5px; }
+    .birth-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 16px; margin-top:14px; font-size:0.92rem; }
+    .birth-grid div { border-bottom:1px dotted #94a3b8; padding:5px 0; }
+    .cert-sheet {
+      max-width: 780px; margin: 12px auto; border: 8px solid #1e3a8a; outline: 3px solid #d97706;
+      outline-offset: -13px; padding: 28px 32px; background: #fffdf7; line-height: 1.75;
+    }
+    .cert-title { text-align:center; font-size:1.65rem; font-weight:800; color:#1e3a8a; text-decoration:underline; margin:6px 0 14px; }
+    .gatepass-card {
+      max-width: 560px; margin: 12px auto; border: 2px solid #b45309; border-radius: 10px; overflow: hidden; background: #fff;
+    }
+    .gatepass-top { background:#b45309; color:#fff; padding:10px 16px; display:flex; justify-content:space-between; align-items:center; font-weight:800; }
+    .gatepass-body { padding:16px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 14px; font-size:0.9rem; }
+    .sig-row { display:flex; justify-content:space-between; gap:16px; margin-top:26px; font-size:0.84rem; font-weight:700; color:#334155; }
+    .sig-row span { border-top:1px solid #475569; padding-top:4px; min-width:130px; text-align:center; }
+    body.printing-doc-pack .hero, body.printing-doc-pack .scholars-topnav, body.printing-doc-pack .toolbar-grid,
+    body.printing-doc-pack .status-bar, body.printing-doc-pack .fab-assistant, body.printing-doc-pack .doc-tools-bar,
+    body.printing-doc-pack .doc-controls-card, body.printing-doc-pack #lockOverlay, body.printing-doc-pack #receiptOverlay { display:none !important; }
+    body.printing-doc-pack .panel { display:none !important; }
+    body.printing-doc-pack #panel-docpack { display:block !important; }
+    body.printing-doc-pack .a4-sheet { box-shadow:none; border:none; margin:0; padding:0; max-width:none; }
+    @page { size: A4 portrait; margin: 8mm; }
+
+
+    .perm-card-4up {
+      border: 2px solid #1e3a8a;
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(180deg, #eff6ff 0%, #ffffff 22%);
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .perm-card-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid #1d4ed8;
+      padding-bottom: 5px;
+      margin-bottom: 6px;
+    }
+    .perm-card-hdr b { color: #1e3a8a; font-size: 0.9rem; }
+    .perm-card-body { font-size: 0.78rem; line-height: 1.45; color: #0f172a; }
+    .perm-card-title {
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.84rem;
+      color: #1d4ed8;
+      text-decoration: underline;
+      margin: 4px 0 6px;
+    }
+    .perm-card-ftr {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-top: 1px dashed #94a3b8;
+      padding-top: 6px;
+      margin-top: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+
+    .exam-drawer-shell{display:grid;grid-template-columns:280px 1fr;gap:14px;align-items:start}
+    .exam-side-menu{background:#fff;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+    .exam-side-hdr{background:#079f60;color:#fff;padding:12px 14px;font-weight:800;display:flex;align-items:center;gap:10px}
+    .exam-side-item{width:100%;border:0;border-bottom:1px solid #eef2f6;background:#fff;text-align:left;padding:13px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#334155;font-weight:600;cursor:pointer}
+    .exam-side-item:hover,.exam-side-item.active{background:#ecfdf5;color:#08784f}
+    .exam-filter-card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:16px}
+    .exam-filter-row{max-width:460px;display:flex;flex-direction:column;gap:10px}
+    .exam-accordion{display:none;background:#f8fafc;border-bottom:1px solid #eef2f6}
+    .exam-accordion.open{display:block}
+    .exam-sub-item{width:100%;border:0;border-bottom:1px solid #eef2f6;background:#f8fafc;text-align:left;padding:10px 14px 10px 30px;color:#475569;font-size:0.9rem;font-weight:500;cursor:pointer;display:block}
+    .exam-sub-item:hover,.exam-sub-item.active{background:#ecfdf5;color:#08784f;font-weight:700}
+    @media(max-width:820px){.exam-drawer-shell{grid-template-columns:1fr}}
+
+    .mio-combo-wrap{position:relative}
+    .mio-combo-dropdown{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;border:1px solid var(--border);border-top:0;border-radius:0 0 6px 6px;box-shadow:0 8px 18px rgba(0,0,0,.1);max-height:200px;overflow:auto;z-index:40}
+    .mio-combo-dropdown.open{display:block}
+    .mio-combo-opt{padding:9px 12px;cursor:pointer;font-size:0.92rem;color:#334155}
+    .mio-combo-opt:hover{background:#ecfdf5;color:#08784f;font-weight:600}
+    .mio-combo-empty{padding:10px 12px;color:#64748b;font-size:0.9rem}
+    .mio-upload-card{border:1px solid var(--border);border-radius:6px;padding:16px;background:#fff;margin-top:14px}
+    .mio-file-box{border:1px solid var(--border);border-radius:5px;padding:10px 12px;background:#fff;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 14px}
+
+
+  
+    /* === Redesigned Cohesive Button System (Vidya Core ERP) === */
+    :root {
+      --btn-radius: 11px;
+      --btn-shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.08);
+      --btn-shadow-md: 0 8px 18px rgba(7, 159, 96, 0.22);
+      --btn-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    button:focus-visible,
+    .pill:focus-visible,
+    .tool-btn:focus-visible,
+    .nav-chip:focus-visible,
+    .set-chip:focus-visible {
+      outline: 3px solid rgba(16, 185, 129, 0.45);
+      outline-offset: 2px;
+    }
+
+    /* Hero Pills & Action Chips */
+    .pill-row { gap: 10px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(6px);
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.2px;
+      transition: transform 0.18s var(--btn-ease), background 0.18s var(--btn-ease), box-shadow 0.18s var(--btn-ease);
+    }
+    button.pill:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.16);
+    }
+    button.pill:active { transform: translateY(0) scale(0.98); }
+    .pill.white {
+      background: #ffffff;
+      color: #065f46;
+      border-color: #ffffff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+    }
+    .pill.white:hover { background: #ecfdf5; }
+
+    /* Top Toolbar Buttons */
+    .toolbar-grid { gap: 10px; margin-bottom: 14px; }
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 12px 15px;
+      border-radius: var(--btn-radius);
+      border: 1px solid #cbd5e1;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.88rem;
+      box-shadow: var(--btn-shadow-sm);
+      transition: transform 0.18s var(--btn-ease), box-shadow 0.18s var(--btn-ease), border-color 0.18s var(--btn-ease), background 0.18s var(--btn-ease);
+    }
+    .tool-btn:hover {
+      transform: translateY(-2px);
+      border-color: #079f60;
+      box-shadow: 0 8px 16px rgba(15, 23, 42, 0.12);
+    }
+    .tool-btn:active { transform: translateY(0) scale(0.98); }
+    .tool-btn.primary {
+      background: linear-gradient(135deg, #079f60 0%, #0d9488 100%);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 14px rgba(7, 159, 96, 0.25);
+    }
+    .tool-btn.primary:hover { box-shadow: 0 10px 20px rgba(7, 159, 96, 0.34); filter: brightness(1.03); }
+    .tool-btn.danger-soft {
+      background: linear-gradient(180deg, #fff5f5 0%, #fee2e2 100%);
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+    .tool-btn.danger-soft:hover { background: #fecaca; border-color: #f87171; }
+
+    /* Primary Form & Card Action Buttons */
+    button.action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: linear-gradient(135deg, #079f60 0%, #059669 100%);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      letter-spacing: 0.15px;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.22);
+      transition: transform 0.16s var(--btn-ease), box-shadow 0.16s var(--btn-ease), filter 0.16s var(--btn-ease);
+    }
+    button.action:hover {
+      transform: translateY(-1.5px);
+      box-shadow: 0 8px 18px rgba(5, 150, 105, 0.3);
+      filter: brightness(1.04);
+    }
+    button.action:active { transform: translateY(0) scale(0.97); }
+    button.action.teal {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.22);
+    }
+    button.action.green {
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      box-shadow: 0 4px 12px rgba(21, 128, 61, 0.22);
+    }
+    button.action.amber {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      box-shadow: 0 4px 12px rgba(180, 83, 9, 0.22);
+    }
+    button.action.outline {
+      background: #ffffff;
+      color: #065f46;
+      border-color: #cbd5e1;
+      box-shadow: var(--btn-shadow-sm);
+    }
+    button.action.outline:hover {
+      background: #f0fdf4;
+      border-color: #079f60;
+    }
+
+    /* Exam Set Chips */
+    .set-chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.84rem;
+      transition: all 0.16s var(--btn-ease);
+    }
+    .set-chip:hover { border-color: #079f60; color: #065f46; transform: translateY(-1px); }
+    .set-chip.active {
+      background: linear-gradient(135deg, #079f60 0%, #0f766e 100%);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(7, 159, 96, 0.25);
+    }
+
+    /* Top Nav Icons */
+    .scholars-topnav {
+      background: linear-gradient(90deg, #06784c 0%, #079f60 55%, #08916b 100%);
+      gap: 6px;
+    }
+    .topnav-icon {
+      border-radius: 12px;
+      transition: background 0.16s var(--btn-ease), transform 0.16s var(--btn-ease);
+    }
+    .topnav-icon:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
+    .gear-button { border-radius: 12px 12px 0 0; }
+    .profile-dot {
+      background: rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+    }
+
+    /* Menu & Drawer Buttons */
+    .sch-menu button {
+      border-radius: 8px;
+      margin: 2px 6px;
+      width: calc(100% - 12px);
+      transition: background 0.15s var(--btn-ease), transform 0.15s var(--btn-ease);
+    }
+    .sch-menu button:hover { transform: translateX(2px); }
+    .transport-link {
+      border-radius: 0 999px 999px 0;
+      margin-right: 10px;
+      transition: background 0.16s var(--btn-ease), color 0.16s var(--btn-ease), padding-left 0.16s var(--btn-ease);
+    }
+    .transport-link:hover, .transport-link.active { padding-left: 22px; }
+    .exam-side-item { transition: background 0.15s var(--btn-ease), color 0.15s var(--btn-ease), padding-left 0.15s var(--btn-ease); }
+    .exam-side-item:hover, .exam-side-item.active { padding-left: 18px; }
+
+    /* Login Submit & Forgot Links */
+    .login-submit {
+      border-radius: 12px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      background: linear-gradient(135deg, #079f60 0%, #059669 100%);
+      box-shadow: 0 8px 20px rgba(7, 159, 96, 0.28);
+      transition: transform 0.18s var(--btn-ease), box-shadow 0.18s var(--btn-ease), filter 0.18s var(--btn-ease);
+    }
+    .login-submit:hover { transform: translateY(-1.5px); box-shadow: 0 12px 24px rgba(7, 159, 96, 0.36); filter: brightness(1.03); }
+    .login-submit:active { transform: translateY(0) scale(0.99); }
+    .forgot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 12px; }
+    .forgot-password-link { margin: 0; }
+
+    /* Floating Assistant Button */
+    .fab-assistant {
+      background: linear-gradient(135deg, #0f766e 0%, #079f60 100%);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 10px 26px rgba(15, 118, 110, 0.38);
+      transition: transform 0.2s var(--btn-ease), box-shadow 0.2s var(--btn-ease);
+    }
+    .fab-assistant:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 14px 30px rgba(15, 118, 110, 0.46); }
+    .fab-assistant:active { transform: translateY(0) scale(0.97); }
+
+  
+    /* Round Logo & Corner Managed-By Badge */
+    .hero-inner { position: relative; }
+    .brand-mark.round-logo {
+      width: 72px;
+      height: 72px;
+      flex: 0 0 72px;
+      border-radius: 50%;
+      padding: 2px;
+      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.45), rgba(6,78,59,0.25));
+      box-shadow: 0 8px 20px rgba(0,0,0,0.24), 0 0 0 3px rgba(255,255,255,0.28);
+    }
+    .brand-mark.round-logo svg { border-radius: 50%; }
+    .managed-badge-svg { display: inline-block; vertical-align: -3px; margin-right: 5px; flex-shrink: 0; }
+    .brand-owner-sub {
+      margin: 4px 0 2px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ecfdf5;
+      letter-spacing: 0.2px;
+    }
+    @media (max-width: 760px) {
+      .brand-mark.round-logo { width: 58px; height: 58px; flex-basis: 58px; }
+    }
+
+
+    /* Scoped UDISE+ GP/EP/FP Unified Form styles */
+    .udise-wrap .udise-header {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .udise-wrap .udise-header h2 { margin: 0; font-size: 1.25rem; color: var(--blue-dark); }
+    .udise-wrap .udise-header p { margin: 2px 0 0; color: var(--muted); font-size: 0.88rem; }
+    .udise-wrap .udise-badge {
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .udise-wrap .udise-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .udise-wrap .udise-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+    }
+    .udise-wrap .udise-card-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .udise-wrap .udise-card-hdr h3 { margin: 0; font-size: 1.05rem; color: #0f172a; }
+    .udise-wrap .udise-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .udise-wrap .udise-status {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: #15803d;
+      font-weight: 700;
+      min-height: 20px;
+    }
+
+  
+.subject-chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .subject-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface-2);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .subject-chip input { width: auto; margin: 0; }
+    .meta-sub { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
   </style>
 </head>
 <body>
@@ -524,20 +980,33 @@
   <header class="hero">
     <div class="hero-inner">
       <div class="brand-lockup" aria-label="Vidya Core ERP by Sushil Fageriya">
-        <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 64 64" role="img" focusable="false">
-            <defs><linearGradient id="vcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#14b8a6"/></linearGradient></defs>
-            <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#vcg)"/>
-            <path d="M13 20h8l11 25 11-25h8L35 51h-6z" fill="#fff"/>
-            <path d="M42 13h9v7h-9z" fill="#fef3c7"/>
+        <div class="brand-mark round-logo" aria-hidden="true">
+          <svg viewBox="0 0 72 72" role="img" focusable="false">
+            <defs>
+              <linearGradient id="vcRoundGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="55%" stop-color="#d1fae5"/>
+                <stop offset="100%" stop-color="#6ee7b7"/>
+              </linearGradient>
+              <linearGradient id="vcRingGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fde68a"/>
+                <stop offset="50%" stop-color="#34d399"/>
+                <stop offset="100%" stop-color="#38bdf8"/>
+              </linearGradient>
+            </defs>
+            <circle cx="36" cy="36" r="34" fill="#064e3b" stroke="url(#vcRingGrad)" stroke-width="3"/>
+            <circle cx="36" cy="36" r="29" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" stroke-dasharray="3 3"/>
+            <path d="M18 24h7.2l10.8 23.5L46.8 24H54L39.6 54h-7.2L18 24z" fill="url(#vcRoundGrad)"/>
+            <circle cx="51" cy="18" r="5" fill="#fbbf24"/>
+            <path d="M49.5 18h3M51 16.5v3" stroke="#064e3b" stroke-width="1.6" stroke-linecap="round"/>
           </svg>
         </div>
         <div class="brand-title-wrap">
           <h1 id="mainBrand">Vidya Core ERP</h1>
+          <p class="brand-owner-sub"><svg class="managed-badge-svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/><path d="M12 6.2l4.8 1.9v4.2c0 3.1-2 5.4-4.8 6.5-2.8-1.1-4.8-3.4-4.8-6.5V8.1L12 6.2z" fill="#065f46"/><path d="M9.6 12.2l1.6 1.7 3.3-3.4" fill="none" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Managed by <strong>SUSHIL FAGERIYA</strong> • 📞 <strong>8104924116</strong></p>
           <p class="brand-tagline">SMART SCHOOL MANAGEMENT SYSTEM</p>
         </div>
       </div>
-      <p class="hero-sub">Developed &amp; Managed by <strong>SUSHIL FAGERIYA</strong> <span aria-hidden="true">•</span> Mobile: <strong>8104924116</strong></p>
       <div class="pill-row">
         <span class="pill" id="syncPill">☁️ Sheets: Not Configured</span>
         <span class="pill" id="backupPill">💾 Auto-Save Active</span>
@@ -549,8 +1018,8 @@
   </header>
 
   <nav class="scholars-topnav no-print" aria-label="मुख्य मेन्यू">
-    <button class="topnav-icon" aria-label="मेन्यू" onclick="toggleSchMenu('mainMenu')">☰</button>
-    <button class="topnav-icon gear-button" aria-label="सेटिंग और मॉड्यूल" onclick="toggleSchMenu('moduleMenu')">⚙ <span class="tiny-caret">▾</span></button>
+    <button class="topnav-icon" aria-label="मेन्यू" onclick="toggleSchMenu('mainMenu', event)">☰</button>
+    <button class="topnav-icon gear-button" aria-label="सेटिंग और मॉड्यूल" onclick="toggleSchMenu('moduleMenu', event)">⚙ <span class="tiny-caret">▾</span></button>
     <button class="topnav-icon" aria-label="छात्र" onclick="schOpen('students')">🎓</button>
     <button class="topnav-icon" aria-label="उपस्थिति" onclick="schOpen('attendance')">▦</button>
     <button class="topnav-icon profile-dot" aria-label="एडमिन" onclick="schOpen('admin')">👤</button>
@@ -565,8 +1034,14 @@
       <button onclick="schOpen('exam')">📊 <span>Online Exam</span></button>
       <button onclick="schOpen('sheets13')">📑 <span>13 Excel Sheets</span></button>
       <button onclick="schOpen('portals')">🏛 <span>School Portals</span></button>
+      <button onclick="schOpen('udise')">📋 <span>UDISE+ GP/EP/FP</span></button>
       <button onclick="schOpen('settings')">⚙ <span>System Settings</span></button>
       <button onclick="schOpen('transport')">🚌 <span>Transport</span></button>
+      <button onclick="openDocPack('birth')">🪪 <span>Birth Card</span></button>
+      <button onclick="openDocPack('admission4')">📄 <span>Admission Card (A4 x4)</span></button>
+      <button onclick="openDocPack('character')">🏅 <span>Character Certificate</span></button>
+      <button onclick="openDocPack('gatepass')">🎫 <span>Gate Pass Design</span></button>
+      <button onclick="openDocPack('permission4')">📝 <span>Exam Permission (A4 x4)</span></button>
     </div>
     <div class="sch-menu module-menu" id="moduleMenu">
       <button onclick="schOpen('settings')"><i>⚙</i><span><b>System Settings</b><small>System Settings Descriptions</small></span></button>
@@ -614,7 +1089,7 @@
         <button class="sch-expand-toggle" type="button" aria-expanded="false" onclick="toggleScholarSubmenu('schCertificateSub',this)"><i>▣</i><span><b>Issue Certificate</b><small>प्रमाण-पत्र</small></span><em>‹</em></button>
         <div class="sch-submenu" id="schCertificateSub">
           <button onclick="openScholarService('certificate')">▤ <span>Study Certificate</span></button>
-          <button onclick="openScholarService('certificate')">▤ <span>Character Certificate</span></button>
+          <button onclick="openDocPack('character')">🏅 <span>Character Certificate</span></button>
           <button onclick="openScholarService('certificate')">▤ <span>Transfer Certificate</span></button>
           <button onclick="openScholarService('certificate')">▤ <span>Custom Certificate</span></button>
         </div>
@@ -622,7 +1097,7 @@
       <div class="sch-expand-group">
         <button class="sch-expand-toggle" type="button" aria-expanded="false" onclick="toggleScholarSubmenu('schGateSub',this)"><i>▤</i><span><b>Gate Pass</b><small>गेट पास</small></span><em>‹</em></button>
         <div class="sch-submenu" id="schGateSub">
-          <button onclick="openScholarService('gatepass')">▤ <span>Gate Pass Format</span></button>
+          <button onclick="openDocPack('gatepass')">🎫 <span>Gate Pass Design</span></button>
           <button onclick="openScholarService('gatepass')">▤ <span>Gate Pass Create</span></button>
           <button onclick="openScholarService('gatepass')">▤ <span>Gate Pass Report</span></button>
         </div>
@@ -671,6 +1146,7 @@
       <button class="nav-chip" data-tab="sheets13" onclick="openTab('sheets13', this)">📑 13 Excel Sheets</button>
       <button class="nav-chip" data-tab="admin" onclick="openTab('admin', this)">🛡️ Admin Panel</button>
       <button class="nav-chip" data-tab="portals" onclick="openTab('portals', this)">🏛 Portals (UDISE+/PSP/SD)</button>
+      <button class="nav-chip" data-tab="udise" onclick="openTab('udise', this)">📋 UDISE+ GP/EP/FP</button>
       <button class="nav-chip" data-tab="settings" onclick="openTab('settings', this)">⚙️ Settings &amp; Webhook</button>
       <button class="nav-chip" data-tab="transport" onclick="openTab('transport', this)">🚌 Transport</button>
     </div>
@@ -753,6 +1229,7 @@
           <div class="grid">
             <div><label>रोल नं. (Roll No)</label><input id="exRoll" required placeholder="101" /></div>
             <div><label>छात्र का नाम (Name)</label><input id="exName" required placeholder="अमित शर्मा" /></div>
+            <div><label>पिता का नाम (Father Name)</label><input id="exFather" required placeholder="श्री रमेश शर्मा" /></div>
             <div><label>कक्षा (Class)</label><input id="exClass" required value="10-A" /></div>
             <div><label>परीक्षा का नाम (Exam)</label><input id="exNameTitle" value="Half-Yearly Test" onchange="document.getElementById('examTitleDisp').textContent='परीक्षा: '+this.value" /></div>
             <div><label>Exam Passcode (वैकल्पिक)</label><input id="exPasscodeEntered" placeholder="यदि सेट है तो डालें" /></div>
@@ -787,7 +1264,7 @@
           <h3 style="margin:18px 0 6px;color:var(--blue-dark);">परीक्षा परिणाम सूची</h3>
           <table>
             <thead>
-              <tr><th>#</th><th>Roll</th><th>Name</th><th>Class</th><th>Exam</th><th>Score</th><th>%</th><th>Status</th><th>Sync</th><th>Time</th></tr>
+              <tr><th>S.N.</th><th>Student ID</th><th>Student Name</th><th>Father Name</th><th>Class</th><th>Exam</th><th>Score</th><th>Total Marks</th><th>%</th><th>Status</th><th>Time</th></tr>
             </thead>
             <tbody id="examRows"></tbody>
           </table>
@@ -835,10 +1312,295 @@
     </section>
 
     <section class="panel" id="panel-examination">
-      <div class="card">
-        <h2>📝 Examination Management</h2>
-        <div id="admitCardBox" class="receipt-sheet"></div>
-        <div id="reportCardBox" class="receipt-sheet" style="margin-top:12px;"></div>
+      <div class="exam-drawer-shell">
+        <aside class="exam-side-menu no-print">
+          <div class="exam-side-hdr"><span>🎓</span><span>Examination</span></div>
+          <button class="exam-side-item" type="button" data-exam-view="admit_setting" onclick="selectExamSubView('admit_setting', this)"><span>📄 Admit Card Setting</span><span>›</span></button>
+          <button class="exam-side-item active" type="button" data-exam-view="admit_print" onclick="selectExamSubView('admit_print', this)"><span>📄 Print Admit Card</span><span>›</span></button>
+          <button class="exam-side-item" type="button" data-exam-view="timetable" onclick="selectExamSubView('timetable', this)"><span>📄 Exam Time Table Setting</span><span>›</span></button>
+          <button class="exam-side-item exam-group-toggle" type="button" aria-expanded="true" onclick="toggleExamAccordion('examSubAccordion', this)"><span>📄 Examination</span><span class="exam-caret">⌄</span></button>
+          <div class="exam-accordion open" id="examSubAccordion">
+            <button class="exam-sub-item" type="button" data-exam-view="height_weight" onclick="selectExamSubView('height_weight', this)">📄 Height Weight</button>
+            <button class="exam-sub-item" type="button" data-exam-view="marks_entry" onclick="selectExamSubView('marks_entry', this)">📄 Marks Entry</button>
+            <button class="exam-sub-item" type="button" data-exam-view="marks_io" onclick="selectExamSubView('marks_io', this)">📄 Marks Import/Export</button>
+            <button class="exam-sub-item" type="button" data-exam-view="nonscholastic_entry" onclick="selectExamSubView('nonscholastic_entry', this)">📄 NonScholastic Assessment Entry</button>
+            <button class="exam-sub-item" type="button" data-exam-view="meetings_entry" onclick="selectExamSubView('meetings_entry', this)">📄 School Meetings Entry</button>
+            <button class="exam-sub-item" type="button" data-exam-view="report_card" onclick="selectExamSubView('report_card', this)">📄 Report Card</button>
+            <button class="exam-sub-item" type="button" data-exam-view="result_master" onclick="selectExamSubView('result_master', this)">📄 Result Master</button>
+            <button class="exam-sub-item" type="button" data-exam-view="header_setting" onclick="selectExamSubView('header_setting', this)">📄 Header Setting</button>
+            <button class="exam-sub-item" type="button" data-exam-view="footer_setting" onclick="selectExamSubView('footer_setting', this)">📄 Footer Setting</button>
+            <button class="exam-sub-item" type="button" data-exam-view="result_advance" onclick="selectExamSubView('result_advance', this)">📄 Result Advance Settings</button>
+            <button class="exam-sub-item" type="button" data-exam-view="exam_name_master" onclick="selectExamSubView('exam_name_master', this)">📄 Examination Name Master</button>
+            <button class="exam-sub-item" type="button" data-exam-view="upper_header_master" onclick="selectExamSubView('upper_header_master', this)">📄 Examination Upper Header Master</button>
+            <button class="exam-sub-item" type="button" data-exam-view="grade_master" onclick="selectExamSubView('grade_master', this)">📄 Grade Master</button>
+            <button class="exam-sub-item" type="button" data-exam-view="nonscholastic_subject" onclick="selectExamSubView('nonscholastic_subject', this)">📄 NonScholastic Subject Master</button>
+            <button class="exam-sub-item" type="button" data-exam-view="nonscholastic_subsubject" onclick="selectExamSubView('nonscholastic_subsubject', this)">📄 NonScholastic SubSubject Master</button>
+            <button class="exam-sub-item" type="button" data-exam-view="nonscholastic_grade" onclick="selectExamSubView('nonscholastic_grade', this)">📄 NonScholastic GradeMaster</button>
+            <button class="exam-sub-item" type="button" data-exam-view="nonscholastic_link" onclick="selectExamSubView('nonscholastic_link', this)">📄 Non-scholastic link with result</button>
+            <button class="exam-sub-item" type="button" data-exam-view="meetings_report" onclick="selectExamSubView('meetings_report', this)">📄 School Meetings Report</button>
+            <button class="exam-sub-item" type="button" data-exam-view="marks_lock" onclick="selectExamSubView('marks_lock', this)">📄 Marks Lock</button>
+            <button class="exam-sub-item" type="button" data-exam-view="students_remark" onclick="selectExamSubView('students_remark', this)">📄 Students Remark</button>
+          </div>
+          <button class="exam-side-item exam-group-toggle" type="button" aria-expanded="false" onclick="toggleExamAccordion('classTestAccordion', this)"><span>📄 Class Test</span><span class="exam-caret">‹</span></button>
+          <div class="exam-accordion" id="classTestAccordion">
+            <button class="exam-sub-item" type="button" data-exam-view="class_test_entry" onclick="selectExamSubView('class_test_entry', this)">📄 Class Test Marks Entry</button>
+            <button class="exam-sub-item" type="button" data-exam-view="class_test_report" onclick="selectExamSubView('class_test_report', this)">📄 Class Test Report</button>
+          </div>
+          <button class="exam-side-item" type="button" data-exam-view="ptm" onclick="selectExamSubView('ptm', this)"><span>📄 PTM Format</span><span>›</span></button>
+          <button class="exam-side-item" type="button" data-exam-view="blank_marks" onclick="selectExamSubView('blank_marks', this)"><span>📄 Subject Marks List (Blank Format)</span><span>›</span></button>
+          <button class="exam-side-item" type="button" data-exam-view="roll_no" onclick="selectExamSubView('roll_no', this)"><span>📄 Roll Number</span><span>›</span></button>
+          <button class="exam-side-item" type="button" data-exam-view="publish_result" onclick="selectExamSubView('publish_result', this)"><span>📄 Publish Exam. Result</span><span>›</span></button>
+          <button class="exam-side-item" type="button" data-exam-view="white_sheet" onclick="selectExamSubView('white_sheet', this)"><span>📄 White Sheet</span><span>›</span></button>
+          <button class="exam-side-item" type="button" data-exam-view="publish_marksheet" onclick="selectExamSubView('publish_marksheet', this)"><span>📄 Publish Marksheet</span><span>›</span></button>
+          <button class="exam-side-item" type="button" data-exam-view="lga" onclick="selectExamSubView('lga', this)"><span>📄 LGA</span><span>‹</span></button>
+          <button class="exam-side-item" type="button" data-exam-view="ib_board" onclick="selectExamSubView('ib_board', this)"><span>📄 IB Board</span><span>‹</span></button>
+        </aside>
+
+        <div class="exam-filter-card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <h2 id="examSubTitle" style="margin:0;color:var(--blue-dark);">Admit Card</h2>
+            <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="action" type="button" onclick="window.print()">🖨️ Print / Save PDF</button>
+              <button class="action teal" type="button" onclick="openDocPack('permission4')">📝 Permission (A4 × 4)</button>
+            </div>
+          </div>
+          <div class="status-bar no-print" style="padding:7px 12px;">⌂ Home &nbsp;/&nbsp; Examination &nbsp;/&nbsp; <span id="examBreadcrumb">Print Admit Card</span></div>
+
+          <div id="examFilterBox" class="exam-filter-row no-print">
+            <div><label>Class</label><select id="exFilterClass" onchange="renderExamination()"><option value="">select an option</option></select></div>
+            <div><label>Section</label><select id="exFilterSection" onchange="renderExamination()"><option value="">All</option><option>A</option><option>B</option><option>C</option></select></div>
+            <div><label>Admit Card Format</label><select id="exFilterFormat" onchange="renderExamination()"><option value="Standard">Standard Admit Card</option><option value="A4x4">A4 × 4 Compact</option></select></div>
+            <div><label>Exam</label><select id="exFilterExam" onchange="renderExamination()"><option value="">All Exams</option><option>Half-Yearly Test</option><option>Annual Exam</option><option>Unit Test</option></select></div>
+            <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;margin-top:4px;">
+              <input type="checkbox" id="exShowResultChk" onchange="renderExamination()" style="width:auto;" />
+              show Result / Marks
+            </label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="action" style="background:#2b8cbe;" type="button" onclick="renderExamination()">Display</button>
+              <button class="action outline" type="button" onclick="resetExamFilters()">Reset</button>
+            </div>
+          </div>
+
+          <div id="admitCardSettingBox" style="display:none;margin-top:10px;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+              <div style="display:flex;align-items:center;gap:6px;font-size:0.92rem;color:#334155;">
+                <span>Show</span>
+                <select id="acPageSize" onchange="renderAdmitCardSettings()" style="width:auto;padding:6px 10px;">
+                  <option value="10">10</option>
+                  <option value="25">25</option>
+                  <option value="50">50</option>
+                </select>
+                <span>entries</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <button class="action" style="background:#2b8cbe;" type="button" onclick="openAdmitCardSettingModal()">Create</button>
+                <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600;color:#334155;">
+                  <span>Search:</span>
+                  <input id="acSearchInput" oninput="renderAdmitCardSettings()" placeholder="find your text" style="width:190px;padding:7px 10px;" />
+                </label>
+              </div>
+            </div>
+            <div style="overflow:auto;">
+              <table style="margin-top:0;">
+                <thead>
+                  <tr>
+                    <th style="width:64px;">#</th>
+                    <th>Card Name</th>
+                    <th style="width:120px;">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="admitCardSettingRows"></tbody>
+              </table>
+            </div>
+            <div id="admitCardModal" style="display:none;margin-top:12px;border:1px solid var(--border);border-radius:8px;padding:14px;background:#f8fafc;">
+              <h3 id="acModalTitle" style="margin:0 0 10px;color:var(--blue-dark);">Create Admit Card Setting</h3>
+              <div class="grid">
+                <div><label>Card Name</label><input id="acCardNameInput" placeholder="Only Class 11" /></div>
+                <div><label>Target Class</label><input id="acTargetClassInput" placeholder="11" /></div>
+                <div><label>Format</label><select id="acFormatInput"><option value="Standard">Standard Admit Card</option><option value="A4x4">A4 × 4 Compact</option></select></div>
+              </div>
+              <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="action green" type="button" onclick="saveAdmitCardSetting()">Save</button>
+                <button class="action outline" type="button" onclick="closeAdmitCardSettingModal()">Cancel</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="examNameMasterBox" style="display:none;margin-top:10px;">
+            <h3 style="margin:0 0 10px;color:#334155;font-weight:500;">List</h3>
+            <div class="status-bar no-print" style="padding:8px 12px;margin-bottom:12px;">⌂ Home</div>
+            <div style="border:1px solid var(--border);border-radius:6px;padding:16px;background:#fff;">
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+                <div style="display:flex;align-items:center;gap:6px;font-size:0.92rem;color:#334155;">
+                  <span>Show</span>
+                  <select id="enmPageSize" onchange="renderExamNameMaster()" style="width:auto;padding:6px 10px;">
+                    <option value="10">10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                  </select>
+                  <span>entries</span>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <button class="action" style="background:#2b8cbe;" type="button" onclick="openExamNameModal('create')">+ Create</button>
+                  <button class="action outline" type="button" onclick="toggleExamNameOrder()">⇅ Change order</button>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+                <label style="display:inline-flex;align-items:center;gap:8px;margin:0;font-weight:500;color:#334155;">
+                  <span>Search:</span>
+                  <input id="enmSearchInput" oninput="renderExamNameMaster()" placeholder="find your text" style="width:210px;padding:7px 10px;" />
+                </label>
+              </div>
+              <div style="overflow:auto;">
+                <table style="margin-top:0;">
+                  <thead>
+                    <tr>
+                      <th style="width:68px;">#</th>
+                      <th>Name</th>
+                      <th style="width:150px;">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="examNameMasterRows"></tbody>
+                </table>
+              </div>
+              <div id="examNameModal" style="display:none;margin-top:12px;border:1px solid var(--border);border-radius:8px;padding:14px;background:#f8fafc;">
+                <h4 id="enmModalTitle" style="margin:0 0 10px;color:var(--blue-dark);">Create Examination Name</h4>
+                <div class="grid">
+                  <div><label>Examination Name</label><input id="enmNameInput" placeholder="e.g. Unit Test 1" /></div>
+                  <div><label>Session / Notes</label><input id="enmNoteInput" placeholder="Optional note" /></div>
+                </div>
+                <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+                  <button id="enmSaveBtn" class="action green" type="button" onclick="saveExamNameMaster()">Save</button>
+                  <button class="action outline" type="button" onclick="closeExamNameModal()">Cancel</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="marksEntryBox" style="display:none;margin-top:10px;">
+            <div style="display:flex;flex-wrap:baseline;gap:10px;align-items:baseline;margin-bottom:10px;">
+              <h3 style="margin:0;color:#263238;font-size:1.5rem;font-weight:400;">Marks Entry <small style="font-size:0.85rem;color:#66757d;font-weight:400;">List</small></h3>
+            </div>
+            <div class="status-bar no-print" style="padding:8px 12px;margin-bottom:12px;">⌂ Home</div>
+            <div style="border:1px solid var(--border);border-radius:6px;padding:16px;background:#fff;">
+              <div class="exam-filter-row no-print" style="max-width:480px;">
+                <div><label>Class</label><select id="meClass" onchange="renderMarksEntryStudents()"><option value="">select an option</option></select></div>
+                <div><label>Section</label><select id="meSection" onchange="renderMarksEntryStudents()"><option value="">select an option</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select></div>
+                <div><label>Subject</label><select id="meSubject" onchange="renderMarksEntryStudents()"><option value="">select an option</option><option>Hindi</option><option>English</option><option>Mathematics</option><option>Science</option><option>Social Science</option><option>Sanskrit</option></select></div>
+                <div><label>Examination</label><select id="meExam" onchange="renderMarksEntryStudents()"><option value="">select an option</option></select></div>
+                <div><label>Default Max Marks</label><input type="number" id="meMaxMarks" min="1" max="500" placeholder="100" /></div>
+                <div><label>Order by</label><select id="meOrderBy" onchange="renderMarksEntryStudents()"><option value="">select an option</option><option value="roll">Roll No</option><option value="name">Name</option><option value="class">Class</option></select></div>
+                <div style="display:flex;align-items:center;gap:14px;margin-top:4px;">
+                  <span style="font-weight:700;color:#334155;min-width:74px;">Action</span>
+                  <button class="action" style="background:#337ab7;border-radius:5px;padding:9px 18px;" type="button" onclick="displayMarksEntrySheet()">Display</button>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
+                  <span style="font-weight:700;color:#334155;">Exam Info</span>
+                  <div><button class="action" style="background:#337ab7;border-radius:5px;padding:9px 18px;" type="button" onclick="toggleMarksExamInfo()">Exam Info</button></div>
+                </div>
+              </div>
+              <div id="meExamInfoPanel" style="display:none;margin-top:14px;padding:12px 14px;border:1px solid #bfdbfe;border-radius:6px;background:#eff6ff;color:#1e3a8a;font-size:0.9rem;"></div>
+              <div id="meGridWrap" style="display:none;margin-top:16px;">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+                  <b id="meSheetCaption" style="color:var(--blue-dark);">Marks Entry Sheet</b>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button class="action green" type="button" onclick="saveMarksEntrySheet()">💾 Save Marks</button>
+                    <button class="action teal" type="button" onclick="exportMarksEntryExcel()">📥 Export Excel</button>
+                  </div>
+                </div>
+                <div style="overflow:auto;">
+                  <table style="margin-top:0;">
+                    <thead>
+                      <tr>
+                        <th style="width:56px;">#</th>
+                        <th>Roll</th>
+                        <th>Student Name</th>
+                        <th>Class</th>
+                        <th>Max Marks</th>
+                        <th>Marks Obtained</th>
+                        <th>% / Grade</th>
+                      </tr>
+                    </thead>
+                    <tbody id="meStudentRows"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div style="border:1px solid var(--border);border-radius:6px;padding:14px 16px;background:#fff;margin-top:14px;">
+              <button class="action outline" style="border-radius:5px;padding:8px 18px;color:#334155;font-weight:600;" type="button" onclick="closeMarksEntryView()">Close</button>
+            </div>
+          </div>
+          
+          <div id="marksImportExportBox" style="display:none;margin-top:10px;">
+            <div style="display:flex;flex-wrap:baseline;gap:10px;align-items:baseline;margin-bottom:10px;">
+              <h3 style="margin:0;color:#263238;font-size:1.5rem;font-weight:400;">Marks Entry <small style="font-size:0.85rem;color:#66757d;font-weight:400;">List</small></h3>
+            </div>
+            <div class="status-bar no-print" style="padding:8px 12px;margin-bottom:12px;">⌂ Home</div>
+            <div style="border:1px solid var(--border);border-radius:6px;padding:16px;background:#fff;">
+              <div class="exam-filter-row no-print" style="max-width:480px;">
+                <div><label>Class</label><select id="mioClass" onchange="renderMarksIOPreview()"><option value="">select an option</option></select></div>
+                <div><label>Section</label><select id="mioSection" onchange="renderMarksIOPreview()"><option value="">select an option</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select></div>
+                <div>
+                  <label>Subject</label>
+                  <div class="mio-combo-wrap" id="mioSubjectWrap">
+                    <input id="mioSubjectInput" autocomplete="off" placeholder="select an option" onfocus="openMarksIOSubjectDropdown()" oninput="filterMarksIOSubjects()" />
+                    <input type="hidden" id="mioSubject" value="" />
+                    <div class="mio-combo-dropdown" id="mioSubjectDropdown"></div>
+                  </div>
+                </div>
+                <div><label>Examination</label><select id="mioExam" onchange="renderMarksIOPreview()"><option value="">select an option</option></select></div>
+                <div><label>Default Max Marks</label><input type="number" id="mioMaxMarks" min="1" max="500" placeholder="Default Max Marks" /></div>
+                <div><label>Order by</label><select id="mioOrderBy" onchange="renderMarksIOPreview()"><option value="">select an option</option><option value="roll">Roll No</option><option value="name">Name</option><option value="class">Class</option></select></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+                  <button class="action" style="background:#337ab7;border-radius:5px;padding:10px 18px;" type="button" onclick="showMarksIOList()">Show Marks</button>
+                  <button class="action outline" style="border-radius:5px;padding:10px 18px;color:#334155;font-weight:600;" type="button" onclick="downloadMarksIOTemplate()">Download Template</button>
+                </div>
+              </div>
+
+              <div id="mioPreviewWrap" style="display:none;margin-top:16px;">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+                  <b id="mioCaption" style="color:var(--blue-dark);">Marks Preview</b>
+                  <span id="mioStatusNote" style="font-size:0.84rem;color:var(--muted);"></span>
+                </div>
+                <div style="overflow:auto;">
+                  <table style="margin-top:0;">
+                    <thead>
+                      <tr>
+                        <th style="width:56px;">#</th>
+                        <th>Roll</th>
+                        <th>Student Name</th>
+                        <th>Class</th>
+                        <th>Subject</th>
+                        <th>Max Marks</th>
+                        <th>Marks Obtained</th>
+                      </tr>
+                    </thead>
+                    <tbody id="mioPreviewRows"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="mio-upload-card no-print">
+              <div style="font-size:1.08rem;font-weight:600;color:#263238;margin-bottom:6px;">Upload Updated Marks File</div>
+              <div class="mio-file-box">
+                <input type="file" id="mioUploadFile" accept=".xlsx,.xls,.csv" onchange="handleMarksIOFileChange(event)" style="width:auto;max-width:100%;" />
+                <span id="mioFileName" style="font-size:0.88rem;color:#475569;"></span>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                <button class="action outline" style="border-radius:5px;padding:10px 18px;color:#334155;font-weight:600;" type="button" onclick="uploadMarksIOTemplate()">Upload Template</button>
+                <span id="mioUploadMsg" style="font-size:0.88rem;font-weight:700;color:#08784f;"></span>
+              </div>
+            </div>
+
+            <div class="mio-upload-card no-print" style="margin-top:12px;padding:14px 16px;">
+              <button class="action outline" style="border-radius:5px;padding:8px 20px;color:#334155;font-weight:600;" type="button" onclick="closeMarksIOView()">Close</button>
+            </div>
+          </div>
+
+          <div id="admitCardBox" class="receipt-sheet" style="margin-top:14px;"></div>
+          <div id="reportCardBox" class="receipt-sheet" style="margin-top:12px;"></div>
+        </div>
       </div>
     </section>
 
@@ -893,6 +1655,220 @@
       </div>
     </section>
 
+    <section class="panel" id="panel-udise">
+      <div class="udise-wrap">
+        <div class="udise-header">
+          <div>
+            <h2>UDISE+ Student Profile (GP + EP + FP) — एक साथ एंट्री</h2>
+            <p>ऑफ़लाइन ड्राफ़्ट / LocalStorage टेम्पलेट (आधिकारिक UDISE+ पोर्टल से जुड़ा नहीं है)</p>
+          </div>
+          <span class="udise-badge" id="countBadge">0 रिकॉर्ड सेव</span>
+        </div>
+
+        <div class="udise-toolbar no-print">
+          <button type="button" class="action" onclick="udiseJumpTo('gp')">GP</button>
+          <button type="button" class="action" onclick="udiseJumpTo('ep')">EP</button>
+          <button type="button" class="action" onclick="udiseJumpTo('fp')">FP</button>
+          <button type="button" class="action outline" onclick="exportUdiseJSON()">JSON डाउनलोड</button>
+          <button type="button" class="action outline" onclick="exportUdiseExcel()">Excel (.xlsx) डाउनलोड</button>
+          <button type="button" class="action outline" onclick="clearUdiseForm()">फ़ॉर्म साफ़ करें</button>
+        </div>
+
+        <form id="unifiedForm">
+          <!-- GP: General Profile -->
+          <section class="udise-card" id="gp">
+            <div class="udise-card-hdr">
+              <h3>1. GP — General Profile</h3>
+              <span class="udise-badge">सामान्य जानकारी</span>
+            </div>
+            <div class="udise-grid">
+              <label>
+                Student PEN / ID *
+                <input type="text" name="pen" required placeholder="उदा. 21090100123" />
+              </label>
+              <label>
+                Student Name *
+                <input type="text" name="studentName" required placeholder="पूरा नाम" />
+              </label>
+              <label>
+                Gender *
+                <select name="gender" required>
+                  <option value="">चुनें</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </label>
+              <label>
+                Date of Birth *
+                <input type="date" name="dob" required />
+              </label>
+              <label>
+                Aadhaar / APAAR ID
+                <input type="text" name="apaar" placeholder="वैकल्पिक" />
+              </label>
+              <label>
+                Social Category
+                <select name="category">
+                  <option value="">चुनें</option>
+                  <option value="General">General</option>
+                  <option value="OBC">OBC</option>
+                  <option value="SC">SC</option>
+                  <option value="ST">ST</option>
+                </select>
+              </label>
+            </div>
+          </section>
+
+          <!-- EP: Enrollment Profile -->
+          <section class="udise-card" id="ep">
+            <div class="udise-card-hdr">
+              <h3>2. EP — Enrollment Profile</h3>
+              <span class="udise-badge">नामांकन विवरण</span>
+            </div>
+            <div class="udise-grid">
+              <label>
+                Admission No. *
+                <input type="text" name="admissionNo" required placeholder="दाखिला नंबर" />
+              </label>
+              <label>
+                Admission Date *
+                <input type="date" name="admissionDate" required />
+              </label>
+              <label>
+                Class *
+                <select name="studentClass" id="udiseClass" required onchange="toggleUdiseSeniorFields()">
+                  <option value="">चुनें</option>
+                  <option value="1">Class 1</option>
+                  <option value="2">Class 2</option>
+                  <option value="3">Class 3</option>
+                  <option value="4">Class 4</option>
+                  <option value="5">Class 5</option>
+                  <option value="6">Class 6</option>
+                  <option value="7">Class 7</option>
+                  <option value="8">Class 8</option>
+                  <option value="9">Class 9</option>
+                  <option value="10">Class 10</option>
+                  <option value="11">Class 11</option>
+                  <option value="12">Class 12</option>
+                </select>
+              </label>
+              <label>
+                Section
+                <input type="text" name="section" placeholder="उदा. A" />
+              </label>
+              <label>
+                Medium of Instruction
+                <select name="medium">
+                  <option value="Hindi">Hindi</option>
+                  <option value="English">English</option>
+                  <option value="Other">Other</option>
+                </select>
+              </label>
+              <label>
+                Previous Year Status
+                <select name="prevStatus">
+                  <option value="Promoted">Promoted</option>
+                  <option value="Repeater">Repeater</option>
+                  <option value="New Admission">New Admission</option>
+                </select>
+              </label>
+<div id="seniorSecondaryBox" style="display:none; grid-column: 1 / -1; margin-top:6px; padding-top:12px; border-top:1px dashed #94a3b8;">
+              <div class="udise-grid">
+                <label>Stream (Class XI &amp; XII) *
+                  <select name="stream" id="udiseStream" onchange="renderStreamSubjects(true)">
+                    <option value="">चुनें</option>
+                    <option value="Arts">Arts (कला)</option>
+                    <option value="Science">Science (विज्ञान)</option>
+                    <option value="Commerce">Commerce (वाणिज्य)</option>
+                    <option value="Agriculture">Agriculture (कृषि)</option>
+                    <option value="Vocational">Vocational</option>
+                  </select>
+                </label>
+                <label>Selected Subjects (कॉमा से अलग)
+                  <input type="text" name="subjects" id="udiseSubjects" placeholder="उदा. Hindi, English, Physics, Chemistry, Mathematics" />
+                </label>
+              </div>
+              <div style="margin-top:8px;">
+                <div style="font-size:0.82rem;font-weight:700;color:#475569;">Quick Subject Chips (Stream के अनुसार):</div>
+                <div class="subject-chip-grid" id="streamSubjectChips"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- FP: Facilities Profile -->
+          <section class="udise-card" id="fp">
+            <div class="udise-card-hdr">
+              <h3>3. FP — Facilities Profile</h3>
+              <span class="udise-badge">सुविधाएँ</span>
+            </div>
+            <div class="udise-grid">
+              <label>
+                Free Textbooks Received
+                <select name="textbooks">
+                  <option value="Yes">Yes</option>
+                  <option value="No">No</option>
+                </select>
+              </label>
+              <label>
+                Uniform Set Received
+                <select name="uniform">
+                  <option value="Yes">Yes</option>
+                  <option value="No">No</option>
+                </select>
+              </label>
+              <label>
+                Scholarship / Incentive
+                <select name="scholarship">
+                  <option value="No">No</option>
+                  <option value="State">State</option>
+                  <option value="Central">Central</option>
+                </select>
+              </label>
+              <label>
+                CWSN / Divyang Facilities
+                <select name="cwsn">
+                  <option value="No">No</option>
+                  <option value="Yes">Yes</option>
+                </select>
+              </label>
+              <label style="grid-column: 1 / -1;">
+                Remarks / Notes
+                <textarea name="remarks" rows="2" placeholder="कोई अतिरिक्त टिप्पणी"></textarea>
+              </label>
+            </div>
+
+            <div class="udise-toolbar" style="margin-top:12px;margin-bottom:0;">
+              <button type="submit" class="action green">GP + EP + FP एक साथ सेव करें</button>
+            </div>
+            <div class="udise-status" id="statusMsg"></div>
+          </section>
+        </form>
+
+        <section class="udise-card">
+          <div class="udise-card-hdr">
+            <h3>सेव किए गए ड्राफ़्ट रिकॉर्ड</h3>
+            <button type="button" class="action outline" onclick="clearUdiseRecords()">सभी रिकॉर्ड हटाएँ</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>PEN / ID</th>
+                  <th>नाम</th>
+                  <th>कक्षा / Stream &amp; Subjects</th>
+                  <th>Admission No.</th>
+                  <th>किताब / यूनिफ़ॉर्म</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="recordsBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+
     <section class="panel" id="panel-portals">
       <div class="card">
         <h2>🏛 UDISE+ / PSP / ShalaDarpan</h2>
@@ -932,17 +1908,79 @@
         <div class="transport-content" id="transportContent"></div>
       </div>
     </section>
-  </main>
+
+    <section class="panel" id="panel-docpack">
+      <div class="card doc-controls-card">
+        <h2>🖨️ Birth Card, A4 Admission Card (4-Up), Character Certificate &amp; Gate Pass</h2>
+        <div class="doc-tools-bar">
+          <button class="action" type="button" onclick="switchDocSubtab('birth')">🪪 Birth Card</button>
+          <button class="action teal" type="button" onclick="switchDocSubtab('admission4')">📄 Admission Card (A4 × 4)</button>
+          <button class="action green" type="button" onclick="switchDocSubtab('character')">🏅 Character Certificate</button>
+          <button class="action amber" type="button" onclick="switchDocSubtab('gatepass')">🎫 Gate Pass</button>
+          <button class="action" style="background:#1e3a8a;" type="button" onclick="switchDocSubtab('permission4')">📝 Exam Permission (A4 × 4)</button>
+          <button class="action outline" type="button" onclick="printDocPack()">🖨️ Print / Save PDF</button>
+        </div>
+        <div class="grid">
+          <div><label>Student चुनें (Students से Auto-Fill)</label><select id="docStudentSelect" onchange="fillDocFromStudent()"></select></div>
+          <div><label>Student Name</label><input id="docName" value="अमित शर्मा" oninput="renderDocPack()" /></div>
+          <div><label>SR / Roll No.</label><input id="docRoll" value="101" oninput="renderDocPack()" /></div>
+          <div><label>Class</label><input id="docClass" value="10-A" oninput="renderDocPack()" /></div>
+          <div><label>Father Name</label><input id="docFather" value="श्री रमेश शर्मा" oninput="renderDocPack()" /></div>
+          <div><label>Mother Name</label><input id="docMother" value="श्रीमती सुमन शर्मा" oninput="renderDocPack()" /></div>
+          <div><label>Date of Birth</label><input type="date" id="docDob" value="2012-05-14" onchange="renderDocPack()" /></div>
+          <div><label>Birth Place</label><input id="docBirthPlace" value="Gudha Gorji, Jhunjhunu" oninput="renderDocPack()" /></div>
+          <div><label>Session / Conduct</label><input id="docSession" value="2026-27 (Excellent)" oninput="renderDocPack()" /></div>
+          <div><label>Visitor / Reason (Gate Pass)</label><input id="docReason" value="अभिभावक भेंट / शुल्क जमा" oninput="renderDocPack()" /></div>
+          <div><label>Exit / Entry Time</label><input id="docTime" value="10:30 AM" oninput="renderDocPack()" /></div>
+          <div><label>Exam Name (Permission)</label><input id="docExamName" value="Half-Yearly Exam 2026-27" oninput="renderDocPack()" /></div>
+        </div>
+      </div>
+
+      <div id="docSub-birth" class="doc-subpanel">
+        <div class="birth-card-design" id="birthCardPreview"></div>
+      </div>
+
+      <div id="docSub-admission4" class="doc-subpanel" style="display:none;">
+        <div class="a4-sheet">
+          <div class="a4-four-grid" id="admission4Preview"></div>
+        </div>
+      </div>
+
+      <div id="docSub-character" class="doc-subpanel" style="display:none;">
+        <div class="cert-sheet" id="characterCertPreview"></div>
+      </div>
+
+      <div id="docSub-gatepass" class="doc-subpanel" style="display:none;">
+        <div class="gatepass-card" id="gatePassPreview"></div>
+      </div>
+
+      <div id="docSub-permission4" class="doc-subpanel" style="display:none;">
+        <div class="a4-sheet">
+          <div class="a4-four-grid" id="permission4Preview"></div>
+        </div>
+      </div>
+    </section>
+
+    </main>
 
   <button class="fab-assistant" onclick="openTab('assistant')">🤖 Office Assistant</button>
 
   <script type="module">
-    // Import the functions you need from the SDKs you need
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // Your web app's Firebase configuration
-    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
     const firebaseConfig = {
       apiKey: "AIzaSyB0CU0E___jmX8AumsKPcK1OiL2VCzdl1c",
       authDomain: "vidya-core-erp-294d7.firebaseapp.com",
@@ -953,14 +1991,54 @@
       measurementId: "G-Y7PC76CZLS"
     };
 
-    // Initialize Firebase
     const app = initializeApp(firebaseConfig);
     const analytics = getAnalytics(app);
+    const auth = getAuth(app);
+    const dbCloud = getFirestore(app);
 
     window.firebaseApp = app;
     window.firebaseAnalytics = analytics;
+    window.firebaseAuth = auth;
+    window.firebaseDb = dbCloud;
+
     const pill = document.getElementById("firebasePill");
     if (pill) pill.textContent = "🔥 Firebase: Connected";
+
+    window.firebaseSignIn = async function (email, password) {
+      return signInWithEmailAndPassword(auth, email, password);
+    };
+
+    window.firebaseSignOut = async function () {
+      return signOut(auth);
+    };
+
+    window.saveDbToFirestore = async function (schoolKey, payload) {
+      if (!auth.currentUser) return false;
+      await setDoc(
+        doc(dbCloud, "schools", schoolKey),
+        { data: payload, updatedAt: new Date().toISOString(), uid: auth.currentUser.uid },
+        { merge: true }
+      );
+      return true;
+    };
+
+    window.loadDbFromFirestore = async function (schoolKey) {
+      if (!auth.currentUser) return null;
+      const snap = await getDoc(doc(dbCloud, "schools", schoolKey));
+      return snap.exists() ? snap.data()?.data || null : null;
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      const syncPill = document.getElementById("syncPill");
+      if (user) {
+        if (syncPill) syncPill.textContent = "☁️ Cloud: " + (user.email || "Signed In");
+        if (typeof window.onFirebaseUserReady === "function") {
+          await window.onFirebaseUserReady(user);
+        }
+      } else if (syncPill) {
+        syncPill.textContent = "☁️ Sheets: Not Configured";
+      }
+    });
   </script>
 
   <script>
@@ -1010,7 +2088,23 @@
           { roll: "101", name: "अमित शर्मा", cls: "10-A", phone: "9829000001", satrank: 19, external: 68, feeTotal: 12000, feePaid: 12000 }
         ],
         attendance: {},
-        exams: [],
+        exams: [
+          {
+            sn: 1,
+            studentId: "STU-101",
+            roll: "101",
+            name: "अमित शर्मा",
+            fatherName: "श्री रमेश शर्मा",
+            cls: "10-A",
+            exam: "Half-Yearly Test",
+            score: 2,
+            totalMarks: 2,
+            pct: 100,
+            status: "PASS",
+            tabSwitches: 0,
+            time: "2026-12-20 09:00 AM"
+          }
+        ],
         rbseImports: [],
         portalMeta: { udiseUploaded: false, pspUploaded: false }
       };
@@ -1024,46 +2118,110 @@
         return Object.assign(base, saved);
       } catch { return base; }
     }
-    function saveDb() {
-      try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {}
-    }
     function setStatus(m) {
       const el = document.getElementById("statusBar");
       if (el) el.textContent = m;
     }
     function openLock() { document.getElementById("lockOverlay").classList.add("show"); }
-    function lockApp() { openLock(); }
-    function submitPin() {
+    window.lockApp = function lockApp() { openLock(); }
+    async function submitPin() {
       const instituteId = document.getElementById("instituteIdInput").value.trim();
       const userName = document.getElementById("userNameInput").value.trim();
       const password = document.getElementById("pinInput").value;
+      const errEl = document.getElementById("lockErr");
+      errEl.textContent = "";
+
+      if (userName.includes("@") && typeof window.firebaseSignIn === "function") {
+        try {
+          await window.firebaseSignIn(userName, password);
+          document.getElementById("lockOverlay").classList.remove("show");
+          document.getElementById("pinInput").value = "";
+          return;
+        } catch (e) {
+          errEl.textContent = "Firebase लॉगिन विफल: " + (e?.message || "credentials जांचें।");
+          return;
+        }
+      }
+
       if (instituteId === "Yaksh123" && userName === "8104924116" && password === "Yaksh@8890") {
         document.getElementById("lockOverlay").classList.remove("show");
         document.getElementById("pinInput").value = "";
       } else {
-        document.getElementById("lockErr").textContent = "Institute ID, User Name या Password गलत है।";
+        errEl.textContent = "Institute ID, User Name (या Email) या Password गलत है।";
       }
     }
-    function forgotPassword(type) {
+
+    function saveDb() {
+      try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {}
+      if (typeof window.saveDbToFirestore === "function") {
+        window.saveDbToFirestore(KEY, db).catch(() => {});
+      }
+    }
+
+    window.onFirebaseUserReady = async function () {
+      if (typeof window.loadDbFromFirestore === "function") {
+        try {
+          const cloudData = await window.loadDbFromFirestore(KEY);
+          if (cloudData && typeof cloudData === "object") {
+            db = Object.assign(initState(), cloudData);
+            saveDb();
+            render();
+            setStatus("☁️ Firestore से डेटा सिंक हो गया।");
+          }
+        } catch {}
+      }
+    };
+    window.forgotPassword = function forgotPassword(type) {
       const err = document.getElementById("lockErr");
       err.textContent = "संपर्क करें: 8104924116 (" + type + ")";
     }
-    function toggleSchMenu(id) {
+    function toggleSchMenu(id, ev) {
+      if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
       document.querySelectorAll(".sch-menu").forEach(m => { if (m.id !== id) m.classList.remove("open"); });
-      document.getElementById(id)?.classList.toggle("open");
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle("open");
     }
-    function schOpen(tab) {
+    function schOpen(tab, ev) {
+      if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
       document.querySelectorAll(".sch-menu").forEach(m => m.classList.remove("open"));
       openTab(tab);
     }
-    function openTab(tab, el) {
+    function toggleScholarSubmenu(id, btn) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const open = el.classList.toggle("open");
+      if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    function openScholarService(svc) {
+      document.querySelectorAll(".sch-menu").forEach(m => m.classList.remove("open"));
+      openTab("scholar");
+      const title = document.getElementById("scholarFormTitle");
+      if (title) title.textContent = "Scholar Register — " + String(svc || "students").replace(/_/g, " ");
+    }
+    function showFeeView(view) {
+      document.querySelectorAll(".sch-menu").forEach(m => m.classList.remove("open"));
+      openTab("fees");
+      setStatus("₹ Fees View: " + (view || "deposit"));
+    }
+    window.toggleSchMenu = toggleSchMenu;
+    window.schOpen = schOpen;
+    window.toggleScholarSubmenu = toggleScholarSubmenu;
+    window.openScholarService = openScholarService;
+    window.showFeeView = showFeeView;
+    document.addEventListener("click", function(e) {
+      if (!e.target.closest(".scholars-topnav")) {
+        document.querySelectorAll(".sch-menu").forEach(m => m.classList.remove("open"));
+      }
+    });
+    window.openTab = function openTab(tab, el) {
+      window.currentTab = tab;
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       document.getElementById("panel-" + tab)?.classList.add("active");
       document.querySelectorAll(".nav-chip").forEach(c => c.classList.remove("active"));
       if (el) el.classList.add("active");
       render();
     }
-    function saveCfg() {
+    window.saveCfg = function saveCfg() {
       db.schoolName = document.getElementById("cfgSchoolName").value.trim() || db.schoolName;
       db.owner = document.getElementById("cfgOwner").value.trim() || db.owner;
       db.phone = document.getElementById("cfgPhone").value.trim() || db.phone;
@@ -1072,13 +2230,13 @@
       db.examPasscode = document.getElementById("cfgExamPasscode").value.trim();
       saveDb(); render(); setStatus("सेटिंग्स सेव हो गईं।");
     }
-    function exportJsonBackup() {
+    window.exportJsonBackup = function exportJsonBackup() {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: "application/json" }));
       a.download = "VidyaCoreERP_Backup.json";
       a.click();
     }
-    function downloadOwnCode(filename) {
+    window.downloadOwnCode = function downloadOwnCode(filename) {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob(["<!DOCTYPE html>\n" + document.documentElement.outerHTML], { type: "text/html" }));
       a.download = filename || "index.html";
@@ -1107,6 +2265,1313 @@
       const s13 = document.getElementById("sheets13List");
       if (s13) s13.innerHTML = SHEETS_13.map(n => `<div class="tool-btn">📊 ${n}.xlsx</div>`).join("");
     }
+
+    let activeDocSubtab = "birth";
+    window.openDocPack = function openDocPack(subtab) {
+      document.querySelectorAll(".sch-menu").forEach(m => m.classList.remove("open"));
+      openTab("docpack");
+      switchDocSubtab(subtab || "birth");
+    }
+    window.switchDocSubtab = function switchDocSubtab(subtab) {
+      activeDocSubtab = subtab;
+      document.querySelectorAll(".doc-subpanel").forEach(p => { p.style.display = "none"; });
+      const el = document.getElementById("docSub-" + subtab);
+      if (el) el.style.display = "block";
+      renderDocPack();
+    }
+    window.fillDocFromStudent = function fillDocFromStudent() {
+      const idx = Number(document.getElementById("docStudentSelect")?.value || 0);
+      const s = (db.students || [])[idx];
+      if (!s) return;
+      const setV = (id, v) => { const el = document.getElementById(id); if (el && v) el.value = v; };
+      setV("docName", s.name);
+      setV("docRoll", s.roll);
+      setV("docClass", s.cls);
+      setV("docFather", s.father || "श्री रामेश्वर लाल");
+      setV("docMother", s.mother || "श्रीमती कमला देवी");
+      renderDocPack();
+    }
+    window.printDocPack = function printDocPack() {
+      document.body.classList.add("printing-doc-pack");
+      window.print();
+      setTimeout(() => document.body.classList.remove("printing-doc-pack"), 400);
+    }
+    window.renderDocPack = function renderDocPack() {
+      const sel = document.getElementById("docStudentSelect");
+      if (sel && sel.options.length !== (db.students || []).length) {
+        sel.innerHTML = (db.students || []).map((s, i) => `<option value="${i}">${s.roll} - ${s.name} (${s.cls})</option>`).join("");
+      }
+      const g = (id, fb) => (document.getElementById(id)?.value || fb);
+      const school = db.schoolName || "VIDYA CORE ERP SCHOOL";
+      const phone = db.phone || "8104924116";
+      const name = g("docName", "अमित शर्मा");
+      const roll = g("docRoll", "101");
+      const cls = g("docClass", "10-A");
+      const father = g("docFather", "श्री रमेश शर्मा");
+      const mother = g("docMother", "श्रीमती सुमन शर्मा");
+      const dob = g("docDob", "2012-05-14");
+      const place = g("docBirthPlace", "Gudha Gorji");
+      const session = g("docSession", "2026-27 (Excellent)");
+      const reason = g("docReason", "अभिभावक भेंट");
+      const timeStr = g("docTime", "10:30 AM");
+
+      const bc = document.getElementById("birthCardPreview");
+      if (bc) {
+        bc.innerHTML = `
+          <div style="text-align:center;font-size:0.82rem;font-weight:700;color:#475569;">${school} • 📞 ${phone}</div>
+          <h3 class="birth-card-title">🪪 STUDENT BIRTH RECORD CARD</h3>
+          <div class="birth-grid">
+            <div><b>Student Name:</b> ${name}</div>
+            <div><b>SR / Roll No.:</b> ${roll}</div>
+            <div><b>Father's Name:</b> ${father}</div>
+            <div><b>Mother's Name:</b> ${mother}</div>
+            <div><b>Date of Birth:</b> ${dob}</div>
+            <div><b>Class:</b> ${cls}</div>
+            <div><b>Birth Place:</b> ${place}</div>
+            <div><b>Record ID:</b> BR-${roll}-2026</div>
+          </div>
+          <div class="sig-row"><span>Class Teacher</span><span>Principal / Seal</span></div>
+        `;
+      }
+
+      const a4 = document.getElementById("admission4Preview");
+      if (a4) {
+        const list = (db.students && db.students.length) ? db.students : [{ roll, name, cls }];
+        const cards = Array.from({ length: 4 }, (_, i) => {
+          const s = list[i % list.length];
+          const copyLabel = i === 0 ? "Office Copy" : i === 1 ? "Student Copy" : i === 2 ? "Accounts Copy" : "Record Copy";
+          return `
+            <div class="adm-card-4up">
+              <div class="adm-card-hdr"><b>${school}</b><span style="font-size:0.72rem;font-weight:700;color:#0f766e;">ADMISSION CARD • ${copyLabel}</span></div>
+              <div class="adm-card-body">
+                <div>
+                  <div><b>SR / Roll:</b> ${s.roll}</div>
+                  <div><b>Name:</b> ${s.name}</div>
+                  <div><b>Class:</b> ${s.cls}</div>
+                  <div><b>Father:</b> ${s.father || father}</div>
+                  <div><b>Mother:</b> ${s.mother || mother}</div>
+                  <div><b>Phone:</b> ${s.phone || phone}</div>
+                </div>
+                <div class="adm-photo-box">${s.photo ? `<img src="${s.photo}" alt="photo" />` : "PHOTO"}</div>
+              </div>
+              <div class="adm-card-ftr"><span>Session: ${session}</span><span>Sign / Seal</span></div>
+            </div>
+          `;
+        });
+        a4.innerHTML = cards.join("");
+      }
+
+      const cc = document.getElementById("characterCertPreview");
+      if (cc) {
+        cc.innerHTML = `
+          <div style="text-align:center;font-weight:800;color:#0f766e;">${school} • Contact: ${phone}</div>
+          <div class="cert-title">CHARACTER CERTIFICATE</div>
+          <p>This is to certify that <b>${name}</b>, Roll / SR No. <b>${roll}</b>, Son/Daughter of <b>${father}</b> and <b>${mother}</b>, has been a bonafide student of Class <b>${cls}</b> during the session <b>${session}</b>.</p>
+          <p>During this period, his/her moral character, discipline, and conduct have been found <b>${session}</b>. I wish him/her every success in future endeavors.</p>
+          <div style="display:flex;justify-content:space-between;margin-top:16px;font-size:0.9rem;"><span>Date: ${new Date().toISOString().slice(0,10)}</span><span>Cert No: CC-${roll}</span></div>
+          <div class="sig-row"><span>Prepared By</span><span>Principal Signature &amp; Seal</span></div>
+        `;
+      }
+
+      const examName = g("docExamName", "Half-Yearly Exam 2026-27");
+      const p4 = document.getElementById("permission4Preview");
+      if (p4) {
+        const list = (db.students && db.students.length) ? db.students : [{ roll, name, cls }];
+        const today = new Date().toISOString().slice(0, 10);
+        const permCards = Array.from({ length: 4 }, (_, i) => {
+          const s = list[i % list.length];
+          const copyLabel = i === 0 ? "Copy 1" : i === 1 ? "Copy 2" : i === 2 ? "Copy 3" : "Copy 4";
+          return `
+            <div class="perm-card-4up">
+              <div class="perm-card-hdr">
+                <b>${school}</b>
+                <span style="font-size:0.7rem;font-weight:700;color:#1d4ed8;">EXAM PERMISSION • ${copyLabel}</span>
+              </div>
+              <div class="perm-card-title">EXAMINATION PERMISSION LETTER</div>
+              <div class="perm-card-body">
+                <div><b>Date:</b> ${today} &nbsp;|&nbsp; <b>SR/Roll:</b> ${s.roll}</div>
+                <div><b>Student:</b> ${s.name} &nbsp;|&nbsp; <b>Class:</b> ${s.cls}</div>
+                <div><b>Father:</b> ${s.father || father}</div>
+                <p style="margin:6px 0 0;">
+                  Permission is hereby granted to appear in <b>${examName}</b> subject to school rules, attendance &amp; fee clearance.
+                </p>
+              </div>
+              <div class="perm-card-ftr">
+                <span>Invigilator Sign</span>
+                <span>Principal / Seal</span>
+              </div>
+            </div>
+          `;
+        });
+        p4.innerHTML = permCards.join("");
+      }
+
+      const gp = document.getElementById("gatePassPreview");
+      if (gp) {
+        gp.innerHTML = `
+          <div class="gatepass-top"><span>🎫 SCHOOL GATE PASS</span><span>GP-${roll}</span></div>
+          <div class="gatepass-body">
+            <div><b>School:</b> ${school}</div>
+            <div><b>Date:</b> ${new Date().toISOString().slice(0,10)}</div>
+            <div><b>Student / Visitor:</b> ${name}</div>
+            <div><b>Class / Roll:</b> ${cls} / ${roll}</div>
+            <div><b>Purpose:</b> ${reason}</div>
+            <div><b>Time:</b> ${timeStr}</div>
+          </div>
+          <div style="padding:0 16px 14px;" class="sig-row"><span>Guardian / Staff</span><span>Authorized Sign</span></div>
+        `;
+      }
+    }
+
+    function renderExamQuestions() {
+      const box = document.getElementById("questionsContainer");
+      const qs = db.questions || [];
+      if (box) {
+        box.innerHTML = qs.map((item, idx) => `
+          <div class="q-card">
+            <p>Q${idx + 1}. ${item.q}</p>
+            <div class="opt-row">
+              ${(item.options || []).map((opt, oi) => `
+                <label><input type="radio" name="q_${idx}" value="${opt}" ${oi === 0 ? "" : ""} /> ${opt}</label>
+              `).join("")}
+            </div>
+          </div>
+        `).join("");
+      }
+      const bank = document.getElementById("qBankList");
+      if (bank) {
+        bank.innerHTML = qs.map((item, idx) => `<div style="font-size:0.84rem;padding:4px 0;"><b>Q${idx+1}:</b> ${item.q} — <i>Ans: ${item.ans}</i></div>`).join("");
+      }
+    }
+
+    window.addQuestionToBank = function addQuestionToBank() {
+      const q = document.getElementById("newQText").value.trim();
+      const opts = document.getElementById("newQOpts").value.split(",").map(s => s.trim()).filter(Boolean);
+      const ans = document.getElementById("newQAns").value.trim();
+      if (!q || opts.length < 2 || !ans) return;
+      db.questions = db.questions || [];
+      db.questions.push({ q, options: opts, ans });
+      saveDb();
+      renderExamQuestions();
+      document.getElementById("newQText").value = "";
+      document.getElementById("newQOpts").value = "";
+      document.getElementById("newQAns").value = "";
+      document.getElementById("qBankMsg").textContent = "प्रश्न जुड़ गया।";
+    }
+
+    window.restoreDefaultQuestions = function restoreDefaultQuestions() {
+      db.questions = initState().questions;
+      saveDb();
+      renderExamQuestions();
+      document.getElementById("qBankMsg").textContent = "डिफ़ॉल्ट प्रश्न वापस आ गए।";
+    }
+
+    function buildExamExcelRows(rows) {
+      return (rows || []).map((r, i) => ({
+        "S.N.": r.sn || (i + 1),
+        "Student ID": r.studentId || r.roll || "",
+        "Student Name": r.name || "",
+        "Father Name": r.fatherName || "",
+        "Class": r.cls || "",
+        "Exam": r.exam || "",
+        "Score": Number(r.score || 0),
+        "Total Marks": Number(r.totalMarks || 0),
+        "Percentage": (r.pct ?? 0) + "%",
+        "Status": r.status || "",
+        "Time": r.time || ""
+      }));
+    }
+
+    function downloadExamExcel(rows, filename) {
+      const data = buildExamExcelRows(rows);
+      if (typeof XLSX !== "undefined") {
+        const ws = XLSX.utils.json_to_sheet(data);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Exam_Results");
+        XLSX.writeFile(wb, filename || "Exam_Results.xlsx");
+      } else {
+        const headers = Object.keys(data[0] || { "S.N.":"", "Student ID":"", "Student Name":"", "Father Name":"", "Total Marks":"" });
+        const csv = [headers.join(","), ...data.map(r => headers.map(h => '"' + String(r[h] ?? "").replace(/"/g, '""') + '"').join(","))].join("\n");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+        a.download = (filename || "Exam_Results").replace(/\.xlsx$/, ".csv");
+        a.click();
+      }
+    }
+
+    window.exportAllExamExcel = function exportAllExamExcel() {
+      downloadExamExcel(db.exams || [], "All_Exam_Results.xlsx");
+      setStatus("📥 सभी परीक्षा परिणाम Excel फ़ाइल में डाउनलोड हो गए।");
+    }
+
+    window.submitExam = function submitExam(e) {
+      e.preventDefault();
+      const roll = document.getElementById("exRoll").value.trim();
+      const name = document.getElementById("exName").value.trim();
+      const fatherName = document.getElementById("exFather").value.trim();
+      const cls = document.getElementById("exClass").value.trim();
+      const exam = document.getElementById("exNameTitle").value.trim() || "Online Exam";
+      const qs = db.questions || [];
+      let score = 0;
+      qs.forEach((item, idx) => {
+        const checked = document.querySelector(`input[name="q_${idx}"]:checked`);
+        if (checked && checked.value === item.ans) score++;
+      });
+      const totalMarks = qs.length || 1;
+      const pct = Math.round((score / totalMarks) * 100);
+      const status = pct >= 33 ? "PASS" : "FAIL";
+      const nowStr = new Date().toLocaleString("en-IN");
+      db.exams = db.exams || [];
+      const record = {
+        sn: db.exams.length + 1,
+        studentId: "STU-" + roll,
+        roll,
+        name,
+        fatherName,
+        cls,
+        exam,
+        score,
+        totalMarks,
+        pct,
+        status,
+        tabSwitches: 0,
+        time: nowStr
+      };
+      db.exams.push(record);
+      saveDb();
+      render();
+
+      const resBox = document.getElementById("instantResultBox");
+      if (resBox) {
+        resBox.classList.add("show");
+        resBox.innerHTML = `<b>✅ Exam Submitted!</b> S.N.: ${record.sn} | Student ID: ${record.studentId} | Student Name: ${record.name} | Father Name: ${record.fatherName} | Total Marks: ${score}/${totalMarks} (${pct}%) — <b>${status}</b>`;
+      }
+
+      const autoDl = document.getElementById("autoExcelOnSubmit");
+      if (!autoDl || autoDl.checked) {
+        const safeName = (name || "Student").replace(/[^a-zA-Z0-9_-]+/g, "_");
+        downloadExamExcel([record], `Exam_${record.studentId}_${safeName}.xlsx`);
+        setStatus(`📊 Excel Sheet बन गई: Exam_${record.studentId}_${safeName}.xlsx`);
+      }
+    }
+
+    function renderExamTable() {
+      const tbody = document.getElementById("examRows");
+      const rows = db.exams || [];
+      if (tbody) {
+        tbody.innerHTML = rows.map((r, i) => `
+          <tr>
+            <td>${r.sn || (i + 1)}</td>
+            <td>${r.studentId || r.roll || ""}</td>
+            <td><b>${r.name || ""}</b></td>
+            <td>${r.cls || ""}</td>
+            <td>${r.fatherName || ""}</td>
+            <td>${r.exam || ""}</td>
+            <td>${r.score ?? 0}</td>
+            <td>${r.totalMarks ?? 0}</td>
+            <td>${r.pct ?? 0}%</td>
+            <td>${r.status || ""}</td>
+            <td>${r.time || ""}</td>
+          </tr>
+        `).join("");
+      }
+      const admBody = document.getElementById("adminExamRows");
+      if (admBody) {
+        admBody.innerHTML = rows.map((r, i) => `
+          <tr>
+            <td>${r.sn || (i + 1)}</td>
+            <td>${r.studentId || r.roll || ""}</td>
+            <td>${r.name || ""}</td>
+            <td>${r.cls || ""}</td>
+            <td>${r.exam || ""}</td>
+            <td>${r.score ?? 0}/${r.totalMarks ?? 0}</td>
+            <td>${r.pct ?? 0}%</td>
+            <td>${r.tabSwitches ?? 0}</td>
+            <td>${r.status || ""}</td>
+            <td><button class="action outline" type="button" onclick="downloadExamExcel([db.exams[${i}]], 'Exam_${r.studentId || i}.xlsx')">Excel</button></td>
+          </tr>
+        `).join("");
+      }
+    }
+
+
+    let activeExamSubView = "admit_print";
+    window.toggleExamAccordion = function toggleExamAccordion(id, btnEl) {
+      const box = document.getElementById(id);
+      if (!box) return;
+      const isOpen = box.classList.toggle("open");
+      if (btnEl) {
+        btnEl.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        const caret = btnEl.querySelector(".exam-caret");
+        if (caret) caret.textContent = isOpen ? "⌄" : "‹";
+      }
+    }
+    window.selectExamSubView = function selectExamSubView(viewKey, btnEl) {
+      activeExamSubView = viewKey || "admit_print";
+      document.querySelectorAll(".exam-side-item, .exam-sub-item").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      const labels = {
+        admit_print: "Print Admit Card",
+        admit_setting: "Admit Card Setting",
+        timetable: "Exam Time Table Setting",
+        height_weight: "Height Weight",
+        marks_entry: "Marks Entry",
+        marks_io: "Marks Import/Export",
+        nonscholastic_entry: "NonScholastic Assessment Entry",
+        meetings_entry: "School Meetings Entry",
+        report_card: "Report Card",
+        result_master: "Result Master",
+        header_setting: "Header Setting",
+        footer_setting: "Footer Setting",
+        result_advance: "Result Advance Settings",
+        exam_name_master: "Examination Name Master",
+        upper_header_master: "Examination Upper Header Master",
+        grade_master: "Grade Master",
+        nonscholastic_subject: "NonScholastic Subject Master",
+        nonscholastic_subsubject: "NonScholastic SubSubject Master",
+        nonscholastic_grade: "NonScholastic GradeMaster",
+        nonscholastic_link: "Non-scholastic link with result",
+        meetings_report: "School Meetings Report",
+        marks_lock: "Marks Lock",
+        students_remark: "Students Remark",
+        class_test_entry: "Class Test Marks Entry",
+        class_test_report: "Class Test Report",
+        ptm: "PTM Format",
+        blank_marks: "Subject Marks List (Blank Format)",
+        roll_no: "Roll Number",
+        publish_result: "Publish Exam. Result",
+        white_sheet: "White Sheet",
+        publish_marksheet: "Publish Marksheet",
+        lga: "LGA",
+        ib_board: "IB Board"
+      };
+      const lbl = labels[activeExamSubView] || "Admit Card";
+      const bc = document.getElementById("examBreadcrumb");
+      if (bc) bc.textContent = lbl;
+      const st = document.getElementById("examSubTitle");
+      if (st) st.textContent = activeExamSubView.startsWith("admit") ? "Admit Card" : lbl;
+      renderExamination();
+    }
+    window.resetExamFilters = function resetExamFilters() {
+      ["exFilterClass","exFilterSection","exFilterExam"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      const chk = document.getElementById("exShowResultChk");
+      if (chk) chk.checked = false;
+      renderExamination();
+    }
+    let editingAdmitCardId = null;
+    function ensureAdmitCardSettings() {
+      if (!Array.isArray(db.admitCardSettings) || !db.admitCardSettings.length) {
+        db.admitCardSettings = [
+          { id: 1, name: "Only Class 11", cls: "11", format: "Standard" },
+          { id: 2, name: "Only Class 9", cls: "9", format: "Standard" },
+          { id: 3, name: "Only Class 10", cls: "10", format: "A4x4" }
+        ];
+      }
+    }
+    window.openAdmitCardSettingModal = function openAdmitCardSettingModal(id) {
+      ensureAdmitCardSettings();
+      editingAdmitCardId = id || null;
+      const modal = document.getElementById("admitCardModal");
+      const title = document.getElementById("acModalTitle");
+      const nameEl = document.getElementById("acCardNameInput");
+      const clsEl = document.getElementById("acTargetClassInput");
+      const fmtEl = document.getElementById("acFormatInput");
+      if (editingAdmitCardId) {
+        const row = db.admitCardSettings.find(r => r.id === editingAdmitCardId);
+        if (title) title.textContent = "Edit Admit Card Setting";
+        if (nameEl) nameEl.value = row?.name || "";
+        if (clsEl) clsEl.value = row?.cls || "";
+        if (fmtEl) fmtEl.value = row?.format || "Standard";
+      } else {
+        if (title) title.textContent = "Create Admit Card Setting";
+        if (nameEl) nameEl.value = "";
+        if (clsEl) clsEl.value = "";
+        if (fmtEl) fmtEl.value = "Standard";
+      }
+      if (modal) modal.style.display = "block";
+    }
+    window.closeAdmitCardSettingModal = function closeAdmitCardSettingModal() {
+      editingAdmitCardId = null;
+      const modal = document.getElementById("admitCardModal");
+      if (modal) modal.style.display = "none";
+    }
+    window.saveAdmitCardSetting = function saveAdmitCardSetting() {
+      ensureAdmitCardSettings();
+      const name = (document.getElementById("acCardNameInput")?.value || "").trim();
+      const cls = (document.getElementById("acTargetClassInput")?.value || "").trim();
+      const format = document.getElementById("acFormatInput")?.value || "Standard";
+      if (!name) return;
+      if (editingAdmitCardId) {
+        const row = db.admitCardSettings.find(r => r.id === editingAdmitCardId);
+        if (row) { row.name = name; row.cls = cls; row.format = format; }
+      } else {
+        const nextId = (db.admitCardSettings.reduce((m, r) => Math.max(m, Number(r.id || 0)), 0) || 0) + 1;
+        db.admitCardSettings.push({ id: nextId, name, cls, format });
+      }
+      saveDb();
+      closeAdmitCardSettingModal();
+      renderAdmitCardSettings();
+      setStatus("✅ Admit Card Setting सेव हो गई।");
+    }
+    window.deleteAdmitCardSetting = function deleteAdmitCardSetting(id) {
+      ensureAdmitCardSettings();
+      db.admitCardSettings = db.admitCardSettings.filter(r => r.id !== id);
+      saveDb();
+      renderAdmitCardSettings();
+      setStatus("🗑️ Admit Card Setting हटा दी गई।");
+    }
+    window.applyAdmitCardSetting = function applyAdmitCardSetting(id) {
+      ensureAdmitCardSettings();
+      const row = db.admitCardSettings.find(r => r.id === id);
+      if (!row) return;
+      const clsSel = document.getElementById("exFilterClass");
+      const fmtSel = document.getElementById("exFilterFormat");
+      if (clsSel && row.cls) clsSel.value = row.cls;
+      if (fmtSel && row.format) fmtSel.value = row.format;
+      const btn = document.querySelector('.exam-side-item[data-exam-view="admit_print"]');
+      selectExamSubView("admit_print", btn);
+    }
+    function renderAdmitCardSettings() {
+      ensureAdmitCardSettings();
+      const tbody = document.getElementById("admitCardSettingRows");
+      if (!tbody) return;
+      const q = (document.getElementById("acSearchInput")?.value || "").trim().toLowerCase();
+      const limit = Number(document.getElementById("acPageSize")?.value || 10);
+      const filtered = db.admitCardSettings.filter(r => !q || String(r.name || "").toLowerCase().includes(q) || String(r.cls || "").toLowerCase().includes(q));
+      const rows = filtered.slice(0, limit);
+      tbody.innerHTML = rows.map((r, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><button type="button" onclick="applyAdmitCardSetting(${r.id})" style="border:0;background:transparent;color:#08784f;font-weight:700;cursor:pointer;text-align:left;padding:0;">${r.name}</button></td>
+          <td>
+            <div style="display:flex;gap:6px;">
+              <button type="button" title="Edit" onclick="openAdmitCardSettingModal(${r.id})" style="width:34px;height:34px;border-radius:50%;border:0;background:#f59e0b;color:#fff;cursor:pointer;font-size:0.95rem;">✎</button>
+              <button type="button" title="Delete" onclick="deleteAdmitCardSetting(${r.id})" style="width:34px;height:34px;border-radius:50%;border:0;background:#ef4444;color:#fff;cursor:pointer;font-size:0.95rem;">🗑</button>
+            </div>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="3" style="text-align:center;color:var(--muted);">कोई रिकॉर्ड नहीं मिला।</td></tr>`;
+    }
+    let editingExamNameId = null;
+    let examNameOrderAsc = true;
+    function getExamNameList() {
+      if (!Array.isArray(db.examNames)) db.examNames = [];
+      return db.examNames;
+    }
+    window.openExamNameModal = function openExamNameModal(mode, id) {
+      const list = getExamNameList();
+      const modal = document.getElementById("examNameModal");
+      const title = document.getElementById("enmModalTitle");
+      const nameEl = document.getElementById("enmNameInput");
+      const noteEl = document.getElementById("enmNoteInput");
+      const saveBtn = document.getElementById("enmSaveBtn");
+      editingExamNameId = id || null;
+      const item = id ? list.find(r => r.id === id) : null;
+      if (mode === "view" && item) {
+        if (title) title.textContent = "View Examination Name";
+        if (nameEl) { nameEl.value = item.name || ""; nameEl.disabled = true; }
+        if (noteEl) { noteEl.value = item.note || ""; noteEl.disabled = true; }
+        if (saveBtn) saveBtn.style.display = "none";
+      } else if (mode === "edit" && item) {
+        if (title) title.textContent = "Edit Examination Name";
+        if (nameEl) { nameEl.value = item.name || ""; nameEl.disabled = false; }
+        if (noteEl) { noteEl.value = item.note || ""; noteEl.disabled = false; }
+        if (saveBtn) saveBtn.style.display = "inline-block";
+      } else {
+        editingExamNameId = null;
+        if (title) title.textContent = "Create Examination Name";
+        if (nameEl) { nameEl.value = ""; nameEl.disabled = false; }
+        if (noteEl) { noteEl.value = ""; noteEl.disabled = false; }
+        if (saveBtn) saveBtn.style.display = "inline-block";
+      }
+      if (modal) modal.style.display = "block";
+    }
+    window.closeExamNameModal = function closeExamNameModal() {
+      editingExamNameId = null;
+      const modal = document.getElementById("examNameModal");
+      if (modal) modal.style.display = "none";
+    }
+    window.saveExamNameMaster = function saveExamNameMaster() {
+      const list = getExamNameList();
+      const name = (document.getElementById("enmNameInput")?.value || "").trim();
+      const note = (document.getElementById("enmNoteInput")?.value || "").trim();
+      if (!name) return;
+      if (editingExamNameId) {
+        const item = list.find(r => r.id === editingExamNameId);
+        if (item) { item.name = name; item.note = note; }
+      } else {
+        const nextId = (list.reduce((m, r) => Math.max(m, Number(r.id || 0)), 0) || 0) + 1;
+        list.push({ id: nextId, name, note });
+      }
+      saveDb();
+      closeExamNameModal();
+      renderExamNameMaster();
+      setStatus("✅ Examination Name सेव हो गया।");
+    }
+    window.deleteExamNameMaster = function deleteExamNameMaster(id) {
+      db.examNames = getExamNameList().filter(r => r.id !== id);
+      saveDb();
+      renderExamNameMaster();
+      setStatus("🗑️ Examination Name हटा दिया गया।");
+    }
+    window.toggleExamNameOrder = function toggleExamNameOrder() {
+      examNameOrderAsc = !examNameOrderAsc;
+      renderExamNameMaster();
+    }
+    function renderExamNameMaster() {
+      const tbody = document.getElementById("examNameMasterRows");
+      if (!tbody) return;
+      const q = (document.getElementById("enmSearchInput")?.value || "").trim().toLowerCase();
+      const limit = Number(document.getElementById("enmPageSize")?.value || 10);
+      let rows = getExamNameList().filter(r => !q || String(r.name || "").toLowerCase().includes(q) || String(r.note || "").toLowerCase().includes(q));
+      rows = rows.slice().sort((a, b) => {
+        const cmp = String(a.name || "").localeCompare(String(b.name || ""));
+        return examNameOrderAsc ? cmp : -cmp;
+      }).slice(0, limit);
+      tbody.innerHTML = rows.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><b>${r.name}</b>${r.note ? `<div style="font-size:0.8rem;color:var(--muted);">${r.note}</div>` : ""}</td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" title="View" onclick="openExamNameModal('view', ${r.id})" style="width:32px;height:32px;border-radius:50%;border:0;background:#2b8cbe;color:#fff;cursor:pointer;">👁</button>
+              <button type="button" title="Edit" onclick="openExamNameModal('edit', ${r.id})" style="width:32px;height:32px;border-radius:50%;border:0;background:#f59e0b;color:#fff;cursor:pointer;">✎</button>
+              <button type="button" title="Delete" onclick="deleteExamNameMaster(${r.id})" style="width:32px;height:32px;border-radius:50%;border:0;background:#ef4444;color:#fff;cursor:pointer;">🗑</button>
+            </div>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="3" style="text-align:center;color:var(--muted);">कोई Examination Name नहीं है। "+ Create" पर क्लिक करें।</td></tr>`;
+    }
+    window.renderExamination = function renderExamination() {
+      const filterBox = document.getElementById("examFilterBox");
+      const settingBox = document.getElementById("admitCardSettingBox");
+      const enmBox = document.getElementById("examNameMasterBox");
+      const admitBox = document.getElementById("admitCardBox");
+      const reportBox = document.getElementById("reportCardBox");
+      const isSetting = activeExamSubView === "admit_setting";
+      const isExamNameMaster = activeExamSubView === "exam_name_master";
+      const isMarksEntry = activeExamSubView === "marks_entry";
+      const isMarksIO = activeExamSubView === "marks_io";
+      const meBox = document.getElementById("marksEntryBox");
+      const mioBox = document.getElementById("marksImportExportBox");
+      const hideFilter = isSetting || isExamNameMaster || isMarksEntry || isMarksIO;
+      if (filterBox) filterBox.style.display = hideFilter ? "none" : "flex";
+      if (settingBox) settingBox.style.display = isSetting ? "block" : "none";
+      if (enmBox) enmBox.style.display = isExamNameMaster ? "block" : "none";
+      if (meBox) meBox.style.display = isMarksEntry ? "block" : "none";
+      if (mioBox) mioBox.style.display = isMarksIO ? "block" : "none";
+      if (admitBox) admitBox.style.display = (hideFilter) ? "none" : "block";
+      if (reportBox) reportBox.style.display = (hideFilter) ? "none" : "block";
+      if (isMarksEntry) {
+        populateMarksEntryFilters();
+        return;
+      }
+      if (isMarksIO) {
+        populateMarksIOFilters();
+        return;
+      }
+      if (isSetting) {
+        renderAdmitCardSettings();
+      }
+      if (isExamNameMaster) {
+        renderExamNameMaster();
+        return;
+      }
+      const students = db.students || [];
+      const exams = db.exams || [];
+      const school = db.schoolName || "Vidya Core ERP";
+
+      const clsSel = document.getElementById("exFilterClass");
+      if (clsSel) {
+        const cur = clsSel.value;
+        const classes = [...new Set(students.map(s => String(s.cls || "").trim()).filter(Boolean))];
+        clsSel.innerHTML = `<option value="">select an option</option>` + classes.map(c => `<option value="${c}">${c}</option>`).join("");
+        if (classes.includes(cur)) clsSel.value = cur;
+      }
+
+      const fCls = (document.getElementById("exFilterClass")?.value || "").trim();
+      const fSec = (document.getElementById("exFilterSection")?.value || "").trim();
+      const fExam = (document.getElementById("exFilterExam")?.value || "").trim();
+      const showRes = !!document.getElementById("exShowResultChk")?.checked;
+
+      const filtered = students.filter(s => {
+        const c = String(s.cls || "");
+        if (fCls && c !== fCls && !c.startsWith(fCls + "-")) return false;
+        if (fSec && !c.endsWith("-" + fSec) && c !== fSec) return false;
+        return true;
+      });
+
+      if (admitBox) {
+        const list = filtered.length ? filtered : students;
+        admitBox.innerHTML = `
+          <h3 style="margin:0 0 8px;color:var(--blue-dark);">🪪 Admit Card Preview (${list.length})</h3>
+          ${list.map(s => `
+            <div class="receipt-row">
+              <span><b>Roll:</b> ${s.roll} — ${s.name} (${s.cls})</span>
+              <span><b>Exam:</b> ${fExam || "All Exams"} • <b>School:</b> ${school}</span>
+            </div>
+          `).join("") || "<div>कोई छात्र रिकॉर्ड नहीं है।</div>"}
+        `;
+      }
+      if (reportBox) {
+        if (!showRes && activeExamSubView === "admit_print") {
+          reportBox.innerHTML = `<div style="color:var(--muted);font-size:0.88rem;">Result / Marks छिपे हैं। देखने के लिए <b>show Result / Marks</b> टिक करें या बाएँ मेन्यू से <b>Publish Exam. Result</b> चुनें।</div>`;
+        } else {
+          const rList = fExam ? exams.filter(r => (r.exam || "") === fExam) : exams;
+          const subView = activeExamSubView;
+          const subLabel = document.getElementById("examBreadcrumb")?.textContent || "Report Card";
+          if (subView === "marks_entry" || subView === "class_test_entry") {
+            const list = filtered.length ? filtered : students;
+            reportBox.innerHTML = `
+              <h3 style="margin:0 0 8px;color:var(--blue-dark);">✏️ ${subLabel}</h3>
+              <table><thead><tr><th>Roll</th><th>Name</th><th>Class</th><th>Satrank (20)</th><th>External (80)</th><th>Total</th></tr></thead><tbody>
+                ${list.map((s, i) => `<tr><td>${s.roll}</td><td>${s.name}</td><td>${s.cls}</td><td><input type="number" value="${s.satrank||0}" onchange="db.students[${i}].satrank=Number(this.value||0);saveDb();renderExamination();" style="width:74px;" /></td><td><input type="number" value="${s.external||0}" onchange="db.students[${i}].external=Number(this.value||0);saveDb();renderExamination();" style="width:74px;" /></td><td><b>${Number(s.satrank||0)+Number(s.external||0)}</b></td></tr>`).join("")}
+              </tbody></table>`;
+          } else if (subView === "grade_master") {
+            reportBox.innerHTML = `
+              <h3 style="margin:0 0 8px;color:var(--blue-dark);">🏅 Grade Master</h3>
+              <table><thead><tr><th>Grade</th><th>Min %</th><th>Max %</th><th>Remark</th></tr></thead><tbody>
+                <tr><td>A+</td><td>91</td><td>100</td><td>Outstanding</td></tr>
+                <tr><td>A</td><td>81</td><td>90</td><td>Excellent</td></tr>
+                <tr><td>B</td><td>61</td><td>80</td><td>Good</td></tr>
+                <tr><td>C</td><td>33</td><td>60</td><td>Satisfactory</td></tr>
+                <tr><td>D</td><td>0</td><td>32</td><td>Needs Improvement</td></tr>
+              </tbody></table>`;
+          } else if (subView === "header_setting" || subView === "footer_setting" || subView === "result_advance" || subView === "marks_lock") {
+            reportBox.innerHTML = `
+              <h3 style="margin:0 0 8px;color:var(--blue-dark);">⚙️ ${subLabel}</h3>
+              <div class="grid">
+                <div><label>School Header / Footer Text</label><input value="${school} — ${subLabel}" onchange="db.schoolName=this.value.split('—')[0].trim()||db.schoolName;saveDb();" /></div>
+                <div><label>Lock Status</label><select onchange="setStatus('${subLabel}: ' + this.value)"><option>Unlocked (Editable)</option><option>Locked (Read-Only)</option></select></div>
+              </div>`;
+          } else {
+            reportBox.innerHTML = `
+              <h3 style="margin:0 0 8px;color:var(--blue-dark);">📊 ${subLabel}</h3>
+              ${rList.map(r => `
+                <div class="receipt-row">
+                  <span><b>${r.studentId || r.roll}</b> — ${r.name} (${r.cls})</span>
+                  <span><b>${r.score ?? 0}/${r.totalMarks ?? 0}</b> (${r.pct ?? 0}% • ${r.status || ""})</span>
+                </div>
+              `).join("") || "<div>अभी कोई परीक्षा रिकॉर्ड नहीं है।</div>"}
+            `;
+          }
+        }
+      }
+    }
+
+    if (typeof window.resetDemoData !== "function") {
+      window.resetDemoData = function() { db = initState(); saveDb(); render(); setStatus("♻️ डेमो डेटा रीसेट हो गया।"); };
+    }
+    if (typeof window.enterStudentExamMode !== "function") {
+      window.enterStudentExamMode = function() { document.body.classList.add("student-exam-mode"); openTab("exam"); };
+    }
+    if (typeof window.exitStudentExamMode !== "function") {
+      window.exitStudentExamMode = function() { document.body.classList.remove("student-exam-mode"); };
+    }
+
+
+    window.closeReceipt = window.closeReceipt || function() { document.getElementById("receiptOverlay")?.classList.remove("show"); document.body.classList.remove("printing-receipt"); };
+    window.printReceiptOnly = window.printReceiptOnly || function() { document.body.classList.add("printing-receipt"); window.print(); setTimeout(() => document.body.classList.remove("printing-receipt"), 400); };
+    window.restoreJsonBackup = window.restoreJsonBackup || function(ev) {
+      const f = ev?.target?.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try { db = Object.assign(initState(), JSON.parse(r.result)); saveDb(); render(); setStatus("✅ JSON बैकअप रिस्टोर हो गया।"); }
+        catch { setStatus("❌ अमान्य JSON फ़ाइल।"); }
+      };
+      r.readAsText(f);
+    };
+    window.handleAdmissionPhoto = window.handleAdmissionPhoto || function(ev) {
+      const f = ev?.target?.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { window._admPhotoData = r.result; setStatus("📷 फ़ोटो लोड हो गई।"); };
+      r.readAsDataURL(f);
+    };
+    window.saveAdmission = window.saveAdmission || function(e) {
+      e.preventDefault();
+      const roll = document.getElementById("admRoll")?.value.trim() || "";
+      const name = document.getElementById("admName")?.value.trim() || "";
+      const father = document.getElementById("admFather")?.value.trim() || "";
+      const mother = document.getElementById("admMother")?.value.trim() || "";
+      const phone = document.getElementById("admPhone")?.value.trim() || "";
+      const cls = document.getElementById("admClass")?.value.trim() || "";
+      const satrank = Number(document.getElementById("admSat")?.value || 0);
+      const external = Number(document.getElementById("admExt")?.value || 0);
+      const feeTotal = Number(document.getElementById("admFeeTotal")?.value || 0);
+      const feePaid = Number(document.getElementById("admFeePaid")?.value || 0);
+      if (!roll || !name) return;
+      db.students = db.students || [];
+      db.students.push({ roll, name, father, mother, phone, cls, satrank, external, feeTotal, feePaid, photo: window._admPhotoData || "" });
+      saveDb(); render(); openTab("students"); setStatus("✅ प्रवेश सुरक्षित हो गया।");
+    };
+    window.renderAttendance = window.renderAttendance || function() {
+      const tbody = document.getElementById("attRows");
+      if (!tbody) return;
+      const dt = document.getElementById("attDate")?.value || new Date().toISOString().slice(0,10);
+      db.attendance = db.attendance || {};
+      db.attendance[dt] = db.attendance[dt] || {};
+      tbody.innerHTML = (db.students || []).map(s => {
+        const st = db.attendance[dt][s.roll] || "P";
+        return `<tr><td>${s.roll}</td><td>${s.name}</td><td>${s.cls}</td><td>${s.phone||"—"}</td><td>
+          <select onchange="db.attendance['${dt}']['${s.roll}']=this.value;saveDb();">
+            <option value="P" ${st==="P"?"selected":""}>Present</option>
+            <option value="A" ${st==="A"?"selected":""}>Absent</option>
+          </select></td><td>—</td></tr>`;
+      }).join("");
+    };
+    window.renderMarksheet = window.renderMarksheet || function() {
+      const sel = document.getElementById("msSelect");
+      const box = document.getElementById("msBox");
+      if (!sel || !box) return;
+      if (!sel.options.length) {
+        sel.innerHTML = (db.students || []).map((s, i) => `<option value="${i}">${s.roll} - ${s.name} (${s.cls})</option>`).join("");
+      }
+      const s = (db.students || [])[Number(sel.value || 0)];
+      if (!s) return;
+      const tot = Number(s.satrank||0) + Number(s.external||0);
+      box.innerHTML = `<div class="receipt-sheet"><b>${s.name}</b> (Roll: ${s.roll}, Class: ${s.cls}) — Total: <b>${tot}/100</b></div>`;
+    };
+    window.createExamSet = window.createExamSet || function() {
+      const name = (document.getElementById("newSetName")?.value || "").trim();
+      if (!name) return;
+      db.examSets = db.examSets || {};
+      db.examSets[name] = { title: name, questions: (db.questions || []).slice() };
+      db.activeSetId = name;
+      saveDb(); renderExamSetTabs(); setStatus("✅ नया सेट बना: " + name);
+    };
+    window.renderExamSetTabs = window.renderExamSetTabs || function() {
+      const box = document.getElementById("examSetTabs");
+      if (!box) return;
+      const sets = Object.keys(db.examSets || { "Set A": {} });
+      box.innerHTML = sets.map(k => `<button type="button" class="set-chip ${(db.activeSetId||"Set A")===k?"active":""}" onclick="db.activeSetId='${k}';saveDb();renderExamSetTabs();">${k}</button>`).join("");
+    };
+    window.importQuestionsFromPdf = window.importQuestionsFromPdf || function() { setStatus("📄 PDF चुना गया।"); };
+    window.printExamSetPdf = window.printExamSetPdf || function() { window.print(); };
+    window.syncQueuedAttempts = window.syncQueuedAttempts || function() { setStatus("🔄 Queue चेक किया गया।"); };
+    window.unlockRollPrompt = window.unlockRollPrompt || function() { db.lockedKeys = []; saveDb(); setStatus("🔓 Roll Lock हटा दिया गया।"); };
+    window.requestExamFullscreen = window.requestExamFullscreen || function() { document.documentElement.requestFullscreen?.().catch(()=>{}); };
+
+    function populateMarksEntryFilters() {
+      const students = db.students || [];
+      const clsSel = document.getElementById("meClass");
+      if (clsSel) {
+        const cur = clsSel.value;
+        const classes = [...new Set(students.map(s => String(s.cls || "").trim()).filter(Boolean))];
+        clsSel.innerHTML = `<option value="">select an option</option>` + classes.map(c => `<option value="${c}">${c}</option>`).join("");
+        if (classes.includes(cur)) clsSel.value = cur;
+      }
+      const exSel = document.getElementById("meExam");
+      if (exSel) {
+        const curEx = exSel.value;
+        const names = [...new Set([...(db.examNames || []).map(e => e.name), "Half-Yearly Test", "Annual Exam", "Unit Test"].filter(Boolean))];
+        exSel.innerHTML = `<option value="">select an option</option>` + names.map(n => `<option value="${n}">${n}</option>`).join("");
+        if (names.includes(curEx)) exSel.value = curEx;
+      }
+    }
+    window.toggleMarksExamInfo = function toggleMarksExamInfo() {
+      const panel = document.getElementById("meExamInfoPanel");
+      if (!panel) return;
+      if (panel.style.display === "block") { panel.style.display = "none"; return; }
+      const cls = document.getElementById("meClass")?.value || "All";
+      const sec = document.getElementById("meSection")?.value || "All";
+      const sub = document.getElementById("meSubject")?.value || "All";
+      const ex = document.getElementById("meExam")?.value || "All";
+      const maxM = document.getElementById("meMaxMarks")?.value || "100";
+      const totalSt = (db.students || []).length;
+      const savedCnt = Object.keys(db.marksEntries || {}).length;
+      panel.innerHTML = `<b>Exam Info:</b> Class: <b>${cls}</b> | Section: <b>${sec}</b> | Subject: <b>${sub}</b> | Examination: <b>${ex}</b> | Default Max Marks: <b>${maxM}</b> | Students: <b>${totalSt}</b> | Saved Sheets: <b>${savedCnt}</b>`;
+      panel.style.display = "block";
+    }
+    window.closeMarksEntryView = function closeMarksEntryView() {
+      const btn = document.querySelector('.exam-side-item[data-exam-view="admit_print"]');
+      selectExamSubView("admit_print", btn);
+    }
+    function getMarksSheetKey() {
+      const cls = document.getElementById("meClass")?.value || "ALL";
+      const sec = document.getElementById("meSection")?.value || "ALL";
+      const sub = document.getElementById("meSubject")?.value || "ALL";
+      const ex = document.getElementById("meExam")?.value || "ALL";
+      return `${cls}__${sec}__${sub}__${ex}`;
+    }
+    window.displayMarksEntrySheet = function displayMarksEntrySheet() {
+      const wrap = document.getElementById("meGridWrap");
+      if (wrap) wrap.style.display = "block";
+      renderMarksEntryStudents();
+    }
+    window.renderMarksEntryStudents = function renderMarksEntryStudents() {
+      const tbody = document.getElementById("meStudentRows");
+      const wrap = document.getElementById("meGridWrap");
+      if (!tbody || !wrap || wrap.style.display === "none") return;
+      const fCls = (document.getElementById("meClass")?.value || "").trim();
+      const fSec = (document.getElementById("meSection")?.value || "").trim();
+      const fSub = (document.getElementById("meSubject")?.value || "").trim();
+      const fEx = (document.getElementById("meExam")?.value || "").trim();
+      const orderBy = document.getElementById("meOrderBy")?.value || "";
+      const defMax = Number(document.getElementById("meMaxMarks")?.value || 100) || 100;
+
+      let list = (db.students || []).filter(s => {
+        const c = String(s.cls || "");
+        if (fCls && c !== fCls && !c.startsWith(fCls + "-")) return false;
+        if (fSec && !c.endsWith("-" + fSec) && c !== fSec) return false;
+        return true;
+      });
+      if (orderBy === "name") list = list.slice().sort((a,b) => String(a.name||"").localeCompare(String(b.name||"")));
+      else if (orderBy === "roll") list = list.slice().sort((a,b) => String(a.roll||"").localeCompare(String(b.roll||"")));
+      else if (orderBy === "class") list = list.slice().sort((a,b) => String(a.cls||"").localeCompare(String(b.cls||"")));
+
+      db.marksEntries = db.marksEntries || {};
+      const key = getMarksSheetKey();
+      const sheetData = db.marksEntries[key] || {};
+      const cap = document.getElementById("meSheetCaption");
+      if (cap) cap.textContent = `Marks Entry — ${fCls || "All Class"} | ${fSub || "All Subject"} | ${fEx || "All Exam"}`;
+
+      tbody.innerHTML = list.map((s, idx) => {
+        const rec = sheetData[s.roll] || { max: defMax, obt: "" };
+        const maxVal = Number(rec.max || defMax);
+        const obtVal = rec.obt === "" || rec.obt === undefined ? "" : Number(rec.obt);
+        const pct = obtVal === "" ? "—" : Math.round((obtVal / (maxVal || 1)) * 100) + "%";
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${s.roll}</td>
+            <td><b>${s.name}</b></td>
+            <td>${s.cls}</td>
+            <td><input type="number" min="1" value="${maxVal}" onchange="updateMarksCell('${s.roll}','max',this.value)" style="width:76px;" /></td>
+            <td><input type="number" min="0" max="${maxVal}" value="${obtVal}" onchange="updateMarksCell('${s.roll}','obt',this.value)" style="width:84px;" /></td>
+            <td><b>${pct}</b></td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--muted);">कोई छात्र रिकॉर्ड नहीं मिला।</td></tr>`;
+    }
+    window.updateMarksCell = function updateMarksCell(roll, field, val) {
+      db.marksEntries = db.marksEntries || {};
+      const key = getMarksSheetKey();
+      db.marksEntries[key] = db.marksEntries[key] || {};
+      const defMax = Number(document.getElementById("meMaxMarks")?.value || 100) || 100;
+      const cur = db.marksEntries[key][roll] || { max: defMax, obt: "" };
+      if (field === "max") cur.max = Number(val || defMax);
+      else cur.obt = val === "" ? "" : Number(val);
+      db.marksEntries[key][roll] = cur;
+      saveDb();
+      renderMarksEntryStudents();
+    }
+    window.saveMarksEntrySheet = function saveMarksEntrySheet() {
+      saveDb();
+      setStatus("✅ Marks Entry सेव हो गई।");
+    }
+    window.exportMarksEntryExcel = function exportMarksEntryExcel() {
+      const key = getMarksSheetKey();
+      const sheetData = (db.marksEntries || {})[key] || {};
+      const defMax = Number(document.getElementById("meMaxMarks")?.value || 100) || 100;
+      const rows = (db.students || []).map((s, i) => {
+        const rec = sheetData[s.roll] || { max: defMax, obt: "" };
+        return {
+          "S.N.": i + 1,
+          "Roll": s.roll,
+          "Student Name": s.name,
+          "Class": s.cls,
+          "Subject": document.getElementById("meSubject")?.value || "",
+          "Examination": document.getElementById("meExam")?.value || "",
+          "Max Marks": rec.max ?? defMax,
+          "Marks Obtained": rec.obt ?? ""
+        };
+      });
+      if (typeof XLSX !== "undefined") {
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Marks_Entry");
+        XLSX.writeFile(wb, "Marks_Entry.xlsx");
+      }
+      setStatus("📥 Marks Entry Excel डाउनलोड हो गई।");
+    }
+
+    const MIO_SUBJECTS = ["Hindi", "English", "Mathematics", "Science", "Social Science", "Sanskrit", "Computer"];
+    let mioPreviewVisible = false;
+
+    function populateMarksIOFilters() {
+      const students = db.students || [];
+      const clsSel = document.getElementById("mioClass");
+      if (clsSel) {
+        const cur = clsSel.value;
+        const classes = [...new Set(students.map(s => String(s.cls || "").trim()).filter(Boolean))];
+        clsSel.innerHTML = `<option value="">select an option</option>` + classes.map(c => `<option value="${c}">${c}</option>`).join("");
+        if (classes.includes(cur)) clsSel.value = cur;
+      }
+      const exSel = document.getElementById("mioExam");
+      if (exSel) {
+        const curEx = exSel.value;
+        const names = [...new Set([...(db.examNames || []).map(e => e.name), "Half-Yearly Test", "Annual Exam", "Unit Test"].filter(Boolean))];
+        exSel.innerHTML = `<option value="">select an option</option>` + names.map(n => `<option value="${n}">${n}</option>`).join("");
+        if (names.includes(curEx)) exSel.value = curEx;
+      }
+      filterMarksIOSubjects(false);
+    }
+
+    window.openMarksIOSubjectDropdown = function openMarksIOSubjectDropdown() {
+      filterMarksIOSubjects(true);
+    }
+
+    window.filterMarksIOSubjects = function filterMarksIOSubjects(showDropdown = true) {
+      const inp = document.getElementById("mioSubjectInput");
+      const hid = document.getElementById("mioSubject");
+      const dd = document.getElementById("mioSubjectDropdown");
+      if (!inp || !dd) return;
+      const q = (inp.value || "").trim().toLowerCase();
+      const matches = MIO_SUBJECTS.filter(s => !q || s.toLowerCase().includes(q));
+      if (hid) hid.value = MIO_SUBJECTS.includes(inp.value.trim()) ? inp.value.trim() : "";
+      if (!matches.length) {
+        dd.innerHTML = `<div class="mio-combo-empty">No results found</div>`;
+      } else {
+        dd.innerHTML = matches.map(s => `<div class="mio-combo-opt" onmousedown="selectMarksIOSubject('${s}')">${s}</div>`).join("");
+      }
+      if (showDropdown) dd.classList.add("open");
+    }
+
+    window.selectMarksIOSubject = function selectMarksIOSubject(sub) {
+      const inp = document.getElementById("mioSubjectInput");
+      const hid = document.getElementById("mioSubject");
+      const dd = document.getElementById("mioSubjectDropdown");
+      if (inp) inp.value = sub;
+      if (hid) hid.value = sub;
+      if (dd) dd.classList.remove("open");
+      renderMarksIOPreview();
+    }
+
+    document.addEventListener("click", function(e) {
+      if (!e.target.closest("#mioSubjectWrap")) {
+        document.getElementById("mioSubjectDropdown")?.classList.remove("open");
+      }
+    });
+
+    function getFilteredMarksIOStudents() {
+      const fCls = (document.getElementById("mioClass")?.value || "").trim();
+      const fSec = (document.getElementById("mioSection")?.value || "").trim();
+      const orderBy = document.getElementById("mioOrderBy")?.value || "";
+      let list = (db.students || []).filter(s => {
+        const c = String(s.cls || "");
+        if (fCls && c !== fCls && !c.startsWith(fCls + "-")) return false;
+        if (fSec && !c.endsWith("-" + fSec) && c !== fSec) return false;
+        return true;
+      });
+      if (orderBy === "name") list = list.slice().sort((a,b) => String(a.name||"").localeCompare(String(b.name||"")));
+      else if (orderBy === "roll") list = list.slice().sort((a,b) => String(a.roll||"").localeCompare(String(b.roll||"")));
+      else if (orderBy === "class") list = list.slice().sort((a,b) => String(a.cls||"").localeCompare(String(b.cls||"")));
+      return list;
+    }
+
+    function getMarksIOKey() {
+      const cls = document.getElementById("mioClass")?.value || "ALL";
+      const sec = document.getElementById("mioSection")?.value || "ALL";
+      const sub = document.getElementById("mioSubject")?.value || document.getElementById("mioSubjectInput")?.value || "ALL";
+      const ex = document.getElementById("mioExam")?.value || "ALL";
+      return `${cls}__${sec}__${sub}__${ex}`;
+    }
+
+    window.showMarksIOList = function showMarksIOList() {
+      mioPreviewVisible = true;
+      const wrap = document.getElementById("mioPreviewWrap");
+      if (wrap) wrap.style.display = "block";
+      renderMarksIOPreview();
+    }
+
+    window.renderMarksIOPreview = function renderMarksIOPreview() {
+      if (!mioPreviewVisible) return;
+      const tbody = document.getElementById("mioPreviewRows");
+      if (!tbody) return;
+      const list = getFilteredMarksIOStudents();
+      const sub = (document.getElementById("mioSubject")?.value || document.getElementById("mioSubjectInput")?.value || "").trim();
+      const defMax = Number(document.getElementById("mioMaxMarks")?.value || 100) || 100;
+      const sheetData = (db.marksEntries || {})[getMarksIOKey()] || {};
+      const cap = document.getElementById("mioCaption");
+      if (cap) cap.textContent = `Marks Preview (${list.length} Students)`;
+      tbody.innerHTML = list.map((s, idx) => {
+        const rec = sheetData[s.roll] || { max: defMax, obt: "" };
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${s.roll}</td>
+            <td><b>${s.name}</b></td>
+            <td>${s.cls}</td>
+            <td>${sub || "—"}</td>
+            <td>${rec.max ?? defMax}</td>
+            <td><b>${rec.obt === "" || rec.obt === undefined ? "—" : rec.obt}</b></td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--muted);">कोई छात्र रिकॉर्ड नहीं मिला।</td></tr>`;
+    }
+
+    window.downloadMarksIOTemplate = function downloadMarksIOTemplate() {
+      const list = getFilteredMarksIOStudents();
+      const cls = document.getElementById("mioClass")?.value || "";
+      const sec = document.getElementById("mioSection")?.value || "";
+      const sub = (document.getElementById("mioSubject")?.value || document.getElementById("mioSubjectInput")?.value || "").trim();
+      const ex = document.getElementById("mioExam")?.value || "";
+      const defMax = Number(document.getElementById("mioMaxMarks")?.value || 100) || 100;
+      const sheetData = (db.marksEntries || {})[getMarksIOKey()] || {};
+      const rows = (list.length ? list : [{ roll: "", name: "", cls: cls }]).map((s, idx) => {
+        const rec = sheetData[s.roll] || { max: defMax, obt: "" };
+        return {
+          "S.N.": idx + 1,
+          "Roll": s.roll,
+          "Student Name": s.name,
+          "Class": s.cls,
+          "Section": sec,
+          "Subject": sub,
+          "Examination": ex,
+          "Max Marks": rec.max ?? defMax,
+          "Marks Obtained": rec.obt ?? ""
+        };
+      });
+      const fileBase = `Marks_Template_${cls || "All"}_${sub || "Subject"}`.replace(/[^a-zA-Z0-9_-]+/g, "_");
+      if (typeof XLSX !== "undefined") {
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Marks_Template");
+        XLSX.writeFile(wb, fileBase + ".xlsx");
+      } else {
+        const headers = Object.keys(rows[0]);
+        const csv = [headers.join(","), ...rows.map(r => headers.map(h => '"' + String(r[h] ?? "").replace(/"/g, '""') + '"').join(","))].join("\n");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+        a.download = fileBase + ".csv";
+        a.click();
+      }
+      setStatus("📥 Marks Template डाउनलोड हो गया।");
+    }
+
+    window.handleMarksIOFileChange = function handleMarksIOFileChange(ev) {
+      const f = ev?.target?.files?.[0];
+      const lbl = document.getElementById("mioFileName");
+      if (lbl) lbl.textContent = f ? f.name : "";
+    }
+
+    window.uploadMarksIOTemplate = function uploadMarksIOTemplate() {
+      const input = document.getElementById("mioUploadFile");
+      const msgEl = document.getElementById("mioUploadMsg");
+      const file = input?.files?.[0];
+      if (!file) {
+        if (msgEl) { msgEl.style.color = "#b91c1c"; msgEl.textContent = "कृपया पहले Excel/CSV फ़ाइल चुनें।"; }
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          let rows = [];
+          if (typeof XLSX !== "undefined" && !file.name.toLowerCase().endsWith(".csv")) {
+            const wb = XLSX.read(e.target.result, { type: "array" });
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            rows = XLSX.utils.sheet_to_json(ws, { defval: "" });
+          } else {
+            const text = new TextDecoder().decode(e.target.result);
+            const lines = text.split(/\r?\n/).filter(Boolean);
+            const headers = lines[0].split(",").map(h => h.replace(/^"|"$/g, "").trim());
+            rows = lines.slice(1).map(line => {
+              const vals = line.split(",").map(v => v.replace(/^"|"$/g, "").trim());
+              const obj = {};
+              headers.forEach((h, i) => obj[h] = vals[i] ?? "");
+              return obj;
+            });
+          }
+          if (!rows.length) {
+            if (msgEl) { msgEl.style.color = "#b91c1c"; msgEl.textContent = "फ़ाइल में कोई डेटा नहीं मिला।"; }
+            return;
+          }
+          db.marksEntries = db.marksEntries || {};
+          const key = getMarksIOKey();
+          db.marksEntries[key] = db.marksEntries[key] || {};
+          const defMax = Number(document.getElementById("mioMaxMarks")?.value || 100) || 100;
+          let updated = 0;
+          rows.forEach(r => {
+            const roll = String(r["Roll"] || r["Roll No"] || r["SR"] || "").trim();
+            if (!roll) return;
+            const maxVal = Number(r["Max Marks"] || r["Max"] || defMax) || defMax;
+            const rawObt = r["Marks Obtained"] ?? r["Obtained"] ?? r["Marks"] ?? "";
+            const obtVal = rawObt === "" ? "" : Number(rawObt);
+            db.marksEntries[key][roll] = { max: maxVal, obt: obtVal };
+            updated++;
+          });
+          saveDb();
+          mioPreviewVisible = true;
+          const wrap = document.getElementById("mioPreviewWrap");
+          if (wrap) wrap.style.display = "block";
+          renderMarksIOPreview();
+          if (msgEl) { msgEl.style.color = "#08784f"; msgEl.textContent = `✅ ${updated} छात्रों के Marks अपडेट हो गए।`; }
+          setStatus(`✅ Marks Import पूरा हुआ (${updated} records)।`);
+        } catch (err) {
+          if (msgEl) { msgEl.style.color = "#b91c1c"; msgEl.textContent = "फ़ाइल पढ़ने में त्रुटि: " + (err?.message || ""); }
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    window.closeMarksIOView = function closeMarksIOView() {
+      mioPreviewVisible = false;
+      const btn = document.querySelector('.exam-side-item[data-exam-view="admit_print"]');
+      selectExamSubView("admit_print", btn);
+    }
+
+
+    // Merged UDISE+ GP/EP/FP unified draft helpers
+
+    const STREAM_SUBJECT_BANK = {
+      Arts: ["Hindi Compulsory", "English Compulsory", "History", "Political Science", "Geography", "Economics", "Sociology", "Sanskrit"],
+      Science: ["Hindi Compulsory", "English Compulsory", "Physics", "Chemistry", "Mathematics", "Biology", "Computer Science"],
+      Commerce: ["Hindi Compulsory", "English Compulsory", "Accountancy", "Business Studies", "Economics", "Mathematics", "Informatics Practices"],
+      Agriculture: ["Hindi Compulsory", "English Compulsory", "Agriculture Biology", "Agronomy", "Animal Husbandry", "Horticulture"],
+      Vocational: ["Hindi Compulsory", "English Compulsory", "IT / ITeS", "Retail", "Healthcare", "Tourism"]
+    };
+
+    function toggleUdiseSeniorFields() {
+      const clsVal = document.getElementById("udiseClass")?.value || "";
+      const box = document.getElementById("seniorSecondaryBox");
+      const streamEl = document.getElementById("udiseStream");
+      const isSr = clsVal === "11" || clsVal === "12";
+      if (box) box.style.display = isSr ? "block" : "none";
+      if (streamEl) streamEl.required = isSr;
+      renderStreamSubjects(false);
+    }
+
+    function renderStreamSubjects(autoFillIfEmpty) {
+      const stream = document.getElementById("udiseStream")?.value || "";
+      const chipsWrap = document.getElementById("streamSubjectChips");
+      const subInput = document.getElementById("udiseSubjects");
+      if (!chipsWrap || !subInput) return;
+
+      const list = STREAM_SUBJECT_BANK[stream] || [];
+      const current = new Set(
+        subInput.value.split(",").map(s => s.trim()).filter(Boolean)
+      );
+
+      if (autoFillIfEmpty && !subInput.value.trim() && list.length) {
+        const defaults = list.slice(0, 5);
+        subInput.value = defaults.join(", ");
+        defaults.forEach(d => current.add(d));
+      }
+
+      if (!list.length) {
+        chipsWrap.innerHTML = `<span style="font-size:0.8rem;color:#64748b;">Stream चुनने पर विषय चिप्स दिखेंगे।</span>`;
+        return;
+      }
+
+      chipsWrap.innerHTML = list.map(sub => {
+        const checked = current.has(sub) ? "checked" : "";
+        return `<label class="subject-chip"><input type="checkbox" ${checked} onchange="toggleSubjectChip('${sub.replace(/'/g, "\\'")}', this.checked)" /> ${escapeUdiseHtml(sub)}</label>`;
+      }).join("");
+    }
+
+    function toggleSubjectChip(sub, checked) {
+      const subInput = document.getElementById("udiseSubjects");
+      if (!subInput) return;
+      const items = subInput.value.split(",").map(s => s.trim()).filter(Boolean);
+      const set = new Set(items);
+      if (checked) set.add(sub);
+      else set.delete(sub);
+      subInput.value = Array.from(set).join(", ");
+    }
+
+    window.exportUdiseExcel = function() {
+      const list = loadUdiseRecords();
+      if (!list.length) return;
+      if (typeof XLSX !== "undefined") {
+        const ws = XLSX.utils.json_to_sheet(list);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "UDISE_GP_EP_FP");
+        XLSX.writeFile(wb, "UDISE_GP_EP_FP_Drafts.xlsx");
+      }
+    };
+
+    const UDISE_STORAGE_KEY = "udise_unified_drafts_v1";
+    function loadUdiseRecords() {
+      try { return JSON.parse(localStorage.getItem(UDISE_STORAGE_KEY) || "[]"); }
+      catch { return []; }
+    }
+    function saveUdiseRecords(list) {
+      localStorage.setItem(UDISE_STORAGE_KEY, JSON.stringify(list));
+      renderUdiseRecords();
+    }
+    window.udiseJumpTo = function(id) {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    window.clearUdiseForm = function() {
+      const f = document.getElementById("unifiedForm");
+      if (f) f.reset();
+      const s = document.getElementById("statusMsg");
+      if (s) s.textContent = "";
+      toggleUdiseSeniorFields();
+    };
+    window.deleteUdiseRecord = function(idx) {
+      const list = loadUdiseRecords();
+      list.splice(idx, 1);
+      saveUdiseRecords(list);
+    };
+    window.clearUdiseRecords = function() {
+      localStorage.removeItem(UDISE_STORAGE_KEY);
+      renderUdiseRecords();
+    };
+    window.exportUdiseJSON = function() {
+      const data = JSON.stringify(loadUdiseRecords(), null, 2);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
+      a.download = "gp-ep-fp-drafts.json";
+      a.click();
+    };
+    function escapeUdiseHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+    window.renderUdiseRecords = function() {
+      const list = loadUdiseRecords();
+      const badge = document.getElementById("countBadge");
+      if (badge) badge.textContent = `${list.length} रिकॉर्ड सेव`;
+      const tbody = document.getElementById("recordsBody");
+      if (!tbody) return;
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;">अभी कोई रिकॉर्ड सेव नहीं है।</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map((r, i) => `
+        <tr>
+          <td>${escapeUdiseHtml(r.pen)}</td>
+          <td>${escapeUdiseHtml(r.studentName)}</td>
+          <td>
+            <b>Class ${escapeUdiseHtml(r.studentClass)}</b> ${escapeUdiseHtml(r.section || "")}
+            ${r.stream ? `<div class="meta-sub">Stream: <b>${escapeUdiseHtml(r.stream)}</b>${r.subjects ? " | Subjects: " + escapeUdiseHtml(r.subjects) : ""}</div>` : ""}
+          </td>
+          <td>${escapeUdiseHtml(r.admissionNo)}</td>
+          <td>${escapeUdiseHtml(r.textbooks)} / ${escapeUdiseHtml(r.uniform)}</td>
+          <td><button type="button" class="action outline" onclick="deleteUdiseRecord(${i})">हटाएँ</button></td>
+        </tr>
+      `).join("");
+    };
+    const unifiedFormEl = document.getElementById("unifiedForm");
+    if (unifiedFormEl) {
+      unifiedFormEl.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(e.target).entries());
+        data.savedAt = new Date().toISOString();
+        const list = loadUdiseRecords();
+        const existingIdx = list.findIndex(item => item.pen === data.pen);
+        if (existingIdx >= 0) list[existingIdx] = data;
+        else list.unshift(data);
+        saveUdiseRecords(list);
+        const msg = document.getElementById("statusMsg");
+        if (msg) msg.textContent = `GP, EP और FP (${data.studentName} — ${data.pen}) का ड्राफ़्ट सेव हो गया।`;
+        setStatus(`✅ UDISE+ GP/EP/FP ड्राफ़्ट सेव हो गया (${data.pen}).`);
+      });
+    }
+
+    const _origRender = render;
+    render = function() { _origRender(); renderExamination(); renderDocPack(); renderExamQuestions(); renderExamTable(); renderAttendance(); renderMarksheet(); renderExamSetTabs(); renderUdiseRecords(); };
+    renderDocPack();
+    renderExamination();
+    toggleUdiseSeniorFields();
+
     render();
   </script>
 </body>
