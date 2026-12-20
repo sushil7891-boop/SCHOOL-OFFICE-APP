@@ -440,7 +440,36 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
     .transport-actions{display:flex;gap:8px;flex-wrap:wrap}.transport-note{background:#f0fdf4;border-left:4px solid #079f60;padding:12px;border-radius:6px;color:#365b49}
     @media(max-width:700px){.transport-shell{grid-template-columns:1fr}.transport-side{border-right:0;border-bottom:1px solid var(--border)}.transport-link{padding:13px 16px}.transport-content{padding:16px}}
 
-  </style>
+  .srp-tab.active{background:#168b61!important;color:#fff!important;border-color:#168b61!important}.srp-tab-panel{gap:12px}
+
+    /* Full-screen Scholars-inspired sign-in for Vidya Core ERP */
+    .lock-overlay{background:#f3f5f7;display:none;align-items:flex-start;justify-content:center;padding:0;overflow:auto;z-index:2000}
+    .lock-overlay.show{display:flex}
+    .login-page-card{width:100%;min-height:100vh;background:#fff;color:#222;max-width:760px;box-shadow:0 0 24px rgba(0,0,0,.12)}
+    .login-brand{height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;color:#111}
+    .login-brand-name{font-family:Georgia,serif;font-size:36px;font-weight:800;font-style:italic;letter-spacing:-1.4px;text-decoration:underline;text-decoration-color:#079f60;text-decoration-thickness:3px;text-underline-offset:5px}
+    .login-brand-name span{font-family:system-ui,sans-serif;font-size:13px;font-style:normal;vertical-align:top;color:#078d56;letter-spacing:0}
+    .login-brand-line{font-size:10px;letter-spacing:2.5px;color:#718096;margin-top:8px}
+    .login-banner{height:210px;background:linear-gradient(120deg,#0a684e,#079f60 52%,#b8d8cc);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+    .login-banner:before,.login-banner:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.12)}
+    .login-banner:before{width:260px;height:260px;left:-75px;top:-100px}.login-banner:after{width:330px;height:330px;right:-110px;bottom:-210px}
+    .login-banner-art{font-size:92px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.18));z-index:1}
+    .login-banner-copy{position:absolute;bottom:18px;right:18px;color:#fff;font-weight:700;letter-spacing:1px;text-shadow:0 2px 5px rgba(0,0,0,.3);z-index:1}
+    .login-form-area{padding:44px 22px 58px;min-height:430px}
+    .login-form-area h2{font-size:34px;font-weight:400;margin:0 0 20px;color:#222}
+    .login-subtitle{color:#65727a;font-size:14px;margin:0 0 25px}
+    .login-label{display:block;font-size:15px;font-weight:700;margin:0 0 8px;color:#333}
+    .login-input-wrap{position:relative;margin-bottom:22px}
+    .login-input-wrap input{width:100%;height:58px;border:2px solid #d9dde1;border-radius:0;padding:0 54px 0 16px;font-size:18px;background:#fff;color:#222}
+    .login-input-wrap input:focus{outline:none;border-color:#079f60;box-shadow:0 0 0 2px rgba(7,159,96,.12)}
+    .login-input-wrap span{position:absolute;right:17px;top:16px;font-size:22px}
+    .login-submit{width:100%;height:58px;background:#079f60;color:#fff;border:0;border-radius:0;font-size:19px;cursor:pointer;margin-top:4px}
+    .login-submit:hover{background:#078b55}
+    .login-error{min-height:24px;color:#b91c1c;font-size:14px;margin-top:10px}
+    .login-foot{margin-top:36px;color:#809099;font-size:12px;text-align:center;border-top:1px solid #e5e7eb;padding-top:16px}
+    @media(max-width:520px){.login-brand{height:104px}.login-banner{height:210px}.login-form-area{padding:42px 16px 54px}.login-form-area h2{font-size:32px}}
+
+</style>
 </head>
 <body>
 
@@ -456,12 +485,18 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
   </div>
 
   <div class="lock-overlay" id="lockOverlay">
-    <div class="lock-box">
-      <h3 style="margin:0 0 8px;" id="lockTitle">PIN लॉक (SHA-256)</h3>
-      <p style="margin:0 0 10px;font-size:0.88rem;color:var(--muted);">स्कूल डेटा खोलने के लिए PIN दर्ज करें।</p>
-      <input type="password" id="pinInput" maxlength="8" autocomplete="off" data-lpignore="true" data-form-type="other" placeholder="4-8 अंकों का PIN" style="margin-bottom:10px;" />
-      <button class="action" style="width:100%;" onclick="submitPin()">अनलॉक करें</button>
-      <div id="lockErr" style="color:var(--red);font-size:0.85rem;margin-top:8px;"></div>
+    <div class="login-page-card">
+      <div class="login-brand"><div class="login-brand-name">VIDYA CORE <span>ERP</span></div><div class="login-brand-line">SCHOOL MANAGEMENT SYSTEM</div></div>
+      <div class="login-banner"><div class="login-banner-art">📚</div><div class="login-banner-copy">शिक्षा • प्रबंधन • प्रगति</div></div>
+      <div class="login-form-area">
+        <h2 id="lockTitle">Sign In</h2>
+        <p class="login-subtitle">अपने स्कूल का सुरक्षित पासवर्ड / PIN दर्ज करें।</p>
+        <label class="login-label" for="pinInput">Password</label>
+        <div class="login-input-wrap"><input type="password" id="pinInput" maxlength="8" autocomplete="off" data-lpignore="true" data-form-type="other" placeholder="4-8 अंकों का PIN" onkeydown="if(event.key==='Enter')submitPin()" /><span>🔒</span></div>
+        <button class="login-submit" onclick="submitPin()">Sign In</button>
+        <div id="lockErr" class="login-error"></div>
+        <div class="login-foot">VIDYA CORE ERP · सुरक्षित स्कूल डैशबोर्ड</div>
+      </div>
     </div>
   </div>
 
@@ -1267,7 +1302,7 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
 
     function openLock(mode) {
       pinMode = mode;
-      document.getElementById("lockTitle").textContent = mode === "setup" ? "पहली बार PIN सेट करें" : "PIN लॉक (SHA-256)";
+      document.getElementById("lockTitle").textContent = mode === "setup" ? "Create Password" : "Sign In";
       document.getElementById("lockOverlay").classList.add("show");
     }
     function lockApp() { openLock("unlock"); }
@@ -1382,7 +1417,18 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
       if(m.reportType==='r_custom'){
         const fields=[['sr','SR No.'],['name','Student Name'],['father',"Father's Name"],['mother',"Mother's Name"],['cls','Class'],['section','Section'],['session','Session'],['mobile','Mobile'],['dob','Date of Birth'],['category','Category'],['religion','Religion'],['house','House'],['subject','Subject'],['status','Status'],['address','Address']];
         const checks=fields.map(([k,t])=>`<label style="display:flex;align-items:center;gap:8px;min-width:150px"><input type="checkbox" class="srp-col" value="${k}" ${['sr','name','father'].includes(k)?'checked':''} style="width:auto">${t}</label>`).join('');
-        document.getElementById('scholarFormHost').innerHTML=`<div class="card" style="margin:10px 0;background:#f8fbfa"><h3>Custom Report — कस्टम विद्यार्थी रिपोर्ट</h3><div style="display:flex;gap:18px;flex-wrap:wrap;border-bottom:1px solid #ddd;padding:8px 0;margin-bottom:12px"><b>Name &amp; Date</b><b>Class</b><b>Advanced</b><b>Others</b></div><form onsubmit="event.preventDefault();renderScholarRecords();"><div class="grid"><label>Class<input id="srp_class" placeholder="कक्षा चुनें"></label><label>Section<input id="srp_section" placeholder="सेक्शन"></label><label>Subject<input id="srp_subject" placeholder="विषय"></label><label>Session<input id="srp_session" value="2026-2027"></label><label>From Date<input id="srp_fromDate" type="date"></label><label>To Date<input id="srp_toDate" type="date"></label><label>SortedBy<select id="srp_sortedBy"><option value="name">Student Name</option><option value="sr">SR No.</option><option value="cls">Class</option><option value="father">Father's Name</option></select></label><label>ThenBy<select id="srp_thenBy"><option value="sr">SR No.</option><option value="name">Student Name</option><option value="cls">Class</option><option value="father">Father's Name</option></select></label></div><div style="display:flex;gap:18px;flex-wrap:wrap;margin:14px 0"><label><input type="checkbox" id="srp_day" checked style="width:auto"> Day Scholars</label><label><input type="checkbox" id="srp_hostel" checked style="width:auto"> Hosteler</label><label><input type="checkbox" id="srp_transport" checked style="width:auto"> Transport Students</label></div><h4>Display/Print Fields</h4><div style="display:flex;gap:12px;flex-wrap:wrap;margin:12px 0"><label style="display:flex;gap:7px;align-items:center"><input type="checkbox" id="srp_selectAll" style="width:auto" onchange="document.querySelectorAll('.srp-col').forEach(x=>x.checked=this.checked)">Select All</label>${checks}</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="action" type="submit">🔎 Display</button><button class="action outline" type="button" onclick="clearScholarReportFilters()">Close / Clear</button><button class="action teal" type="button" onclick="printSpecialScholarReport()">🖨️ Print Report</button><button class="action outline" type="button" onclick="exportScholarCustomReport()">⬇️ Excel/CSV</button></div></form></div>`;
+        const students=getScholarReportStudents();
+        const unique=k=>[...new Set(students.map(x=>String(x[k]||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+        const opts=(arr,first='सभी')=>`<option value="">${first}</option>`+arr.map(x=>`<option value="${escScholar(x)}">${escScholar(x)}</option>`).join('');
+        document.getElementById('scholarFormHost').innerHTML=`<div class="card" style="margin:10px 0;background:#f8fbfa"><h3>Custom Report — कस्टम विद्यार्थी रिपोर्ट</h3>
+        <div class="srp-tabs" style="display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid #ddd;padding:8px 0;margin-bottom:14px">
+        <button type="button" class="action outline srp-tab active" onclick="setScholarCustomTab('nameDate',this)">Name &amp; Date</button><button type="button" class="action outline srp-tab" onclick="setScholarCustomTab('class',this)">Class</button><button type="button" class="action outline srp-tab" onclick="setScholarCustomTab('advanced',this)">Advanced</button><button type="button" class="action outline srp-tab" onclick="setScholarCustomTab('others',this)">Others</button></div>
+        <form onsubmit="event.preventDefault();renderScholarRecords();">
+        <div id="srp_tab_nameDate" class="srp-tab-panel grid"><label>Student Name<input id="srp_name" placeholder="विद्यार्थी का नाम"></label><label>From Date<input id="srp_fromDate" type="date"></label><label>To Date<input id="srp_toDate" type="date"></label><label>Category<select id="srp_category">${opts(unique('category'))}</select></label><label>Status<select id="srp_status"><option value="">सभी</option><option value="Active">Active</option><option value="Deactive">Deactive</option></select></label></div>
+        <div id="srp_tab_class" class="srp-tab-panel grid" style="display:none"><label>Class<select id="srp_class">${opts(unique('cls'),'कक्षा चुनें')}</select></label><label>Section<select id="srp_section">${opts(unique('section'),'सभी सेक्शन')}</select></label><label>Subject<select id="srp_subject">${opts(unique('subject'),'सभी विषय')}</select></label><label>Session<select id="srp_session">${opts(unique('session'),'सभी सत्र')}</select></label></div>
+        <div id="srp_tab_advanced" class="srp-tab-panel grid" style="display:none"><label>SortedBy<select id="srp_sortedBy"><option value="name">Student Name</option><option value="sr">SR No.</option><option value="cls">Class</option><option value="father">Father's Name</option></select></label><label>ThenBy<select id="srp_thenBy"><option value="sr">SR No.</option><option value="name">Student Name</option><option value="cls">Class</option><option value="father">Father's Name</option></select></label><div style="grid-column:1/-1;display:flex;gap:18px;flex-wrap:wrap;margin:8px 0"><label><input type="checkbox" id="srp_day" checked style="width:auto"> Day Scholars</label><label><input type="checkbox" id="srp_hostel" checked style="width:auto"> Hosteler</label><label><input type="checkbox" id="srp_transport" checked style="width:auto"> Transport Students</label></div></div>
+        <div id="srp_tab_others" class="srp-tab-panel" style="display:none"><h4>Display/Print Fields</h4><div style="display:flex;gap:12px;flex-wrap:wrap;margin:12px 0"><label style="display:flex;gap:7px;align-items:center"><input type="checkbox" id="srp_selectAll" style="width:auto" onchange="document.querySelectorAll('.srp-col').forEach(x=>x.checked=this.checked)">Select All</label>${checks}</div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="action" type="submit">🔎 Display</button><button class="action outline" type="button" onclick="clearScholarReportFilters()">Close / Clear</button><button class="action teal" type="button" onclick="printSpecialScholarReport()">🖨️ Print Report</button><button class="action outline" type="button" onclick="exportScholarCustomReport()">⬇️ Excel/CSV</button></div></form></div>`;
         return;
       }
       const labels={class:'कक्षा',session:'शैक्षणिक सत्र',category:'श्रेणी',status:'स्थिति',subject:'विषय',fromDate:'दिनांक से',toDate:'दिनांक तक',documentStatus:'दस्तावेज स्थिति',family:'परिवार / अभिभावक'};
@@ -1392,6 +1438,7 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
       const blank=d.kind==='blank'?'<p>यह खाली प्रवेश फॉर्म प्रिंट करके हाथ से भरा जा सकता है।</p>':'';
       document.getElementById('scholarFormHost').innerHTML=`<div class="card" style="margin:10px 0;background:#f8fbfa"><p><b>${escScholar(d.title)}</b></p>${blank}<form class="grid" onsubmit="event.preventDefault();renderScholarRecords();"><div class="grid" style="grid-column:1/-1">${fields}${sms}</div><div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button class="action" type="submit">🔎 रिपोर्ट तैयार करें</button><button class="action outline" type="button" onclick="clearScholarReportFilters()">फिल्टर साफ़ करें</button><button class="action teal" type="button" onclick="printSpecialScholarReport()">🖨️ रिपोर्ट प्रिंट करें</button></div></form></div>`;
     }
+    function setScholarCustomTab(key,btn){document.querySelectorAll('.srp-tab-panel').forEach(x=>x.style.display='none');const panel=document.getElementById('srp_tab_'+key);if(panel)panel.style.display=key==='others'?'block':'grid';document.querySelectorAll('.srp-tab').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');}
     function exportScholarCustomReport(){const area=document.getElementById('scholarReportPrintArea');if(!area){renderScholarRecords();}const table=document.querySelector('#scholarReportPrintArea table');if(!table){alert('पहले Display दबाएँ।');return;}const csv=[...table.rows].map(r=>[...r.cells].map(c=>'"'+c.innerText.replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='Vidya_Core_Custom_Report.csv';a.click();URL.revokeObjectURL(a.href);}
     function clearScholarReportFilters(){document.querySelectorAll('#scholarFormHost input,#scholarFormHost select,#scholarFormHost textarea').forEach(e=>e.value='');renderScholarRecords();}
     function getScholarReportStudents(){
@@ -1408,6 +1455,9 @@ body { background:#edf1f5; font-family:system-ui,-apple-system,"Segoe UI",Roboto
       if(val('session'))rows=rows.filter(x=>String(x.session||'').toLowerCase().includes(val('session')));
       if(val('category'))rows=rows.filter(x=>String(x.category||'').toLowerCase()===val('category'));
       if(val('status'))rows=rows.filter(x=>String(x.status||'').toLowerCase().includes(val('status')));
+      if(val('name'))rows=rows.filter(x=>String(x.name||'').toLowerCase().includes(val('name')));
+      if(document.getElementById('srp_fromDate')?.value)rows=rows.filter(x=>String(x.dob||'').slice(0,10)>=document.getElementById('srp_fromDate').value);
+      if(document.getElementById('srp_toDate')?.value)rows=rows.filter(x=>String(x.dob||'').slice(0,10)<=document.getElementById('srp_toDate').value);
       if(val('subject'))rows=rows.filter(x=>String(x.subject||'').toLowerCase().includes(val('subject')));
       if(activeScholarModule==='r_custom'){const day=document.getElementById('srp_day')?.checked,hostel=document.getElementById('srp_hostel')?.checked,transport=document.getElementById('srp_transport')?.checked;rows=rows.filter(x=>{const raw=x.raw||x;const isHostel=!!(raw.hostel||raw.hosteler||raw.isHosteler),isTransport=!!(raw.transport||raw.transportRoute||raw.isTransport);return (isHostel?hostel:day)&&(isTransport?transport:true);});const a=document.getElementById('srp_sortedBy')?.value,b=document.getElementById('srp_thenBy')?.value;rows.sort((x,y)=>String(x[a]||'').localeCompare(String(y[a]||''),'en',{numeric:true})||String(x[b]||'').localeCompare(String(y[b]||''),'en',{numeric:true}));}
       if(val('family'))rows=rows.filter(x=>String(x.father||'').toLowerCase().includes(val('family')));
