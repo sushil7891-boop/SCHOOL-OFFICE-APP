@@ -970,6 +970,19 @@
       overflow-y: auto;
     }
     .folder-list-box:empty { display: none; }
+  
+    @media (max-width: 640px) {
+      .fab-assistant {
+        right: 12px;
+        bottom: 12px;
+        padding: 10px 14px;
+        font-size: 0.85rem;
+      }
+      body { padding-bottom: 110px; }
+      #panel-portals .card { padding-bottom: 72px; }
+      .portal-filter-stats { gap: 6px; }
+    }
+
   </style>
 </head>
 <body>
@@ -4639,7 +4652,20 @@
             try {
               const wb = XLSX.read(buf, { type: "array" });
               for (const name of wb.SheetNames) {
-                const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { defval: "" });
+                const rows2d = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: "" });
+                if (!rows2d || !rows2d.length) continue;
+                let hdrIdx = rows2d.findIndex(r =>
+                  Array.isArray(r) && r.some(c => /name|student|sr|pen|roll|scholar|admission|नाम/i.test(String(c || "")))
+                );
+                if (hdrIdx === -1) hdrIdx = 0;
+                const headers = (rows2d[hdrIdx] || []).map((h, i) => String(h || ("col_" + i)).trim());
+                const rows = rows2d.slice(hdrIdx + 1)
+                  .filter(r => Array.isArray(r) && r.some(c => String(c || "").trim() !== ""))
+                  .map(r => {
+                    const obj = {};
+                    headers.forEach((h, i) => { obj[h] = r[i] ?? ""; });
+                    return obj;
+                  });
                 if (rows.length) { rawRows = rows; break; }
               }
             } catch (_) {
@@ -4688,8 +4714,6 @@
           const msg = `❌ "${file.name}" पढ़ने में त्रुटि: ${err?.message || "Unknown error"}`;
           if (infoEl) infoEl.textContent = msg;
           setStatus(msg);
-        } finally {
-          if (input) input.value = "";
         }
       };
 
