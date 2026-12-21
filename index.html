@@ -941,6 +941,34 @@
     }
     .subject-chip input { width: auto; margin: 0; }
     .meta-sub { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+  
+    .device-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+      background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;
+    }
+    .device-badge.face { background: #ede9fe; color: #5b21b6; border-color: #ddd6fe; }
+    .device-badge.rfid { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .device-badge.sms-ok { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .device-badge.sms-q { background: #ffedd5; color: #9a3412; border-color: #fed7aa; }
+    .device-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; margin: 12px 0;
+    }
+
+
+    .folder-list-box {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 0.86rem;
+      line-height: 1.6;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .folder-list-box:empty { display: none; }
   </style>
 </head>
 <body>
@@ -1203,6 +1231,7 @@
         </div>
       </div>
       <div id="kioskWarnBox" class="kiosk-warn no-print"></div>
+      <div id="examAutoCancelBanner" style="display:none;background:#fef2f2;border:2px solid #dc2626;color:#991b1b;padding:12px 14px;border-radius:10px;margin-bottom:12px;font-weight:700;"></div>
       <div class="card">
         <h2>Online Exam — Roll-Lock, Instant Excel (.xlsx) &amp; Google Sheets Sync</h2>
         <div class="set-tabs no-print" id="examSetTabs"></div>
@@ -1613,9 +1642,68 @@
 
     <section class="panel" id="panel-attendance">
       <div class="card">
-        <h2>Attendance Register</h2>
-        <input type="date" id="attDate" style="max-width:200px;" onchange="renderAttendance()" />
-        <table><thead><tr><th>Roll</th><th>Name</th><th>Class</th><th>Phone</th><th>Status</th><th>SMS</th></tr></thead><tbody id="attRows"></tbody></table>
+        <h2>Attendance Register — Fingerprint / Face / RFID Auto Absent SMS</h2>
+        <div class="grid" style="margin-bottom:10px;">
+          <div>
+            <label>तारीख (Date)</label>
+            <input type="date" id="attDate" onchange="renderAttendance()" />
+          </div>
+          <div>
+            <label>Device / Source</label>
+            <select id="attDeviceSource">
+              <option value="Manual">Manual Register</option>
+              <option value="Fingerprint">🖐️ Fingerprint Machine</option>
+              <option value="Face">🙂 Face Machine</option>
+              <option value="RFID">💳 RFID Card Reader</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
+            <button class="action green" type="button" onclick="triggerAutoAbsentSmsForDate()">⚡ Absent SMS भेजें</button>
+            <button class="action teal" type="button" onclick="markRemainingAbsentAndSms()">🚫 बाक़ी Absent + SMS</button>
+          </div>
+        </div>
+
+        <div class="device-box no-print">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <b>📡 Biometric / Face / RFID Machine Punch &amp; Webhook Sync</b>
+            <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
+              <input type="checkbox" id="attAutoSmsToggle" checked onchange="toggleAutoAbsentSms(this.checked)" style="width:auto;" />
+              Auto Absent SMS ON
+            </label>
+          </div>
+          <div class="grid">
+            <div>
+              <label>Roll / RFID Card / Biometric ID</label>
+              <input id="devicePunchId" placeholder="जैसे 101 या RFID-101" onkeydown="if(event.key==='Enter'){event.preventDefault();simulateDevicePunch();}" />
+            </div>
+            <div>
+              <label>मशीन प्रकार</label>
+              <select id="devicePunchType">
+                <option value="Fingerprint">🖐️ Fingerprint Machine</option>
+                <option value="Face">🙂 Face Machine</option>
+                <option value="RFID">💳 RFID Card</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
+              <button class="action" type="button" onclick="simulateDevicePunch()">✅ Punch Present</button>
+              <button class="action amber" type="button" onclick="copyDeviceWebhookSnippet()">📋 Webhook Code</button>
+            </div>
+          </div>
+          <div id="deviceSyncStatus" class="status-bar" style="margin:10px 0 0;padding:8px 12px;">
+            मशीन से आने वाले Punch को <code>window.receiveDeviceAttendance({ roll, cardId, device: 'Fingerprint'|'Face'|'RFID', status: 'P'|'A' })</code> पर भेजें — Absent होने पर SMS अपने आप जाएगा।
+          </div>
+        </div>
+
+        <table>
+          <thead><tr><th>Roll</th><th>Name</th><th>Class</th><th>Phone</th><th>Device</th><th>Status</th><th>SMS</th></tr></thead>
+          <tbody id="attRows"></tbody>
+        </table>
+
+        <h3 style="margin:18px 0 6px;color:var(--blue-dark);">📨 Automatic SMS Log</h3>
+        <table>
+          <thead><tr><th>Time</th><th>Date</th><th>Roll</th><th>Name</th><th>Device</th><th>Phone</th><th>Status</th><th>Message</th></tr></thead>
+          <tbody id="smsLogRows"></tbody>
+        </table>
       </div>
     </section>
 
@@ -1629,8 +1717,142 @@
 
     <section class="panel" id="panel-paper">
       <div class="card">
-        <h2>Paper Maker</h2>
-        <textarea id="pmQuestions" rows="5">1. रिक्त स्थान भरें...</textarea>
+        <h2>📝 Paper Maker — Computer Drive, Desktop PageMaker, Google Drive PDF &amp; Google Form</h2>
+        <div class="status-bar" id="pmStatus" style="margin-bottom:12px;">
+          यहाँ से सीधे अपने <b>Computer Drive (`C:\`, `D:\`)</b> को खोलें, <b>PageMaker</b> चलाएँ, <b>Google Drive</b> की Paper PDF लिंक स्टाफ को भेजें, और <b>Google Form</b> बनाएँ/शेयर करें।
+        </div>
+
+        <!-- 0. Direct Computer Drive / Folder Launcher & Browser Viewer -->
+        <div class="device-box" style="margin-top:0;background:#eff6ff;border-color:#bfdbfe;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <b>💻 0. Computer Drive / Local Folder (यहीं से खोलें)</b>
+            <span class="device-badge">File Explorer + Folder Viewer</span>
+          </div>
+          <p style="margin:0 0 10px;font-size:0.86rem;color:var(--muted);">
+            <b>तरीका 1:</b> अपना ड्राइव पाथ (जैसे <code>D:\</code> या <code>D:\SchoolPapers</code>) लिखकर <b>One-Time Setup (.reg)</b> एक बार Run करें, फिर <b>Drive खोलें</b> से सीधे File Explorer खुलेगा।<br />
+            <b>तरीका 2 (बिना सेटअप):</b> <b>यहीं फ़ाइलें देखें</b> पर क्लिक करके Chrome/Edge में अपने कंप्यूटर का फ़ोल्डर/ड्राइव चुनकर उसकी सभी फ़ाइलें यहीं देखें।
+          </p>
+          <div class="grid">
+            <div>
+              <label><b>Computer Drive / Folder Path</b></label>
+              <input id="pmLocalDrivePath" value="D:\" placeholder="जैसे C:\ या D:\SchoolPapers" />
+            </div>
+            <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
+              <button class="action" type="button" onclick="openLocalDrive()">💻 Drive खोलें</button>
+              <button class="action teal" type="button" onclick="downloadDriveRegHelper()">⬇️ One-Time Setup (.reg)</button>
+              <button class="action outline" type="button" onclick="browseLocalFolderInApp()">📂 यहीं फ़ाइलें देखें</button>
+            </div>
+          </div>
+          <div id="pmLocalFolderList" class="folder-list-box"></div>
+        </div>
+
+        <!-- 1. Direct Desktop PageMaker Launcher -->
+        <div class="device-box" style="margin-top:0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <b>🖥️ 1. Direct Computer PageMaker Launcher (यहीं से खोलें)</b>
+            <span class="device-badge">Desktop App</span>
+          </div>
+          <p style="margin:0 0 10px;font-size:0.86rem;color:var(--muted);">
+            नोट: ब्राउज़र सुरक्षा के कारण सीधे <code>.exe</code> खोलने के लिए एक बार <b>Windows Launcher (.reg)</b> डाउनलोड करके Run करना होता है। उसके बाद <b>"Open PageMaker"</b> बटन दबाते ही आपके कंप्यूटर में Adobe PageMaker यहीं से खुल जाएगा।
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button class="action" type="button" onclick="launchDesktopPageMaker()">🚀 Open PageMaker (यहीं से खोलें)</button>
+            <button class="action teal" type="button" onclick="downloadPageMakerRegHelper()">⬇️ One-Time Setup (.reg) डाउनलोड</button>
+            <button class="action outline" type="button" onclick="document.getElementById('pmLocalFile').click()">📂 .pmd / .p65 फ़ाइल चुनें</button>
+            <input type="file" id="pmLocalFile" accept=".pmd,.p65,.pm6,.pdf" style="display:none;" onchange="handlePmLocalFile(event)" />
+          </div>
+          <div class="grid" style="margin-top:10px;">
+            <div>
+              <label>PageMaker Path (वैकल्पिक — .reg फ़ाइल के लिए)</label>
+              <input id="pmExePath" value="C:\Program Files (x86)\Adobe\PageMaker 7.0\Pm70.exe" />
+            </div>
+            <div>
+              <label>Protocol Name</label>
+              <input id="pmProtocol" value="pagemaker" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Paper Questions Draft -->
+        <div style="margin:12px 0;">
+          <label for="pmQuestions"><b>✍️ प्रश्न पत्र ड्राफ़्ट (कॉपी करके PageMaker में पेस्ट करें)</b></label>
+          <textarea id="pmQuestions" rows="5" placeholder="यहाँ प्रश्न लिखें...">1. रिक्त स्थान भरें...</textarea>
+          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="action outline" type="button" onclick="copyPaperDraft()">📋 प्रश्न कॉपी करें</button>
+            <button class="action outline" type="button" onclick="window.print()">🖨️ ड्राफ़्ट प्रिंट / PDF</button>
+          </div>
+        </div>
+
+        <!-- 3. Google Drive PDF Link -> Send to Staff -->
+        <div class="device-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <b>☁️ 2. Google Drive Paper PDF Link (स्टाफ को भेजें)</b>
+            <button class="action outline" type="button" style="padding:5px 10px;font-size:0.8rem;" onclick="openConfiguredDrive()">↗️ Google Drive खोलें</button>
+          </div>
+
+          <div class="grid" style="margin-bottom:10px;background:#f0fdf4;padding:10px;border-radius:8px;border:1px solid #bbf7d0;">
+            <div>
+              <label><b>Default Drive Folder / Shared Drive URL (वैकल्पिक)</b></label>
+              <input id="pmDefaultDriveFolder" type="url" placeholder="https://drive.google.com/drive/folders/..." />
+            </div>
+            <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
+              <button class="action green" type="button" onclick="saveDefaultDriveFolder()">💾 फ़ोल्डर URL सेव करें</button>
+              <button class="action teal" type="button" onclick="openConfiguredDrive()">↗️ सेव किया Drive फ़ोल्डर खोलें</button>
+            </div>
+          </div>
+
+          <div class="grid">
+            <div><label>कक्षा (Class)</label><input id="pmDriveClass" placeholder="उदा. 10-A" /></div>
+            <div><label>विषय (Subject)</label><input id="pmDriveSubject" placeholder="उदा. Hindi / Maths" /></div>
+            <div><label>परीक्षा का नाम (Exam)</label><input id="pmDriveExam" placeholder="उदा. Half-Yearly 2026" /></div>
+            <div><label>Google Drive PDF Link *</label><input id="pmDriveUrl" type="url" placeholder="https://drive.google.com/file/d/.../view" /></div>
+            <div><label>स्टाफ मोबाइल नंबर (WhatsApp के लिए, वैकल्पिक)</label><input id="pmStaffPhone" placeholder="उदा. 918104924116" /></div>
+            <div><label>स्टाफ ईमेल (Email के लिए, वैकल्पिक)</label><input id="pmStaffEmail" placeholder="उदा. staff@school.com" /></div>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="action green" type="button" onclick="savePaperDriveLink()">💾 लिंक सेव करें</button>
+            <button class="action teal" type="button" onclick="sendDriveLinkWhatsApp()">💬 WhatsApp पर स्टाफ को भेजें</button>
+            <button class="action amber" type="button" onclick="sendDriveLinkEmail()">✉️ Email से भेजें</button>
+            <button class="action outline" type="button" onclick="copyDriveShareText()">📋 लिंक व मैसेज कॉपी</button>
+          </div>
+          <div style="overflow:auto;margin-top:12px;">
+            <table style="margin-top:0;">
+              <thead>
+                <tr><th>#</th><th>Class / Subject</th><th>Exam</th><th>PDF Link</th><th>Share</th></tr>
+              </thead>
+              <tbody id="pmDriveListRows"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 4. Google Form Integration -->
+        <div class="device-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <b>📋 3. Google Form (ऑनलाइन पेपर / स्टाफ फ़ॉर्म)</b>
+            <button class="action" type="button" style="padding:5px 10px;font-size:0.8rem;" onclick="window.open('https://forms.new', '_blank')">+ नया Google Form बनाएँ</button>
+          </div>
+          <div class="grid">
+            <div><label>फ़ॉर्म का नाम (Title)</label><input id="pmFormTitle" placeholder="उदा. Class 10 Maths Test" /></div>
+            <div><label>Google Form Link *</label><input id="pmFormUrl" type="url" placeholder="https://docs.google.com/forms/d/e/.../viewform" /></div>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="action green" type="button" onclick="savePaperGoogleForm()">💾 फ़ॉर्म सेव करें</button>
+            <button class="action" type="button" onclick="openCurrentGoogleForm()">↗️ फ़ॉर्म खोलें</button>
+            <button class="action teal" type="button" onclick="shareGoogleFormWhatsApp()">💬 WhatsApp पर भेजें</button>
+            <button class="action outline" type="button" onclick="toggleGoogleFormPreview()">👁️ यहीं प्रीव्यू देखें</button>
+          </div>
+          <div id="pmFormPreviewWrap" style="display:none;margin-top:12px;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#fff;">
+            <iframe id="pmFormIframe" style="width:100%;height:520px;border:0;" loading="lazy"></iframe>
+          </div>
+          <div style="overflow:auto;margin-top:12px;">
+            <table style="margin-top:0;">
+              <thead>
+                <tr><th>#</th><th>Form Title</th><th>Link</th><th>Action</th></tr>
+              </thead>
+              <tbody id="pmFormListRows"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1889,8 +2111,12 @@
           <div><label>SMS Webhook</label><input id="cfgSmsWebhook" /></div>
         </div>
         <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-          <input type="checkbox" id="cfgRollLock" checked style="display:none;" />
-          <input type="checkbox" id="cfgAutoAbsentSms" checked style="display:none;" />
+          <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
+            <input type="checkbox" id="cfgRollLock" checked style="width:auto;" /> Roll Lock
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
+            <input type="checkbox" id="cfgAutoAbsentSms" checked style="width:auto;" /> Auto Absent SMS (Fingerprint/Face/RFID)
+          </label>
           <button class="action" onclick="saveCfg()">सेव करें</button>
           <button class="action teal" onclick="downloadOwnCode('index.html')">कोड डाउनलोड (index.html)</button>
         </div>
@@ -2228,6 +2454,8 @@
       db.webhookUrl = document.getElementById("cfgWebhook").value.trim();
       db.smsWebhookUrl = document.getElementById("cfgSmsWebhook").value.trim();
       db.examPasscode = document.getElementById("cfgExamPasscode").value.trim();
+      db.rollLockEnabled = !!document.getElementById("cfgRollLock")?.checked;
+      db.autoAbsentSms = !!document.getElementById("cfgAutoAbsentSms")?.checked;
       saveDb(); render(); setStatus("सेटिंग्स सेव हो गईं।");
     }
     window.exportJsonBackup = function exportJsonBackup() {
@@ -3009,21 +3237,259 @@
       db.students.push({ roll, name, father, mother, phone, cls, satrank, external, feeTotal, feePaid, photo: window._admPhotoData || "" });
       saveDb(); render(); openTab("students"); setStatus("✅ प्रवेश सुरक्षित हो गया।");
     };
-    window.renderAttendance = window.renderAttendance || function() {
-      const tbody = document.getElementById("attRows");
-      if (!tbody) return;
-      const dt = document.getElementById("attDate")?.value || new Date().toISOString().slice(0,10);
+    function ensureAttendanceMeta(dt) {
       db.attendance = db.attendance || {};
       db.attendance[dt] = db.attendance[dt] || {};
-      tbody.innerHTML = (db.students || []).map(s => {
-        const st = db.attendance[dt][s.roll] || "P";
-        return `<tr><td>${s.roll}</td><td>${s.name}</td><td>${s.cls}</td><td>${s.phone||"—"}</td><td>
-          <select onchange="db.attendance['${dt}']['${s.roll}']=this.value;saveDb();">
-            <option value="P" ${st==="P"?"selected":""}>Present</option>
-            <option value="A" ${st==="A"?"selected":""}>Absent</option>
-          </select></td><td>—</td></tr>`;
-      }).join("");
+      db.attendanceMeta = db.attendanceMeta || {};
+      db.attendanceMeta[dt] = db.attendanceMeta[dt] || {};
+      db.smsLogs = Array.isArray(db.smsLogs) ? db.smsLogs : [];
+      db.smsSentKeys = Array.isArray(db.smsSentKeys) ? db.smsSentKeys : [];
+      if (typeof db.autoAbsentSms !== "boolean") db.autoAbsentSms = true;
+    }
+
+    function formatDeviceBadge(dev) {
+      const d = String(dev || "Manual");
+      if (d === "Fingerprint") return `<span class="device-badge">🖐️ Fingerprint</span>`;
+      if (d === "Face") return `<span class="device-badge face">🙂 Face</span>`;
+      if (d === "RFID") return `<span class="device-badge rfid">💳 RFID</span>`;
+      return `<span class="device-badge">✍️ Manual</span>`;
+    }
+
+    window.sendAutomaticAbsentSms = async function sendAutomaticAbsentSms(student, dt, deviceSource, forceSend = false) {
+      ensureAttendanceMeta(dt);
+      const phone = String(student.phone || "").replace(/[^0-9+]/g, "");
+      const key = `${dt}__${student.roll}__ABSENT`;
+      if (!forceSend && db.smsSentKeys.includes(key)) {
+        return { skipped: true, reason: "already_sent" };
+      }
+      student = Object.assign({}, student, { name: decodeURIComponent(student.name || '') });
+      const school = db.schoolName || "Vidya Core ERP School";
+      const devLabel = deviceSource || "Biometric/RFID";
+      const msg = `प्रिय अभिभावक, आज (${dt}) ${student.name} (Roll ${student.roll}, Class ${student.cls}) ${devLabel} उपस्थिति में ABSENT है। - ${school}`;
+
+      let deliveryStatus = "Queued (No Webhook)";
+      const webhook = (db.smsWebhookUrl || db.webhookUrl || "").trim();
+      if (webhook) {
+        try {
+          await fetch(webhook, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              type: "ABSENT_SMS",
+              date: dt,
+              roll: student.roll,
+              studentName: student.name,
+              class: student.cls,
+              phone,
+              device: devLabel,
+              message: msg,
+              school
+            })
+          });
+          deliveryStatus = "Sent via Webhook";
+        } catch (err) {
+          deliveryStatus = "Webhook Retry Needed";
+        }
+      }
+
+      if (!db.smsSentKeys.includes(key)) db.smsSentKeys.push(key);
+      const logEntry = {
+        time: new Date().toLocaleTimeString("en-IN"),
+        date: dt,
+        roll: student.roll,
+        name: student.name,
+        device: devLabel,
+        phone: phone || "—",
+        status: deliveryStatus,
+        message: msg
+      };
+      db.smsLogs.unshift(logEntry);
+      if (db.smsLogs.length > 200) db.smsLogs.length = 200;
+      saveDb();
+      return { skipped: false, logEntry };
+    }
+
+    window.toggleAutoAbsentSms = function toggleAutoAbsentSms(checked) {
+      db.autoAbsentSms = !!checked;
+      const cfgChk = document.getElementById("cfgAutoAbsentSms");
+      if (cfgChk) cfgChk.checked = db.autoAbsentSms;
+      saveDb();
+      setStatus(db.autoAbsentSms ? "✅ Auto Absent SMS चालू है।" : "⏸️ Auto Absent SMS बंद है।");
     };
+
+    window.onAttendanceStatusChange = async function onAttendanceStatusChange(dt, roll, statusVal) {
+      ensureAttendanceMeta(dt);
+      const dev = document.getElementById("attDeviceSource")?.value || "Manual";
+      db.attendance[dt][roll] = statusVal;
+      db.attendanceMeta[dt][roll] = {
+        device: dev,
+        time: new Date().toLocaleTimeString("en-IN")
+      };
+      saveDb();
+
+      const student = (db.students || []).find(s => String(s.roll) === String(roll));
+      if (statusVal === "A" && student && db.autoAbsentSms) {
+        const res = await sendAutomaticAbsentSms(student, dt, dev, false);
+        const stEl = document.getElementById("deviceSyncStatus");
+        if (stEl) {
+          stEl.textContent = res.skipped
+            ? `ℹ️ ${student.name} (Roll ${roll}) के लिए आज (${dt}) का Absent SMS पहले ही भेजा जा चुका है।`
+            : `📩 Automatic Absent SMS (${dev}): ${student.name} — ${res.logEntry.status}`;
+        }
+      }
+      renderAttendance();
+    };
+
+    window.receiveDeviceAttendance = async function receiveDeviceAttendance(payload = {}) {
+      const dt = payload.date || document.getElementById("attDate")?.value || new Date().toISOString().slice(0, 10);
+      ensureAttendanceMeta(dt);
+      const idOrCard = String(payload.roll || payload.cardId || payload.biometricId || "").trim();
+      const device = payload.device || "Fingerprint";
+      const statusVal = (payload.status || "P").toUpperCase() === "A" ? "A" : "P";
+
+      const student = (db.students || []).find(s =>
+        String(s.roll).toLowerCase() === idOrCard.toLowerCase() ||
+        String(s.rfid || "").toLowerCase() === idOrCard.toLowerCase() ||
+        String(s.biometricId || "").toLowerCase() === idOrCard.toLowerCase()
+      );
+      if (!student) {
+        const stEl = document.getElementById("deviceSyncStatus");
+        if (stEl) stEl.textContent = `⚠️ Device (${device}) ID "${idOrCard}" किसी छात्र से मैच नहीं हुआ।`;
+        return { ok: false, error: "student_not_found" };
+      }
+
+      db.attendance[dt][student.roll] = statusVal;
+      db.attendanceMeta[dt][student.roll] = {
+        device,
+        time: new Date().toLocaleTimeString("en-IN")
+      };
+      saveDb();
+
+      let smsInfo = "";
+      if (statusVal === "A" && db.autoAbsentSms) {
+        const res = await sendAutomaticAbsentSms(student, dt, device, false);
+        smsInfo = res.skipped ? " (SMS पहले भेजा जा चुका)" : ` → SMS: ${res.logEntry.status}`;
+      }
+      const stEl = document.getElementById("deviceSyncStatus");
+      if (stEl) {
+        stEl.textContent = `📡 ${device} Punch: ${student.name} (Roll ${student.roll}) = ${statusVal === "P" ? "Present" : "Absent"}${smsInfo}`;
+      }
+      renderAttendance();
+      return { ok: true, roll: student.roll, status: statusVal };
+    };
+
+    window.simulateDevicePunch = function simulateDevicePunch() {
+      const inp = document.getElementById("devicePunchId");
+      const dev = document.getElementById("devicePunchType")?.value || "Fingerprint";
+      const val = (inp?.value || "").trim();
+      if (!val) return;
+      window.receiveDeviceAttendance({ roll: val, device: dev, status: "P" });
+      if (inp) inp.value = "";
+    };
+
+    window.markRemainingAbsentAndSms = async function markRemainingAbsentAndSms() {
+      const dt = document.getElementById("attDate")?.value || new Date().toISOString().slice(0, 10);
+      const dev = document.getElementById("attDeviceSource")?.value || "Fingerprint";
+      ensureAttendanceMeta(dt);
+      let marked = 0;
+      let sent = 0;
+      for (const s of (db.students || [])) {
+        if (!db.attendance[dt][s.roll]) {
+          db.attendance[dt][s.roll] = "A";
+          db.attendanceMeta[dt][s.roll] = { device: dev, time: new Date().toLocaleTimeString("en-IN") };
+          marked++;
+          if (db.autoAbsentSms) {
+            const res = await sendAutomaticAbsentSms(s, dt, dev, false);
+            if (!res.skipped) sent++;
+          }
+        }
+      }
+      saveDb();
+      renderAttendance();
+      setStatus(`🚫 ${marked} छात्रों को Absent मार्क किया गया, ${sent} Automatic SMS भेजे गए।`);
+    };
+
+    window.triggerAutoAbsentSmsForDate = async function triggerAutoAbsentSmsForDate() {
+      const dt = document.getElementById("attDate")?.value || new Date().toISOString().slice(0, 10);
+      ensureAttendanceMeta(dt);
+      let sent = 0;
+      for (const s of (db.students || [])) {
+        if (db.attendance[dt][s.roll] === "A") {
+          const metaDev = db.attendanceMeta[dt][s.roll]?.device || document.getElementById("attDeviceSource")?.value || "Biometric";
+          const res = await sendAutomaticAbsentSms(s, dt, metaDev, false);
+          if (!res.skipped) sent++;
+        }
+      }
+      renderAttendance();
+      setStatus(`📩 ${dt} के लिए ${sent} नए Absent SMS भेजे गए।`);
+    };
+
+    window.copyDeviceWebhookSnippet = function copyDeviceWebhookSnippet() {
+      const code = "window.receiveDeviceAttendance({ roll: '101', device: 'Fingerprint', status: 'A' });";
+      navigator.clipboard?.writeText(code).catch(() => {});
+      setStatus("📋 Device Webhook / Punch snippet कॉपी हो गया।");
+    };
+
+    window.renderAttendance = function renderAttendance() {
+      const tbody = document.getElementById("attRows");
+      const dtInput = document.getElementById("attDate");
+      const dt = dtInput?.value || new Date().toISOString().slice(0, 10);
+      if (dtInput && !dtInput.value) dtInput.value = dt;
+      ensureAttendanceMeta(dt);
+
+      const autoChk = document.getElementById("attAutoSmsToggle");
+      if (autoChk) autoChk.checked = !!db.autoAbsentSms;
+      const cfgChk = document.getElementById("cfgAutoAbsentSms");
+      if (cfgChk) cfgChk.checked = !!db.autoAbsentSms;
+      const cfgRoll = document.getElementById("cfgRollLock");
+      if (cfgRoll) cfgRoll.checked = db.rollLockEnabled !== false;
+
+      if (tbody) {
+        tbody.innerHTML = (db.students || []).map(s => {
+          const st = db.attendance[dt][s.roll] || "P";
+          const meta = db.attendanceMeta[dt][s.roll] || {};
+          const dev = meta.device || "Manual";
+          const smsSent = db.smsSentKeys.includes(`${dt}__${s.roll}__ABSENT`);
+          const smsBadge = st === "A"
+            ? (smsSent ? `<span class="device-badge sms-ok">✅ SMS Sent</span>` : `<span class="device-badge sms-q">⏳ Pending</span>`)
+            : `—`;
+          return `<tr>
+            <td>${s.roll}</td>
+            <td><b>${s.name}</b></td>
+            <td>${s.cls}</td>
+            <td>${s.phone || "—"}</td>
+            <td>${formatDeviceBadge(dev)}</td>
+            <td>
+              <select onchange="onAttendanceStatusChange('${dt}','${s.roll}',this.value)">
+                <option value="P" ${st === "P" ? "selected" : ""}>Present</option>
+                <option value="A" ${st === "A" ? "selected" : ""}>Absent</option>
+              </select>
+            </td>
+            <td>
+              ${smsBadge}
+              ${st === "A" ? `<button class="action outline" type="button" style="padding:4px 8px;font-size:0.76rem;margin-left:4px;" onclick="window.sendAutomaticAbsentSms({roll:'${s.roll}',name:'${encodeURIComponent(s.name)}',cls:'${s.cls}',phone:'${s.phone||""}'},'${dt}','${dev}',true).then(()=>renderAttendance())">SMS</button>` : ""}
+            </td>
+          </tr>`;
+        }).join("");
+      }
+
+      const logBody = document.getElementById("smsLogRows");
+      if (logBody) {
+        logBody.innerHTML = (db.smsLogs || []).slice(0, 30).map(l => `
+          <tr>
+            <td>${l.time}</td>
+            <td>${l.date}</td>
+            <td>${l.roll}</td>
+            <td>${l.name}</td>
+            <td>${formatDeviceBadge(l.device)}</td>
+            <td>${l.phone}</td>
+            <td>${l.status}</td>
+            <td style="font-size:0.8rem;">${l.message}</td>
+          </tr>
+        `).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--muted);">अभी कोई Automatic SMS लॉग नहीं है।</td></tr>`;
+      }
+    };;
     window.renderMarksheet = window.renderMarksheet || function() {
       const sel = document.getElementById("msSelect");
       const box = document.getElementById("msBox");
@@ -3567,12 +4033,498 @@
     }
 
     const _origRender = render;
-    render = function() { _origRender(); renderExamination(); renderDocPack(); renderExamQuestions(); renderExamTable(); renderAttendance(); renderMarksheet(); renderExamSetTabs(); renderUdiseRecords(); };
+    
+    // === Paper Maker: PageMaker Launcher, Google Drive PDF Share & Google Form ===
+    function setPmStatus(msg) {
+      const el = document.getElementById("pmStatus");
+      if (el) el.innerHTML = msg;
+      if (typeof setStatus === "function") setStatus(msg.replace(/<[^>]*>/g, ""));
+    }
+
+    // === Computer Drive / Local Folder ===
+    window.openLocalDrive = function() {
+      const path = (document.getElementById("pmLocalDrivePath")?.value || "D:\\").trim();
+      db.localDrivePath = path;
+      saveDb();
+      setPmStatus(`💻 <b>mydrive://open</b> ट्रिगर किया गया (${path})। अगर File Explorer नहीं खुला, तो पहले <b>One-Time Setup (.reg)</b> डाउनलोड करके Double-Click → Yes करें।`);
+      window.location.href = "mydrive://open";
+    };
+
+    window.downloadDriveRegHelper = function() {
+      const rawPath = (document.getElementById("pmLocalDrivePath")?.value || "D:\\").trim();
+      db.localDrivePath = rawPath;
+      saveDb();
+      const escaped = rawPath.replace(/\\/g, "\\\\");
+      const regContent = [
+        "Windows Registry Editor Version 5.00",
+        "",
+        "[HKEY_CURRENT_USER\\Software\\Classes\\mydrive]",
+        "@=\"URL:Open Local Computer Drive\"",
+        "\"URL Protocol\"=\"\"",
+        "",
+        "[HKEY_CURRENT_USER\\Software\\Classes\\mydrive\\shell\\open\\command]",
+        `@=\"explorer.exe \\\"${escaped}\\\"\"`,
+        ""
+      ].join("\r\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([regContent], { type: "text/plain;charset=utf-8" }));
+      a.download = "Open_Computer_Drive_Setup.reg";
+      a.click();
+      setPmStatus("✅ <b>Open_Computer_Drive_Setup.reg</b> डाउनलोड हो गई। इसे एक बार Double-Click → Yes करें, फिर <b>Drive खोलें</b> सीधे काम करेगा।");
+    };
+
+    window.browseLocalFolderInApp = async function() {
+      const box = document.getElementById("pmLocalFolderList");
+      if (!box) return;
+      if (!window.showDirectoryPicker) {
+        box.textContent = "यह सुविधा Chrome या Edge ब्राउज़र में काम करती है।";
+        return;
+      }
+      try {
+        const dirHandle = await window.showDirectoryPicker();
+        const items = [];
+        for await (const entry of dirHandle.values()) {
+          items.push(`${entry.kind === "directory" ? "📁" : "📄"} ${entry.name}`);
+        }
+        items.sort();
+        box.innerHTML = `<b>📂 ${dirHandle.name}</b> में ${items.length} आइटम मिले:<br>` +
+          (items.length ? items.slice(0, 100).join(" &nbsp;|&nbsp; ") : "यह फ़ोल्डर खाली है।");
+        setPmStatus(`📂 फ़ोल्डर खुल गया: <b>${dirHandle.name}</b> (${items.length} आइटम)`);
+      } catch (e) {
+        // यूज़र ने कैंसल किया
+      }
+    };
+
+    // === Google Drive Default Folder ===
+    window.saveDefaultDriveFolder = function() {
+      const url = (document.getElementById("pmDefaultDriveFolder")?.value || "").trim();
+      db.defaultDriveFolderUrl = url;
+      saveDb();
+      setPmStatus(url
+        ? "✅ Default Google Drive Folder URL सेव हो गया — अब सीधे वही फ़ोल्डर खुलेगा।"
+        : "ℹ️ Folder URL साफ़ कर दिया गया — अब सामान्य My Drive खुलेगा।"
+      );
+    };
+
+    window.openConfiguredDrive = function() {
+      const customUrl = (db.defaultDriveFolderUrl || document.getElementById("pmDefaultDriveFolder")?.value || "").trim();
+      const target = customUrl || "https://drive.google.com/drive/my-drive";
+      window.open(target, "_blank", "noopener");
+    };
+
+    window.launchDesktopPageMaker = function() {
+      const proto = (document.getElementById("pmProtocol")?.value || "pagemaker").trim().replace(/:.*$/, "");
+      setPmStatus(`🚀 <b>${proto}://open</b> ट्रिगर किया गया। यदि PageMaker नहीं खुला, तो पहले <b>"One-Time Setup (.reg)"</b> डाउनलोड करके कंप्यूटर में Run करें।`);
+      try {
+        window.location.href = `${proto}://open`;
+      } catch (e) {
+        setPmStatus("⚠️ प्रोटोकॉल खोलने में त्रुटि: " + (e?.message || ""));
+      }
+    };
+
+    window.downloadPageMakerRegHelper = function() {
+      const proto = (document.getElementById("pmProtocol")?.value || "pagemaker").trim().replace(/:.*$/, "");
+      const rawPath = (document.getElementById("pmExePath")?.value || "C:\\Program Files (x86)\\Adobe\\PageMaker 7.0\\Pm70.exe").trim();
+      const escapedPath = rawPath.replace(/\\/g, "\\\\");
+      const regContent = [
+        "Windows Registry Editor Version 5.00",
+        "",
+        `[HKEY_CURRENT_USER\\Software\\Classes\\${proto}]`,
+        `@="URL:Adobe PageMaker Launcher"`,
+        `"URL Protocol"=""`,
+        "",
+        `[HKEY_CURRENT_USER\\Software\\Classes\\${proto}\\shell\\open\\command]`,
+        `@="\"${escapedPath}\""`,
+        ""
+      ].join("\r\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([regContent], { type: "text/plain;charset=utf-8" }));
+      a.download = `Open_${proto}_Setup.reg`;
+      a.click();
+      setPmStatus("✅ <b>.reg फ़ाइल</b> डाउनलोड हो गई। इसे एक बार Double-Click → Yes करें, फिर 'Open PageMaker' यहीं से चलेगा।");
+    };
+
+    window.handlePmLocalFile = function(ev) {
+      const f = ev?.target?.files?.[0];
+      if (!f) return;
+      setPmStatus(`📂 फ़ाइल चुनी गई: <b>${f.name}</b> — इसे अपने PageMaker में खोलें या Google Drive पर अपलोड करके लिंक नीचे पेस्ट करें।`);
+    };
+
+    window.copyPaperDraft = function() {
+      const txt = document.getElementById("pmQuestions")?.value || "";
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      setPmStatus("📋 प्रश्न पत्र ड्राफ़्ट कॉपी हो गया — अब PageMaker में Paste (Ctrl+V) करें।");
+    };
+
+    function getPmDriveList() {
+      if (!Array.isArray(db.paperDriveLinks)) db.paperDriveLinks = [];
+      return db.paperDriveLinks;
+    }
+
+    function getPmFormList() {
+      if (!Array.isArray(db.paperGoogleForms)) db.paperGoogleForms = [];
+      return db.paperGoogleForms;
+    }
+
+    function buildDriveShareMessage(item) {
+      const school = db.schoolName || "Vidya Core ERP";
+      return `नमस्कार स्टाफ,\n${school} — Paper PDF लिंक (${item.exam || "Exam"}):\nकक्षा: ${item.cls || "-"} | विषय: ${item.subject || "-"}\nPDF Link: ${item.url}`;
+    }
+
+    window.savePaperDriveLink = function() {
+      const cls = (document.getElementById("pmDriveClass")?.value || "").trim();
+      const subject = (document.getElementById("pmDriveSubject")?.value || "").trim();
+      const exam = (document.getElementById("pmDriveExam")?.value || "").trim();
+      const url = (document.getElementById("pmDriveUrl")?.value || "").trim();
+      if (!url) { setPmStatus("⚠️ कृपया Google Drive PDF लिंक दर्ज करें।"); return; }
+      getPmDriveList().unshift({ cls, subject, exam, url, time: new Date().toLocaleDateString("en-IN") });
+      saveDb();
+      renderPaperMaker();
+      setPmStatus("✅ Google Drive PDF लिंक सेव हो गया।");
+    };
+
+    window.sendDriveLinkWhatsApp = function(idx) {
+      const item = (typeof idx === "number") ? getPmDriveList()[idx] : {
+        cls: document.getElementById("pmDriveClass")?.value || "",
+        subject: document.getElementById("pmDriveSubject")?.value || "",
+        exam: document.getElementById("pmDriveExam")?.value || "",
+        url: (document.getElementById("pmDriveUrl")?.value || "").trim()
+      };
+      if (!item || !item.url) { setPmStatus("⚠️ पहले Google Drive PDF लिंक डालें।"); return; }
+      const phone = (document.getElementById("pmStaffPhone")?.value || "").replace(/[^0-9]/g, "");
+      const text = encodeURIComponent(buildDriveShareMessage(item));
+      const waUrl = phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`;
+      window.open(waUrl, "_blank");
+      setPmStatus("💬 WhatsApp खुल गया — स्टाफ को भेज दें।");
+    };
+
+    window.sendDriveLinkEmail = function(idx) {
+      const item = (typeof idx === "number") ? getPmDriveList()[idx] : {
+        cls: document.getElementById("pmDriveClass")?.value || "",
+        subject: document.getElementById("pmDriveSubject")?.value || "",
+        exam: document.getElementById("pmDriveExam")?.value || "",
+        url: (document.getElementById("pmDriveUrl")?.value || "").trim()
+      };
+      if (!item || !item.url) { setPmStatus("⚠️ पहले Google Drive PDF लिंक डालें।"); return; }
+      const email = (document.getElementById("pmStaffEmail")?.value || "").trim();
+      const subj = encodeURIComponent(`Paper PDF: ${item.cls || ""} ${item.subject || ""} (${item.exam || ""})`);
+      const body = encodeURIComponent(buildDriveShareMessage(item));
+      window.location.href = `mailto:${email}?subject=${subj}&body=${body}`;
+    };
+
+    window.copyDriveShareText = function(idx) {
+      const item = (typeof idx === "number") ? getPmDriveList()[idx] : {
+        cls: document.getElementById("pmDriveClass")?.value || "",
+        subject: document.getElementById("pmDriveSubject")?.value || "",
+        exam: document.getElementById("pmDriveExam")?.value || "",
+        url: (document.getElementById("pmDriveUrl")?.value || "").trim()
+      };
+      if (!item || !item.url) { setPmStatus("⚠️ पहले Google Drive PDF लिंक डालें।"); return; }
+      navigator.clipboard?.writeText(buildDriveShareMessage(item)).catch(() => {});
+      setPmStatus("📋 PDF लिंक और मैसेज कॉपी हो गया।");
+    };
+
+    window.deletePaperDriveLink = function(idx) {
+      getPmDriveList().splice(idx, 1);
+      saveDb();
+      renderPaperMaker();
+    };
+
+    window.savePaperGoogleForm = function() {
+      const title = (document.getElementById("pmFormTitle")?.value || "Google Form").trim();
+      const url = (document.getElementById("pmFormUrl")?.value || "").trim();
+      if (!url) { setPmStatus("⚠️ कृपया Google Form लिंक दर्ज करें।"); return; }
+      getPmFormList().unshift({ title, url, time: new Date().toLocaleDateString("en-IN") });
+      saveDb();
+      renderPaperMaker();
+      setPmStatus("✅ Google Form लिंक सेव हो गया।");
+    };
+
+    window.openCurrentGoogleForm = function(urlOverride) {
+      const url = (urlOverride || document.getElementById("pmFormUrl")?.value || "").trim();
+      if (!url) { setPmStatus("⚠️ पहले Google Form लिंक दर्ज करें या '+ नया Google Form बनाएँ' दबाएँ।"); return; }
+      window.open(url, "_blank");
+    };
+
+    window.shareGoogleFormWhatsApp = function(idx) {
+      const item = (typeof idx === "number") ? getPmFormList()[idx] : {
+        title: document.getElementById("pmFormTitle")?.value || "Google Form",
+        url: (document.getElementById("pmFormUrl")?.value || "").trim()
+      };
+      if (!item || !item.url) { setPmStatus("⚠️ पहले Google Form लिंक डालें।"); return; }
+      const phone = (document.getElementById("pmStaffPhone")?.value || "").replace(/[^0-9]/g, "");
+      const text = encodeURIComponent(`📋 ${item.title}\n${item.url}`);
+      window.open(phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`, "_blank");
+    };
+
+    window.toggleGoogleFormPreview = function(urlOverride) {
+      const wrap = document.getElementById("pmFormPreviewWrap");
+      const iframe = document.getElementById("pmFormIframe");
+      if (!wrap || !iframe) return;
+      const url = (urlOverride || document.getElementById("pmFormUrl")?.value || "").trim();
+      if (!url) { setPmStatus("⚠️ प्रीव्यू के लिए पहले Google Form लिंक डालें।"); return; }
+      const embedUrl = url.includes("embedded=true") ? url : (url + (url.includes("?") ? "&" : "?") + "embedded=true");
+      if (wrap.style.display === "block" && iframe.src === embedUrl && !urlOverride) {
+        wrap.style.display = "none";
+      } else {
+        iframe.src = embedUrl;
+        wrap.style.display = "block";
+      }
+    };
+
+    window.deletePaperGoogleForm = function(idx) {
+      getPmFormList().splice(idx, 1);
+      saveDb();
+      renderPaperMaker();
+    };
+
+    window.renderPaperMaker = function() {
+      const ldInput = document.getElementById("pmLocalDrivePath");
+      if (ldInput && document.activeElement !== ldInput && db.localDrivePath) {
+        ldInput.value = db.localDrivePath;
+      }
+      const dfInput = document.getElementById("pmDefaultDriveFolder");
+      if (dfInput && document.activeElement !== dfInput) {
+        dfInput.value = db.defaultDriveFolderUrl || "";
+      }
+      const dBody = document.getElementById("pmDriveListRows");
+      if (dBody) {
+        const list = getPmDriveList();
+        dBody.innerHTML = list.map((it, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td><b>${it.cls || "-"}</b> / ${it.subject || "-"}</td>
+            <td>${it.exam || "-"}</td>
+            <td><a href="${it.url}" target="_blank" rel="noopener">📄 PDF खोलें</a></td>
+            <td style="white-space:nowrap;">
+              <button class="action teal" type="button" style="padding:4px 8px;font-size:0.76rem;" onclick="sendDriveLinkWhatsApp(${i})">WA</button>
+              <button class="action amber" type="button" style="padding:4px 8px;font-size:0.76rem;" onclick="sendDriveLinkEmail(${i})">Mail</button>
+              <button class="action outline" type="button" style="padding:4px 8px;font-size:0.76rem;" onclick="copyDriveShareText(${i})">Copy</button>
+              <button class="action outline" type="button" style="padding:4px 8px;font-size:0.76rem;color:#b91c1c;" onclick="deletePaperDriveLink(${i})">✕</button>
+            </td>
+          </tr>
+        `).join("") || `<tr><td colspan="5" style="text-align:center;color:var(--muted);">अभी कोई Google Drive PDF लिंक सेव नहीं है।</td></tr>`;
+      }
+      const fBody = document.getElementById("pmFormListRows");
+      if (fBody) {
+        const list = getPmFormList();
+        fBody.innerHTML = list.map((it, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td><b>${it.title || "Google Form"}</b></td>
+            <td><a href="${it.url}" target="_blank" rel="noopener">↗️ खोलें</a></td>
+            <td style="white-space:nowrap;">
+              <button class="action outline" type="button" style="padding:4px 8px;font-size:0.76rem;" onclick="toggleGoogleFormPreview('${it.url.replace(/'/g, "\\'")}')">प्रीव्यू</button>
+              <button class="action teal" type="button" style="padding:4px 8px;font-size:0.76rem;" onclick="shareGoogleFormWhatsApp(${i})">WA</button>
+              <button class="action outline" type="button" style="padding:4px 8px;font-size:0.76rem;color:#b91c1c;" onclick="deletePaperGoogleForm(${i})">✕</button>
+            </td>
+          </tr>
+        `).join("") || `<tr><td colspan="4" style="text-align:center;color:var(--muted);">अभी कोई Google Form लिंक सेव नहीं है।</td></tr>`;
+      }
+    };
+
+    render = function() { _origRender(); renderExamination(); renderDocPack(); renderExamQuestions(); renderExamTable(); renderAttendance(); renderMarksheet(); renderExamSetTabs(); renderUdiseRecords(); if (typeof renderPaperMaker === 'function') renderPaperMaker(); }
     renderDocPack();
     renderExamination();
     toggleUdiseSeniorFields();
 
+
+    // Safety guard: ensure all menu/panel buttons work reliably
+    (function ensureButtonsInteractive() {
+      // Remove any accidental lock overlay if user just opened preview, keep login accessible via Logout
+      document.addEventListener("click", function(ev) {
+        const btn = ev.target.closest("button, .pill, .tool-btn, .nav-chip, .set-chip");
+        if (!btn) return;
+        // If button is inside receiptOverlay or lockOverlay, do not block
+        if (btn.closest("#lockOverlay") || btn.closest("#receiptOverlay")) return;
+      }, true);
+      if (typeof render === "function") {
+        try { render(); } catch (e) { console.error("Render error:", e); }
+      }
+    })();
+
+
+    (function initMobileExamAutoCancel() {
+      let examActive = false;
+      let examCancelled = false;
+      let cheatSwitches = 0;
+      let lastCancelTs = 0;
+
+      function isExamRunning() {
+        const panelExam = document.getElementById("panel-exam");
+        const form = document.getElementById("examForm");
+        if (!panelExam || !form) return false;
+        const isExamTab = window.currentTab === "exam" || panelExam.classList.contains("active") || document.body.classList.contains("student-exam-mode");
+        const hasStudentInfo = Boolean(
+          (document.getElementById("exRoll")?.value || "").trim() ||
+          (document.getElementById("exName")?.value || "").trim()
+        );
+        return isExamTab && (examActive || document.body.classList.contains("student-exam-mode") || hasStudentInfo);
+      }
+
+      function setExamFormLocked(locked) {
+        const form = document.getElementById("examForm");
+        if (!form) return;
+        form.querySelectorAll("input, select, textarea, button[type='submit']").forEach(el => {
+          el.disabled = locked;
+        });
+      }
+
+      function updateCheatBadge() {
+        const badge = document.getElementById("cheatCountBadge");
+        if (badge) badge.textContent = `⚠️ Tab Switch: ${cheatSwitches}`;
+      }
+
+      function autoCancelExam(reason) {
+        if (examCancelled) return;
+        const now = Date.now();
+        if (now - lastCancelTs < 800) return;
+        lastCancelTs = now;
+
+        examCancelled = true;
+        examActive = false;
+        cheatSwitches += 1;
+        updateCheatBadge();
+        setExamFormLocked(true);
+
+        const roll = (document.getElementById("exRoll")?.value || "").trim() || "UNKNOWN";
+        const name = (document.getElementById("exName")?.value || "").trim() || "Student";
+        const fatherName = (document.getElementById("exFather")?.value || "").trim() || "-";
+        const cls = (document.getElementById("exClass")?.value || "").trim() || "-";
+        const examTitle = (document.getElementById("exNameTitle")?.value || "").trim() || "Online Exam";
+        const totalMarks = (db.questions || []).length || 1;
+        const nowStr = new Date().toLocaleString("en-IN");
+
+        db.exams = Array.isArray(db.exams) ? db.exams : [];
+        db.exams.push({
+          sn: db.exams.length + 1,
+          studentId: "STU-" + roll,
+          roll,
+          name,
+          fatherName,
+          cls,
+          exam: examTitle,
+          score: 0,
+          totalMarks,
+          pct: 0,
+          status: "CANCELLED (MINIMIZED)",
+          tabSwitches: cheatSwitches,
+          time: nowStr
+        });
+
+        db.lockedKeys = Array.isArray(db.lockedKeys) ? db.lockedKeys : [];
+        const lockKey = `${examTitle}__${roll}`;
+        if (!db.lockedKeys.includes(lockKey)) db.lockedKeys.push(lockKey);
+
+        if (typeof saveDb === "function") saveDb();
+        if (typeof render === "function") render();
+
+        const banner = document.getElementById("examAutoCancelBanner");
+        if (banner) {
+          banner.style.display = "block";
+          banner.innerHTML = `❌ Exam Auto-Cancelled! (${reason}) — छात्र <b>${name}</b> (Roll: ${roll}) का पेपर Minimize/App Switch करने पर रद्द कर दिया गया है। दोबारा शुरू करने के लिए Teacher Unlock ज़रूरी है।`;
+        }
+        const warn = document.getElementById("kioskWarnBox");
+        if (warn) {
+          warn.classList.add("show");
+          warn.textContent = `❌ ${reason} — Exam Cancelled`;
+        }
+        if (typeof setStatus === "function") {
+          setStatus(`❌ Exam Auto-Cancelled (${roll} - ${name}): ${reason}`);
+        }
+      }
+
+      document.addEventListener("input", (e) => {
+        if (examCancelled) return;
+        if (e.target && (e.target.id === "exRoll" || e.target.id === "exName")) {
+          examActive = true;
+        }
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && isExamRunning()) {
+          autoCancelExam("Mobile Minimize / Tab Switch");
+        }
+      });
+
+      window.addEventListener("pagehide", () => {
+        if (isExamRunning()) {
+          autoCancelExam("App Closed / Left Exam Page");
+        }
+      });
+
+      window.addEventListener("blur", () => {
+        setTimeout(() => {
+          if ((document.hidden || document.body.classList.contains("student-exam-mode")) && isExamRunning()) {
+            autoCancelExam("Window Focus Lost");
+          }
+        }, 150);
+      });
+
+      const origSubmitExam = window.submitExam;
+      if (typeof origSubmitExam === "function") {
+        window.submitExam = function(e) {
+          if (examCancelled) {
+            e.preventDefault();
+            alert("यह Exam पहले ही Cancel हो चुका है।");
+            return;
+          }
+          examActive = false;
+          return origSubmitExam.apply(this, arguments);
+        };
+      }
+
+      const origUnlock = window.unlockRollPrompt;
+      if (typeof origUnlock === "function") {
+        window.unlockRollPrompt = function() {
+          const res = origUnlock.apply(this, arguments);
+          examCancelled = false;
+          examActive = false;
+          cheatSwitches = 0;
+          updateCheatBadge();
+          setExamFormLocked(false);
+          const banner = document.getElementById("examAutoCancelBanner");
+          if (banner) banner.style.display = "none";
+          return res;
+        };
+      }
+
+      const origEnterMode = window.enterStudentExamMode;
+      if (typeof origEnterMode === "function") {
+        window.enterStudentExamMode = function() {
+          examCancelled = false;
+          examActive = true;
+          setExamFormLocked(false);
+          const banner = document.getElementById("examAutoCancelBanner");
+          if (banner) banner.style.display = "none";
+          return origEnterMode.apply(this, arguments);
+        };
+      }
+    })();
+
     render();
   </script>
+<script>
+    window.addEventListener("error", function(ev) {
+      var sb = document.getElementById("statusBar");
+      if (sb) sb.textContent = "⚠️ JS Error: " + (ev.message || "Unknown");
+    });
+    window.addEventListener("DOMContentLoaded", function() {
+      try {
+        if (typeof render === "function") render();
+      } catch (e) {
+        console.error(e);
+      }
+      // Fallback delegation for data-tab chips and menus
+      document.querySelectorAll(".nav-chip[data-tab]").forEach(function(chip) {
+        if (!chip.dataset.bound) {
+          chip.dataset.bound = "1";
+          chip.addEventListener("click", function() {
+            if (typeof openTab === "function") openTab(chip.dataset.tab, chip);
+          });
+        }
+      });
+    });
+</script>
 </body>
 </html>
