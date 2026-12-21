@@ -2458,219 +2458,6 @@
             db = Object.assign(initState(), cloudData);
             saveDb();
         
-    // === School Portals: Open + PSP & UDISE Excel Matching ===
-    let portalFilterMode = "all";
-
-    window.openExternalPortal = function (url, title) {
-      window.open(url, "_blank", "noopener");
-      const wrap = document.getElementById("portalFrameWrap");
-      const frame = document.getElementById("portalIframe");
-      const titleEl = document.getElementById("portalFrameTitle");
-      const ext = document.getElementById("portalFrameExtLink");
-      if (wrap && frame && titleEl && ext) {
-        titleEl.textContent = title + " (नोट: सरकारी पोर्टल सुरक्षा कारणों से नए टैब में खुलता है)";
-        ext.href = url;
-        frame.src = url;
-        wrap.style.display = "block";
-      }
-      setStatus(`↗️ ${title} नए टैब में खोल दिया गया।`);
-    };
-
-    function normKey(v) {
-      return String(v || "").trim().toLowerCase().replace(/[^a-z0-9\u0900-\u097f]/g, "");
-    }
-    function normName(v) {
-      return String(v || "").trim().toLowerCase().replace(/\s+/g, " ");
-    }
-    function pickField(row, keys) {
-      const rowKeys = Object.keys(row || {});
-      for (const k of keys) {
-        const found = rowKeys.find(rk => normKey(rk) === normKey(k));
-        if (found && String(row[found] || "").trim() !== "") return String(row[found]).trim();
-      }
-      for (const k of keys) {
-        const found = rowKeys.find(rk => normKey(rk).includes(normKey(k)));
-        if (found && String(row[found] || "").trim() !== "") return String(row[found]).trim();
-      }
-      return "";
-    }
-
-    window.importPortalExcel = function (ev, portalType) {
-      const file = ev?.target?.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        try {
-          if (typeof XLSX === "undefined") { setStatus("❌ XLSX लाइब्रेरी लोड नहीं हुई।"); return; }
-          const wb = XLSX.read(e.target.result, { type: "array" });
-          const ws = wb.Sheets[wb.SheetNames[0]];
-          const rawRows = XLSX.utils.sheet_to_json(ws, { defval: "" });
-          const parsed = rawRows.map(r => ({
-            id: pickField(r, ["SR No", "SR", "Roll", "Roll No", "Admission No", "Student ID", "PEN", "Student PEN", "Unique ID"]),
-            name: pickField(r, ["Student Name", "Name", "Child Name", "विद्यार्थी का नाम", "छात्र का नाम", "Full Name"]),
-            cls: pickField(r, ["Class", "Grade", "कक्षा", "Std"])
-          })).filter(item => item.name || item.id);
-
-          db.portalMeta = db.portalMeta || {};
-          if (portalType === "psp") {
-            db.pspRows = parsed;
-            db.portalMeta.pspUploaded = true;
-            db.portalMeta.pspFile = file.name;
-          } else {
-            db.udiseRows = parsed;
-            db.portalMeta.udiseUploaded = true;
-            db.portalMeta.udiseFile = file.name;
-          }
-          saveDb();
-          renderPortalComparison();
-          setStatus(`✅ ${portalType.toUpperCase()} Excel अपलोड हुई (${parsed.length} रिकॉर्ड)।`);
-        } catch (err) {
-          setStatus("❌ फ़ाइल पढ़ने में त्रुटि: " + (err?.message || ""));
-        }
-      };
-      reader.readAsArrayBuffer(file);
-    };
-
-    function buildPortalComparisonRows() {
-      const pspList = Array.isArray(db.pspRows) ? db.pspRows : [];
-      const udiseList = Array.isArray(db.udiseRows) ? db.udiseRows : [];
-      const usedUdise = new Set();
-      const result = [];
-
-      pspList.forEach(p => {
-        const pId = normKey(p.id);
-        const pName = normName(p.name);
-        let matchIdx = -1;
-        if (pId) matchIdx = udiseList.findIndex((u, idx) => !usedUdise.has(idx) && normKey(u.id) === pId);
-        if (matchIdx === -1 && pName) matchIdx = udiseList.findIndex((u, idx) => !usedUdise.has(idx) && normName(u.name) === pName);
-
-        if (matchIdx >= 0) {
-          usedUdise.add(matchIdx);
-          const u = udiseList[matchIdx];
-          const sameName = normName(p.name) === normName(u.name);
-          result.push({
-            id: p.id || u.id || "—",
-            cls: p.cls || u.cls || "—",
-            pspName: p.name || "—",
-            udiseName: u.name || "—",
-            statusKey: sameName ? "match" : "mismatch",
-            statusText: sameName ? "✅ Match (समान)" : "⚠️ नाम अलग (Mismatch)"
-          });
-        } else {
-          result.push({
-            id: p.id || "—",
-            cls: p.cls || "—",
-            pspName: p.name || "—",
-            udiseName: "—",
-            statusKey: "only_psp",
-            statusText: "❌ Only in PSP (UDISE में नहीं)"
-          });
-        }
-      });
-
-      udiseList.forEach((u, idx) => {
-        if (usedUdise.has(idx)) return;
-        result.push({
-          id: u.id || "—",
-          cls: u.cls || "—",
-          pspName: "—",
-          udiseName: u.name || "—",
-          statusKey: "only_udise",
-          statusText: "❌ Only in UDISE (PSP में नहीं)"
-        });
-      });
-      return result;
-    }
-
-    window.setPortalFilter = function (mode, btnEl) {
-      portalFilterMode = mode || "all";
-      document.querySelectorAll("#portalFilterBar .pfs-chip").forEach(b => b.classList.remove("active-filter"));
-      if (btnEl) btnEl.classList.add("active-filter");
-      renderPortalComparison();
-    };
-
-    window.renderPortalComparison = function () {
-      const pspInfo = document.getElementById("pspUploadInfo");
-      const udiseInfo = document.getElementById("udiseUploadInfo");
-      const pspCnt = (db.pspRows || []).length;
-      const udiseCnt = (db.udiseRows || []).length;
-      if (pspInfo) pspInfo.textContent = pspCnt ? `✅ PSP अपलोड: ${pspCnt} छात्र (${db.portalMeta?.pspFile || ""})` : "अभी कोई PSP फ़ाइल अपलोड नहीं है।";
-      if (udiseInfo) udiseInfo.textContent = udiseCnt ? `✅ UDISE अपलोड: ${udiseCnt} छात्र (${db.portalMeta?.udiseFile || ""})` : "अभी कोई UDISE+ फ़ाइल अपलोड नहीं है।";
-
-      const all = buildPortalComparisonRows();
-      const cMatch = all.filter(r => r.statusKey === "match").length;
-      const cMismatch = all.filter(r => r.statusKey === "mismatch").length;
-      const cOnlyPsp = all.filter(r => r.statusKey === "only_psp").length;
-      const cOnlyUdise = all.filter(r => r.statusKey === "only_udise").length;
-
-      const setNum = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-      setNum("pfTotal", all.length);
-      setNum("pfMatch", cMatch);
-      setNum("pfMismatch", cMismatch);
-      setNum("pfOnlyPsp", cOnlyPsp);
-      setNum("pfOnlyUdise", cOnlyUdise);
-
-      const sumEl = document.getElementById("portalSyncSummary");
-      if (sumEl) {
-        sumEl.textContent = all.length
-          ? `मिलान रिपोर्ट — कुल: ${all.length} | ✅ Match: ${cMatch} | ⚠️ नाम अलग: ${cMismatch} | ❌ Only PSP: ${cOnlyPsp} | ❌ Only UDISE: ${cOnlyUdise}`
-          : "अभी UDISE+ या PSP फ़ाइल अपलोड नहीं हुई है।";
-      }
-
-      const tbody = document.getElementById("portalDiffRows");
-      if (!tbody) return;
-      const filtered = portalFilterMode === "all" ? all : all.filter(r => r.statusKey === portalFilterMode);
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);">कोई रिकॉर्ड नहीं मिला। ऊपर से PSP या UDISE+ Excel अपलोड करें।</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = filtered.map((r, i) => {
-        const clsBadge = r.statusKey === "match" ? "match" : (r.statusKey === "mismatch" ? "pos" : "neg");
-        return `
-          <tr>
-            <td>${i + 1}</td>
-            <td>${r.id}</td>
-            <td>${r.cls}</td>
-            <td><b>${r.pspName}</b></td>
-            <td><b>${r.udiseName}</b></td>
-            <td><span class="class-diff-badge ${clsBadge}">${r.statusText}</span></td>
-          </tr>
-        `;
-      }).join("");
-    };
-
-    window.exportPortalComparisonExcel = function () {
-      const all = buildPortalComparisonRows();
-      if (!all.length) { setStatus("⚠️ पहले PSP या UDISE+ Excel अपलोड करें।"); return; }
-      const data = all.map((r, i) => ({
-        "S.N.": i + 1,
-        "SR / PEN / ID": r.id,
-        "Class": r.cls,
-        "PSP Name": r.pspName,
-        "UDISE Name": r.udiseName,
-        "Status": r.statusText
-      }));
-      const ws = XLSX.utils.json_to_sheet(data);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "PSP_UDISE_Match");
-      XLSX.writeFile(wb, "PSP_UDISE_Comparison.xlsx");
-      setStatus("📊 PSP_UDISE_Comparison.xlsx डाउनलोड हो गई।");
-    };
-
-    window.clearPortalData = function () {
-      db.pspRows = [];
-      db.udiseRows = [];
-      db.portalMeta = { udiseUploaded: false, pspUploaded: false, pspFile: "", udiseFile: "" };
-      saveDb();
-      renderPortalComparison();
-      setStatus("🗑️ PSP और UDISE+ मिलान डेटा साफ़ कर दिया गया।");
-    };
-    if (typeof renderPortalComparison === "function") {
-      const _prevRenderPortals = render;
-      render = function() { _prevRenderPortals(); renderPortalComparison(); };
-    }
-
     render();
             setStatus("☁️ Firestore से डेटा सिंक हो गया।");
           }
@@ -2726,6 +2513,7 @@
       document.querySelectorAll(".nav-chip").forEach(c => c.classList.remove("active"));
       if (el) el.classList.add("active");
       render();
+      if (tab === "portals" && typeof renderPortalComparison === "function") renderPortalComparison();
     }
     window.saveCfg = function saveCfg() {
       db.schoolName = document.getElementById("cfgSchoolName").value.trim() || db.schoolName;
@@ -4781,6 +4569,222 @@
         };
       }
     })();
+
+    // === School Portals: Open + PSP & UDISE Excel Matching ===
+    let portalFilterMode = "all";
+
+    window.openExternalPortal = function (url, title) {
+      window.open(url, "_blank", "noopener");
+      const wrap = document.getElementById("portalFrameWrap");
+      const frame = document.getElementById("portalIframe");
+      const titleEl = document.getElementById("portalFrameTitle");
+      const ext = document.getElementById("portalFrameExtLink");
+      if (wrap && frame && titleEl && ext) {
+        titleEl.textContent = title + " (नोट: सरकारी पोर्टल सुरक्षा कारणों से नए टैब में खुलता है)";
+        ext.href = url;
+        frame.src = url;
+        wrap.style.display = "block";
+      }
+      setStatus(`↗️ ${title} नए टैब में खोल दिया गया।`);
+    };
+
+    function normKey(v) {
+      return String(v || "").trim().toLowerCase().replace(/[^a-z0-9\u0900-\u097f]/g, "");
+    }
+    function normName(v) {
+      return String(v || "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
+    function pickField(row, keys) {
+      const rowKeys = Object.keys(row || {});
+      for (const k of keys) {
+        const found = rowKeys.find(rk => normKey(rk) === normKey(k));
+        if (found && String(row[found] || "").trim() !== "") return String(row[found]).trim();
+      }
+      for (const k of keys) {
+        const found = rowKeys.find(rk => normKey(rk).includes(normKey(k)));
+        if (found && String(row[found] || "").trim() !== "") return String(row[found]).trim();
+      }
+      return "";
+    }
+
+    window.importPortalExcel = function (ev, portalType) {
+      const file = ev?.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          if (typeof XLSX === "undefined") { setStatus("❌ XLSX लाइब्रेरी लोड नहीं हुई।"); return; }
+          const wb = XLSX.read(e.target.result, { type: "array" });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rawRows = XLSX.utils.sheet_to_json(ws, { defval: "" });
+          const parsed = rawRows.map(r => ({
+            id: pickField(r, ["SR No", "SR", "Roll", "Roll No", "Admission No", "Student ID", "PEN", "Student PEN", "Unique ID"]),
+            name: pickField(r, ["Student Name", "Name", "Child Name", "विद्यार्थी का नाम", "छात्र का नाम", "Full Name"]),
+            cls: pickField(r, ["Class", "Grade", "कक्षा", "Std"])
+          })).filter(item => item.name || item.id);
+
+          db.portalMeta = db.portalMeta || {};
+          if (portalType === "psp") {
+            db.pspRows = parsed;
+            db.portalMeta.pspUploaded = true;
+            db.portalMeta.pspFile = file.name;
+          } else {
+            db.udiseRows = parsed;
+            db.portalMeta.udiseUploaded = true;
+            db.portalMeta.udiseFile = file.name;
+          }
+          saveDb();
+          renderPortalComparison();
+          setStatus(`✅ ${portalType.toUpperCase()} Excel अपलोड हुई (${parsed.length} रिकॉर्ड)।`);
+        } catch (err) {
+          setStatus("❌ फ़ाइल पढ़ने में त्रुटि: " + (err?.message || ""));
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    };
+
+    function buildPortalComparisonRows() {
+      const pspList = Array.isArray(db.pspRows) ? db.pspRows : [];
+      const udiseList = Array.isArray(db.udiseRows) ? db.udiseRows : [];
+      const usedUdise = new Set();
+      const result = [];
+
+      pspList.forEach(p => {
+        const pId = normKey(p.id);
+        const pName = normName(p.name);
+        let matchIdx = -1;
+        if (pId) matchIdx = udiseList.findIndex((u, idx) => !usedUdise.has(idx) && normKey(u.id) === pId);
+        if (matchIdx === -1 && pName) matchIdx = udiseList.findIndex((u, idx) => !usedUdise.has(idx) && normName(u.name) === pName);
+
+        if (matchIdx >= 0) {
+          usedUdise.add(matchIdx);
+          const u = udiseList[matchIdx];
+          const sameName = normName(p.name) === normName(u.name);
+          result.push({
+            id: p.id || u.id || "—",
+            cls: p.cls || u.cls || "—",
+            pspName: p.name || "—",
+            udiseName: u.name || "—",
+            statusKey: sameName ? "match" : "mismatch",
+            statusText: sameName ? "✅ Match (समान)" : "⚠️ नाम अलग (Mismatch)"
+          });
+        } else {
+          result.push({
+            id: p.id || "—",
+            cls: p.cls || "—",
+            pspName: p.name || "—",
+            udiseName: "—",
+            statusKey: "only_psp",
+            statusText: "❌ Only in PSP (UDISE में नहीं)"
+          });
+        }
+      });
+
+      udiseList.forEach((u, idx) => {
+        if (usedUdise.has(idx)) return;
+        result.push({
+          id: u.id || "—",
+          cls: u.cls || "—",
+          pspName: "—",
+          udiseName: u.name || "—",
+          statusKey: "only_udise",
+          statusText: "❌ Only in UDISE (PSP में नहीं)"
+        });
+      });
+      return result;
+    }
+
+    window.setPortalFilter = function (mode, btnEl) {
+      portalFilterMode = mode || "all";
+      document.querySelectorAll("#portalFilterBar .pfs-chip").forEach(b => b.classList.remove("active-filter"));
+      if (btnEl) btnEl.classList.add("active-filter");
+      renderPortalComparison();
+    };
+
+    window.renderPortalComparison = function () {
+      const pspInfo = document.getElementById("pspUploadInfo");
+      const udiseInfo = document.getElementById("udiseUploadInfo");
+      const pspCnt = (db.pspRows || []).length;
+      const udiseCnt = (db.udiseRows || []).length;
+      if (pspInfo) pspInfo.textContent = pspCnt ? `✅ PSP अपलोड: ${pspCnt} छात्र (${db.portalMeta?.pspFile || ""})` : "अभी कोई PSP फ़ाइल अपलोड नहीं है।";
+      if (udiseInfo) udiseInfo.textContent = udiseCnt ? `✅ UDISE अपलोड: ${udiseCnt} छात्र (${db.portalMeta?.udiseFile || ""})` : "अभी कोई UDISE+ फ़ाइल अपलोड नहीं है।";
+
+      const all = buildPortalComparisonRows();
+      const cMatch = all.filter(r => r.statusKey === "match").length;
+      const cMismatch = all.filter(r => r.statusKey === "mismatch").length;
+      const cOnlyPsp = all.filter(r => r.statusKey === "only_psp").length;
+      const cOnlyUdise = all.filter(r => r.statusKey === "only_udise").length;
+
+      const setNum = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setNum("pfTotal", all.length);
+      setNum("pfMatch", cMatch);
+      setNum("pfMismatch", cMismatch);
+      setNum("pfOnlyPsp", cOnlyPsp);
+      setNum("pfOnlyUdise", cOnlyUdise);
+
+      const sumEl = document.getElementById("portalSyncSummary");
+      if (sumEl) {
+        sumEl.textContent = all.length
+          ? `मिलान रिपोर्ट — कुल: ${all.length} | ✅ Match: ${cMatch} | ⚠️ नाम अलग: ${cMismatch} | ❌ Only PSP: ${cOnlyPsp} | ❌ Only UDISE: ${cOnlyUdise}`
+          : "अभी UDISE+ या PSP फ़ाइल अपलोड नहीं हुई है।";
+      }
+
+      const tbody = document.getElementById("portalDiffRows");
+      if (!tbody) return;
+      const filtered = portalFilterMode === "all" ? all : all.filter(r => r.statusKey === portalFilterMode);
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);">कोई रिकॉर्ड नहीं मिला। ऊपर से PSP या UDISE+ Excel अपलोड करें।</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((r, i) => {
+        const clsBadge = r.statusKey === "match" ? "match" : (r.statusKey === "mismatch" ? "pos" : "neg");
+        return `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${r.id}</td>
+            <td>${r.cls}</td>
+            <td><b>${r.pspName}</b></td>
+            <td><b>${r.udiseName}</b></td>
+            <td><span class="class-diff-badge ${clsBadge}">${r.statusText}</span></td>
+          </tr>
+        `;
+      }).join("");
+    };
+
+    window.exportPortalComparisonExcel = function () {
+      const all = buildPortalComparisonRows();
+      if (!all.length) { setStatus("⚠️ पहले PSP या UDISE+ Excel अपलोड करें।"); return; }
+      const data = all.map((r, i) => ({
+        "S.N.": i + 1,
+        "SR / PEN / ID": r.id,
+        "Class": r.cls,
+        "PSP Name": r.pspName,
+        "UDISE Name": r.udiseName,
+        "Status": r.statusText
+      }));
+      const ws = XLSX.utils.json_to_sheet(data);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "PSP_UDISE_Match");
+      XLSX.writeFile(wb, "PSP_UDISE_Comparison.xlsx");
+      setStatus("📊 PSP_UDISE_Comparison.xlsx डाउनलोड हो गई।");
+    };
+
+    window.clearPortalData = function () {
+      db.pspRows = [];
+      db.udiseRows = [];
+      db.portalMeta = { udiseUploaded: false, pspUploaded: false, pspFile: "", udiseFile: "" };
+      saveDb();
+      renderPortalComparison();
+      setStatus("🗑️ PSP और UDISE+ मिलान डेटा साफ़ कर दिया गया।");
+    };
+
+    // Always keep portal comparison synced when render() runs
+    const _origRenderForPortals = render;
+    render = function() {
+      _origRenderForPortals();
+      if (typeof renderPortalComparison === "function") renderPortalComparison();
+    };
 
     render();
   </script>
