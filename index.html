@@ -4607,18 +4607,57 @@
       return "";
     }
 
+    function parseHtmlTableRows(buffer) {
+      const htmlText = new TextDecoder("utf-8", { fatal: false }).decode(buffer);
+      if (!/<table[\s>]/i.test(htmlText)) return [];
+      const doc = new DOMParser().parseFromString(htmlText, "text/html");
+      const trs = Array.from(doc.querySelectorAll("tr"));
+      if (trs.length < 2) return [];
+      const headers = Array.from(trs[0].querySelectorAll("th,td")).map(c => c.textContent.trim());
+      return trs.slice(1).map(tr => {
+        const cells = Array.from(tr.querySelectorAll("td,th")).map(c => c.textContent.trim());
+        const obj = {};
+        headers.forEach((h, i) => { obj[h || ("col_" + i)] = cells[i] ?? ""; });
+        return obj;
+      });
+    }
+
     window.importPortalExcel = function (ev, portalType) {
-      const file = ev?.target?.files?.[0];
+      const input = ev?.target;
+      const file = input?.files?.[0];
       if (!file) return;
+
+      const infoEl = document.getElementById(portalType === "psp" ? "pspUploadInfo" : "udiseUploadInfo");
       const reader = new FileReader();
+
       reader.onload = function (e) {
         try {
-          if (typeof XLSX === "undefined") { setStatus("❌ XLSX लाइब्रेरी लोड नहीं हुई।"); return; }
-          const wb = XLSX.read(e.target.result, { type: "array" });
-          const ws = wb.Sheets[wb.SheetNames[0]];
-          const rawRows = XLSX.utils.sheet_to_json(ws, { defval: "" });
+          const buf = e.target.result;
+          let rawRows = [];
+
+          if (typeof XLSX !== "undefined") {
+            try {
+              const wb = XLSX.read(buf, { type: "array" });
+              for (const name of wb.SheetNames) {
+                const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { defval: "" });
+                if (rows.length) { rawRows = rows; break; }
+              }
+            } catch (_) {
+              rawRows = parseHtmlTableRows(buf);
+            }
+          } else {
+            rawRows = parseHtmlTableRows(buf);
+          }
+
+          if (!rawRows.length) {
+            const msg = `⚠️ "${file.name}" में कोई डेटा/रो नहीं मिली। इसे Excel में खोलकर "Save As → .xlsx" करें।`;
+            if (infoEl) infoEl.textContent = msg;
+            setStatus(msg);
+            return;
+          }
+
           const parsed = rawRows.map(r => ({
-            id: pickField(r, ["SR No", "SR", "Roll", "Roll No", "Admission No", "Student ID", "PEN", "Student PEN", "Unique ID"]),
+            id: pickField(r, ["SR No", "SR", "Roll", "Roll No", "Admission No", "Student ID", "PEN", "Student PEN", "Unique ID", "Scholar No"]),
             name: pickField(r, ["Student Name", "Name", "Child Name", "विद्यार्थी का नाम", "छात्र का नाम", "Full Name"]),
             cls: pickField(r, ["Class", "Grade", "कक्षा", "Std"])
           })).filter(item => item.name || item.id);
@@ -4626,20 +4665,34 @@
           db.portalMeta = db.portalMeta || {};
           if (portalType === "psp") {
             db.pspRows = parsed;
-            db.portalMeta.pspUploaded = true;
+            db.portalMeta.pspUploaded = parsed.length > 0;
             db.portalMeta.pspFile = file.name;
           } else {
             db.udiseRows = parsed;
-            db.portalMeta.udiseUploaded = true;
+            db.portalMeta.udiseUploaded = parsed.length > 0;
             db.portalMeta.udiseFile = file.name;
           }
+
           saveDb();
           renderPortalComparison();
-          setStatus(`✅ ${portalType.toUpperCase()} Excel अपलोड हुई (${parsed.length} रिकॉर्ड)।`);
+
+          if (!parsed.length) {
+            const sampleCols = Object.keys(rawRows[0] || {}).slice(0, 6).join(", ");
+            const msg = `⚠️ कॉलम मैच नहीं हुए (${file.name})। मिले कॉलम: ${sampleCols}`;
+            if (infoEl) infoEl.textContent = msg;
+            setStatus(msg);
+          } else {
+            setStatus(`✅ ${portalType.toUpperCase()} Excel अपलोड हुई (${parsed.length} रिकॉर्ड)।`);
+          }
         } catch (err) {
-          setStatus("❌ फ़ाइल पढ़ने में त्रुटि: " + (err?.message || ""));
+          const msg = `❌ "${file.name}" पढ़ने में त्रुटि: ${err?.message || "Unknown error"}`;
+          if (infoEl) infoEl.textContent = msg;
+          setStatus(msg);
+        } finally {
+          if (input) input.value = "";
         }
       };
+
       reader.readAsArrayBuffer(file);
     };
 
