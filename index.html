@@ -982,6 +982,18 @@
       .portal-filter-stats { gap: 6px; }
     }
 
+  
+    .board-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 800;
+      background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;
+    }
+    .board-strip {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px;
+      padding: 8px 12px; margin-bottom: 12px; font-size: 0.86rem; font-weight: 700;
+    }
+
   </style>
 <script src="https://www.googletagmanager.com/gtag/js?l=dataLayer&amp;id=G-Y7PC76CZLS" async=""></script>  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -1089,6 +1101,7 @@
         </div>
       </div>
       <div class="pill-row">
+        <span class="pill" id="boardPill">🏫 Board: RBSE</span>
         <span class="pill" id="syncPill">☁️ Sheets: Not Configured</span>
         <span class="pill" id="backupPill">💾 Auto-Save Active</span>
         <span class="pill" id="firebasePill">🔥 Firebase: Connected</span>
@@ -1313,6 +1326,19 @@
             <div><label>छात्र का नाम (Name)</label><input id="exName" required="" placeholder="अमित शर्मा"></div>
             <div><label>पिता का नाम (Father Name)</label><input id="exFather" required="" placeholder="श्री रमेश शर्मा"></div>
             <div><label>कक्षा (Class)</label><input id="exClass" required="" value="10-A"></div>
+            <div>
+              <label>Board (बोर्ड)</label>
+              <select id="exBoard" onchange="applyBoardExamRule()">
+                <option value="RBSE">RBSE</option>
+                <option value="CBSE">CBSE</option>
+                <option value="ICSE/CISCE">ICSE / CISCE</option>
+                <option value="NIOS">NIOS</option>
+                <option value="STATE">State Board</option>
+                <option value="IB">IB</option>
+                <option value="IGCSE">IGCSE</option>
+                <option value="CUSTOM">Custom</option>
+              </select>
+            </div>
             <div><label>परीक्षा का नाम (Exam)</label><input id="exNameTitle" value="Half-Yearly Test" onchange="document.getElementById('examTitleDisp').textContent='परीक्षा: '+this.value"></div>
             <div><label>Exam Passcode (वैकल्पिक)</label><input id="exPasscodeEntered" placeholder="यदि सेट है तो डालें"></div>
           </div>
@@ -1416,6 +1442,20 @@
             <div><label>Mother Name (माता का नाम)</label><input id="admMother" required="" placeholder="माता का नाम"></div>
             <div><label>Mobile Number 1</label><input id="admPhone" required="" placeholder="8104924116"></div>
             <div><label>Class (कक्षा)</label><input id="admClass" required="" value="10"></div>
+            <div>
+              <label>Board (बोर्ड)</label>
+              <select id="admBoard" onchange="toggleAdmCustomBoard()">
+                <option value="RBSE">RBSE (राजस्थान बोर्ड)</option>
+                <option value="CBSE">CBSE</option>
+                <option value="ICSE/CISCE">ICSE / CISCE</option>
+                <option value="NIOS">NIOS</option>
+                <option value="STATE">Other State Board (UP/MP/Bihar/CG/HBSE)</option>
+                <option value="IB">IB Board</option>
+                <option value="IGCSE">Cambridge / IGCSE</option>
+                <option value="CUSTOM">Custom Board</option>
+              </select>
+            </div>
+            <div id="admCustomBoardWrap" style="display:none;"><label>Custom Board Name</label><input id="admCustomBoard" placeholder="बोर्ड का नाम लिखें"></div>
             <div><label>सत्रांक (20)</label><input type="number" id="admSat" min="0" max="20" value="18"></div>
             <div><label>बाहरी (80)</label><input type="number" id="admExt" min="0" max="80" value="60"></div>
             <div><label>कुल फ़ीस (₹)</label><input type="number" id="admFeeTotal" min="0" value="12000"></div>
@@ -1431,6 +1471,11 @@
     <section class="panel" id="panel-students">
       <div class="card">
         <h2>Students &amp; RBSE Marks</h2>
+        <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+          <input id="studentTableSearch" type="search" placeholder="नाम / Scholar No. / मोबाइल / कक्षा खोजें" oninput="filterStudentTable()" style="flex:1;min-width:210px;padding:10px;border:1px solid #ccd5df;border-radius:8px">
+          <button class="action" type="button" onclick="window.print()">🖨️ प्रिंट</button>
+          <button class="action" type="button" onclick="exportScholarCSV()">⬇ Excel/CSV</button>
+        </div>
         <table>
           <thead><tr><th>Photo</th><th>SR / Roll</th><th>Name</th><th>Father / Mother</th><th>Class</th><th>Subjects</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
           <tbody id="studentRows"><tr><td>—</td><td>101</td><td><strong>अमित शर्मा</strong></td><td>—</td><td>10-A</td><td>—</td><td>87</td><td>PASS</td><td>—</td></tr></tbody>
@@ -1494,6 +1539,7 @@
           <div class="status-bar no-print" style="padding:7px 12px;">⌂ Home &nbsp;/&nbsp; Examination &nbsp;/&nbsp; <span id="examBreadcrumb">Print Admit Card</span></div>
 
           <div id="examFilterBox" class="exam-filter-row no-print" style="display: flex;">
+                        <div><label>Board</label><select id="exFilterBoard" onchange="renderExamination()"><option value="">All Boards</option><option value="RBSE">RBSE</option><option value="CBSE">CBSE</option><option value="ICSE/CISCE">ICSE / CISCE</option><option value="NIOS">NIOS</option><option value="STATE">State Board</option><option value="IB">IB</option><option value="IGCSE">IGCSE</option></select></div>
             <div><label>Class</label><select id="exFilterClass" onchange="renderExamination()"><option value="">select an option</option><option value="10-A">10-A</option></select></div>
             <div><label>Section</label><select id="exFilterSection" onchange="renderExamination()"><option value="">All</option><option>A</option><option>B</option><option>C</option></select></div>
             <div><label>Admit Card Format</label><select id="exFilterFormat" onchange="renderExamination()"><option value="Standard">Standard Admit Card</option><option value="A4x4">A4 × 4 Compact</option></select></div>
@@ -1769,6 +1815,7 @@
           </div>
         </div>
 
+        <div id="waDirectQueueBox" class="status-bar no-print" style="display:none;background:#f0fdf4;border-color:#86efac;color:#166534;"></div>
         <div class="device-box no-print">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
             <b>📡 Biometric / Face / RFID Machine Punch &amp; Webhook Sync</b>
@@ -2381,6 +2428,9 @@
             <button class="action green" type="button" onclick="openExternalPortal('https://rajshaladarpan.rajasthan.gov.in/', 'ShalaDarpan')">↗️ ShalaDarpan खोलें</button>
             <button class="action outline" type="button" onclick="openExternalPortal('https://udiseplus.gov.in/', 'UDISE+ Main')">↗️ UDISE+ Main</button>
             <button class="action amber" type="button" onclick="openExternalPortal('https://rajeduboard.rajasthan.gov.in/', 'RajEDUBoard (RBSE)')">↗️ RajEDUBoard खोलें</button>
+            <button class="action outline" type="button" onclick="openExternalPortal('https://cbse.gov.in/', 'CBSE Portal')">↗️ CBSE Portal</button>
+            <button class="action outline" type="button" onclick="openExternalPortal('https://cisce.org/', 'CISCE / ICSE')">↗️ ICSE / CISCE</button>
+            <button class="action outline" type="button" onclick="openExternalPortal('https://nios.ac.in/', 'NIOS Portal')">↗️ NIOS</button>
           </div>
           <div id="portalFrameWrap" style="display:none;margin-top:12px;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#fff;">
             <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#f1f5f9;border-bottom:1px solid var(--border);font-size:0.86rem;">
@@ -2449,6 +2499,21 @@
         <h2>Settings, Firebase, Webhook &amp; PIN</h2>
         <div class="grid">
           <div><label>स्कूल का नाम</label><input id="cfgSchoolName"></div>
+          <div>
+            <label>Default School Board</label>
+            <select id="cfgBoard" onchange="toggleCfgCustomBoard()">
+              <option value="RBSE">RBSE (राजस्थान बोर्ड)</option>
+              <option value="CBSE">CBSE</option>
+              <option value="ICSE/CISCE">ICSE / CISCE</option>
+              <option value="NIOS">NIOS</option>
+              <option value="STATE">Other State Board</option>
+              <option value="IB">IB Board</option>
+              <option value="IGCSE">Cambridge / IGCSE</option>
+              <option value="CUSTOM">Custom Board</option>
+            </select>
+          </div>
+          <div id="cfgCustomBoardWrap" style="display:none;"><label>Custom Board Name</label><input id="cfgCustomBoard" placeholder="जैसे UP Board / MP Board"></div>
+          <div><label>Pass % Rule (डिफ़ॉल्ट 33 / ICSE 35)</label><input id="cfgPassPct" type="number" min="1" max="100" value="33"></div>
           <div><label>संचालक / Admin</label><input id="cfgOwner" value="SUSHIL FAGERIYA"></div>
           <div><label>फ़ोन</label><input id="cfgPhone" value="8104924116"></div>
           <div><label>Webhook URL</label><input id="cfgWebhook"></div>
@@ -2947,7 +3012,46 @@
       openTab("scholar");
       const title = document.getElementById("scholarFormTitle");
       if (title) title.textContent = "Scholar Register — " + String(svc || "students").replace(/_/g, " ");
+      renderScholarRegister(svc || "students");
     }
+    window.renderScholarRegister = function(svc) {
+      const host = document.getElementById("scholarFormHost");
+      const table = document.getElementById("scholarRecordsTable");
+      if (!host || !table) return;
+      const rows = Array.isArray(db.students) ? db.students : [];
+      host.innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><input id="scholarSearch" placeholder="नाम / Scholar No. / मोबाइल / कक्षा खोजें" oninput="renderScholarRows()" style="flex:1;min-width:210px;padding:10px;border:1px solid #ccd5df;border-radius:8px"><button class="action teal" onclick="openTab('admission')">＋ नया विद्यार्थी जोड़ें</button><button class="action" onclick="window.print()">🖨️ प्रिंट</button><button class="action" onclick="exportScholarCSV()">⬇ Excel/CSV</button></div><p style="margin:6px 0;color:#475569">कुल विद्यार्थी: <b id="scholarCount">${rows.length}</b> — Admission Form में सेव विद्यार्थी यहाँ अपने-आप दिखाई देंगे।</p>`;
+      table.innerHTML = `<div style="overflow:auto"><table class="data-table" style="width:100%;min-width:850px"><thead><tr><th>Scholar No.</th><th>विद्यार्थी नाम</th><th>पिता का नाम</th><th>माता का नाम</th><th>कक्षा</th><th>मोबाइल</th><th>फीस कुल</th><th>फीस जमा</th><th>कार्य</th></tr></thead><tbody id="scholarRows"></tbody></table></div>`;
+      window.renderScholarRows();
+    };
+    window.renderScholarRows = function() {
+      const body = document.getElementById("scholarRows"); if (!body) return;
+      const q = (document.getElementById("scholarSearch")?.value || "").toLowerCase().trim();
+      const rows = (db.students || []).map((s,i)=>({s,i})).filter(({s}) => [s.roll,s.name,s.father,s.fatherName,s.mother,s.motherName,s.cls,s.phone].some(v=>String(v||"").toLowerCase().includes(q)));
+      const esc = v => String(v ?? "").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      body.innerHTML = rows.map(({s,i})=>`<tr><td>${esc(s.roll||s.scholarNo||'—')}</td><td>${esc(s.name||'')}</td><td>${esc(s.father||s.fatherName||'')}</td><td>${esc(s.mother||s.motherName||'')}</td><td>${esc(s.cls||'')}</td><td>${esc(s.phone||'')}</td><td>${esc(s.feeTotal||0)}</td><td>${esc(s.feePaid||0)}</td><td><button class="action" onclick="editScholarStudent(${i})">✏️ Edit</button></td></tr>`).join("") || `<tr><td colspan="9" style="text-align:center;padding:18px">कोई विद्यार्थी रिकॉर्ड नहीं मिला। पहले Admission Form में विद्यार्थी जोड़ें।</td></tr>`;
+      const count=document.getElementById("scholarCount"); if(count) count.textContent=rows.length;
+    };
+    window.editScholarStudent = function(i) {
+      const s=(db.students||[])[i]; if(!s) return;
+      const name=prompt("विद्यार्थी का नाम",s.name||""); if(name===null)return;
+      const father=prompt("पिता का नाम",s.father||s.fatherName||""); if(father===null)return;
+      const mother=prompt("माता का नाम",s.mother||s.motherName||""); if(mother===null)return;
+      const cls=prompt("कक्षा",s.cls||""); if(cls===null)return;
+      const phone=prompt("मोबाइल नंबर",s.phone||""); if(phone===null)return;
+      s.name=name.trim(); s.father=father.trim(); s.mother=mother.trim(); s.cls=cls.trim(); s.phone=phone.trim();
+      saveDb(); renderScholarRows(); render(); alert("विद्यार्थी रिकॉर्ड अपडेट हो गया।");
+    };
+    window.exportScholarCSV = function() {
+      const rows=[['Scholar No','Student Name','Father Name','Mother Name','Class','Mobile','Fee Total','Fee Paid'],...(db.students||[]).map(s=>[s.roll||s.scholarNo||'',s.name||'',s.father||s.fatherName||'',s.mother||s.motherName||'',s.cls||'',s.phone||'',s.feeTotal||0,s.feePaid||0])];
+      const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+      const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); a.download='Scholar_Register.csv'; a.click(); URL.revokeObjectURL(a.href);
+    };
+    window.filterStudentTable = function() {
+      const q = (document.getElementById("studentTableSearch")?.value || "").toLowerCase().trim();
+      document.querySelectorAll("#studentRows tr").forEach(tr => {
+        tr.style.display = tr.textContent.toLowerCase().includes(q) ? "" : "none";
+      });
+    };
     function showFeeView(view) {
       document.querySelectorAll(".sch-menu").forEach(m => m.classList.remove("open"));
       openTab("fees");
@@ -3826,51 +3930,134 @@
       }
       student = Object.assign({}, student, { name: decodeURIComponent(student.name || '') });
       const school = db.schoolName || "Vidya Core ERP School";
-      const devLabel = deviceSource || "Biometric/RFID";
-      const msg = `प्रिय अभिभावक, आज (${dt}) ${student.name} (Roll ${student.roll}, Class ${student.cls}) ${devLabel} उपस्थिति में ABSENT है। - ${school}`;
+      const devLabel = deviceSource || "Manual";
+      const msg = `प्रिय अभिभावक, आज (${dt}) ${student.name} (Roll ${student.roll}, Class ${student.cls}) ${devLabel} उपस्थिति में ABSENT हैं। - ${school}`;
+      let deliveryStatus = "";
 
-      let deliveryStatus = "Queued (No Webhook)";
-      const webhook = (db.smsWebhookUrl || db.webhookUrl || "").trim();
-      if (webhook) {
-        try {
-          await fetch(webhook, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              type: "ABSENT_SMS",
-              date: dt,
-              roll: student.roll,
-              studentName: student.name,
-              class: student.cls,
-              phone,
-              device: devLabel,
-              message: msg,
-              school
-            })
-          });
-          deliveryStatus = "Sent via Webhook";
-        } catch (err) {
-          deliveryStatus = "Webhook Retry Needed";
+      if (!phone) {
+        deliveryStatus = "No Phone Number";
+      } else {
+        const webhook = String(db.smsWebhookUrl || db.webhookUrl || "").trim();
+        if (webhook) {
+          try {
+            // Compatible with the previous ERP webhook: fire-and-forget POST.
+            await fetch(webhook, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                type: "absent_sms", date: dt, roll: student.roll,
+                name: student.name, studentName: student.name,
+                cls: student.cls, class: student.cls, phone,
+                device: devLabel, message: msg, school
+              })
+            });
+            deliveryStatus = "Webhook Triggered";
+          } catch (err) {
+            deliveryStatus = "Webhook Failed";
+          }
+        } else {
+          // Same fallback as the earlier School Office Master App:
+          // open the phone's SMS composer with recipient and message filled in.
+          const smsUri = `sms:${encodeURIComponent(phone)}?body=${encodeURIComponent(msg)}`;
+          try {
+            window.location.href = smsUri;
+            deliveryStatus = "SMS App Opened — Send Required";
+          } catch (err) {
+            deliveryStatus = "SMS App Could Not Open";
+          }
         }
       }
 
-      if (!db.smsSentKeys.includes(key)) db.smsSentKeys.push(key);
+      if (phone && !db.smsSentKeys.includes(key)) db.smsSentKeys.push(key);
       const logEntry = {
         time: new Date().toLocaleTimeString("en-IN"),
-        date: dt,
-        roll: student.roll,
-        name: student.name,
-        device: devLabel,
-        phone: phone || "—",
-        status: deliveryStatus,
-        message: msg
+        date: dt, roll: student.roll, name: student.name,
+        device: devLabel, phone: phone || "—",
+        status: deliveryStatus, message: msg
       };
+      db.smsLogs = db.smsLogs || [];
       db.smsLogs.unshift(logEntry);
       if (db.smsLogs.length > 200) db.smsLogs.length = 200;
       saveDb();
       return { skipped: false, logEntry };
+    };
+
+
+    function normalizeWhatsAppPhone(raw) {
+      let digits = String(raw || "").replace(/\D/g, "");
+      if (digits.startsWith("00")) digits = digits.slice(2);
+      if (digits.length === 10) digits = "91" + digits;
+      return digits;
     }
+
+    function buildAbsentMessage(student, dt, deviceSource) {
+      const school = db.schoolName || "Vidya Core ERP School";
+      const devLabel = deviceSource || "Manual";
+      const name = decodeURIComponent(student.name || "");
+      return `प्रिय अभिभावक, आज (${dt}) ${name} (Roll ${student.roll}, Class ${student.cls}) ${devLabel} उपस्थिति में ABSENT हैं। - ${school}`;
+    }
+
+    function renderWhatsAppQueueBanner(dt) {
+      const box = document.getElementById("waDirectQueueBox");
+      if (!box) return;
+      const queue = (db.waDirectQueue || []).filter(item => !dt || item.date === dt);
+      if (!queue.length) {
+        box.style.display = "none";
+        box.innerHTML = "";
+        return;
+      }
+      box.style.display = "block";
+      box.innerHTML = `<b>💬 Direct WhatsApp Links (${queue.length}):</b> ` + queue.map((item, idx) =>
+        `<a href="${item.url}" target="_blank" rel="noopener" style="display:inline-block;margin:4px 6px 0 0;padding:4px 10px;background:#16a34a;color:#fff;border-radius:999px;text-decoration:none;font-size:0.82rem;font-weight:700;">${item.name} (${item.phone})</a>`
+      ).join("") + ` <button type="button" class="action outline" style="padding:3px 8px;font-size:0.78rem;margin-left:6px;" onclick="db.waDirectQueue=[];saveDb();renderWhatsAppQueueBanner();">Clear</button>`;
+    }
+
+    // Open WhatsApp directly for the student's WhatsApp number with pre-filled absent message.
+    window.sendAbsentWhatsApp = function sendAbsentWhatsApp(roll, dt, deviceSource, opts = {}) {
+      const student = (db.students || []).find(x => String(x.roll) === String(roll));
+      if (!student) { setStatus("❌ विद्यार्थी रिकॉर्ड नहीं मिला।"); return { ok: false, url: "" }; }
+      const rawWa = student.whatsapp || student.phone || "";
+      const phone = normalizeWhatsAppPhone(rawWa);
+      const dateStr = dt || document.getElementById("attDate")?.value || new Date().toISOString().slice(0, 10);
+      const devLabel = deviceSource || "Manual";
+      if (!phone || phone.length < 11) {
+        setStatus(`❌ ${student.name} (Roll ${roll}) का सही WhatsApp नंबर दर्ज करें।`);
+        return { ok: false, url: "" };
+      }
+      const msg = buildAbsentMessage(student, dateStr, devLabel);
+      const url = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+
+      db.waDirectQueue = Array.isArray(db.waDirectQueue) ? db.waDirectQueue : [];
+      db.waDirectQueue = db.waDirectQueue.filter(item => !(item.date === dateStr && String(item.roll) === String(roll)));
+      db.waDirectQueue.unshift({ date: dateStr, roll: String(roll), name: student.name, phone, url });
+      if (db.waDirectQueue.length > 50) db.waDirectQueue.length = 50;
+
+      db.smsLogs = Array.isArray(db.smsLogs) ? db.smsLogs : [];
+      db.smsLogs.unshift({
+        time: new Date().toLocaleTimeString("en-IN"),
+        date: dateStr,
+        roll: student.roll,
+        name: student.name,
+        device: devLabel,
+        phone,
+        status: "WhatsApp Direct Opened",
+        message: msg
+      });
+      if (db.smsLogs.length > 200) db.smsLogs.length = 200;
+      saveDb();
+      renderWhatsAppQueueBanner(dateStr);
+
+      if (opts.autoOpen !== false) {
+        const win = window.open(url, "_blank", "noopener");
+        if (!win && opts.allowNavigate !== false) {
+          setStatus(`💬 Popup ब्लॉक है — नीचे ${student.name} के WhatsApp लिंक पर क्लिक करें या WhatsApp खुल रहा है।`);
+        } else {
+          setStatus(`💬 ${student.name} (${phone}) के WhatsApp पर सीधा संदेश खुल रहा है।`);
+        }
+      }
+      return { ok: true, phone, url };
+    };
 
     window.toggleAutoAbsentSms = function toggleAutoAbsentSms(checked) {
       db.autoAbsentSms = !!checked;
@@ -3878,6 +4065,29 @@
       if (cfgChk) cfgChk.checked = db.autoAbsentSms;
       saveDb();
       setStatus(db.autoAbsentSms ? "✅ Auto Absent SMS चालू है।" : "⏸️ Auto Absent SMS बंद है।");
+    };
+
+    window.editStudentRecord = function(index) {
+      const list = Array.isArray(db.students) ? db.students : [];
+      const student = list[Number(index)];
+      if (!student) { alert("विद्यार्थी रिकॉर्ड नहीं मिला।"); return; }
+      const name = prompt("विद्यार्थी का नाम:", student.name || ""); if (name === null) return;
+      const father = prompt("पिता का नाम:", student.father || ""); if (father === null) return;
+      const mother = prompt("माता का नाम:", student.mother || ""); if (mother === null) return;
+      const cls = prompt("कक्षा:", student.cls || ""); if (cls === null) return;
+      const phone = prompt("मोबाइल नंबर:", student.phone || ""); if (phone === null) return;
+      const whatsapp = prompt("Student WhatsApp नंबर (खाली छोड़ें तो मोबाइल नंबर उपयोग होगा):", student.whatsapp || student.phone || ""); if (whatsapp === null) return;
+      const digits = String(phone).replace(/\D/g, "");
+      const waDigits = String(whatsapp).replace(/\D/g, "");
+      if (digits && digits.length < 10) { alert("मोबाइल नंबर कम से कम 10 अंकों का होना चाहिए।"); return; }
+      if (waDigits && waDigits.length < 10) { alert("WhatsApp नंबर कम से कम 10 अंकों का होना चाहिए।"); return; }
+      if (!String(name).trim() || !String(cls).trim()) { alert("नाम और कक्षा खाली नहीं हो सकते।"); return; }
+      student.name = String(name).trim(); student.father = String(father).trim();
+      student.mother = String(mother).trim(); student.cls = String(cls).trim(); student.phone = digits;
+      student.whatsapp = waDigits || digits;
+      saveDb();
+      if (typeof window.renderAttendance === "function") window.renderAttendance();
+      alert("विद्यार्थी का रिकॉर्ड अपडेट हो गया।");
     };
 
     window.onAttendanceStatusChange = async function onAttendanceStatusChange(dt, roll, statusVal) {
@@ -3893,11 +4103,13 @@
       const student = (db.students || []).find(s => String(s.roll) === String(roll));
       if (statusVal === "A" && student && db.autoAbsentSms) {
         const res = await sendAutomaticAbsentSms(student, dt, dev, false);
+        const waRes = window.sendAbsentWhatsApp(roll, dt, dev, { autoOpen: true, allowNavigate: false });
         const stEl = document.getElementById("deviceSyncStatus");
         if (stEl) {
+          const waTxt = waRes.ok ? ` | 💬 WhatsApp: ${waRes.phone}` : " | ⚠️ WhatsApp नंबर नहीं";
           stEl.textContent = res.skipped
-            ? `ℹ️ ${student.name} (Roll ${roll}) के लिए आज (${dt}) का Absent SMS पहले ही भेजा जा चुका है।`
-            : `📩 Automatic Absent SMS (${dev}): ${student.name} — ${res.logEntry.status}`;
+            ? `ℹ️ ${student.name} (Roll ${roll}) के लिए आज (${dt}) का Absent SMS पहले भेजा जा चुका है${waTxt}।`
+            : `📩 Absent SMS (${dev}): ${student.name} — ${res.logEntry.status}${waTxt}`;
         }
       }
       renderAttendance();
@@ -3931,7 +4143,9 @@
       let smsInfo = "";
       if (statusVal === "A" && db.autoAbsentSms) {
         const res = await sendAutomaticAbsentSms(student, dt, device, false);
-        smsInfo = res.skipped ? " (SMS पहले भेजा जा चुका)" : ` → SMS: ${res.logEntry.status}`;
+        const waRes = window.sendAbsentWhatsApp(student.roll, dt, device, { autoOpen: true, allowNavigate: false });
+        const waInfo = waRes.ok ? ` | 💬 WA: ${waRes.phone}` : "";
+        smsInfo = (res.skipped ? " (SMS पहले भेजा जा चुका)" : ` → SMS: ${res.logEntry.status}`) + waInfo;
       }
       const stEl = document.getElementById("deviceSyncStatus");
       if (stEl) {
@@ -3963,6 +4177,7 @@
           marked++;
           if (db.autoAbsentSms) {
             const res = await sendAutomaticAbsentSms(s, dt, dev, false);
+            window.sendAbsentWhatsApp(s.roll, dt, dev, { autoOpen: sent === 0, allowNavigate: false });
             if (!res.skipped) sent++;
           }
         }
@@ -3976,10 +4191,13 @@
       const dt = document.getElementById("attDate")?.value || new Date().toISOString().slice(0, 10);
       ensureAttendanceMeta(dt);
       let sent = 0;
+      let waIdx = 0;
       for (const s of (db.students || [])) {
         if (db.attendance[dt][s.roll] === "A") {
           const metaDev = db.attendanceMeta[dt][s.roll]?.device || document.getElementById("attDeviceSource")?.value || "Biometric";
           const res = await sendAutomaticAbsentSms(s, dt, metaDev, false);
+          window.sendAbsentWhatsApp(s.roll, dt, metaDev, { autoOpen: waIdx === 0, allowNavigate: false });
+          waIdx++;
           if (!res.skipped) sent++;
         }
       }
@@ -4022,7 +4240,7 @@
             <td>${s.roll}</td>
             <td><b>${s.name}</b></td>
             <td>${s.cls}</td>
-            <td>${s.phone || "—"}</td>
+            <td>${s.phone || "—"}${s.whatsapp && s.whatsapp !== s.phone ? `<br><small style="color:#15803d;font-weight:700;">💬 WA: ${s.whatsapp}</small>` : ""}<br><button class="action outline" type="button" onclick="editStudentRecord(${(db.students || []).indexOf(s)})">✏️ Edit</button></td>
             <td>${formatDeviceBadge(dev)}</td>
             <td>
               <select onchange="onAttendanceStatusChange('${dt}','${s.roll}',this.value)">
@@ -4032,12 +4250,13 @@
             </td>
             <td>
               ${smsBadge}
-              ${st === "A" ? `<button class="action outline" type="button" style="padding:4px 8px;font-size:0.76rem;margin-left:4px;" onclick="window.sendAutomaticAbsentSms({roll:'${s.roll}',name:'${encodeURIComponent(s.name)}',cls:'${s.cls}',phone:'${s.phone||""}'},'${dt}','${dev}',true).then(()=>renderAttendance())">SMS</button>` : ""}
+              ${st === "A" ? `<button class="action outline" type="button" style="padding:4px 8px;font-size:0.76rem;margin:4px 2px 0 0;" onclick="window.sendAutomaticAbsentSms({roll:'${s.roll}',name:'${encodeURIComponent(s.name)}',cls:'${s.cls}',phone:'${s.phone||""}'},'${dt}','${dev}',true).then(()=>renderAttendance())">SMS</button><button class="action teal" type="button" style="padding:4px 8px;font-size:0.76rem;margin:4px 0 0;" onclick="window.sendAbsentWhatsApp('${s.roll}','${dt}','${dev}')">WhatsApp</button>` : ""}
             </td>
           </tr>`;
         }).join("");
       }
 
+      renderWhatsAppQueueBanner(dt);
       const logBody = document.getElementById("smsLogRows");
       if (logBody) {
         logBody.innerHTML = (db.smsLogs || []).slice(0, 30).map(l => `
@@ -5752,6 +5971,101 @@
     render = function() {
       _origRenderForPortals();
       if (typeof renderPortalComparison === "function") renderPortalComparison();
+    };
+
+
+    // === Multi-Board Support (RBSE, CBSE, ICSE/CISCE, NIOS, State Boards, IB, IGCSE, Custom) ===
+    const BOARD_RULES = {
+      "RBSE":       { label: "RBSE (राजस्थान बोर्ड)", passPct: 33, scheme: "20 Internal + 80 External", portal: "https://rajeduboard.rajasthan.gov.in/" },
+      "CBSE":       { label: "CBSE", passPct: 33, scheme: "20 Internal + 80 Board", portal: "https://cbse.gov.in/" },
+      "ICSE/CISCE": { label: "ICSE / CISCE", passPct: 35, scheme: "20 Internal + 80 Exam", portal: "https://cisce.org/" },
+      "NIOS":       { label: "NIOS", passPct: 33, scheme: "TMA + Public Exam", portal: "https://nios.ac.in/" },
+      "STATE":      { label: "State Board (UP/MP/Bihar/CG/HBSE)", passPct: 33, scheme: "Internal + Annual Exam", portal: "https://education.gov.in/" },
+      "IB":         { label: "IB Board", passPct: 40, scheme: "1-7 Grade Scale", portal: "https://www.ibo.org/" },
+      "IGCSE":      { label: "Cambridge / IGCSE", passPct: 40, scheme: "A*-G Grading", portal: "https://www.cambridgeinternational.org/" },
+      "CUSTOM":     { label: "Custom Board", passPct: 33, scheme: "Custom Scheme", portal: "" }
+    };
+
+    function getActiveBoardName() {
+      if (db.board === "CUSTOM" && db.customBoard) return db.customBoard;
+      return db.board || "RBSE";
+    }
+
+    function getBoardPassPct(boardCode) {
+      const code = boardCode || db.board || "RBSE";
+      if (db.customPassPct && Number(db.customPassPct) > 0 && code === db.board) return Number(db.customPassPct);
+      return (BOARD_RULES[code] && BOARD_RULES[code].passPct) || 33;
+    }
+
+    window.toggleAdmCustomBoard = function() {
+      const sel = document.getElementById("admBoard");
+      const wrap = document.getElementById("admCustomBoardWrap");
+      if (sel && wrap) wrap.style.display = sel.value === "CUSTOM" ? "block" : "none";
+    };
+
+    window.toggleCfgCustomBoard = function() {
+      const sel = document.getElementById("cfgBoard");
+      const wrap = document.getElementById("cfgCustomBoardWrap");
+      if (sel && wrap) wrap.style.display = sel.value === "CUSTOM" ? "block" : "none";
+    };
+
+    window.applyBoardExamRule = function() {
+      const b = document.getElementById("exBoard")?.value || db.board || "RBSE";
+      const rule = BOARD_RULES[b] || BOARD_RULES.CUSTOM;
+      setStatus(`🏫 Board Rule (${b}): Pass ≥ ${rule.passPct}% | ${rule.scheme}`);
+    };
+
+    const _origSaveCfgBoard = window.saveCfg;
+    window.saveCfg = function() {
+      const bSel = document.getElementById("cfgBoard");
+      if (bSel) {
+        db.board = bSel.value || "RBSE";
+        db.customBoard = (document.getElementById("cfgCustomBoard")?.value || "").trim();
+        const pp = Number(document.getElementById("cfgPassPct")?.value || 0);
+        if (pp > 0) db.customPassPct = pp;
+      }
+      if (typeof _origSaveCfgBoard === "function") _origSaveCfgBoard();
+    };
+
+    const _origSaveAdmBoard = window.saveAdmission;
+    window.saveAdmission = function(e) {
+      const bSel = document.getElementById("admBoard");
+      const boardVal = bSel ? (bSel.value === "CUSTOM" ? ((document.getElementById("admCustomBoard")?.value || "").trim() || "CUSTOM") : bSel.value) : getActiveBoardName();
+      if (typeof _origSaveAdmBoard === "function") _origSaveAdmBoard(e);
+      if (Array.isArray(db.students) && db.students.length) {
+        const last = db.students[db.students.length - 1];
+        if (!last.board) { last.board = boardVal; saveDb(); render(); }
+      }
+    };
+
+    const _origRenderBoard = render;
+    render = function() {
+      if (typeof _origRenderBoard === "function") _origRenderBoard();
+      if (typeof window.filterStudentTable === "function") window.filterStudentTable();
+      const pill = document.getElementById("boardPill");
+      const activeBoard = getActiveBoardName();
+      if (pill) pill.textContent = "🏫 Board: " + activeBoard;
+      const cfgBoard = document.getElementById("cfgBoard");
+      if (cfgBoard && document.activeElement !== cfgBoard) cfgBoard.value = db.board || "RBSE";
+      const cfgCustom = document.getElementById("cfgCustomBoard");
+      if (cfgCustom && document.activeElement !== cfgCustom) cfgCustom.value = db.customBoard || "";
+      const cfgPass = document.getElementById("cfgPassPct");
+      if (cfgPass && document.activeElement !== cfgPass) cfgPass.value = getBoardPassPct(db.board || "RBSE");
+      toggleCfgCustomBoard();
+      const admBoard = document.getElementById("admBoard");
+      if (admBoard && document.activeElement !== admBoard) admBoard.value = db.board || "RBSE";
+      toggleAdmCustomBoard();
+      const exBoard = document.getElementById("exBoard");
+      if (exBoard && document.activeElement !== exBoard) exBoard.value = db.board || "RBSE";
+      const sr = document.getElementById("studentRows");
+      if (sr && Array.isArray(db.students)) {
+        sr.innerHTML = db.students.map((s, i) => {
+          const b = s.board || activeBoard;
+          const tot = Number(s.satrank||0) + Number(s.external||0);
+          const st = tot >= getBoardPassPct(b) ? "PASS" : "FAIL";
+          return `<tr><td>—</td><td>${s.roll}</td><td><strong>${s.name}</strong> <span class="board-badge">${b}</span></td><td>${s.father || "—"}</td><td>${s.cls}</td><td>—</td><td>${tot}</td><td>${st}</td><td><button class="action outline" type="button" onclick="editStudentRecord(${i})">✏️ Edit</button></td></tr>`;
+        }).join("");
+      }
     };
 
     render();
