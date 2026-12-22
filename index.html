@@ -1307,7 +1307,7 @@
           <h3 style="margin:18px 0 6px;color:var(--blue-dark);">परीक्षा परिणाम सूची</h3>
           <table>
             <thead>
-              <tr><th>S.N.</th><th>Student ID</th><th>Student Name</th><th>Father Name</th><th>Class</th><th>Exam</th><th>Score</th><th>Total Marks</th><th>%</th><th>Status</th><th>Time</th></tr>
+              <tr><th>S.N.</th><th>Student ID</th><th>Student Name</th><th>Father Name</th><th>PSP Class</th><th>UDISE Class</th><th>Exam</th><th>Score</th><th>Total Marks</th><th>%</th><th>Status</th><th>Time</th></tr>
             </thead>
             <tbody id="examRows"></tbody>
           </table>
@@ -2152,13 +2152,9 @@
         <div class="portal-filter-stats" id="portalFilterBar">
           <button type="button" class="pfs-chip total active-filter" data-pf="all" onclick="setPortalFilter('all', this)">कुल: <span id="pfTotal">0</span></button>
           <button type="button" class="pfs-chip synced" data-pf="match" onclick="setPortalFilter('match', this)">✅ Match: <span id="pfMatch">0</span></button>
-          <button type="button" class="pfs-chip diff" data-pf="mismatch" onclick="setPortalFilter('mismatch', this)">⚠️ नाम/पिता/माता अलग: <span id="pfMismatch">0</span></button>
+          <button type="button" class="pfs-chip diff" data-pf="mismatch" onclick="setPortalFilter('mismatch', this)">⚠️ नाम अलग: <span id="pfMismatch">0</span></button>
           <button type="button" class="pfs-chip missing" data-pf="only_psp" onclick="setPortalFilter('only_psp', this)">❌ Only PSP: <span id="pfOnlyPsp">0</span></button>
           <button type="button" class="pfs-chip class-diff" data-pf="only_udise" onclick="setPortalFilter('only_udise', this)">❌ Only UDISE: <span id="pfOnlyUdise">0</span></button>
-          <button type="button" class="pfs-chip synced" data-pf="apar_done" onclick="setPortalFilter('apar_done', this)">🪪 APAAR बन गई: <span id="pfAparDone">0</span></button>
-          <button type="button" class="pfs-chip diff" data-pf="apar_pending" onclick="setPortalFilter('apar_pending', this)">⏳ APAAR बाकी: <span id="pfAparPending">0</span></button>
-          <button type="button" class="pfs-chip total" data-pf="aadhaar_done" onclick="setPortalFilter('aadhaar_done', this)">🆔 Aadhaar उपलब्ध: <span id="pfAadhaarDone">0</span></button>
-          <button type="button" class="pfs-chip missing" data-pf="aadhaar_pending" onclick="setPortalFilter('aadhaar_pending', this)">⚠️ Aadhaar बाकी: <span id="pfAadhaarPending">0</span></button>
           <button type="button" class="action teal" style="margin-left:auto;padding:6px 12px;font-size:0.82rem;" onclick="exportPortalComparisonExcel()">📊 मिलान Excel डाउनलोड</button>
           <button type="button" class="action outline" style="padding:6px 12px;font-size:0.82rem;" onclick="clearPortalData()">🗑️ साफ़ करें</button>
         </div>
@@ -2169,12 +2165,13 @@
             <thead>
               <tr>
                 <th style="width:52px;">#</th>
-                <th>SR / PEN / ID</th>
-                <th>Class</th>
-                <th>PSP Details (Name / Father / Mother / APAAR / Aadhaar)</th>
-                <th>UDISE Details (Name / Father / Mother / APAAR / Aadhaar)</th>
-                <th>APAAR Status</th>
-                <th>Aadhaar Status</th>
+                <th>SR / ID</th><th>PSP NIC ID</th><th>PSP PEN</th><th>UDISE PEN</th>
+                <th>PSP Class</th><th>UDISE Class</th>
+                <th>PSP Student Name</th><th>UDISE Student Name</th>
+                <th>PSP Father Name</th><th>UDISE Father Name</th>
+                <th>PSP Mother Name</th><th>UDISE Mother Name</th><th>पिता नाम सुधार स्थिति</th><th>माता नाम सुधार स्थिति</th>
+                <th>PSP APAAR ID</th><th>UDISE APAAR ID</th><th>APAAR स्थिति</th>
+                <th>PSP आधार</th><th>UDISE आधार</th><th>आधार स्थिति</th>
                 <th>Status (मिलान स्थिति)</th>
               </tr>
             </thead>
@@ -4611,7 +4608,10 @@
       return String(v || "").trim().toLowerCase().replace(/[^a-z0-9\u0900-\u097f]/g, "");
     }
     function normName(v) {
-      return String(v || "").trim().toLowerCase().replace(/\s+/g, " ");
+      return String(v || "").normalize("NFKC").trim().toLowerCase()
+        .replace(/[\u200B-\u200D\uFEFF]/g, "")
+        .replace(/[^\p{L}\p{N}]+/gu, " ")
+        .replace(/\s+/g, " ").trim();
     }
     function pickField(row, keys) {
       const rowKeys = Object.keys(row || {});
@@ -4624,18 +4624,6 @@
         if (found && String(row[found] || "").trim() !== "") return String(row[found]).trim();
       }
       return "";
-    }
-    function isDocGenerated(val) {
-      const s = String(val || "").trim().toLowerCase();
-      if (!s || s === "-" || s === "na" || s === "n/a" || s === "no" || s === "pending" || s === "not generated" || s === "0") return false;
-      return true;
-    }
-    function maskAadhaarDisplay(val) {
-      const raw = String(val || "").trim();
-      if (!isDocGenerated(raw)) return "बाकी (Pending)";
-      const digits = raw.replace(/\D/g, "");
-      if (digits.length >= 4) return "XXXX-XXXX-" + digits.slice(-4);
-      return "उपलब्ध";
     }
 
     function parseHtmlTableRows(buffer) {
@@ -4653,184 +4641,198 @@
       });
     }
 
+    function portalField(row, aliases) {
+      return pickField(row, aliases);
+    }
+    function parsePortalStudent(row) {
+      return {
+        id: portalField(row, ["SR No","SR","SRN","Student ID","Student Code","Scholar No","Admission No","Admission Number","Enrollment No"]),
+        nic: portalField(row, ["Student NIC ID","NIC ID","Student NIC"]),
+        pen: portalField(row, ["PEN","Student PEN","UDISE PEN","PEN No","PEN Number","Permanent Education Number","पेन","पेन नंबर"]),
+        name: portalField(row, ["Student Name","Name of Student","Name","Child Name","Student Full Name","विद्यार्थी का नाम","छात्र का नाम","बच्चे का नाम","Full Name"]),
+        father: portalField(row, ["Father Name","Father's Name","Fathername","Guardian Name","पिता का नाम"]),
+        mother: portalField(row, ["Mother Name","Mother's Name","Mothername","माता का नाम"]),
+        cls: portalField(row, ["Class","Class Name","Grade","कक्षा","Current Class","Studying Class","Studying in Class","Std"]),
+        apaar: portalField(row, ["APAAR ID","Apaar Id","Apaar","ABC ID","Academic Bank ID","APAAR Number","APAAR No","APAAR ID No","APAAR Id Number"]),
+        aadhaar: portalField(row, ["Aadhaar","Aadhaar No","Aadhaar Number","UID","UID No","आधार","आधार नंबर","आधार संख्या"])
+      };
+    }
+    function fieldCompare(a,b) {
+      const x=normName(a), y=normName(b);
+      if (!x && !y) return "—";
+      return x===y ? "समान" : "अलग";
+    }
+
     window.importPortalExcel = function (ev, portalType) {
-      const input = ev?.target;
-      const file = input?.files?.[0];
+      const input = ev && ev.target, file = input && input.files && input.files[0];
       if (!file) return;
-
       const infoEl = document.getElementById(portalType === "psp" ? "pspUploadInfo" : "udiseUploadInfo");
+      if (infoEl) infoEl.textContent = "⏳ फ़ाइल पढ़ी जा रही है...";
       const reader = new FileReader();
-
+      reader.onerror = function () {
+        if (infoEl) infoEl.textContent = "❌ फ़ाइल पढ़ने में समस्या हुई। दोबारा चुनें।";
+      };
       reader.onload = function (e) {
         try {
-          const buf = e.target.result;
-          let rawRows = [];
-
-          if (typeof XLSX !== "undefined") {
-            try {
-              const wb = XLSX.read(buf, { type: "array" });
-              for (const name of wb.SheetNames) {
-                const rows2d = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: "" });
-                if (!rows2d || !rows2d.length) continue;
-                let hdrIdx = rows2d.findIndex(r =>
-                  Array.isArray(r) && r.some(c => /name|student|sr|pen|roll|scholar|admission|father|mother|apar|apaar|aadhaar|aadhar|नाम|पिता|माता/i.test(String(c || "")))
-                );
-                if (hdrIdx === -1) hdrIdx = 0;
-                const headers = (rows2d[hdrIdx] || []).map((h, i) => String(h || ("col_" + i)).trim());
-                const rows = rows2d.slice(hdrIdx + 1)
-                  .filter(r => Array.isArray(r) && r.some(c => String(c || "").trim() !== ""))
-                  .map(r => {
-                    const obj = {};
-                    headers.forEach((h, i) => { obj[h] = r[i] ?? ""; });
-                    return obj;
-                  });
-                if (rows.length) { rawRows = rows; break; }
-              }
-            } catch (_) {
-              rawRows = parseHtmlTableRows(buf);
-            }
-          } else {
-            rawRows = parseHtmlTableRows(buf);
-          }
-
-          if (!rawRows.length) {
-            const msg = `⚠️ "${file.name}" में कोई डेटा/रो नहीं मिली। इसे Excel में खोलकर "Save As → .xlsx" करें।`;
-            if (infoEl) infoEl.textContent = msg;
-            setStatus(msg);
+          // PSP की .xls फ़ाइल वास्तव में HTML table है; इसे SheetJS से पढ़ने पर कॉलम खिसक सकते हैं।
+          const firstBytes = new TextDecoder("utf-8", { fatal: false }).decode(new Uint8Array(e.target.result).slice(0, 4096));
+          if (/<table[\s>]/i.test(firstBytes)) {
+            const htmlRows = parseHtmlTableRows(e.target.result);
+            const htmlParsed = htmlRows.map(row => parsePortalStudent(row)).filter(row => row.name || row.id || row.nic || row.father || row.mother || row.cls || row.aadhaar);
+            if (!htmlParsed.length) throw new Error("PSP फ़ाइल में Student Name/Father Name कॉलम नहीं पढ़े जा सके।");
+            db.portalMeta = db.portalMeta || {};
+            if (portalType === "psp") { db.pspRows = htmlParsed; db.portalMeta.pspUploaded = true; db.portalMeta.pspFile = file.name; }
+            else { db.udiseRows = htmlParsed; db.portalMeta.udiseUploaded = true; db.portalMeta.udiseFile = file.name; }
+            saveDb(); renderPortalComparison();
+            if (infoEl) infoEl.textContent = `✅ ${portalType.toUpperCase()} अपलोड सफल: ${htmlParsed.length} रिकॉर्ड (${file.name})`;
+            setStatus(`✅ ${portalType.toUpperCase()} Excel से ${htmlParsed.length} रिकॉर्ड पढ़े गए।`);
             return;
           }
-
-          const parsed = rawRows.map(r => ({
-            id: pickField(r, ["SR No", "SR", "Roll", "Roll No", "Admission No", "Student ID", "PEN", "Student PEN", "Unique ID", "Scholar No"]),
-            name: pickField(r, ["Student Name", "Name", "Child Name", "विद्यार्थी का नाम", "छात्र का नाम", "Full Name"]),
-            fatherName: pickField(r, ["Father Name", "Father's Name", "Father", "पिता का नाम", "पिता"]),
-            motherName: pickField(r, ["Mother Name", "Mother's Name", "Mother", "माता का नाम", "माता"]),
-            aparId: pickField(r, ["APAAR", "APAAR ID", "APAR", "APAR ID", "ABC ID", "अपार", "अपार आईडी"]),
-            aadhaar: pickField(r, ["Aadhaar", "Aadhar", "Aadhaar No", "Aadhar No", "UID", "आधार", "आधार नंबर"]),
-            cls: pickField(r, ["Class", "Grade", "कक्षा", "Std"])
-          })).filter(item => item.name || item.id);
-
+          if (typeof XLSX === "undefined") throw new Error("Excel reader (SheetJS) लोड नहीं हुआ। इंटरनेट चालू करके पेज रीफ्रेश करें।");
+          const wb = XLSX.read(e.target.result, { type: "array", cellDates: false });
+          if (!wb.SheetNames || !wb.SheetNames.length) throw new Error("Excel में कोई शीट नहीं मिली।");
+          const normHead = v => String(v == null ? "" : v).toLowerCase()
+            .replace(/[\s_ ._()\-:'’\/]+/g, "").replace(/[ः:]/g, "").replace(/[^a-z0-9\u0900-\u097f]/g, "");
+          const aliases = {
+            id: ["srno","sr","srn","studentid","studentcode","scholarno","admissionno","admissionnumber","enrollmentno","विद्यार्थीआईडी","शालादर्पणआईडी"],
+            nic: ["studentnicid","nicid","studentnic"],
+            pen: ["pen","studentpen","udisepen","penno","pennumber","udise+pen","permanenteducationnumber","पेन","पेननंबर","पेनसंख्या"],
+            name: ["studentname","nameofstudent","studentfullname","childname","fullname","name","student'sname","nameofchild","विद्यार्थीकानाम","छात्रकानाम","बच्चेकानाम","विद्यार्थी","नाम"],
+            father: ["fathername","fathersname","father","guardianname","पिताकानाम","पितानाम","पिता"],
+            mother: ["mothername","mothersname","mother","माताकानाम","मातानाम","माता"],
+            cls: ["class","classname","grade","currentclass","studyingclass","studyinginclass","std","कक्षा","वर्ग"],
+            apaar: ["apaarid","apaar","abcid","academicbankid","apaarno","apaarnumber","apaaridno","apaaridnumber","अपरआईडी","अपारआईडी"],
+            aadhaar: ["aadhaar","aadhaarno","aadhaarnumber","uid","uidno","आधार","आधारनंबर","आधारसंख्या"],
+            apaarStatus: ["apaarstatus","statusofapaar","अपारस्थिति"]
+          };
+          const scoreRow = row => {
+            const vals = row.map(normHead);
+            let score = 0;
+            for (const [key, group] of Object.entries(aliases)) {
+              const useful = group.filter(a => !["name","नाम","father","पिता","mother","माता","pen","class","कक्षा"].includes(a));
+              if (useful.some(a => vals.some(v => v === normHead(a) || (normHead(a).length >= 5 && v.includes(normHead(a)))))) score += 3;
+            }
+            if (vals.some(v => v.includes("student") || v.includes("विद्यार्थी"))) score++;
+            return score;
+          };
+          let best = { score: 0, rows: [], sheet: "" };
+          for (const sheetName of wb.SheetNames) {
+            const grid = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "", raw: false });
+            const limit = Math.min(grid.length, 40);
+            for (let h = 0; h < limit; h++) {
+              const score = scoreRow(grid[h] || []);
+              if (score > best.score) {
+                const headers = (grid[h] || []).map((v, i) => String(v || ("col_" + i)).trim());
+                const rows = grid.slice(h + 1).filter(row => Array.isArray(row) && row.some(v => String(v == null ? "" : v).trim() !== ""))
+                  .map(row => { const obj = {}; headers.forEach((head, i) => obj[head] = row[i] == null ? "" : row[i]); return obj; });
+                best = { score, rows, sheet: sheetName };
+              }
+            }
+          }
+          if (!best.rows.length) {
+            // Fallback: use first non-empty row as header, but still report a clear message if columns cannot be mapped.
+            const sheetName = wb.SheetNames[0];
+            const grid = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "", raw: false });
+            const h = grid.findIndex(row => Array.isArray(row) && row.some(v => String(v || "").trim()));
+            if (h >= 0) {
+              const headers = grid[h].map((v, i) => String(v || ("col_" + i)).trim());
+              best.rows = grid.slice(h + 1).filter(row => row.some(v => String(v || "").trim()))
+                .map(row => { const obj = {}; headers.forEach((head, i) => obj[head] = row[i] == null ? "" : row[i]); return obj; });
+            }
+          }
+          const pick = (obj, group) => {
+            const entries = Object.entries(obj).filter(([key, val]) => String(val == null ? "" : val).trim() !== "");
+            const list = aliases[group] || [];
+            for (const alias of list) {
+              const a = normHead(alias);
+              const found = entries.find(([key]) => normHead(key) === a);
+              if (found) return String(found[1]).trim();
+            }
+            for (const alias of list) {
+              const a = normHead(alias);
+              if (a.length < 5 || ["नाम","पिता","माता"].includes(a)) continue;
+              const found = entries.find(([key]) => normHead(key).includes(a));
+              if (found) return String(found[1]).trim();
+            }
+            return "";
+          };
+          const parsed = best.rows.map(row => ({
+            id: pick(row, "id"), nic: pick(row, "nic"), pen: pick(row, "pen"), name: pick(row, "name"), father: pick(row, "father"),
+            mother: pick(row, "mother"), cls: pick(row, "cls"), apaar: pick(row, "apaar"), apaarStatus: pick(row, "apaarStatus"), aadhaar: pick(row, "aadhaar")
+          })).filter(row => row.name || row.id || row.pen || row.father || row.mother || row.apaar || row.aadhaar);
+          if (!parsed.length) {
+            const headers = best.rows.length ? Object.keys(best.rows[0]).join(", ") : "कोई डेटा पंक्ति नहीं";
+            throw new Error("शीट मिली, लेकिन नाम/पिता/माता/PEN वाले कॉलम नहीं पहचाने। मिले कॉलम: " + headers.slice(0, 350) + "। Excel की पहली पंक्ति में कॉलम शीर्षक रखें।");
+          }
           db.portalMeta = db.portalMeta || {};
           if (portalType === "psp") {
-            db.pspRows = parsed;
-            db.portalMeta.pspUploaded = parsed.length > 0;
-            db.portalMeta.pspFile = file.name;
+            db.pspRows = parsed; db.portalMeta.pspUploaded = true; db.portalMeta.pspFile = file.name;
           } else {
-            db.udiseRows = parsed;
-            db.portalMeta.udiseUploaded = parsed.length > 0;
-            db.portalMeta.udiseFile = file.name;
+            db.udiseRows = parsed; db.portalMeta.udiseUploaded = true; db.portalMeta.udiseFile = file.name;
           }
-
           saveDb();
           renderPortalComparison();
-
-          if (!parsed.length) {
-            const sampleCols = Object.keys(rawRows[0] || {}).slice(0, 6).join(", ");
-            const msg = `⚠️ कॉलम मैच नहीं हुए (${file.name})। मिले कॉलम: ${sampleCols}`;
-            if (infoEl) infoEl.textContent = msg;
-            setStatus(msg);
-          } else {
-            setStatus(`✅ ${portalType.toUpperCase()} Excel अपलोड हुई (${parsed.length} रिकॉर्ड)।`);
-          }
+          if (infoEl) infoEl.textContent = `✅ ${portalType.toUpperCase()} अपलोड सफल: ${parsed.length} रिकॉर्ड (${file.name})`;
+          setStatus(`✅ ${portalType.toUpperCase()} Excel से ${parsed.length} रिकॉर्ड पढ़े गए।`);
         } catch (err) {
-          const msg = `❌ "${file.name}" पढ़ने में त्रुटि: ${err?.message || "Unknown error"}`;
+          const msg = `❌ "${file.name}" : ${err && err.message ? err.message : "फ़ाइल पढ़ने में त्रुटि"}`;
           if (infoEl) infoEl.textContent = msg;
           setStatus(msg);
+          console.error("PSP/UDISE import error:", err);
         }
       };
-
       reader.readAsArrayBuffer(file);
     };
 
     function buildPortalComparisonRows() {
       const pspList = Array.isArray(db.pspRows) ? db.pspRows : [];
       const udiseList = Array.isArray(db.udiseRows) ? db.udiseRows : [];
-      const usedUdise = new Set();
-      const result = [];
-
-      function buildEntry(p, u, mode) {
-        const pName = p?.name || "—";
-        const uName = u?.name || "—";
-        const pFather = p?.fatherName || "—";
-        const uFather = u?.fatherName || "—";
-        const pMother = p?.motherName || "—";
-        const uMother = u?.motherName || "—";
-
-        const pAparDone = isDocGenerated(p?.aparId);
-        const uAparDone = isDocGenerated(u?.aparId);
-        const aparDone = pAparDone || uAparDone;
-        const aparText = (pAparDone && uAparDone)
-          ? "✅ बन गई (PSP + UDISE)"
-          : (uAparDone ? "✅ बन गई (UDISE)" : (pAparDone ? "✅ बन गई (PSP)" : "⏳ बाकी है"));
-
-        const pAadhaarDone = isDocGenerated(p?.aadhaar);
-        const uAadhaarDone = isDocGenerated(u?.aadhaar);
-        const aadhaarDone = pAadhaarDone || uAadhaarDone;
-        const aadhaarText = (pAadhaarDone && uAadhaarDone)
-          ? `✅ उपलब्ध (${maskAadhaarDisplay(u?.aadhaar || p?.aadhaar)})`
-          : (uAadhaarDone ? `✅ UDISE (${maskAadhaarDisplay(u?.aadhaar)})` : (pAadhaarDone ? `✅ PSP (${maskAadhaarDisplay(p?.aadhaar)})` : "⚠️ बाकी है"));
-
-        let statusKey = mode;
-        let statusText = "";
-        if (mode === "paired") {
-          const diffs = [];
-          if (normName(pName) !== normName(uName)) diffs.push("नाम");
-          if (pFather !== "—" && uFather !== "—" && normName(pFather) !== normName(uFather)) diffs.push("पिता");
-          if (pMother !== "—" && uMother !== "—" && normName(pMother) !== normName(uMother)) diffs.push("माता");
-          if (!diffs.length) {
-            statusKey = "match";
-            statusText = "✅ Match (समान)";
-          } else {
-            statusKey = "mismatch";
-            statusText = `⚠️ ${diffs.join("/")} अलग`;
-          }
-        } else if (mode === "only_psp") {
-          statusText = "❌ Only PSP (UDISE में नहीं)";
-        } else {
-          statusText = "❌ Only UDISE (PSP में नहीं)";
-        }
-
-        return {
-          id: p?.id || u?.id || "—",
-          cls: p?.cls || u?.cls || "—",
-          pspName: pName,
-          pspFather: pFather,
-          pspMother: pMother,
-          pspApar: pAparDone ? (p?.aparId || "Generated") : "Pending",
-          pspAadhaar: maskAadhaarDisplay(p?.aadhaar),
-          udiseName: uName,
-          udiseFather: uFather,
-          udiseMother: uMother,
-          udiseApar: uAparDone ? (u?.aparId || "Generated") : "Pending",
-          udiseAadhaar: maskAadhaarDisplay(u?.aadhaar),
-          aparDone,
-          aparText,
-          aadhaarDone,
-          aadhaarText,
-          statusKey,
-          statusText
+      const used = new Set(), result = [];
+      const key = v => normKey(v || "");
+      const addRow = (p, u, statusKey, statusText, diffLabels = []) => {
+        p = p || {}; u = u || {};
+        const pApaar = !!(p.apaar && String(p.apaar).trim() && !/^(not applicable|na|n\/a|no| नहीं)$/i.test(String(p.apaar).trim()));
+        const uApaar = !!(u.apaar && String(u.apaar).trim() && !/^(not applicable|na|n\/a|no| नहीं)$/i.test(String(u.apaar).trim()));
+        const apaarStatus = pApaar && uApaar ? (key(p.apaar) === key(u.apaar) ? "दोनों में समान" : "दोनों में APAAR अलग") : (pApaar ? "केवल PSP में बना" : (uApaar ? "केवल UDISE में बना" : ((p.apaarStatus || u.apaarStatus) ? (u.apaarStatus || p.apaarStatus) : "दोनों में नहीं बना")));
+        const aadhaarStatus = p.aadhaar && u.aadhaar ? (key(p.aadhaar) === key(u.aadhaar) ? "दोनों में उपलब्ध" : "दोनों में अलग") : (p.aadhaar ? "केवल PSP में उपलब्ध" : (u.aadhaar ? "केवल UDISE में उपलब्ध" : "दोनों में नहीं"));
+        const correctionStatus = (pv, uv) => {
+          const pn = normName(pv), un = normName(uv);
+          if (pn && un) return pn === un ? "✅ दोनों में समान" : "⚠️ सुधार आवश्यक — दोनों नाम अलग";
+          if (pn) return "⚠️ UDISE में नाम भरें";
+          if (un) return "⚠️ PSP में नाम भरें";
+          return "— नाम उपलब्ध नहीं";
         };
-      }
-
+        result.push({
+          id: p.id || u.id || "—", pspNic: p.nic || "", pspPen: p.pen || "", udisePen: u.pen || "",
+          pspClass: p.cls || "—", udiseClass: u.cls || "—",
+          pspName: p.name || "—", udiseName: u.name || "—",
+          pspFather: p.father || "—", udiseFather: u.father || "—",
+          pspMother: p.mother || "—", udiseMother: u.mother || "—",
+          fatherCorrectionStatus: correctionStatus(p.father, u.father),
+          motherCorrectionStatus: correctionStatus(p.mother, u.mother),
+          pspApaar: p.apaar || "", udiseApaar: u.apaar || "", apaarStatus,
+          pspAadhaar: p.aadhaar ? "हाँ" : "नहीं/डेटा नहीं", udiseAadhaar: u.aadhaar ? "हाँ" : "नहीं/डेटा नहीं", aadhaarStatus,
+          statusKey, statusText, diffDetails: diffLabels.join(", ")
+        });
+      };
       pspList.forEach(p => {
-        const pId = normKey(p.id);
-        const pName = normName(p.name);
-        let matchIdx = -1;
-        if (pId) matchIdx = udiseList.findIndex((u, idx) => !usedUdise.has(idx) && normKey(u.id) === pId);
-        if (matchIdx === -1 && pName) matchIdx = udiseList.findIndex((u, idx) => !usedUdise.has(idx) && normName(u.name) === pName);
-
-        if (matchIdx >= 0) {
-          usedUdise.add(matchIdx);
-          result.push(buildEntry(p, udiseList[matchIdx], "paired"));
-        } else {
-          result.push(buildEntry(p, null, "only_psp"));
-        }
+        const pPen = key(p.pen), pId = key(p.id), pName = normName(p.name), pClass = key(p.cls);
+        let idx = -1;
+        if (pPen) idx = udiseList.findIndex((u,i) => !used.has(i) && key(u.pen) === pPen);
+        if (idx < 0 && pId) idx = udiseList.findIndex((u,i) => !used.has(i) && key(u.id) === pId);
+        if (idx < 0 && pName) idx = udiseList.findIndex((u,i) => !used.has(i) && normName(u.name) === pName && (!pClass || !u.cls || key(u.cls) === pClass));
+        if (idx < 0 && pName) idx = udiseList.findIndex((u,i) => !used.has(i) && normName(u.name) === pName);
+        if (idx >= 0) {
+          used.add(idx); const u = udiseList[idx];
+          const diffs = [fieldCompare(p.name,u.name),fieldCompare(p.father,u.father),fieldCompare(p.mother,u.mother),fieldCompare(p.cls,u.cls)];
+          const diffLabels = ["विद्यार्थी का नाम", "पिता का नाम", "माता का नाम", "कक्षा"].filter((label,i) => diffs[i] === "अलग");
+          if (p.apaar && u.apaar && key(p.apaar)!==key(u.apaar)) diffLabels.push("APAAR ID");
+          if (p.aadhaar && u.aadhaar && key(p.aadhaar)!==key(u.aadhaar)) diffLabels.push("आधार");
+          const mismatch = diffLabels.length > 0;
+          addRow(p,u,mismatch?"mismatch":"match",mismatch?"⚠️ विवरण में अंतर":"✅ दोनों में मिलान",diffLabels);
+        } else addRow(p,null,"only_psp","❌ केवल PSP में");
       });
-
-      udiseList.forEach((u, idx) => {
-        if (usedUdise.has(idx)) return;
-        result.push(buildEntry(null, u, "only_udise"));
-      });
+      udiseList.forEach((u,i) => { if (!used.has(i)) addRow(null,u,"only_udise","❌ केवल UDISE में"); });
       return result;
     }
 
@@ -4854,10 +4856,6 @@
       const cMismatch = all.filter(r => r.statusKey === "mismatch").length;
       const cOnlyPsp = all.filter(r => r.statusKey === "only_psp").length;
       const cOnlyUdise = all.filter(r => r.statusKey === "only_udise").length;
-      const cAparDone = all.filter(r => r.aparDone).length;
-      const cAparPending = all.length - cAparDone;
-      const cAadhaarDone = all.filter(r => r.aadhaarDone).length;
-      const cAadhaarPending = all.length - cAadhaarDone;
 
       const setNum = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       setNum("pfTotal", all.length);
@@ -4865,30 +4863,19 @@
       setNum("pfMismatch", cMismatch);
       setNum("pfOnlyPsp", cOnlyPsp);
       setNum("pfOnlyUdise", cOnlyUdise);
-      setNum("pfAparDone", cAparDone);
-      setNum("pfAparPending", cAparPending);
-      setNum("pfAadhaarDone", cAadhaarDone);
-      setNum("pfAadhaarPending", cAadhaarPending);
 
       const sumEl = document.getElementById("portalSyncSummary");
       if (sumEl) {
         sumEl.textContent = all.length
-          ? `मिलान रिपोर्ट — कुल: ${all.length} | ✅ Match: ${cMatch} | ⚠️ अंतर: ${cMismatch} | 🪪 APAAR बनी: ${cAparDone} / बाकी: ${cAparPending} | 🆔 Aadhaar: ${cAadhaarDone} / बाकी: ${cAadhaarPending}`
+          ? `मिलान रिपोर्ट — कुल: ${all.length} | ✅ Match: ${cMatch} | ⚠️ नाम अलग: ${cMismatch} | ❌ Only PSP: ${cOnlyPsp} | ❌ Only UDISE: ${cOnlyUdise}`
           : "अभी UDISE+ या PSP फ़ाइल अपलोड नहीं हुई है।";
       }
 
       const tbody = document.getElementById("portalDiffRows");
       if (!tbody) return;
-      const filtered = all.filter(r => {
-        if (portalFilterMode === "all") return true;
-        if (portalFilterMode === "apar_done") return r.aparDone;
-        if (portalFilterMode === "apar_pending") return !r.aparDone;
-        if (portalFilterMode === "aadhaar_done") return r.aadhaarDone;
-        if (portalFilterMode === "aadhaar_pending") return !r.aadhaarDone;
-        return r.statusKey === portalFilterMode;
-      });
+      const filtered = portalFilterMode === "all" ? all : all.filter(r => r.statusKey === portalFilterMode);
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);">कोई रिकॉर्ड नहीं मिला। ऊपर से PSP या UDISE+ Excel अपलोड करें।</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="22" style="text-align:center;color:var(--muted);">कोई रिकॉर्ड नहीं मिला। ऊपर से PSP या UDISE+ Excel अपलोड करें।</td></tr>`;
         return;
       }
 
@@ -4897,21 +4884,16 @@
         return `
           <tr>
             <td>${i + 1}</td>
-            <td>${r.id}</td>
-            <td>${r.cls}</td>
-            <td>
-              <b>${r.pspName}</b>
-              <div class="meta-sub">पिता: ${r.pspFather} | माता: ${r.pspMother}</div>
-              <div class="meta-sub">APAAR: ${r.pspApar} | Aadhaar: ${r.pspAadhaar}</div>
-            </td>
-            <td>
-              <b>${r.udiseName}</b>
-              <div class="meta-sub">पिता: ${r.udiseFather} | माता: ${r.udiseMother}</div>
-              <div class="meta-sub">APAAR: ${r.udiseApar} | Aadhaar: ${r.udiseAadhaar}</div>
-            </td>
-            <td><span class="class-diff-badge ${r.aparDone ? "match" : "pos"}">${r.aparText}</span></td>
-            <td><span class="class-diff-badge ${r.aadhaarDone ? "match" : "neg"}">${r.aadhaarText}</span></td>
-            <td><span class="class-diff-badge ${clsBadge}">${r.statusText}</span></td>
+            <td>${r.id}</td><td>${r.pspNic||"—"}</td><td>${r.pspPen||"—"}</td><td>${r.udisePen||"—"}</td>
+            <td>${r.pspClass}</td><td>${r.udiseClass}</td>
+            <td><b>${r.pspName}</b></td><td><b>${r.udiseName}</b></td>
+            <td>${r.pspFather||"—"}</td><td>${r.udiseFather||"—"}</td>
+            <td>${r.pspMother||"—"}</td><td>${r.udiseMother||"—"}</td>
+            <td>${r.fatherCorrectionStatus||"—"}</td><td>${r.motherCorrectionStatus||"—"}</td>
+            <td>${r.pspApaar||"—"}</td><td>${r.udiseApaar||"—"}</td>
+            <td>${r.apaarStatus||"—"}</td>
+            <td>${r.pspAadhaar||"—"}</td><td>${r.udiseAadhaar||"—"}</td><td>${r.aadhaarStatus||"—"}</td>
+            <td><span class="class-diff-badge ${clsBadge}">${r.statusText}${r.diffDetails ? " — अलग: " + r.diffDetails : ""}</span></td>
           </tr>
         `;
       }).join("");
@@ -4922,21 +4904,14 @@
       if (!all.length) { setStatus("⚠️ पहले PSP या UDISE+ Excel अपलोड करें।"); return; }
       const data = all.map((r, i) => ({
         "S.N.": i + 1,
-        "SR / PEN / ID": r.id,
-        "Class": r.cls,
-        "PSP Name": r.pspName,
-        "PSP Father": r.pspFather,
-        "PSP Mother": r.pspMother,
-        "PSP APAAR": r.pspApar,
-        "PSP Aadhaar": r.pspAadhaar,
-        "UDISE Name": r.udiseName,
-        "UDISE Father": r.udiseFather,
-        "UDISE Mother": r.udiseMother,
-        "UDISE APAAR": r.udiseApar,
-        "UDISE Aadhaar": r.udiseAadhaar,
-        "APAAR Status": r.aparText,
-        "Aadhaar Status": r.aadhaarText,
-        "Match Status": r.statusText
+        "SR / ID": r.id, "PSP NIC ID": r.pspNic, "PSP PEN": r.pspPen, "UDISE PEN": r.udisePen,
+        "PSP Class": r.pspClass, "UDISE Class": r.udiseClass, "कौनसे विवरण अलग": r.diffDetails,
+        "PSP Student Name": r.pspName, "UDISE Student Name": r.udiseName,
+        "PSP Father Name": r.pspFather, "UDISE Father Name": r.udiseFather,
+        "PSP Mother Name": r.pspMother, "UDISE Mother Name": r.udiseMother,
+        "पिता नाम सुधार स्थिति": r.fatherCorrectionStatus, "माता नाम सुधार स्थिति": r.motherCorrectionStatus,
+        "PSP APAAR ID": r.pspApaar, "UDISE APAAR ID": r.udiseApaar,
+        "APAAR Status": r.apaarStatus, "PSP Aadhaar Available": r.pspAadhaar, "UDISE Aadhaar Available": r.udiseAadhaar, "Aadhaar Status": r.aadhaarStatus, "Status": r.statusText
       }));
       const ws = XLSX.utils.json_to_sheet(data);
       const wb = XLSX.utils.book_new();
