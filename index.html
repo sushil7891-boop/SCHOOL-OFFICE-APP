@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vidya Core ERP | School Management System</title>
+  <title>Vidya Core ERP | School Management System (Unified)</title>
   <meta name="description" content="Vidya Core ERP एक School Management System है। इसमें Student Admission, Student Records, Fee Management, Attendance, Examination, Results और Custom Reports की सुविधाएँ हैं।" />
   <meta name="keywords" content="Vidya Core ERP, VidyaCore ERP, School ERP India, School Management System, Student Management, School Fee Management, Student Attendance, School Examination, RBSE School ERP, Rajasthan School ERP" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -2120,6 +2120,7 @@
             <button class="action teal" type="button" onclick="openExternalPortal('https://rajpsp.nic.in/', 'Rajasthan PSP')">↗️ PSP Portal (Rajasthan) खोलें</button>
             <button class="action green" type="button" onclick="openExternalPortal('https://rajshaladarpan.rajasthan.gov.in/', 'ShalaDarpan')">↗️ ShalaDarpan खोलें</button>
             <button class="action outline" type="button" onclick="openExternalPortal('https://udiseplus.gov.in/', 'UDISE+ Main')">↗️ UDISE+ Main</button>
+            <button class="action amber" type="button" onclick="openExternalPortal('https://rajeduboard.rajasthan.gov.in/', 'RajEDUBoard (RBSE)')">↗️ RajEDUBoard खोलें</button>
           </div>
           <div id="portalFrameWrap" style="display:none;margin-top:12px;border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#fff;">
             <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#f1f5f9;border-bottom:1px solid var(--border);font-size:0.86rem;">
@@ -2155,6 +2156,8 @@
           <button type="button" class="pfs-chip diff" data-pf="mismatch" onclick="setPortalFilter('mismatch', this)">⚠️ नाम अलग: <span id="pfMismatch">0</span></button>
           <button type="button" class="pfs-chip missing" data-pf="only_psp" onclick="setPortalFilter('only_psp', this)">❌ Only PSP: <span id="pfOnlyPsp">0</span></button>
           <button type="button" class="pfs-chip class-diff" data-pf="only_udise" onclick="setPortalFilter('only_udise', this)">❌ Only UDISE: <span id="pfOnlyUdise">0</span></button>
+          <button type="button" class="pfs-chip diff" data-pf="name_correction" onclick="setPortalFilter('name_correction', this)">✏️ Name Correction: <span id="pfNameCorr">0</span></button>
+          <button type="button" class="pfs-chip missing" data-pf="missing_pen" onclick="setPortalFilter('missing_pen', this)">🆔 PEN Blank: <span id="pfMissingPen">0</span></button>
           <button type="button" class="action teal" style="margin-left:auto;padding:6px 12px;font-size:0.82rem;" onclick="exportPortalComparisonExcel()">📊 मिलान Excel डाउनलोड</button>
           <button type="button" class="action outline" style="padding:6px 12px;font-size:0.82rem;" onclick="clearPortalData()">🗑️ साफ़ करें</button>
         </div>
@@ -2167,7 +2170,7 @@
                 <th style="width:52px;">#</th>
                 <th>SR / ID</th><th>PSP NIC ID</th><th>PSP PEN</th><th>UDISE PEN</th>
                 <th>PSP Class</th><th>UDISE Class</th>
-                <th>PSP Student Name</th><th>UDISE Student Name</th>
+                <th>PSP Student Name</th><th>UDISE Student Name</th><th>विद्यार्थी नाम सुधार स्थिति</th>
                 <th>PSP Father Name</th><th>UDISE Father Name</th>
                 <th>PSP Mother Name</th><th>UDISE Mother Name</th><th>पिता नाम सुधार स्थिति</th><th>माता नाम सुधार स्थिति</th>
                 <th>PSP APAAR ID</th><th>UDISE APAAR ID</th><th>APAAR स्थिति</th>
@@ -4784,6 +4787,17 @@
       reader.readAsArrayBuffer(file);
     };
 
+    function similarScore(a, b) {
+      a = normName(a); b = normName(b);
+      if (!a || !b) return 0;
+      if (a === b) return 1;
+      if (a.includes(b) || b.includes(a)) return 0.9;
+      const wa = new Set(a.split(" ")), wb = new Set(b.split(" "));
+      const common = [...wa].filter(x => x.length >= 3 && wb.has(x)).length;
+      if (common > 0) return Math.min(0.85, common / Math.max(wa.size, wb.size));
+      return 0;
+    }
+
     function buildPortalComparisonRows() {
       const pspList = Array.isArray(db.pspRows) ? db.pspRows : [];
       const udiseList = Array.isArray(db.udiseRows) ? db.udiseRows : [];
@@ -4802,32 +4816,52 @@
           if (un) return "⚠️ PSP में नाम भरें";
           return "— नाम उपलब्ध नहीं";
         };
+        const hasNameCorr = !!(p.name && u.name && normName(p.name) !== normName(u.name));
+        const missingPen = !key(p.pen) || !key(u.pen);
         result.push({
           id: p.id || u.id || "—", pspNic: p.nic || "", pspPen: p.pen || "", udisePen: u.pen || "",
           pspClass: p.cls || "—", udiseClass: u.cls || "—",
           pspName: p.name || "—", udiseName: u.name || "—",
           pspFather: p.father || "—", udiseFather: u.father || "—",
           pspMother: p.mother || "—", udiseMother: u.mother || "—",
+          studentCorrectionStatus: correctionStatus(p.name, u.name),
           fatherCorrectionStatus: correctionStatus(p.father, u.father),
           motherCorrectionStatus: correctionStatus(p.mother, u.mother),
           pspApaar: p.apaar || "", udiseApaar: u.apaar || "", apaarStatus,
           pspAadhaar: p.aadhaar ? "हाँ" : "नहीं/डेटा नहीं", udiseAadhaar: u.aadhaar ? "हाँ" : "नहीं/डेटा नहीं", aadhaarStatus,
+          hasNameCorr,
+          missingPen,
           statusKey, statusText, diffDetails: diffLabels.join(", ")
         });
       };
       pspList.forEach(p => {
-        const pPen = key(p.pen), pId = key(p.id), pName = normName(p.name), pClass = key(p.cls);
+        const pPen = key(p.pen), pId = key(p.id), pName = normName(p.name), pFather = normName(p.father), pClass = key(p.cls);
         let idx = -1;
         if (pPen) idx = udiseList.findIndex((u,i) => !used.has(i) && key(u.pen) === pPen);
         if (idx < 0 && pId) idx = udiseList.findIndex((u,i) => !used.has(i) && key(u.id) === pId);
         if (idx < 0 && pName) idx = udiseList.findIndex((u,i) => !used.has(i) && normName(u.name) === pName && (!pClass || !u.cls || key(u.cls) === pClass));
         if (idx < 0 && pName) idx = udiseList.findIndex((u,i) => !used.has(i) && normName(u.name) === pName);
+        if (idx < 0 && (pName || pFather)) {
+          let bestScore = 0, bestIdx = -1;
+          udiseList.forEach((u, i) => {
+            if (used.has(i)) return;
+            const nameScore = similarScore(p.name, u.name);
+            const fatherScore = similarScore(p.father, u.father);
+            const sameCls = (!pClass || !u.cls || key(u.cls) === pClass);
+            const total = (nameScore * 0.65) + (fatherScore * 0.35);
+            if ((total >= 0.62 && sameCls) || (nameScore >= 0.85 && fatherScore >= 0.5)) {
+              if (total > bestScore) { bestScore = total; bestIdx = i; }
+            }
+          });
+          if (bestIdx >= 0) idx = bestIdx;
+        }
         if (idx >= 0) {
           used.add(idx); const u = udiseList[idx];
           const diffs = [fieldCompare(p.name,u.name),fieldCompare(p.father,u.father),fieldCompare(p.mother,u.mother),fieldCompare(p.cls,u.cls)];
           const diffLabels = ["विद्यार्थी का नाम", "पिता का नाम", "माता का नाम", "कक्षा"].filter((label,i) => diffs[i] === "अलग");
           if (p.apaar && u.apaar && key(p.apaar)!==key(u.apaar)) diffLabels.push("APAAR ID");
           if (p.aadhaar && u.aadhaar && key(p.aadhaar)!==key(u.aadhaar)) diffLabels.push("आधार");
+          if (!key(p.pen) || !key(u.pen)) diffLabels.push("PEN खाली");
           const mismatch = diffLabels.length > 0;
           addRow(p,u,mismatch?"mismatch":"match",mismatch?"⚠️ विवरण में अंतर":"✅ दोनों में मिलान",diffLabels);
         } else addRow(p,null,"only_psp","❌ केवल PSP में");
@@ -4856,6 +4890,8 @@
       const cMismatch = all.filter(r => r.statusKey === "mismatch").length;
       const cOnlyPsp = all.filter(r => r.statusKey === "only_psp").length;
       const cOnlyUdise = all.filter(r => r.statusKey === "only_udise").length;
+      const cNameCorr = all.filter(r => r.hasNameCorr).length;
+      const cMissingPen = all.filter(r => r.missingPen).length;
 
       const setNum = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       setNum("pfTotal", all.length);
@@ -4863,19 +4899,25 @@
       setNum("pfMismatch", cMismatch);
       setNum("pfOnlyPsp", cOnlyPsp);
       setNum("pfOnlyUdise", cOnlyUdise);
+      setNum("pfNameCorr", cNameCorr);
+      setNum("pfMissingPen", cMissingPen);
 
       const sumEl = document.getElementById("portalSyncSummary");
       if (sumEl) {
         sumEl.textContent = all.length
-          ? `मिलान रिपोर्ट — कुल: ${all.length} | ✅ Match: ${cMatch} | ⚠️ नाम अलग: ${cMismatch} | ❌ Only PSP: ${cOnlyPsp} | ❌ Only UDISE: ${cOnlyUdise}`
+          ? `मिलान रिपोर्ट — कुल: ${all.length} | ✅ Match: ${cMatch} | ⚠️ अंतर: ${cMismatch} | ✏️ Name Correction: ${cNameCorr} | 🆔 PEN Blank: ${cMissingPen} | ❌ Only PSP: ${cOnlyPsp} | ❌ Only UDISE: ${cOnlyUdise}`
           : "अभी UDISE+ या PSP फ़ाइल अपलोड नहीं हुई है।";
       }
 
       const tbody = document.getElementById("portalDiffRows");
       if (!tbody) return;
-      const filtered = portalFilterMode === "all" ? all : all.filter(r => r.statusKey === portalFilterMode);
+      let filtered = all;
+      if (portalFilterMode === "name_correction") filtered = all.filter(r => r.hasNameCorr);
+      else if (portalFilterMode === "missing_pen") filtered = all.filter(r => r.missingPen);
+      else if (portalFilterMode !== "all") filtered = all.filter(r => r.statusKey === portalFilterMode);
+
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="22" style="text-align:center;color:var(--muted);">कोई रिकॉर्ड नहीं मिला। ऊपर से PSP या UDISE+ Excel अपलोड करें।</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="23" style="text-align:center;color:var(--muted);">कोई रिकॉर्ड नहीं मिला। ऊपर से PSP या UDISE+ Excel अपलोड करें।</td></tr>`;
         return;
       }
 
@@ -4886,7 +4928,7 @@
             <td>${i + 1}</td>
             <td>${r.id}</td><td>${r.pspNic||"—"}</td><td>${r.pspPen||"—"}</td><td>${r.udisePen||"—"}</td>
             <td>${r.pspClass}</td><td>${r.udiseClass}</td>
-            <td><b>${r.pspName}</b></td><td><b>${r.udiseName}</b></td>
+            <td><b>${r.pspName}</b></td><td><b>${r.udiseName}</b></td><td>${r.studentCorrectionStatus||"—"}</td>
             <td>${r.pspFather||"—"}</td><td>${r.udiseFather||"—"}</td>
             <td>${r.pspMother||"—"}</td><td>${r.udiseMother||"—"}</td>
             <td>${r.fatherCorrectionStatus||"—"}</td><td>${r.motherCorrectionStatus||"—"}</td>
@@ -4906,7 +4948,7 @@
         "S.N.": i + 1,
         "SR / ID": r.id, "PSP NIC ID": r.pspNic, "PSP PEN": r.pspPen, "UDISE PEN": r.udisePen,
         "PSP Class": r.pspClass, "UDISE Class": r.udiseClass, "कौनसे विवरण अलग": r.diffDetails,
-        "PSP Student Name": r.pspName, "UDISE Student Name": r.udiseName,
+        "PSP Student Name": r.pspName, "UDISE Student Name": r.udiseName, "विद्यार्थी नाम सुधार स्थिति": r.studentCorrectionStatus,
         "PSP Father Name": r.pspFather, "UDISE Father Name": r.udiseFather,
         "PSP Mother Name": r.pspMother, "UDISE Mother Name": r.udiseMother,
         "पिता नाम सुधार स्थिति": r.fatherCorrectionStatus, "माता नाम सुधार स्थिति": r.motherCorrectionStatus,
@@ -4960,5 +5002,22 @@
       });
     });
 </script>
+
+<script>
+  window.collectFeeQuick = function(idx) {
+    const s = (db.students || [])[idx];
+    if (!s) return;
+    const due = Math.max(0, Number(s.feeTotal || 0) - Number(s.feePaid || 0));
+    if (!due) return;
+    const amt = Number(prompt(`${s.name} के लिए जमा राशि (Due: ₹${due}):`, due) || 0);
+    if (amt > 0) {
+      s.feePaid = Math.min(Number(s.feeTotal || 0), Number(s.feePaid || 0) + amt);
+      saveDb();
+      render();
+      setStatus(`💰 ${s.name} की ₹${amt} फ़ीस दर्ज हुई।`);
+    }
+  };
+</script>
 </body>
+
 </html>
