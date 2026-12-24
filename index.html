@@ -30,8 +30,8 @@
     "description": "School management system for student admission and records, fee management, attendance, examinations, results and reports."
   }
   </script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script crossorigin="anonymous" src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --bg: #eef2f7;
@@ -995,9 +995,9 @@
     }
 
   </style>
-<script src="https://www.googletagmanager.com/gtag/js?l=dataLayer&amp;id=G-Y7PC76CZLS" async=""></script>  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script crossorigin="anonymous" src="https://www.googletagmanager.com/gtag/js?l=dataLayer&amp;id=G-Y7PC76CZLS" async=""></script>  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     .pm-sym-btn {
       padding: 5px 10px;
@@ -1123,7 +1123,8 @@
       <button onclick="schOpen('students')">🎓 <span>Students &amp; Scholar Register</span></button>
       <button onclick="schOpen('fees')">₹ <span>Fee Register</span></button>
       <button onclick="schOpen('examination')">🎓 <span>Examination</span></button>
-      <button onclick="schOpen('attendance')">🗓 <span>Attendance</span></button>
+      <button onclick="schOpen('attendance')">🗓 <span>Student Attendance</span></button>
+      <button onclick="schOpen('teachers')">👩‍🏫 <span>Teacher Management</span></button>
       <button onclick="schOpen('paper')">📝 <span>Paper Maker</span></button>
       <button onclick="schOpen('exam')">📊 <span>Online Exam</span></button>
       <button onclick="schOpen('sheets13')">📑 <span>13 Excel Sheets</span></button>
@@ -1138,6 +1139,7 @@
       <button onclick="openDocPack('permission4')">📝 <span>Exam Permission (A4 x4)</span></button>
     </div>
     <div class="sch-menu module-menu" id="moduleMenu">
+      <button onclick="schOpen('teachers')"><i>👩‍🏫</i><span><b>Teacher Management</b><small>Staff, attendance, salary, timetable & reports</small></span></button>
       <button onclick="schOpen('settings')"><i>⚙</i><span><b>System Settings</b><small>System Settings Descriptions</small></span></button>
       <button onclick="openScholarService('students')"><i>🎓</i><span><b>Scholar Register</b><small>Scholar Register Descriptions</small></span></button>
       <div class="sch-subheading">Scholar Register — Student Services</div>
@@ -1235,6 +1237,7 @@
       <button class="nav-chip" data-tab="examination" onclick="openTab('examination', this)" data-bound="1">📝 Examination</button>
       <button class="nav-chip" data-tab="fees" onclick="openTab('fees', this)" data-bound="1">💰 Fee Register</button>
       <button class="nav-chip" data-tab="attendance" onclick="openTab('attendance', this)" data-bound="1">🗓️ Attendance</button>
+      <button class="nav-chip" data-tab="teachers" onclick="openTab('teachers', this)" data-bound="1">👩‍🏫 Teachers</button>
       <button class="nav-chip" data-tab="gazette" onclick="openTab('gazette', this)" data-bound="1">🪪 QR Marksheet</button>
       <button class="nav-chip" data-tab="paper" onclick="openTab('paper', this)" data-bound="1">📝 Paper Maker</button>
       <button class="nav-chip" data-tab="sheets13" onclick="openTab('sheets13', this)" data-bound="1">📑 13 Excel Sheets</button>
@@ -1792,6 +1795,34 @@
       </div>
     </section>
 
+    <section class="panel" id="panel-teachers">
+      <div class="card">
+        <h2>👩‍🏫 Teacher Management — Staff ERP</h2>
+        <p class="muted">शिक्षक प्रोफाइल, उपस्थिति, छुट्टी, टाइम टेबल, कार्य, वेतन और रिपोर्ट एक जगह।</p>
+        <div class="grid">
+          <div><label>Teacher ID</label><input id="tId" placeholder="Auto / T-001"></div>
+          <div><label>पूरा नाम *</label><input id="tName" placeholder="शिक्षक का नाम"></div>
+          <div><label>मोबाइल नंबर *</label><input id="tPhone" inputmode="numeric" placeholder="10 अंकों का मोबाइल"></div>
+          <div><label>Email</label><input id="tEmail" type="email"></div>
+          <div><label>पद / Designation</label><select id="tRole"><option>Teacher</option><option>Principal</option><option>Coordinator</option><option>Accountant</option><option>Office Staff</option><option>Lab Assistant</option><option>Other</option></select></div>
+          <div><label>विषय</label><input id="tSubject" placeholder="Hindi, English, Maths..."></div>
+          <div><label>कक्षा / सेक्शन</label><input id="tClasses" placeholder="6-A, 7-B, 10"></div>
+          <div><label>योग्यता</label><input id="tQualification"></div>
+          <div><label>Joining Date</label><input id="tJoining" type="date"></div>
+          <div><label>Monthly Salary (₹)</label><input id="tSalary" type="number" min="0"></div>
+          <div><label>Bank / UPI विवरण (वैकल्पिक)</label><input id="tPaymentInfo" placeholder="आखिरी 4 अंक / UPI ID"></div>
+          <div><label>स्थिति</label><select id="tActive"><option value="Active">Active</option><option value="Inactive">Inactive</option></select></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="action green" onclick="saveTeacher()">💾 शिक्षक सेव करें</button><button class="action outline" onclick="clearTeacherForm()">नया फॉर्म</button><button class="action" onclick="exportTeachersCsv()">⬇ Excel/CSV</button></div>
+      </div>
+      <div class="card"><h3>📋 शिक्षक सूची</h3><div style="overflow:auto"><table class="data-table"><thead><tr><th>ID</th><th>नाम</th><th>मोबाइल</th><th>पद</th><th>विषय</th><th>कक्षा</th><th>वेतन</th><th>स्थिति</th><th>कार्य</th></tr></thead><tbody id="teacherRows"></tbody></table></div></div>
+      <div class="card"><h3>🗓️ Teacher Attendance — Daily</h3><div class="grid"><div><label>तारीख</label><input type="date" id="teacherAttDate"></div><div><label>Attendance Source</label><select id="teacherAttSource"><option>Manual</option><option>Fingerprint</option><option>Face</option><option>RFID</option></select></div><div><label>Owner/Admin मोबाइल</label><input id="teacherOwnerPhone" readonly></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="action amber" onclick="markAllTeachersAbsent()">बाकी सभी को Absent करें</button><button class="action" onclick="sendTeacherDailySummary()">📩 मालिक को Daily Summary</button></div><div style="overflow:auto"><table class="data-table"><thead><tr><th>Teacher</th><th>मोबाइल</th><th>समय</th><th>स्थिति</th><th>SMS स्थिति</th></tr></thead><tbody id="teacherAttendanceRows"></tbody></table></div><div class="status-bar" id="teacherSmsStatus">Absent दर्ज करने पर मालिक को सूचना भेजने का प्रयास होगा।</div></div>
+      <div class="card"><h3>📝 Leave Applications</h3><div class="grid"><div><label>शिक्षक</label><select id="leaveTeacher"></select></div><div><label>From</label><input id="leaveFrom" type="date"></div><div><label>To</label><input id="leaveTo" type="date"></div><div><label>कारण</label><input id="leaveReason" placeholder="छुट्टी का कारण"></div></div><button class="action green" onclick="submitTeacherLeave()">छुट्टी आवेदन सेव करें</button><div id="teacherLeaveRows"></div></div>
+      <div class="card"><h3>📚 Academic Work & Timetable</h3><div class="grid"><div><label>शिक्षक</label><select id="workTeacher"></select></div><div><label>दिन</label><select id="workDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option></select></div><div><label>Period / समय</label><input id="workPeriod" placeholder="Period 1 / 09:00"></div><div><label>कक्षा-विषय</label><input id="workClassSubject" placeholder="Class 8 - Science"></div><div><label>कार्य प्रकार</label><select id="workType"><option>Timetable</option><option>Lesson Plan</option><option>Homework</option><option>Classwork</option><option>Syllabus Update</option><option>Exam Duty</option><option>Meeting / PTM</option></select></div><div><label>विवरण</label><input id="workDetails" placeholder="आज का कार्य / अध्याय / टिप्पणी"></div></div><button class="action green" onclick="saveTeacherWork()">कार्य / टाइम टेबल सेव करें</button><div id="teacherWorkRows"></div></div>
+      <div class="card"><h3>💰 Salary & Payment Record</h3><div class="grid"><div><label>शिक्षक</label><select id="salaryTeacher"></select></div><div><label>माह</label><input id="salaryMonth" type="month"></div><div><label>कुल वेतन ₹</label><input id="salaryGross" type="number"></div><div><label>कटौती ₹</label><input id="salaryDeduct" type="number" value="0"></div><div><label>जमा / भुगतान ₹</label><input id="salaryPaid" type="number"></div><div><label>भुगतान दिनांक</label><input id="salaryDate" type="date"></div><div><label>नोट</label><input id="salaryNote"></div></div><button class="action green" onclick="saveTeacherSalary()">वेतन रिकॉर्ड सेव करें</button><div id="teacherSalaryRows"></div></div>
+      <div class="card"><h3>📊 Teacher Reports & SMS Log</h3><div id="teacherReportSummary"></div><div style="overflow:auto"><table class="data-table"><thead><tr><th>समय</th><th>दिनांक</th><th>शिक्षक</th><th>मालिक मोबाइल</th><th>स्थिति</th><th>संदेश</th></tr></thead><tbody id="teacherSmsRows"></tbody></table></div></div>
+    </section>
+
     <section class="panel" id="panel-attendance">
       <div class="card">
         <h2>Attendance Register — Fingerprint / Face / RFID Auto Absent SMS</h2>
@@ -1922,7 +1953,7 @@
             <span class="device-badge">Desktop App</span>
           </div>
           <p style="margin:0 0 10px;font-size:0.86rem;color:var(--muted);">
-            नोट: ब्राउज़र सुरक्षा के कारण सीधे <code>.exe</code> खोलने के लिए एक बार <b>Windows Launcher (.reg)</b> डाउनलोड करके Run करना होता है। उसके बाद <b>"Open PageMaker"</b> बटन दबाते ही आपके कंप्यूटर में Adobe PageMaker यहीं से खुल जाएगा।
+            नोट: यह सुविधा Windows कंप्यूटर पर चलती है। ब्राउज़र सुरक्षा के कारण पहले <b>Windows Launcher (.reg)</b> डाउनलोड करके Run करना आवश्यक है; Android मोबाइल पर PC के प्रोग्राम नहीं खुलेंगे। उसके बाद <b>"Open PageMaker"</b> बटन दबाते ही आपके कंप्यूटर में Adobe PageMaker यहीं से खुल जाएगा।
           </p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <button class="action" type="button" onclick="launchDesktopPageMaker()">🚀 Open PageMaker (यहीं से खोलें)</button>
@@ -1950,7 +1981,7 @@
             <span class="device-badge sms-ok">Office Desktop + Export</span>
           </div>
           <p style="margin:0 0 10px;font-size:0.86rem;color:var(--muted);">
-            यहाँ से सीधे कंप्यूटर में <b>MS Word</b> या <b>MS Excel</b> खोलें (एक बार <b>Setup .reg</b> डाउनलोड करके Run करने पर), या ड्राफ़्ट को सीधे <b>.doc / .xlsx</b> फ़ाइल में डाउनलोड करें।
+            यहाँ से सीधे कंप्यूटर में <b>MS Word</b> या <b>MS Excel</b> खोलें (एक बार <b>Setup .reg</b> Windows कंप्यूटर पर डाउनलोड करके Run करने पर), या ड्राफ़्ट को सीधे <b>.doc / .xlsx</b> फ़ाइल में डाउनलोड करें।
           </p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
             <button class="action" type="button" onclick="launchDesktopWord()">📘 Open MS Word</button>
@@ -2456,6 +2487,12 @@
             <input type="file" id="udiseExcelInput" accept=".xlsx,.xls,.csv" style="margin-top:8px;" onchange="importPortalExcel(event, 'udise')">
             <div id="udiseUploadInfo" style="margin-top:6px;font-size:0.83rem;color:#92400e;font-weight:700;">अभी कोई UDISE+ फ़ाइल अपलोड नहीं है।</div>
           </div>
+          <div class="device-box" style="margin:0;background:#eff6ff;border-color:#bfdbfe;">
+            <b>📥 4. Scholar Excel अपलोड करें (Scholar कॉलम में नाम आएँगे)</b>
+            <input type="file" id="scholarExcelInput" accept=".xlsx,.xls,.csv" style="margin-top:8px;" onchange="importPortalExcel(event, 'scholar')">
+            <div id="scholarUploadInfo" style="margin-top:6px;font-size:0.83rem;color:#1d4ed8;font-weight:700;">अभी कोई Scholar फ़ाइल अपलोड नहीं है।</div>
+          </div>
+          </div>
         </div>
 
         <!-- 3. Summary & Filter Chips -->
@@ -2468,7 +2505,9 @@
           <button type="button" class="pfs-chip class-diff" data-pf="only_udise" onclick="setPortalFilter('only_udise', this)">❌ Only UDISE: <span id="pfOnlyUdise">0</span></button>
           <button type="button" class="pfs-chip diff" data-pf="name_correction" onclick="setPortalFilter('name_correction', this)">✏️ Name Correction: <span id="pfNameCorr">0</span></button>
           <button type="button" class="pfs-chip missing" data-pf="missing_pen" onclick="setPortalFilter('missing_pen', this)">🆔 PEN Blank: <span id="pfMissingPen">0</span></button>
-          <button type="button" class="action teal" style="margin-left:auto;padding:6px 12px;font-size:0.82rem;" onclick="exportPortalComparisonExcel()">📊 मिलान Excel डाउनलोड</button>
+          <button type="button" class="action green" style="margin-left:auto;padding:6px 12px;font-size:0.82rem;" onclick="exportOnlyPspExcel()">📥 Only PSP अलग Excel</button>
+          <button type="button" class="action amber" style="padding:6px 12px;font-size:0.82rem;" onclick="exportClassChangedExcel()">🏫 Class Change अलग Sheet</button>
+          <button type="button" class="action teal" style="padding:6px 12px;font-size:0.82rem;" onclick="exportPortalComparisonExcel()">📊 मिलान Excel डाउनलोड</button>
           <button type="button" class="action outline" style="padding:6px 12px;font-size:0.82rem;" onclick="clearPortalData()">🗑️ साफ़ करें</button>
         </div>
 
@@ -2483,12 +2522,13 @@
                 <th>PSP Student Name</th><th>UDISE Student Name</th><th>विद्यार्थी नाम सुधार स्थिति</th>
                 <th>PSP Father Name</th><th>UDISE Father Name</th>
                 <th>PSP Mother Name</th><th>UDISE Mother Name</th><th>पिता नाम सुधार स्थिति</th><th>माता नाम सुधार स्थिति</th>
+                <th>Scholar Class</th><th>Scholar Student Name</th><th>Scholar Father Name</th><th>Scholar Mother Name</th><th>Scholar PEN</th>
                 <th>PSP APAAR ID</th><th>UDISE APAAR ID</th><th>APAAR स्थिति</th>
                 <th>PSP आधार</th><th>UDISE आधार</th><th>आधार स्थिति</th>
                 <th>Status (मिलान स्थिति)</th>
               </tr>
             </thead>
-            <tbody id="portalDiffRows"><tr><td colspan="23" style="text-align:center;color:var(--muted);">कोई रिकॉर्ड नहीं मिला। ऊपर से PSP या UDISE+ Excel अपलोड करें।</td></tr></tbody>
+            <tbody id="portalDiffRows"><tr><td colspan="28" style="text-align:center;color:var(--muted);">कोई रिकॉर्ड नहीं मिला। ऊपर से PSP या UDISE+ Excel अपलोड करें।</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -2780,7 +2820,6 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
     import {
       getAuth,
       signInWithEmailAndPassword,
@@ -2804,54 +2843,64 @@
       measurementId: "G-Y7PC76CZLS"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const analytics = getAnalytics(app);
-    const auth = getAuth(app);
-    const dbCloud = getFirestore(app);
-
-    window.firebaseApp = app;
-    window.firebaseAnalytics = analytics;
-    window.firebaseAuth = auth;
-    window.firebaseDb = dbCloud;
-
+    // A downloaded HTML opened through Android content:// or Windows file:// has
+    // an opaque local origin. Firebase Auth cannot safely initialize there.
+    // Keep the ERP usable locally and initialize cloud services only on HTTP(S).
+    const localFileMode = location.protocol === "file:" || location.protocol === "content:";
     const pill = document.getElementById("firebasePill");
-    if (pill) pill.textContent = "🔥 Firebase: Connected";
+    const syncPill = document.getElementById("syncPill");
+    window.firebaseApp = null;
+    window.firebaseAnalytics = null;
+    window.firebaseAuth = null;
+    window.firebaseDb = null;
 
-    window.firebaseSignIn = async function (email, password) {
-      return signInWithEmailAndPassword(auth, email, password);
-    };
-
-    window.firebaseSignOut = async function () {
-      return signOut(auth);
-    };
-
-    window.saveDbToFirestore = async function (schoolKey, payload) {
-      if (!auth.currentUser) return false;
-      await setDoc(
-        doc(dbCloud, "schools", schoolKey),
-        { data: payload, updatedAt: new Date().toISOString(), uid: auth.currentUser.uid },
-        { merge: true }
-      );
-      return true;
-    };
-
-    window.loadDbFromFirestore = async function (schoolKey) {
-      if (!auth.currentUser) return null;
-      const snap = await getDoc(doc(dbCloud, "schools", schoolKey));
-      return snap.exists() ? snap.data()?.data || null : null;
-    };
-
-    onAuthStateChanged(auth, async (user) => {
-      const syncPill = document.getElementById("syncPill");
-      if (user) {
-        if (syncPill) syncPill.textContent = "☁️ Cloud: " + (user.email || "Signed In");
-        if (typeof window.onFirebaseUserReady === "function") {
-          await window.onFirebaseUserReady(user);
-        }
-      } else if (syncPill) {
-        syncPill.textContent = "☁️ Sheets: Not Configured";
+    if (localFileMode) {
+      if (pill) pill.textContent = "💾 Firebase: वेबसाइट पर खोलने पर कनेक्ट होगा";
+      if (syncPill) syncPill.textContent = "☁️ Local Mode — डेटा इस डिवाइस में";
+      window.firebaseSignIn = async () => { throw new Error("Firebase Login के लिए ERP को HTTPS वेबसाइट पर खोलें।"); };
+      window.firebaseSignOut = async () => true;
+      window.saveDbToFirestore = async () => false;
+      window.loadDbFromFirestore = async () => null;
+    } else {
+      try {
+        const app = initializeApp(firebaseConfig);
+        const analytics = null;
+        const auth = getAuth(app);
+        const dbCloud = getFirestore(app);
+        window.firebaseApp = app;
+        window.firebaseAnalytics = analytics;
+        window.firebaseAuth = auth;
+        window.firebaseDb = dbCloud;
+        if (pill) pill.textContent = "🔥 Firebase: Connected";
+        window.firebaseSignIn = (email, password) => signInWithEmailAndPassword(auth, email, password);
+        window.firebaseSignOut = () => signOut(auth);
+        window.saveDbToFirestore = async (schoolKey, payload) => {
+          if (!auth.currentUser) return false;
+          await setDoc(doc(dbCloud, "schools", schoolKey),
+            { data: payload, updatedAt: new Date().toISOString(), uid: auth.currentUser.uid }, { merge: true });
+          return true;
+        };
+        window.loadDbFromFirestore = async (schoolKey) => {
+          if (!auth.currentUser) return null;
+          const snap = await getDoc(doc(dbCloud, "schools", schoolKey));
+          return snap.exists() ? snap.data()?.data || null : null;
+        };
+        onAuthStateChanged(auth, async (user) => {
+          if (user) {
+            if (syncPill) syncPill.textContent = "☁️ Cloud: " + (user.email || "Signed In");
+            if (typeof window.onFirebaseUserReady === "function") await window.onFirebaseUserReady(user);
+          } else if (syncPill) syncPill.textContent = "☁️ Sheets: Not Configured";
+        });
+      } catch (err) {
+        console.error("Firebase initialization failed:", err);
+        if (pill) pill.textContent = "⚠️ Firebase: वेबसाइट/सेटिंग जाँचें";
+        if (syncPill) syncPill.textContent = "☁️ Cloud Sync उपलब्ध नहीं";
+        window.firebaseSignIn = async () => { throw err; };
+        window.firebaseSignOut = async () => true;
+        window.saveDbToFirestore = async () => false;
+        window.loadDbFromFirestore = async () => null;
       }
-    });
+    }
   </script>
 
   <script>
@@ -3101,7 +3150,56 @@
       a.download = filename || "index.html";
       a.click();
     }
+    // Teacher module: all records use the same local + Firestore ERP database.
+    function teacherDate(){ return document.getElementById("teacherAttDate")?.value || new Date().toISOString().slice(0,10); }
+    function teacherEsc(v){ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+    function clearTeacherForm(){ ["tId","tName","tPhone","tEmail","tSubject","tClasses","tQualification","tJoining","tSalary","tPaymentInfo"].forEach(id=>{const e=document.getElementById(id);if(e)e.value="";}); document.getElementById("tRole").value="Teacher";document.getElementById("tActive").value="Active"; }
+    window.clearTeacherForm=clearTeacherForm;
+    window.saveTeacher=function(){
+      const name=document.getElementById("tName").value.trim(), phone=document.getElementById("tPhone").value.replace(/\D/g,"");
+      if(!name||phone.length!==10){alert("शिक्षक का नाम और सही 10 अंकों का मोबाइल जरूरी है।");return;}
+      db.teachers=Array.isArray(db.teachers)?db.teachers:[];
+      const id=document.getElementById("tId").value.trim()||("T-"+String(Date.now()).slice(-6));
+      const item={id,name,phone,email:document.getElementById("tEmail").value.trim(),role:document.getElementById("tRole").value,subject:document.getElementById("tSubject").value.trim(),classes:document.getElementById("tClasses").value.trim(),qualification:document.getElementById("tQualification").value.trim(),joining:document.getElementById("tJoining").value,salary:Number(document.getElementById("tSalary").value||0),paymentInfo:document.getElementById("tPaymentInfo").value.trim(),active:document.getElementById("tActive").value};
+      const ix=db.teachers.findIndex(x=>x.id===id);if(ix>=0)db.teachers[ix]=item;else db.teachers.push(item);saveDb();renderTeachers();clearTeacherForm();setStatus("शिक्षक रिकॉर्ड सेव हो गया।");
+    };
+    window.editTeacher=function(id){const t=(db.teachers||[]).find(x=>x.id===id);if(!t)return;const map={tId:"id",tName:"name",tPhone:"phone",tEmail:"email",tRole:"role",tSubject:"subject",tClasses:"classes",tQualification:"qualification",tJoining:"joining",tSalary:"salary",tPaymentInfo:"paymentInfo",tActive:"active"};Object.entries(map).forEach(([el,k])=>{const n=document.getElementById(el);if(n)n.value=t[k]??"";});};
+    window.deleteTeacher=function(id){if(!confirm("इस शिक्षक का रिकॉर्ड हटाएँ?"))return;db.teachers=(db.teachers||[]).filter(x=>x.id!==id);saveDb();renderTeachers();};
+    async function sendTeacherOwnerAlert(t,date,status,extra=""){
+      const owner=String(db.phone||"").replace(/\D/g,"");const msg=`${db.schoolName||"Vidya Core ERP"}: शिक्षक ${t.name} (${t.id}) आज ${date} को ${status} हैं। विषय: ${t.subject||"—"}. ${extra}`;
+      const key=`${date}__${t.id}__${status}`;db.teacherSmsKeys=Array.isArray(db.teacherSmsKeys)?db.teacherSmsKeys:[];db.teacherSmsLogs=Array.isArray(db.teacherSmsLogs)?db.teacherSmsLogs:[];
+      if(db.teacherSmsKeys.includes(key))return "पहले भेजा जा चुका";
+      let delivery="Gateway configured नहीं";
+      const webhook=String(db.smsWebhookUrl||db.webhookUrl||"").trim();
+      if(owner.length>=10&&webhook){try{await fetch(webhook,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"teacher_absent_sms",date,teacherId:t.id,teacherName:t.name,teacherPhone:t.phone,ownerPhone:owner,status,message:msg,school:db.schoolName})});delivery="Webhook Triggered (Gateway पर delivery verify करें)";}catch(e){delivery="Webhook Failed";}}
+      else if(owner.length>=10){delivery="Gateway नहीं जुड़ा — SMS ऐप में भेजना होगा";}
+      else delivery="मालिक का मोबाइल सेटिंग में दर्ज नहीं";
+      db.teacherSmsKeys.push(key);db.teacherSmsLogs.unshift({time:new Date().toLocaleTimeString("en-IN"),date,teacher:t.name,ownerPhone:owner,status:delivery,message:msg});db.teacherSmsLogs=db.teacherSmsLogs.slice(0,200);saveDb();
+      if(!webhook&&owner.length>=10){const uri=`sms:${owner}?body=${encodeURIComponent(msg)}`;try{window.location.href=uri;}catch(e){}}
+      return delivery;
+    }
+    window.setTeacherAttendance=async function(id,status){const date=teacherDate(),t=(db.teachers||[]).find(x=>x.id===id);if(!t)return;db.teacherAttendance=db.teacherAttendance||{};db.teacherAttendance[date]=db.teacherAttendance[date]||{};const prev=db.teacherAttendance[date][id]?.status;db.teacherAttendance[date][id]={status,time:new Date().toLocaleTimeString("en-IN"),source:document.getElementById("teacherAttSource")?.value||"Manual"};saveDb();let result="—";if(status==="Absent"&&prev!=="Absent")result=await sendTeacherOwnerAlert(t,date,"ABSENT");renderTeachers();const box=document.getElementById("teacherSmsStatus");if(box)box.textContent=status==="Absent"?`${t.name}: ${result}`:`${t.name}: Present दर्ज हुआ।`;};
+    window.markAllTeachersAbsent=async function(){const date=teacherDate();if(!confirm("जिन शिक्षकों की उपस्थिति दर्ज नहीं है, उन्हें Absent करें और मालिक को SMS सूचना भेजें?"))return;for(const t of (db.teachers||[]).filter(x=>x.active!=="Inactive")){db.teacherAttendance=db.teacherAttendance||{};db.teacherAttendance[date]=db.teacherAttendance[date]||{};if(!db.teacherAttendance[date][t.id]){db.teacherAttendance[date][t.id]={status:"Absent",time:new Date().toLocaleTimeString("en-IN"),source:"Manual"};await sendTeacherOwnerAlert(t,date,"ABSENT","Auto marked absent");}}saveDb();renderTeachers();};
+    window.sendTeacherDailySummary=async function(){const date=teacherDate(),rows=(db.teachers||[]).filter(t=>t.active!=="Inactive").map(t=>({t,status:db.teacherAttendance?.[date]?.[t.id]?.status||"Not Marked"}));const absent=rows.filter(x=>x.status==="Absent").map(x=>x.t.name);const present=rows.filter(x=>x.status==="Present").length;const msg=`${db.schoolName}: ${date} Teacher Attendance Summary — Total ${rows.length}, Present ${present}, Absent ${absent.length}. Absent: ${absent.join(", ")||"None"}`;const owner=String(db.phone||"").replace(/\D/g,"");const webhook=String(db.smsWebhookUrl||db.webhookUrl||"").trim();if(webhook&&owner.length>=10){try{await fetch(webhook,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"teacher_daily_summary",date,ownerPhone:owner,message:msg,school:db.schoolName})});alert("Daily summary webhook भेजा गया। Gateway delivery log जाँचें।");}catch(e){alert("Webhook भेजने में समस्या हुई।");}}else if(owner.length>=10){window.location.href=`sms:${owner}?body=${encodeURIComponent(msg)}`;}else alert("Settings में मालिक का मोबाइल नंबर दर्ज करें।");};
+    window.submitTeacherLeave=function(){const id=document.getElementById("leaveTeacher").value,t=(db.teachers||[]).find(x=>x.id===id),from=document.getElementById("leaveFrom").value,to=document.getElementById("leaveTo").value,reason=document.getElementById("leaveReason").value.trim();if(!t||!from||!to||!reason){alert("शिक्षक, तारीख और कारण भरें।");return;}db.teacherLeaves=db.teacherLeaves||[];db.teacherLeaves.unshift({id:t.id,name:t.name,from,to,reason,status:"Pending",created:new Date().toISOString()});saveDb();renderTeachers();document.getElementById("leaveReason").value="";};
+    window.reviewTeacherLeave=function(index,status){const l=(db.teacherLeaves||[])[index];if(!l)return;l.status=status;saveDb();renderTeachers();};
+    window.saveTeacherWork=function(){const id=document.getElementById("workTeacher").value,t=(db.teachers||[]).find(x=>x.id===id);if(!t){alert("पहले शिक्षक जोड़ें।");return;}db.teacherWork=db.teacherWork||[];db.teacherWork.unshift({teacherId:id,teacher:t.name,day:document.getElementById("workDay").value,period:document.getElementById("workPeriod").value,cls:document.getElementById("workClassSubject").value,type:document.getElementById("workType").value,details:document.getElementById("workDetails").value,date:new Date().toISOString().slice(0,10)});saveDb();renderTeachers();};
+    window.saveTeacherSalary=function(){const id=document.getElementById("salaryTeacher").value,t=(db.teachers||[]).find(x=>x.id===id),month=document.getElementById("salaryMonth").value;if(!t||!month){alert("शिक्षक और माह चुनें।");return;}db.teacherSalaries=db.teacherSalaries||[];db.teacherSalaries.unshift({id,teacher:t.name,month,gross:Number(document.getElementById("salaryGross").value||t.salary||0),deduct:Number(document.getElementById("salaryDeduct").value||0),paid:Number(document.getElementById("salaryPaid").value||0),date:document.getElementById("salaryDate").value,note:document.getElementById("salaryNote").value});saveDb();renderTeachers();};
+    window.exportTeachersCsv=function(){const rows=[ ["Teacher ID","Name","Mobile","Designation","Subject","Classes","Salary","Status"],...(db.teachers||[]).map(t=>[t.id,t.name,t.phone,t.role,t.subject,t.classes,t.salary,t.active]) ];const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="VidyaCore_Teachers.csv";a.click();};
+    function renderTeachers(){
+      db.teachers=Array.isArray(db.teachers)?db.teachers:[];const date=teacherDate();const rows=document.getElementById("teacherRows");if(rows)rows.innerHTML=db.teachers.map(t=>`<tr><td>${teacherEsc(t.id)}</td><td>${teacherEsc(t.name)}</td><td>${teacherEsc(t.phone)}</td><td>${teacherEsc(t.role)}</td><td>${teacherEsc(t.subject)}</td><td>${teacherEsc(t.classes)}</td><td>₹${Number(t.salary||0).toLocaleString("en-IN")}</td><td>${teacherEsc(t.active)}</td><td><button class="action" onclick="editTeacher('${teacherEsc(t.id)}')">Edit</button> <button class="action red" onclick="deleteTeacher('${teacherEsc(t.id)}')">Delete</button></td></tr>`).join("")||'<tr><td colspan="9">अभी कोई शिक्षक नहीं जोड़ा गया।</td></tr>';
+      const opts=db.teachers.map(t=>`<option value="${teacherEsc(t.id)}">${teacherEsc(t.name)} (${teacherEsc(t.id)})</option>`).join("");["leaveTeacher","workTeacher","salaryTeacher"].forEach(id=>{const e=document.getElementById(id);if(e){const old=e.value;e.innerHTML=opts;e.value=old;}});
+      const ar=document.getElementById("teacherAttendanceRows");if(ar)ar.innerHTML=db.teachers.filter(t=>t.active!=="Inactive").map(t=>{const a=db.teacherAttendance?.[date]?.[t.id]||{};return `<tr><td>${teacherEsc(t.name)}</td><td>${teacherEsc(t.phone)}</td><td>${teacherEsc(a.time||"—")}</td><td><button class="action green" onclick="setTeacherAttendance('${teacherEsc(t.id)}','Present')">Present</button> <button class="action red" onclick="setTeacherAttendance('${teacherEsc(t.id)}','Absent')">Absent</button> <b>${teacherEsc(a.status||"Not Marked")}</b></td><td>${teacherEsc(a.status==="Absent"?"Owner alert logged":"—")}</td></tr>`;}).join("")||'<tr><td colspan="5">पहले शिक्षक जोड़ें।</td></tr>';
+      const lr=document.getElementById("teacherLeaveRows");if(lr)lr.innerHTML=(db.teacherLeaves||[]).map((l,i)=>`<p>${teacherEsc(l.name)}: ${teacherEsc(l.from)} से ${teacherEsc(l.to)} — ${teacherEsc(l.reason)} — <b>${teacherEsc(l.status)}</b> ${l.status==="Pending"?`<button class="action green" onclick="reviewTeacherLeave(${i},'Approved')">Approve</button> <button class="action red" onclick="reviewTeacherLeave(${i},'Rejected')">Reject</button>`:""}</p>`).join("")||"कोई आवेदन नहीं।";
+      const wr=document.getElementById("teacherWorkRows");if(wr)wr.innerHTML=(db.teacherWork||[]).slice(0,40).map(w=>`<p>${teacherEsc(w.teacher)} | ${teacherEsc(w.day)} ${teacherEsc(w.period)} | ${teacherEsc(w.cls)} | ${teacherEsc(w.type)}: ${teacherEsc(w.details)}</p>`).join("")||"अभी कोई कार्य दर्ज नहीं।";
+      const sr=document.getElementById("teacherSalaryRows");if(sr)sr.innerHTML=(db.teacherSalaries||[]).slice(0,40).map(x=>`<p>${teacherEsc(x.teacher)} | ${teacherEsc(x.month)} | Gross ₹${x.gross} | Deduction ₹${x.deduct} | Paid ₹${x.paid} | Due ₹${Math.max(0,x.gross-x.deduct-x.paid)}</p>`).join("")||"वेतन रिकॉर्ड नहीं।";
+      const logs=document.getElementById("teacherSmsRows");if(logs)logs.innerHTML=(db.teacherSmsLogs||[]).slice(0,100).map(x=>`<tr><td>${teacherEsc(x.time)}</td><td>${teacherEsc(x.date)}</td><td>${teacherEsc(x.teacher)}</td><td>${teacherEsc(x.ownerPhone)}</td><td>${teacherEsc(x.status)}</td><td>${teacherEsc(x.message)}</td></tr>`).join("")||'<tr><td colspan="6">अभी कोई SMS लॉग नहीं।</td></tr>';
+      const sum=document.getElementById("teacherReportSummary");if(sum)sum.textContent=`कुल शिक्षक: ${db.teachers.length} | Active: ${db.teachers.filter(t=>t.active!=="Inactive").length} | आज Present: ${Object.values(db.teacherAttendance?.[date]||{}).filter(x=>x.status==="Present").length} | Absent: ${Object.values(db.teacherAttendance?.[date]||{}).filter(x=>x.status==="Absent").length}`;
+      const own=document.getElementById("teacherOwnerPhone");if(own)own.value=db.phone||"";
+    }
+
     function render() {
+      renderTeachers();
       const sk = document.getElementById("storageKeyDisp");
       if (sk) sk.textContent = KEY;
       const ds = document.getElementById("dashStudents");
@@ -4834,29 +4932,24 @@
       try { window.location.href = 'msexcel://open'; } catch (e) { setPmStatus('⚠️ MS Excel खोलने में त्रुटि: ' + (e?.message || '')); }
     };
     window.downloadOfficeRegHelper = function() {
-      const wPath = (document.getElementById('pmWordPath')?.value || 'C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE').trim().replace(/\\/g, '\\\\');
-      const ePath = (document.getElementById('pmExcelPath')?.value || 'C:\\Program Files\\Microsoft Office\\root\\Office16\\EXCEL.EXE').trim().replace(/\\/g, '\\\\');
+      const wPath = (document.getElementById('pmWordPath')?.value || 'C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE').trim();
+      const ePath = (document.getElementById('pmExcelPath')?.value || 'C:\\Program Files\\Microsoft Office\\root\\Office16\\EXCEL.EXE').trim();
+      const q = p => '"' + p.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
       const regContent = [
-        'Windows Registry Editor Version 5.00',
-        '',
+        'Windows Registry Editor Version 5.00','',
         '[HKEY_CURRENT_USER\\Software\\Classes\\msword]',
-        '@="URL:Open Microsoft Word"',
-        '"URL Protocol"=""',
+        '@="URL:Open Microsoft Word"','"URL Protocol"=""','',
         '[HKEY_CURRENT_USER\\Software\\Classes\\msword\\shell\\open\\command]',
-        `@="\\"${wPath}\\""`,
-        '',
+        '@=' + '"' + q(wPath).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"','',
         '[HKEY_CURRENT_USER\\Software\\Classes\\msexcel]',
-        '@="URL:Open Microsoft Excel"',
-        '"URL Protocol"=""',
+        '@="URL:Open Microsoft Excel"','"URL Protocol"=""','',
         '[HKEY_CURRENT_USER\\Software\\Classes\\msexcel\\shell\\open\\command]',
-        `@="\\"${ePath}\\""`,
-        ''
+        '@=' + '"' + q(ePath).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"',''
       ].join('\r\n');
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([regContent], { type: 'text/plain;charset=utf-8' }));
-      a.download = 'Open_MS_Word_Excel_Setup.reg';
-      a.click();
-      setPmStatus('✅ <b>Open_MS_Word_Excel_Setup.reg</b> डाउनलोड हो गई। इसे एक बार Double-Click → Yes करें, फिर MS Word / Excel सीधे खुलेंगे।');
+      a.href = URL.createObjectURL(new Blob([regContent], { type: 'application/octet-stream' }));
+      a.download = 'Open_MS_Word_Excel_Setup.reg'; a.click();
+      setPmStatus('✅ Setup फ़ाइल डाउनलोड हुई। इसे Windows कंप्यूटर पर ही चलाएँ। यदि Office का path अलग है तो ऊपर सही WINWORD.EXE / EXCEL.EXE path भरकर दोबारा डाउनलोड करें।');
     };
     window.exportPaperDraftToWord = function() {
       const txt = document.getElementById('pmQuestions')?.value || '';
@@ -5101,33 +5194,27 @@
     // === Computer Drive / Local Folder ===
     window.openLocalDrive = function() {
       const path = (document.getElementById("pmLocalDrivePath")?.value || "D:\\").trim();
-      db.localDrivePath = path;
-      saveDb();
-      setPmStatus(`💻 <b>mydrive://open</b> ट्रिगर किया गया (${path})। अगर File Explorer नहीं खुला, तो पहले <b>One-Time Setup (.reg)</b> डाउनलोड करके Double-Click → Yes करें।`);
-      window.location.href = "mydrive://open";
+      if (!/^[A-Za-z]:\\/.test(path)) { setPmStatus("⚠️ Windows path लिखें, जैसे D:\\ या D:\\SchoolPapers।"); return; }
+      db.localDrivePath = path; saveDb();
+      setPmStatus("💻 यदि Windows Setup पहले चलाया है तो File Explorer खुलेगा। Setup नहीं चलाया है तो पहले One-Time Setup (.reg) डाउनलोड करके कंप्यूटर पर चलाएँ।");
+      try { window.location.href = "mydrive://open"; } catch (e) { setPmStatus("⚠️ File Explorer नहीं खुला। Windows Setup चलाएँ।"); }
     };
-
     window.downloadDriveRegHelper = function() {
       const rawPath = (document.getElementById("pmLocalDrivePath")?.value || "D:\\").trim();
-      db.localDrivePath = rawPath;
-      saveDb();
-      const escaped = rawPath.replace(/\\/g, "\\\\");
+      if (!/^[A-Za-z]:\\/.test(rawPath)) { setPmStatus("⚠️ Windows path लिखें, जैसे D:\\ या D:\\SchoolPapers।"); return; }
+      const escaped = rawPath.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+      const command = 'explorer.exe "' + escaped + '"';
       const regContent = [
-        "Windows Registry Editor Version 5.00",
-        "",
+        "Windows Registry Editor Version 5.00", "",
         "[HKEY_CURRENT_USER\\Software\\Classes\\mydrive]",
-        "@=\"URL:Open Local Computer Drive\"",
-        "\"URL Protocol\"=\"\"",
-        "",
+        '@="URL:Open Local Computer Drive"', '"URL Protocol"=""', "",
         "[HKEY_CURRENT_USER\\Software\\Classes\\mydrive\\shell\\open\\command]",
-        `@=\"explorer.exe \\\"${escaped}\\\"\"`,
-        ""
+        '@="' + command.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"', ""
       ].join("\r\n");
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([regContent], { type: "text/plain;charset=utf-8" }));
-      a.download = "Open_Computer_Drive_Setup.reg";
-      a.click();
-      setPmStatus("✅ <b>Open_Computer_Drive_Setup.reg</b> डाउनलोड हो गई। इसे एक बार Double-Click → Yes करें, फिर <b>Drive खोलें</b> सीधे काम करेगा।");
+      a.href = URL.createObjectURL(new Blob([regContent], { type: "application/octet-stream" }));
+      a.download = "Open_Computer_Drive_Setup.reg"; a.click();
+      setPmStatus("✅ Setup डाउनलोड हुई। इसे Windows 10 कंप्यूटर पर Double-click → Yes करें। फिर Drive खोलें दबाएँ। मोबाइल पर Windows File Explorer नहीं खुलता।");
     };
 
     window.browseLocalFolderInApp = async function() {
@@ -5191,7 +5278,7 @@
         `"URL Protocol"=""`,
         "",
         `[HKEY_CURRENT_USER\\Software\\Classes\\${proto}\\shell\\open\\command]`,
-        `@="\"${escapedPath}\""`,
+        `@="\"${escapedPath}\" \"%1\""`,
         ""
       ].join("\r\n");
       const a = document.createElement("a");
@@ -5631,6 +5718,41 @@
         aadhaar: portalField(row, ["Aadhaar","Aadhaar No","Aadhaar Number","UID","UID No","आधार","आधार नंबर","आधार संख्या"])
       };
     }
+    // कक्षा के अलग-अलग लिखे नामों को एक मानक कक्षा में बदलें:
+    // उदाहरण: V-Y, Class V, Fifth, 5th और 5 सभी कक्षा 5 माने जाएँगे।
+    function normClass(v) {
+      let x = String(v || "").normalize("NFKC").trim().toLowerCase();
+      if (!x) return "";
+      x = x.replace(/[–—]/g, "-").replace(/\s+/g, " ");
+      x = x.replace(/^(class|grade|std|standard|कक्षा)\s*/i, "").trim();
+      // यदि V-Y जैसे range/section suffix हों तो पहले कक्षा वाला भाग लें।
+      x = x.split(/[-/]/)[0].trim();
+      const words = {
+        "first":"1", "1st":"1", "one":"1", "प्रथम":"1",
+        "second":"2", "2nd":"2", "two":"2", "द्वितीय":"2",
+        "third":"3", "3rd":"3", "three":"3", "तृतीय":"3",
+        "fourth":"4", "4th":"4", "four":"4", "चतुर्थ":"4",
+        "fifth":"5", "5th":"5", "five":"5", "पंचम":"5",
+        "sixth":"6", "6th":"6", "six":"6", "षष्ठ":"6",
+        "seventh":"7", "7th":"7", "seven":"7", "सप्तम":"7",
+        "eighth":"8", "8th":"8", "eight":"8", "अष्टम":"8",
+        "ninth":"9", "9th":"9", "nine":"9", "नवम":"9",
+        "tenth":"10", "10th":"10", "ten":"10", "दशम":"10",
+        "eleventh":"11", "11th":"11", "eleven":"11",
+        "twelfth":"12", "12th":"12", "twelve":"12"
+      };
+      if (words[x]) return words[x];
+      const roman = {"i":"1","ii":"2","iii":"3","iv":"4","v":"5","vi":"6","vii":"7","viii":"8","ix":"9","x":"10","xi":"11","xii":"12"};
+      if (roman[x]) return roman[x];
+      const digit = x.match(/\d{1,2}/);
+      if (digit) return String(Number(digit[0]));
+      return x.replace(/[^a-z\u0900-\u097f]/g, "");
+    }
+    function classCompare(a,b) {
+      const x=normClass(a), y=normClass(b);
+      if (!x && !y) return "—";
+      return x===y ? "समान" : "अलग";
+    }
     function fieldCompare(a,b) {
       const x=normName(a), y=normName(b);
       if (!x && !y) return "—";
@@ -5640,7 +5762,7 @@
     window.importPortalExcel = function (ev, portalType) {
       const input = ev && ev.target, file = input && input.files && input.files[0];
       if (!file) return;
-      const infoEl = document.getElementById(portalType === "psp" ? "pspUploadInfo" : "udiseUploadInfo");
+      const infoEl = document.getElementById(portalType === "psp" ? "pspUploadInfo" : (portalType === "udise" ? "udiseUploadInfo" : "scholarUploadInfo"));
       if (infoEl) infoEl.textContent = "⏳ फ़ाइल पढ़ी जा रही है...";
       const reader = new FileReader();
       reader.onerror = function () {
@@ -5656,7 +5778,8 @@
             if (!htmlParsed.length) throw new Error("PSP फ़ाइल में Student Name/Father Name कॉलम नहीं पढ़े जा सके।");
             db.portalMeta = db.portalMeta || {};
             if (portalType === "psp") { db.pspRows = htmlParsed; db.portalMeta.pspUploaded = true; db.portalMeta.pspFile = file.name; }
-            else { db.udiseRows = htmlParsed; db.portalMeta.udiseUploaded = true; db.portalMeta.udiseFile = file.name; }
+            else if (portalType === "udise") { db.udiseRows = htmlParsed; db.portalMeta.udiseUploaded = true; db.portalMeta.udiseFile = file.name; }
+            else { db.scholarRows = htmlParsed; db.portalMeta.scholarUploaded = true; db.portalMeta.scholarFile = file.name; }
             saveDb(); renderPortalComparison();
             if (infoEl) infoEl.textContent = `✅ ${portalType.toUpperCase()} अपलोड सफल: ${htmlParsed.length} रिकॉर्ड (${file.name})`;
             setStatus(`✅ ${portalType.toUpperCase()} Excel से ${htmlParsed.length} रिकॉर्ड पढ़े गए।`);
@@ -5741,8 +5864,10 @@
           db.portalMeta = db.portalMeta || {};
           if (portalType === "psp") {
             db.pspRows = parsed; db.portalMeta.pspUploaded = true; db.portalMeta.pspFile = file.name;
-          } else {
+          } else if (portalType === "udise") {
             db.udiseRows = parsed; db.portalMeta.udiseUploaded = true; db.portalMeta.udiseFile = file.name;
+          } else {
+            db.scholarRows = parsed; db.portalMeta.scholarUploaded = true; db.portalMeta.scholarFile = file.name;
           }
           saveDb();
           renderPortalComparison();
@@ -5772,10 +5897,13 @@
     function buildPortalComparisonRows() {
       const pspList = Array.isArray(db.pspRows) ? db.pspRows : [];
       const udiseList = Array.isArray(db.udiseRows) ? db.udiseRows : [];
+      const scholarList = Array.isArray(db.scholarRows) ? db.scholarRows : [];
       const used = new Set(), result = [];
       const key = v => normKey(v || "");
       const addRow = (p, u, statusKey, statusText, diffLabels = []) => {
         p = p || {}; u = u || {};
+        const sKey = v => normKey(v || "");
+        const scholar = scholarList.find(x => (p.pen && sKey(x.pen) === sKey(p.pen)) || (u.pen && sKey(x.pen) === sKey(u.pen)) || (p.id && sKey(x.id) === sKey(p.id)) || (u.id && sKey(x.id) === sKey(u.id)) || (p.name && normName(x.name) === normName(p.name)) || (u.name && normName(x.name) === normName(u.name))) || {};
         const pApaar = !!(p.apaar && String(p.apaar).trim() && !/^(not applicable|na|n\/a|no| नहीं)$/i.test(String(p.apaar).trim()));
         const uApaar = !!(u.apaar && String(u.apaar).trim() && !/^(not applicable|na|n\/a|no| नहीं)$/i.test(String(u.apaar).trim()));
         const apaarStatus = pApaar && uApaar ? (key(p.apaar) === key(u.apaar) ? "दोनों में समान" : "दोनों में APAAR अलग") : (pApaar ? "केवल PSP में बना" : (uApaar ? "केवल UDISE में बना" : ((p.apaarStatus || u.apaarStatus) ? (u.apaarStatus || p.apaarStatus) : "दोनों में नहीं बना")));
@@ -5792,6 +5920,7 @@
         result.push({
           id: p.id || u.id || "—", pspNic: p.nic || "", pspPen: p.pen || "", udisePen: u.pen || "",
           pspClass: p.cls || "—", udiseClass: u.cls || "—",
+          scholarClass: scholar.cls || "—", scholarName: scholar.name || "—", scholarFather: scholar.father || "—", scholarMother: scholar.mother || "—", scholarPen: scholar.pen || "—",
           pspName: p.name || "—", udiseName: u.name || "—",
           pspFather: p.father || "—", udiseFather: u.father || "—",
           pspMother: p.mother || "—", udiseMother: u.mother || "—",
@@ -5810,12 +5939,12 @@
         let idx = -1;
         if (pPen) idx = udiseList.findIndex((u,i) => !used.has(i) && key(u.pen) === pPen);
         if (idx < 0 && pId) idx = udiseList.findIndex((u,i) => !used.has(i) && key(u.id) === pId);
-        if (idx < 0 && pName) idx = udiseList.findIndex((u,i) => !used.has(i) && normName(u.name) === pName && (!pClass || !u.cls || key(u.cls) === pClass));
+        if (idx < 0 && pName) idx = udiseList.findIndex((u,i) => !used.has(i) && normName(u.name) === pName && (!pClass || !u.cls || classCompare(p.cls, u.cls) === "समान"));
         if (idx < 0 && pName) idx = udiseList.findIndex((u,i) => !used.has(i) && normName(u.name) === pName);
         // Fuzzy Father+Name fallback removed so distinct students (e.g. PAYAL vs PALAK) are not paired incorrectly.
         if (idx >= 0) {
           used.add(idx); const u = udiseList[idx];
-          const diffs = [fieldCompare(p.name,u.name),fieldCompare(p.father,u.father),fieldCompare(p.mother,u.mother),fieldCompare(p.cls,u.cls)];
+          const diffs = [fieldCompare(p.name,u.name),fieldCompare(p.father,u.father),fieldCompare(p.mother,u.mother),classCompare(p.cls,u.cls)];
           const diffLabels = ["विद्यार्थी का नाम", "पिता का नाम", "माता का नाम", "कक्षा"].filter((label,i) => diffs[i] === "अलग");
           if (p.apaar && u.apaar && key(p.apaar)!==key(u.apaar)) diffLabels.push("APAAR ID");
           if (p.aadhaar && u.aadhaar && key(p.aadhaar)!==key(u.aadhaar)) diffLabels.push("आधार");
@@ -5825,6 +5954,10 @@
         } else addRow(p,null,"only_psp","❌ केवल PSP में");
       });
       udiseList.forEach((u,i) => { if (!used.has(i)) addRow(null,u,"only_udise","❌ केवल UDISE में"); });
+      scholarList.forEach(x => {
+        const exists = result.some(r => (x.pen && (key(r.pspPen) === key(x.pen) || key(r.udisePen) === key(x.pen))) || (x.name && (normName(r.pspName) === normName(x.name) || normName(r.udiseName) === normName(x.name))));
+        if (!exists) addRow(x,null,"only_psp","❌ केवल Scholar में");
+      });
       return result;
     }
 
@@ -5843,6 +5976,9 @@
       if (pspInfo) pspInfo.textContent = pspCnt ? `✅ PSP अपलोड: ${pspCnt} छात्र (${db.portalMeta?.pspFile || ""})` : "अभी कोई PSP फ़ाइल अपलोड नहीं है।";
       if (udiseInfo) udiseInfo.textContent = udiseCnt ? `✅ UDISE अपलोड: ${udiseCnt} छात्र (${db.portalMeta?.udiseFile || ""})` : "अभी कोई UDISE+ फ़ाइल अपलोड नहीं है।";
 
+      const scholarInfo = document.getElementById("scholarUploadInfo");
+      const scholarCnt = (db.scholarRows || []).length;
+      if (scholarInfo) scholarInfo.textContent = scholarCnt ? `✅ Scholar अपलोड: ${scholarCnt} छात्र (${db.portalMeta?.scholarFile || ""})` : "अभी कोई Scholar फ़ाइल अपलोड नहीं है।";
       const all = buildPortalComparisonRows();
       const cMatch = all.filter(r => r.statusKey === "match").length;
       const cMismatch = all.filter(r => r.statusKey === "mismatch").length;
@@ -5875,7 +6011,7 @@
       else if (portalFilterMode !== "all") filtered = all.filter(r => r.statusKey === portalFilterMode);
 
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="23" style="text-align:center;color:var(--muted);">कोई रिकॉर्ड नहीं मिला। ऊपर से PSP या UDISE+ Excel अपलोड करें।</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="28" style="text-align:center;color:var(--muted);">कोई रिकॉर्ड नहीं मिला। ऊपर से PSP या UDISE+ Excel अपलोड करें।</td></tr>`;
         return;
       }
 
@@ -5893,6 +6029,7 @@
             <td>${r.pspApaar||"—"}</td><td>${r.udiseApaar||"—"}</td>
             <td>${r.apaarStatus||"—"}</td>
             <td>${r.pspAadhaar||"—"}</td><td>${r.udiseAadhaar||"—"}</td><td>${r.aadhaarStatus||"—"}</td>
+            <td>${r.scholarClass||"—"}</td><td><b>${r.scholarName||"—"}</b></td><td>${r.scholarFather||"—"}</td><td>${r.scholarMother||"—"}</td><td>${r.scholarPen||"—"}</td>
             <td><span class="class-diff-badge ${clsBadge}">${r.statusText}${r.diffDetails ? " — अलग: " + r.diffDetails : ""}</span></td>
           </tr>
         `;
@@ -5903,6 +6040,26 @@
       const all = buildPortalComparisonRows();
       if (!all.length) { setStatus("⚠️ पहले PSP या UDISE+ Excel अपलोड करें।"); return; }
 
+      const getParentCorrectionText = (r) => {
+        const fDiff = r.pspFather !== "—" && r.udiseFather !== "—" && fieldCompare(r.pspFather, r.udiseFather) === "अलग";
+        const mDiff = r.pspMother !== "—" && r.udiseMother !== "—" && fieldCompare(r.pspMother, r.udiseMother) === "अलग";
+        if (fDiff && mDiff) return "माता व पिता दोनों में Correction";
+        if (fDiff) return "पिता के नाम में Correction";
+        if (mDiff) return "माता के नाम में Correction";
+        if (r.statusKey === "only_psp") return "UDISE में डेटा नहीं";
+        if (r.statusKey === "only_udise") return "PSP में डेटा नहीं";
+        return "समान";
+      };
+
+      const getClassDiffText = (r) => {
+        if (r.pspClass !== "—" && r.udiseClass !== "—") {
+          return classCompare(r.pspClass, r.udiseClass) === "अलग"
+            ? `अलग (PSP: ${r.pspClass} / UDISE: ${r.udiseClass})`
+            : "समान";
+        }
+        return "—";
+      };
+
       const mapRow = (r, i) => ({
         "S.N.": i + 1,
         "SR / ID": r.id,
@@ -5911,6 +6068,9 @@
         "UDISE PEN": r.udisePen,
         "PSP Class": r.pspClass,
         "UDISE Class": r.udiseClass,
+        "Scholar Class": r.scholarClass, "Scholar Student Name": r.scholarName, "Scholar Father Name": r.scholarFather, "Scholar Mother Name": r.scholarMother, "Scholar PEN": r.scholarPen,
+        "Class Different (कक्षा अंतर)": getClassDiffText(r),
+        "माता/पिता Correction": getParentCorrectionText(r),
         "कौनसे विवरण अलग": r.diffDetails,
         "PSP Student Name": r.pspName,
         "UDISE Student Name": r.udiseName,
@@ -5932,35 +6092,192 @@
 
       const wb = XLSX.utils.book_new();
 
-      const addSheet = (rows, sheetName) => {
+      const addSheet = (rows, sheetName, extraTitleRow = null) => {
         const data = rows.map((r, i) => mapRow(r, i));
-        const ws = XLSX.utils.json_to_sheet(data.length ? data : [{ "संदेश": "इस श्रेणी में कोई रिकॉर्ड नहीं है।" }]);
+        let ws;
+        if (extraTitleRow) {
+          ws = XLSX.utils.aoa_to_sheet([[extraTitleRow], []]);
+          XLSX.utils.sheet_add_json(
+            ws,
+            data.length ? data : [{ "संदेश": "इस श्रेणी में कोई रिकॉर्ड नहीं है।" }],
+            { origin: "A3" }
+          );
+        } else {
+          ws = XLSX.utils.json_to_sheet(
+            data.length ? data : [{ "संदेश": "इस श्रेणी में कोई रिकॉर्ड नहीं है।" }]
+          );
+        }
         XLSX.utils.book_append_sheet(wb, ws, sheetName);
       };
 
-      const onlyPspRows = all.filter(r => r.statusKey === "only_psp");
+      const isOnlyPspStudentName = (r) => {
+        const pspN = normName(r.pspName && r.pspName !== "—" ? r.pspName : "");
+        const udiseN = normName(r.udiseName && r.udiseName !== "—" ? r.udiseName : "");
+        return Boolean(pspN) && !udiseN;
+      };
+      const onlyPspRows = all.filter(r => r.statusKey === "only_psp" || isOnlyPspStudentName(r));
       const onlyUdiseRows = all.filter(r => r.statusKey === "only_udise");
       const classDiffRows = all.filter(r =>
-        r.pspClass !== "—" && r.udiseClass !== "—" && fieldCompare(r.pspClass, r.udiseClass) === "अलग"
+        r.pspClass !== "—" && r.udiseClass !== "—" && classCompare(r.pspClass, r.udiseClass) === "अलग"
+      );
+      const parentCorrRows = all.filter(r =>
+        (r.pspFather !== "—" && r.udiseFather !== "—" && fieldCompare(r.pspFather, r.udiseFather) === "अलग") ||
+        (r.pspMother !== "—" && r.udiseMother !== "—" && fieldCompare(r.pspMother, r.udiseMother) === "अलग")
       );
       const correctionRows = all.filter(r =>
         r.statusKey === "mismatch" || r.hasNameCorr || r.missingPen
       );
 
+      // तीनों स्रोतों का मूल/अलग डेटा अलग-अलग Excel tabs में रखें
+      const sourceRows = (rows, source) => (Array.isArray(rows) ? rows : []).map((r, i) => ({
+        "S.N.": i + 1,
+        "Source": source,
+        "SR / ID": r.id || "",
+        "NIC ID": r.nic || "",
+        "PEN": r.pen || "",
+        "Student Name": r.name || "",
+        "Father Name": r.father || "",
+        "Mother Name": r.mother || "",
+        "Class": r.cls || "",
+        "APAAR ID": r.apaar || "",
+        "APAAR Status": r.apaarStatus || "",
+        "Aadhaar": r.aadhaar || ""
+      }));
+      const addSourceSheet = (rows, sheetName, title) => {
+        const data = sourceRows(rows, title);
+        const ws = XLSX.utils.json_to_sheet(data.length ? data : [{ "संदेश": `${title} की Excel अभी अपलोड नहीं हुई है या कोई रिकॉर्ड नहीं मिला।` }]);
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+      };
+      addSourceSheet(db.pspRows, "PSP_Data", "PSP");
+      addSourceSheet(db.udiseRows, "UDISE_Data", "UDISE+");
+      addSourceSheet(db.scholarRows, "Scholar_Data", "Scholar Register");
+
+      // Summary Sheet (एक नज़र में कुल संख्या)
+      const summaryWs = XLSX.utils.aoa_to_sheet([
+        ["PSP - UDISE मिलान सारांश (Summary)"],
+        ["विवरण", "कुल संख्या"],
+        ["कुल छात्र (Total)", all.length],
+        ["केवल PSP में (UDISE में नहीं)", onlyPspRows.length],
+        ["केवल UDISE में (PSP में नहीं)", onlyUdiseRows.length],
+        ["माता/पिता के नाम में Correction", parentCorrRows.length],
+        ["कक्षा अलग (Class Different)", classDiffRows.length],
+        ["कुल Correction Needed", correctionRows.length],
+        ["PSP अलग शीट में रिकॉर्ड", (db.pspRows || []).length],
+        ["UDISE अलग शीट में रिकॉर्ड", (db.udiseRows || []).length],
+        ["Scholar अलग शीट में रिकॉर्ड", (db.scholarRows || []).length]
+      ]);
+      XLSX.utils.book_append_sheet(wb, summaryWs, "Summary");
+
       addSheet(all, "All_Data");
-      addSheet(onlyPspRows, "Only_PSP");
-      addSheet(onlyUdiseRows, "Only_UDISE");
-      addSheet(classDiffRows, "Class_Different");
-      addSheet(correctionRows, "Correction_Needed");
+      addSheet(onlyPspRows, "Only_PSP", `केवल PSP में (UDISE में नहीं) — Total संख्या: ${onlyPspRows.length}`);
+      addSheet(onlyUdiseRows, "Only_UDISE", `केवल UDISE में (PSP में नहीं) — Total संख्या: ${onlyUdiseRows.length}`);
+      addSheet(classDiffRows, "Class_Different", `Class Different (कक्षा अलग) — Total संख्या: ${classDiffRows.length}`);
+      addSheet(correctionRows, "Correction_Needed", `Correction Needed (माता/पिता व अन्य) — Total संख्या: ${correctionRows.length}`);
 
       XLSX.writeFile(wb, "PSP_UDISE_Comparison.xlsx");
-      setStatus(`📊 Excel डाउनलोड: कुल ${all.length} | Only PSP: ${onlyPspRows.length} | Only UDISE: ${onlyUdiseRows.length} | Class अलग: ${classDiffRows.length} | Correction: ${correctionRows.length}`);
+      setTimeout(() => {
+        if (onlyPspRows.length && typeof window.exportOnlyPspExcel === "function") {
+          window.exportOnlyPspExcel(true);
+        }
+        if (classDiffRows.length && typeof window.exportClassChangedExcel === "function") {
+          window.exportClassChangedExcel(true);
+        }
+      }, 350);
+      setStatus(`📊 Excel डाउनलोड: PSP_Data, UDISE_Data और Scholar_Data अलग-अलग शीट में | कुल मिलान: ${all.length} | Only PSP: ${onlyPspRows.length} | Only UDISE: ${onlyUdiseRows.length}`);
+    };
+
+    window.exportOnlyPspExcel = function (silent = false) {
+      const all = buildPortalComparisonRows();
+      if (!all.length) {
+        if (!silent) setStatus("⚠️ पहले PSP या UDISE+ Excel अपलोड करें।");
+        return;
+      }
+      const isOnlyPspStudentName = (r) => {
+        const pspN = normName(r.pspName && r.pspName !== "—" ? r.pspName : "");
+        const udiseN = normName(r.udiseName && r.udiseName !== "—" ? r.udiseName : "");
+        return Boolean(pspN) && !udiseN;
+      };
+      const onlyPspRows = all.filter(r => r.statusKey === "only_psp" || isOnlyPspStudentName(r));
+      const rowsData = onlyPspRows.map((r, i) => ({
+        "S.N.": i + 1,
+        "SR / ID": r.id,
+        "PSP NIC ID": r.pspNic || "",
+        "PSP PEN": r.pspPen || "",
+        "PSP Class": r.pspClass || "",
+        "PSP Student Name": r.pspName || "",
+        "PSP Father Name": r.pspFather || "",
+        "PSP Mother Name": r.pspMother || "",
+        "PSP APAAR ID": r.pspApaar || "",
+        "PSP Aadhaar": r.pspAadhaar || "",
+        "UDISE Status": "UDISE में बिल्कुल नहीं है"
+      }));
+      const wbOnly = XLSX.utils.book_new();
+      const wsOnly = XLSX.utils.aoa_to_sheet([
+        [`केवल PSP में उपलब्ध Student Name (UDISE में बिल्कुल नहीं) — Total: ${onlyPspRows.length}`],
+        []
+      ]);
+      XLSX.utils.sheet_add_json(
+        wsOnly,
+        rowsData.length ? rowsData : [{ "संदेश": "ऐसा कोई छात्र नहीं मिला जिसका नाम केवल PSP पर हो और UDISE में बिल्कुल न हो।" }],
+        { origin: "A3" }
+      );
+      XLSX.utils.book_append_sheet(wbOnly, wsOnly, "Only_PSP_Students");
+      XLSX.writeFile(wbOnly, "Only_PSP_Students.xlsx");
+      if (!silent) {
+        setStatus(`📥 Only_PSP_Students.xlsx डाउनलोड हो गई (${onlyPspRows.length} छात्र)।`);
+      }
+    };
+
+    window.exportClassChangedExcel = function (silent = false) {
+      const all = buildPortalComparisonRows();
+      if (!all.length) {
+        if (!silent) setStatus("⚠️ पहले PSP या UDISE+ Excel अपलोड करें।");
+        return;
+      }
+      const classDiffRows = all.filter(r =>
+        r.pspClass !== "—" && r.udiseClass !== "—" && classCompare(r.pspClass, r.udiseClass) === "अलग"
+      );
+      const rowsData = classDiffRows.map((r, i) => ({
+        "S.N.": i + 1,
+        "SR / ID": r.id,
+        "PSP NIC ID": r.pspNic || "",
+        "PSP PEN": r.pspPen || "",
+        "UDISE PEN": r.udisePen || "",
+        "PSP Class": r.pspClass || "",
+        "UDISE Class": r.udiseClass || "",
+        "Class Change": `${r.pspClass} → ${r.udiseClass}`,
+        "PSP Student Name": r.pspName || "",
+        "UDISE Student Name": r.udiseName || "",
+        "PSP Father Name": r.pspFather || "",
+        "UDISE Father Name": r.udiseFather || "",
+        "PSP Mother Name": r.pspMother || "",
+        "UDISE Mother Name": r.udiseMother || "",
+        "PSP APAAR ID": r.pspApaar || "",
+        "UDISE APAAR ID": r.udiseApaar || "",
+        "Status": r.statusText || ""
+      }));
+      const wbClass = XLSX.utils.book_new();
+      const wsClass = XLSX.utils.aoa_to_sheet([
+        [`PSP - UDISE में जिनकी Class भी Change है — Total: ${classDiffRows.length}`],
+        []
+      ]);
+      XLSX.utils.sheet_add_json(
+        wsClass,
+        rowsData.length ? rowsData : [{ "संदेश": "ऐसा कोई छात्र नहीं मिला जिसकी PSP और UDISE में Class अलग हो।" }],
+        { origin: "A3" }
+      );
+      XLSX.utils.book_append_sheet(wbClass, wsClass, "Class_Changed");
+      XLSX.writeFile(wbClass, "PSP_UDISE_Class_Changed.xlsx");
+      if (!silent) {
+        setStatus(`🏫 PSP_UDISE_Class_Changed.xlsx डाउनलोड हो गई (${classDiffRows.length} छात्र)।`);
+      }
     };
 
     window.clearPortalData = function () {
       db.pspRows = [];
       db.udiseRows = [];
-      db.portalMeta = { udiseUploaded: false, pspUploaded: false, pspFile: "", udiseFile: "" };
+      db.scholarRows = [];
+      db.portalMeta = { udiseUploaded: false, pspUploaded: false, scholarUploaded: false, pspFile: "", udiseFile: "", scholarFile: "" };
       saveDb();
       renderPortalComparison();
       setStatus("🗑️ PSP और UDISE+ मिलान डेटा साफ़ कर दिया गया।");
@@ -6072,11 +6389,30 @@
   </script>
 <script>
     window.addEventListener("error", function(ev) {
+      // Ignore resource-load events (e.g. an optional analytics/CDN file) here;
+      // they are not necessarily application JavaScript exceptions.
+      if (ev && ev.target && ev.target !== window) return;
       var sb = document.getElementById("statusBar");
-      if (sb) sb.textContent = "⚠️ JS Error: " + (ev.message || "Unknown");
+      // Browsers hide details for cross-origin resource errors ("Script error.").
+      // Do not show a misleading application error for those opaque events.
+      if (ev && ev.message === "Script error.") {
+        console.warn("A cross-origin optional script reported an opaque error; ERP core remains available.");
+        return;
+      }
+      var message = (ev && ev.message) ? ev.message : "स्क्रिप्ट में त्रुटि हुई।";
+      if (ev && ev.filename) message += " | " + ev.filename.split("/").pop();
+      if (ev && ev.lineno) message += ":" + ev.lineno;
+      if (sb) sb.textContent = "⚠️ JS Error: " + message;
+      if (ev && ev.error) console.error("Vidya Core ERP JavaScript error:", ev.error);
+    });
+    window.addEventListener("unhandledrejection", function(ev) {
+      console.error("Vidya Core ERP unhandled promise rejection:", ev.reason);
+      var sb = document.getElementById("statusBar");
+      if (sb) sb.textContent = "⚠️ JS Error: " + (ev.reason && ev.reason.message ? ev.reason.message : "अंदरूनी प्रक्रिया पूरी नहीं हुई।");
     });
     window.addEventListener("DOMContentLoaded", function() {
       try {
+        const tad=document.getElementById("teacherAttDate"); if(tad && !tad.value) tad.value=new Date().toISOString().slice(0,10);
         if (typeof render === "function") render();
       } catch (e) {
         console.error(e);
