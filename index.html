@@ -2,9 +2,9 @@
 <html lang="hi"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vidya Core ERP | School Management System (Unified)</title>
-  <meta name="description" content="Vidya Core ERP एक School Management System है। इसमें Student Admission, Student Records, Fee Management, Attendance, Examination, Results और Custom Reports की सुविधाएँ हैं।">
-  <meta name="keywords" content="Vidya Core ERP, VidyaCore ERP, School ERP India, School Management System, Student Management, School Fee Management, Student Attendance, School Examination, RBSE School ERP, Rajasthan School ERP">
+  <title>Vidya Core ERP | Integrated Institution Management System</title>
+  <meta name="description" content="Vidya Core ERP एक Integrated Institution Management System है। इसमें School और Coaching संचालन, विद्यार्थी, शिक्षक, फीस, उपस्थिति, परीक्षा और रिपोर्ट की सुविधाएँ हैं।">
+  <meta name="keywords" content="Vidya Core ERP, Integrated Institution Management System, School and Coaching ERP, Student Management, Fee Management, Attendance, Online Examination, Rajasthan ERP">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="googlebot" content="index, follow">
   <meta name="author" content="Vidya Core ERP">
@@ -13,12 +13,12 @@
   <link rel="canonical" href="https://sushil7891-boop.github.io/SCHOOL-OFFICE-APP/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Vidya Core ERP">
-  <meta property="og:title" content="Vidya Core ERP | School Management System">
+  <meta property="og:title" content="Vidya Core ERP | Integrated Institution Management System">
   <meta property="og:description" content="Manage student records, fees, attendance, examinations, results and school reports with Vidya Core ERP.">
   <meta property="og:url" content="https://sushil7891-boop.github.io/SCHOOL-OFFICE-APP/">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Vidya Core ERP | School Management System">
-  <meta name="twitter:description" content="School management system for student records, fees, attendance, exams and reports.">
+  <meta name="twitter:title" content="Vidya Core ERP | Integrated Institution Management System">
+  <meta name="twitter:description" content="Integrated School and Coaching management for student records, fees, attendance, exams and reports.">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -27,7 +27,7 @@
     "applicationCategory": "EducationalApplication",
     "operatingSystem": "Web browser",
     "url": "https://sushil7891-boop.github.io/SCHOOL-OFFICE-APP/",
-    "description": "School management system for student admission and records, fee management, attendance, examinations, results and reports."
+    "description": "Integrated institution management system for School and Coaching operations, student records, fees, attendance, examinations, results and reports."
   }
   </script>
   <script crossorigin="anonymous" src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -327,6 +327,45 @@
     body.student-exam-mode #examForm button[type="button"] { display: none !important; }
     body.student-exam-mode .panel { display: none !important; }
     body.student-exam-mode #panel-exam { display: block !important; }
+    /* Shared student link: show only the exam, never the ERP shell or admin login. */
+    /* A shared exam URL is a restricted presentation: keep the main wrapper visible,
+       but expose only the exam panel and the student's answer form. */
+    body.student-exam-mode .container { display: block !important; width: 100% !important; max-width: 980px !important; margin: 0 auto !important; padding: 12px !important; }
+    body.student-exam-mode .hero,
+    body.student-exam-mode .toolbar-grid,
+    body.student-exam-mode .quick-nav,
+    body.student-exam-mode .status-bar,
+    body.student-exam-mode .fab-assistant,
+    body.student-exam-mode #lockOverlay,
+    body.student-exam-mode #welcomeScreen,
+    body.student-exam-mode #receiptOverlay,
+    body.student-exam-mode #panel-home,
+    body.student-exam-mode #panel-admission,
+    body.student-exam-mode #panel-students,
+    body.student-exam-mode #panel-fees,
+    body.student-exam-mode #panel-attendance,
+    body.student-exam-mode #panel-settings,
+    body.student-exam-mode #panel-teachers,
+    body.student-exam-mode #panel-transport,
+    body.student-exam-mode #panel-paper,
+    body.student-exam-mode #panel-portals,
+    body.student-exam-mode #panel-udise,
+    body.student-exam-mode #panel-reports { display: none !important; }
+    body.student-exam-mode .panel { display: none !important; }
+    body.student-exam-mode #panel-exam { display: block !important; visibility: visible !important; margin: 0 auto; max-width: 900px; }
+    body.student-exam-mode #panel-exam .card { box-shadow: none; border: 0; padding: 14px; }
+    body.student-exam-mode #panel-exam h2,
+    body.student-exam-mode #studentShareTools,
+    body.student-exam-mode #examSetTabs,
+    body.student-exam-mode #setPdfInfo,
+    body.student-exam-mode #qBankSection,
+    body.student-exam-mode #queueDisp,
+    body.student-exam-mode #examForm button[type="button"],
+    body.student-exam-mode #examForm .exam-admin-only { display: none !important; }
+    body.student-exam-mode .student-exit-bar button { display: none !important; }
+    body.student-exam-mode #examForm .grid > div:has(#exBoard),
+    body.student-exam-mode #examForm .grid > div:has(#exNameTitle),
+    body.student-exam-mode .exam-banner label { display: none !important; }
     .student-exit-bar {
       display: none;
       justify-content: space-between;
@@ -456,6 +495,30 @@
     @media(max-width:700px){.transport-shell{grid-template-columns:1fr}.transport-side{border-right:0;border-bottom:1px solid var(--border)}.transport-link{padding:13px 16px}.transport-content{padding:16px}}
 
     .srp-tab.active{background:#168b61!important;color:#fff!important;border-color:#168b61!important}.srp-tab-panel{gap:12px}
+
+
+    /* Welcome screen shown before ERP sign-in */
+    #welcomeScreen{position:fixed;inset:0;z-index:5000;display:none;align-items:center;justify-content:center;padding:22px;background:radial-gradient(circle at 15% 15%,rgba(255,255,255,.18),transparent 28%),linear-gradient(135deg,#073b35 0%,#087f5b 52%,#14a875 100%);color:#fff;overflow:auto}
+    #welcomeScreen.show{display:flex}
+    .welcome-card{width:min(560px,100%);text-align:center;padding:34px 26px 30px;border:1px solid rgba(255,255,255,.28);border-radius:24px;background:rgba(255,255,255,.11);box-shadow:0 24px 70px rgba(0,0,0,.25);backdrop-filter:blur(8px)}
+    .welcome-emblem{width:104px;height:104px;margin:0 auto 18px;border-radius:28px;display:grid;place-items:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);font-size:58px;box-shadow:inset 0 1px 12px rgba(255,255,255,.12)}
+    .welcome-title{font-size:clamp(30px,7vw,46px);font-weight:900;letter-spacing:.4px;line-height:1.12;margin:0}
+    .welcome-title span{color:#c9ffe5}
+    .welcome-subtitle{font-size:13px;letter-spacing:2.3px;font-weight:700;opacity:.9;margin:12px 0 0}
+    .welcome-hindi{font-size:clamp(18px,4vw,23px);font-weight:700;margin:26px 0 8px}
+    .welcome-description{font-size:14px;line-height:1.7;opacity:.92;max-width:420px;margin:0 auto}
+    .welcome-points{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:22px 0 26px}
+    .welcome-points span{font-size:12px;font-weight:700;padding:8px 11px;border:1px solid rgba(255,255,255,.3);border-radius:30px;background:rgba(255,255,255,.1)}
+    .welcome-start{width:100%;max-width:310px;min-height:54px;border:0;border-radius:14px;background:#fff;color:#08734f;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 9px 22px rgba(0,0,0,.18)}
+    .welcome-start:active{transform:scale(.985)}
+    .welcome-rules{margin:20px 0 18px;padding:15px 16px;text-align:left;border:1px solid rgba(255,255,255,.28);border-radius:15px;background:rgba(0,0,0,.13);max-height:245px;overflow:auto}
+    .welcome-rules h3{font-size:15px;margin:0 0 10px;color:#e2fff1}
+    .welcome-rules ol{margin:0;padding-left:21px;font-size:12px;line-height:1.75;opacity:.96}
+    .welcome-agree{display:flex;align-items:flex-start;gap:9px;text-align:left;font-size:12px;line-height:1.5;margin:14px 0 17px;cursor:pointer}
+    .welcome-agree input{width:18px;height:18px;flex:0 0 18px;margin:1px 0 0;accent-color:#b9ffda}
+    .welcome-start:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
+    .welcome-owner{font-size:12px;opacity:.85;margin-top:18px}
+    @media(max-width:480px){.welcome-card{padding:28px 18px 24px;border-radius:20px}.welcome-emblem{width:88px;height:88px;font-size:49px}.welcome-points{gap:6px}.welcome-points span{font-size:11px;padding:7px 9px}}
 
     .lock-overlay{background:#f3f5f7;display:none;align-items:flex-start;justify-content:center;padding:0;overflow:auto;z-index:2000}
     .lock-overlay.show{display:flex}
@@ -1038,6 +1101,40 @@
 </head>
 <body>
 
+
+  <section id="welcomeScreen" aria-label="Vidya Core ERP Welcome">
+    <div class="welcome-card">
+      <div class="welcome-emblem" aria-hidden="true">📚</div>
+      <h1 class="welcome-title">VIDYA CORE <span>ERP</span></h1>
+      <div class="welcome-subtitle">INTEGRATED INSTITUTION MANAGEMENT SYSTEM</div>
+      <div class="welcome-hindi">शिक्षा • प्रबंधन • प्रगति</div>
+      <p class="welcome-description">आपके विद्यालय का संपूर्ण डिजिटल प्रबंधन — विद्यार्थी, शिक्षक, फीस, उपस्थिति, परीक्षा और रिपोर्ट एक ही स्थान पर।</p>
+      <div class="welcome-points"><span>🎓 Student Management</span><span>👩‍🏫 Teacher Management</span><span>₹ Fee Management</span><span>📊 Reports & Results</span></div>
+      <div class="welcome-rules">
+        <h3>📌 ERP उपयोग के आवश्यक नियम</h3>
+        <ol>
+          <li>अपना Institute ID, User Name और Password किसी दूसरे व्यक्ति से साझा न करें।</li>
+          <li>विद्यार्थियों और अभिभावकों की निजी जानकारी केवल अधिकृत स्कूल कार्य के लिए उपयोग करें।</li>
+          <li>Admission, फीस, उपस्थिति, अंक और प्रमाण-पत्र सेव करने से पहले विवरण जाँच लें।</li>
+          <li>Teacher और Admin अपने-अपने अधिकार के अनुसार ही रिकॉर्ड देखें या बदलें।</li>
+          <li>विद्यार्थियों को केवल अधिकृत Student Exam Link भेजें; Admin/ERP Login विवरण कभी न भेजें।</li>
+          <li>परीक्षा के दौरान विद्यार्थी अपना ही Roll Number उपयोग करें और उत्तर स्वयं सबमिट करें।</li>
+          <li>डेटा सुरक्षित रखने के लिए नियमित JSON Backup लें और Restore से पहले सही बैकअप जाँचें।</li>
+          <li>गलत एंट्री, संदिग्ध Login या SMS समस्या दिखे तो स्कूल Admin को सूचित करें।</li>
+          <li>SMS/WhatsApp और ऑनलाइन सेवाएँ तभी काम करेंगी जब संबंधित Gateway/API और इंटरनेट सही तरह कॉन्फ़िगर हों।</li>
+        </ol>
+      </div>
+      <div style="margin:14px 0;padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;color:#0f172a;text-align:left">
+        <strong style="display:block;margin-bottom:8px">🏢 संस्थान का प्रकार चुनें</strong>
+        <label style="display:flex;gap:9px;align-items:flex-start;margin:8px 0"><input type="radio" name="institutionMode" value="combined" checked onchange="setInstitutionMode(this.value)"><span><b>School + Coaching</b><br><small>जहाँ स्कूल और कोचिंग दोनों चलते हैं, वहाँ दोनों के अलग-अलग Dashboard दिखेंगे।</small></span></label>
+        <label style="display:flex;gap:9px;align-items:flex-start;margin:8px 0"><input type="radio" name="institutionMode" value="coaching" onchange="setInstitutionMode(this.value)"><span><b>केवल Coaching</b><br><small>जहाँ अकेली कोचिंग है, वहाँ School Management नहीं दिखेगा।</small></span></label>
+      </div>
+      <label class="welcome-agree"><input type="checkbox" id="welcomeRulesAgree" onchange="document.getElementById('welcomeStartBtn').disabled=!this.checked"><span>मैंने ऊपर दिए गए नियम पढ़ लिए हैं और ERP का उपयोग स्कूल द्वारा दिए गए अधिकारों के अनुसार करूँगा/करूँगी।</span></label>
+      <button type="button" id="welcomeStartBtn" class="welcome-start" onclick="enterVidyaERP()" disabled>नियम स्वीकार करें और शुरू करें&nbsp; →</button>
+      <div class="welcome-owner">Managed by SUSHIL FAGERIYA</div>
+    </div>
+  </section>
+
   <div class="lock-overlay" id="receiptOverlay" onclick="if(event.target===this)closeReceipt()">
     <div class="lock-box" style="max-width:480px;">
       <h3 style="margin:0 0 8px;color:var(--blue-dark);">🧾 फ़ीस रसीद (Fee Receipt)</h3>
@@ -1051,7 +1148,7 @@
 
   <div class="lock-overlay" id="lockOverlay">
     <div class="login-page-card">
-      <div class="login-brand"><div class="login-brand-name">VIDYA CORE <span>ERP</span></div><div class="login-brand-line">SCHOOL MANAGEMENT SYSTEM</div><div class="login-owner-line">SUSHIL FAGERIYA&nbsp; | &nbsp;📞 8104924116</div></div>
+      <div class="login-brand"><div class="login-brand-name">VIDYA CORE <span>ERP</span></div><div class="login-brand-line">SCHOOL &amp; COACHING MANAGEMENT ERP</div><div class="login-owner-line">SUSHIL FAGERIYA&nbsp; | &nbsp;📞 8104924116</div></div>
       <div class="login-banner"><div class="login-banner-art">📚</div><div class="login-banner-copy">शिक्षा • प्रबंधन • प्रगति</div></div>
       <div class="login-form-area">
         <h2 id="lockTitle">Sign In</h2>
@@ -1062,6 +1159,12 @@
         <div class="login-input-wrap"><input type="text" id="userNameInput" autocomplete="username" placeholder="User Name" onkeydown="if(event.key==='Enter')submitPin()"></div>
         <label class="login-label" for="pinInput">Password</label>
         <div class="login-input-wrap"><input type="password" id="pinInput" autocomplete="current-password" placeholder="Password" onkeydown="if(event.key==='Enter')submitPin()"><span>🔒</span></div>
+        <label class="login-label" for="captchaInput">Captcha Code</label>
+        <div class="captcha-row" style="display:flex;gap:10px;align-items:center;margin:0 0 14px">
+          <span id="captchaText" aria-label="Captcha code" style="flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(135deg,#e8f5ee,#e8f5ee 7px,#d6eee2 7px,#d6eee2 14px);border:1px dashed #078d56;color:#145c3d;font-size:25px;font-weight:900;letter-spacing:7px;font-style:italic;user-select:none">------</span>
+          <button type="button" onclick="generateLoginCaptcha()" aria-label="Refresh captcha" title="नया Captcha" style="height:48px;min-width:48px;border:1px solid #079f60;background:#fff;color:#078b55;font-size:23px;cursor:pointer">↻</button>
+        </div>
+        <div class="login-input-wrap"><input type="text" id="captchaInput" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ऊपर दिखा Captcha लिखें" onkeydown="if(event.key==='Enter')submitPin()"></div>
         <button class="login-submit" onclick="submitPin()">Sign In</button>
         <div class="forgot-links"><button type="button" class="forgot-password-link" onclick="forgotPassword('password')">I forgot my Password?</button><button type="button" class="forgot-password-link" onclick="forgotPassword('id')">I forgot my Institute ID?</button><button type="button" class="forgot-password-link" onclick="forgotPassword('username')">I forgot my User Name?</button></div>
         <div id="lockErr" class="login-error"></div>
@@ -1097,7 +1200,7 @@
         <div class="brand-title-wrap">
           <h1 id="mainBrand">Vidya Core ERP</h1>
           <p class="brand-owner-sub"><svg class="managed-badge-svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"></circle><path d="M12 6.2l4.8 1.9v4.2c0 3.1-2 5.4-4.8 6.5-2.8-1.1-4.8-3.4-4.8-6.5V8.1L12 6.2z" fill="#065f46"></path><path d="M9.6 12.2l1.6 1.7 3.3-3.4" fill="none" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Managed by <strong>SUSHIL FAGERIYA</strong> • 📞 <strong>8104924116</strong></p>
-          <p class="brand-tagline">SMART SCHOOL MANAGEMENT SYSTEM</p>
+          <p class="brand-tagline">INTEGRATED SCHOOL &amp; COACHING MANAGEMENT ERP</p>
         </div>
       </div>
       <div class="pill-row">
@@ -1125,6 +1228,7 @@
       <button onclick="schOpen('examination')">🎓 <span>Examination</span></button>
       <button onclick="schOpen('attendance')">🗓 <span>Student Attendance</span></button>
       <button onclick="schOpen('teachers')">👩‍🏫 <span>Teacher Management</span></button>
+      <button onclick="schOpen('coaching')">📚 <span>Coaching Management</span></button>
       <button onclick="schOpen('paper')">📝 <span>Paper Maker</span></button>
       <button onclick="schOpen('exam')">📊 <span>Online Exam</span></button>
       <button onclick="schOpen('sheets13')">📑 <span>13 Excel Sheets</span></button>
@@ -1251,6 +1355,14 @@
     <div class="status-bar no-print" id="statusBar">तैयार — Firebase Analytics जुड़ा है; छात्र परीक्षा सबमिट करते ही तुरंत Excel (.xlsx) बनेगा।</div>
 
     <section class="panel active" id="panel-home">
+      <div class="module-launcher" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:0 0 22px;">
+        <button type="button" onclick="openTab('home')" style="text-align:left;border:0;border-radius:16px;padding:22px;background:linear-gradient(135deg,#0f766e,#0e7490);color:#fff;box-shadow:0 8px 22px rgba(15,118,110,.18);cursor:pointer;min-height:118px;">
+          <span style="font-size:2rem;display:block;margin-bottom:8px">🏫</span><strong style="font-size:1.2rem;display:block">School Management</strong><span style="display:block;margin-top:5px;opacity:.92">स्कूल का Dashboard, Admission, Students, Fees, Attendance और Reports खोलें</span>
+        </button>
+        <button type="button" onclick="openTab('coaching-dashboard')" style="text-align:left;border:0;border-radius:16px;padding:22px;background:linear-gradient(135deg,#4338ca,#7c3aed);color:#fff;box-shadow:0 8px 22px rgba(67,56,202,.18);cursor:pointer;min-height:118px;">
+          <span style="font-size:2rem;display:block;margin-bottom:8px">📚</span><strong style="font-size:1.2rem;display:block">Coaching Management</strong><span style="display:block;margin-top:5px;opacity:.92">Coaching के अलग Students, Teachers, Fees, Attendance और Tests खोलें</span>
+        </button>
+      </div>
       <div class="home-welcome">
         <h2 id="homeSchoolTitle">School Dashboard</h2>
         <p>विद्यालय प्रबंधन • छात्र • उपस्थिति • फ़ीस</p>
@@ -1323,6 +1435,19 @@
           </label>
         </div>
 
+        <div class="no-print" id="studentShareTools" style="margin:10px 0 14px;padding:12px;border:1px dashed var(--teal);border-radius:12px;background:#f0fdfa;">
+          <b>🔗 केवल परीक्षा वाला Student Link</b>
+          <p style="margin:5px 0 9px;color:var(--muted);font-size:.9rem;">यह लिंक भेजने पर विद्यार्थी को केवल परीक्षा दिखाई देगी; ERP के बाकी फीचर नहीं दिखेंगे।</p>
+          <button class="action teal" type="button" onclick="createStudentExamLink()">🔗 Student Exam Link बनाएँ / Copy करें</button>
+          <div id="studentShareStatus" style="margin-top:8px;font-size:.88rem;word-break:break-all;"></div>
+        </div>
+        <div class="no-print card" id="teacherExamResponsePanel" style="margin:10px 0;padding:12px;">
+          <b>🧑‍🏫 विद्यार्थी उत्तर-पुस्तिका / जाँच</b>
+          <p style="font-size:.88rem;color:var(--muted)">Admin/Teacher लॉगिन के बाद सबमिट हुए उत्तर देखें, अंक और टिप्पणी दर्ज करें।</p>
+          <button class="action teal" type="button" onclick="refreshTeacherExamResponses()">↻ उत्तर-पुस्तिकाएँ लोड करें</button>
+          <div id="teacherExamResponseRows" style="overflow:auto;margin-top:10px"></div>
+          <div id="teacherExamResponseStatus" role="status" style="margin-top:8px"></div>
+        </div>
         <form id="examForm" onsubmit="submitExam(event)">
           <div class="grid">
             <div><label>रोल नं. (Roll No)</label><input id="exRoll" required="" placeholder="101"></div>
@@ -1434,7 +1559,7 @@
         <h2>Admission Form (नया प्रवेश)</h2>
         <form onsubmit="saveAdmission(event)">
           <div class="grid">
-            <div><label>SR No (Auto)</label><input id="admSr" readonly="" style="background:#f1f5f9;font-weight:800;color:var(--blue-dark);"></div>
+            <div><label>SR No (Auto)</label><input id="admSr" readonly="" style="background:#f1f5f9;font-weight:800;color:var(--blue-dark);" placeholder="ऑटोमैटिक"></div>
             <div>
               <label>Student Photo (छात्र की फ़ोटो)</label>
               <input type="file" id="admPhotoInput" accept="image/*" onchange="handleAdmissionPhoto(event)">
@@ -1468,6 +1593,17 @@
             <button class="action" type="submit">प्रवेश सुरक्षित करें</button>
           </div>
         </form>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h2>📥 Excel से Bulk Student Admission</h2>
+        <p>स्कूल की विद्यार्थी Excel (.xlsx, .xls या .csv) अपलोड करें। Preview देखकर ही सभी विद्यार्थियों को एक साथ रजिस्टर में जोड़ें।</p>
+        <div class="grid">
+          <div><label>Excel फ़ाइल अपलोड करें</label><input type="file" id="bulkStudentFile" accept=".xlsx,.xls,.csv" onchange="previewBulkStudents(event)"></div>
+          <div><label>विद्यार्थियों की फोटो एक साथ अपलोड करें</label><input type="file" id="bulkStudentPhotos" accept="image/*" multiple onchange="loadBulkStudentPhotos(event)"><small>Photo File Name कॉलम के नाम से फोटो मिलाई जाएगी।</small></div>
+          <div style="display:flex;align-items:end;gap:8px;flex-wrap:wrap"><button class="action outline" type="button" onclick="downloadStudentImportTemplate()">⬇️ Excel Template डाउनलोड</button><button class="action teal" type="button" id="bulkImportBtn" onclick="confirmBulkStudentImport()" disabled>✅ Preview सही है — Import करें</button></div>
+        </div>
+        <p id="bulkImportStatus" style="margin:10px 0;color:#475569">Excel में कॉलम रखें: Student Name, Father Name, Mother Name, Mobile, Class, Roll No, Fee Total, Fee Paid, SR No (वैकल्पिक), Photo File Name। फोटो अलग से एक साथ चुनें; Photo File Name में फोटो का पूरा नाम extension सहित लिखें।</p>
+        <div style="overflow:auto;max-height:320px"><table><thead><tr><th>SR No (Auto)</th><th>नाम</th><th>पिता</th><th>मोबाइल</th><th>कक्षा</th><th>स्थिति</th></tr></thead><tbody id="bulkStudentPreview"><tr><td colspan="6">अभी कोई Excel अपलोड नहीं हुई।</td></tr></tbody></table></div>
       </div>
     </section>
 
@@ -1795,6 +1931,137 @@
       </div>
     </section>
 
+
+    <section class="panel" id="panel-coaching-dashboard">
+      <div class="card" style="background:linear-gradient(135deg,#312e81,#6d28d9);color:#fff;border:0">
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+          <div><div style="font-size:2rem">📚</div><h2 style="color:#fff;margin:4px 0">Coaching Dashboard</h2><p style="margin:0;opacity:.9">Coaching विभाग का अलग डैशबोर्ड • विद्यार्थी • बैच • फीस • उपस्थिति • शिक्षक</p></div>
+          <button type="button" class="action" style="background:#fff;color:#4c1d95" onclick="openTab('coaching')">Coaching Management खोलें →</button>
+        </div>
+      </div>
+      <div class="dashboard-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">
+        <div class="dash-tile tile-cyan" onclick="openTab('coaching')"><div class="tile-main"><div class="tile-num" id="coachDashStudents">0</div><div class="tile-label">कुल Coaching विद्यार्थी</div></div><div class="tile-more">विद्यार्थी रजिस्टर →</div></div>
+        <div class="dash-tile tile-green" onclick="openTab('coaching')"><div class="tile-main"><div class="tile-num" id="coachDashTeachers">0</div><div class="tile-label">Coaching शिक्षक</div></div><div class="tile-more">Teacher Panel →</div></div>
+        <div class="dash-tile tile-blue" onclick="openTab('coaching')"><div class="tile-main"><div class="tile-num" id="coachDashBatches">0</div><div class="tile-label">Active बैच</div></div><div class="tile-more">बैच देखें →</div></div>
+        <div class="dash-tile tile-red" onclick="openTab('coaching')"><div class="tile-main"><div class="tile-num" id="coachDashDue">₹0</div><div class="tile-label">बाकी फीस</div></div><div class="tile-more">Due Fee →</div></div>
+      </div>
+      <div class="home-lower">
+        <div class="fee-chart">
+          <h2>📊 Coaching Fee Summary</h2>
+          <div class="fee-summary-numbers">
+            <span>Total: <b id="coachDashTotal">₹0</b></span>
+            <span>Received: <b id="coachDashPaid">₹0</b></span>
+            <span>Due: <b id="coachDashDueSummary">₹0</b></span>
+          </div>
+          <div class="fee-bars" aria-label="Coaching fee summary chart">
+            <div class="fee-bar-wrap"><div class="fee-bar" id="coachFeeBarPaid"></div><span>Received</span></div>
+            <div class="fee-bar-wrap"><div class="fee-bar" id="coachFeeBarDue"></div><span>Pending</span></div>
+            <div class="fee-bar-wrap"><div class="fee-bar" id="coachFeeBarTotal"></div><span>Total</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>त्वरित कार्य</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="action primary" onclick="openTab('coaching')">➕ विद्यार्थी / बैच जोड़ें</button>
+          <button class="action teal" onclick="openTab('coaching')">👩‍🏫 Coaching Teacher Panel</button>
+          <button class="action outline" onclick="openTab('coaching')">🗓️ Coaching Attendance</button>
+          <button class="action outline" onclick="openTab('coaching')">💳 Due Fee & Reminder</button>
+          <button class="action outline" onclick="openTab('home')">🏫 School Dashboard</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-coaching">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px">
+        <button type="button" class="action outline" onclick="openTab('home')">🏫 School Management</button>
+        <button type="button" class="action primary" onclick="openTab('coaching')">📚 Coaching Management</button>
+      </div>
+      <div class="card">
+        <h2>📚 Coaching Management — अलग विभाग</h2>
+        <p class="muted">स्कूल और Coaching के विद्यार्थी अलग-अलग रजिस्टर में रहेंगे: School = SCHOOL Register, Coaching = COACHING Register। दोनों के नाम, फीस, उपस्थिति और टेस्ट आपस में नहीं मिलेंगे।</p>
+        <div class="dashboard-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px">
+          <div class="dash-tile" style="background:#1d4ed8;min-height:85px"><div class="tile-main"><div class="tile-num" id="coachCount">0</div><div>Coaching विद्यार्थी</div></div></div>
+          <div class="dash-tile" style="background:#0f766e;min-height:85px"><div class="tile-main"><div class="tile-num" id="coachPaid">₹0</div><div>कुल जमा फीस</div></div></div>
+          <div class="dash-tile" style="background:#b45309;min-height:85px"><div class="tile-main"><div class="tile-num" id="coachDue">₹0</div><div>बाकी फीस</div></div></div>
+          <div class="dash-tile" style="background:#475569;min-height:85px"><div class="tile-main"><div class="tile-num" id="coachBatchCount">0</div><div>Active बैच</div></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>➕ नया Coaching बैच</h3>
+        <div class="grid"><div><label>बैच का नाम</label><input id="coachBatchName" placeholder="जैसे: REET Level 1"></div><div><label>विषय / कोर्स</label><input id="coachBatchCourse" placeholder="Maths / Science / REET"></div><div><label>समय</label><input id="coachBatchTime" placeholder="सुबह 7 से 8"></div><div><label>फीस (₹)</label><input id="coachBatchFee" type="number" min="0" placeholder="मासिक फीस"></div></div>
+        <button class="action teal" onclick="coachAddBatch()">बैच जोड़ें</button>
+        <div style="overflow:auto;margin-top:12px"><table><thead><tr><th>बैच</th><th>कोर्स</th><th>समय</th><th>फीस</th><th>कार्यवाही</th></tr></thead><tbody id="coachBatchRows"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h3>👨‍🎓 नया Coaching विद्यार्थी</h3>
+        <div class="grid"><div><label>विद्यार्थी का नाम</label><input id="coachName" placeholder="पूरा नाम"></div><div><label>पिता का नाम</label><input id="coachFather" placeholder="पिता का नाम"></div><div><label>मोबाइल</label><input id="coachPhone" inputmode="numeric" placeholder="मोबाइल नंबर"></div><div><label>Fingerprint/RFID/Face ID</label><input id="coachDeviceId" placeholder="Machine ID / Card ID"></div><div><label>बैच</label><select id="coachBatchSelect"><option value="">पहले बैच जोड़ें</option></select></div><div><label>कुल फीस (₹)</label><input id="coachTotalFee" type="number" min="0" placeholder="कुल फीस"></div><div><label>प्रवेश तारीख</label><input id="coachJoinDate" type="date"></div><div><label>विद्यार्थी की फोटो</label><input id="coachPhoto" type="file" accept="image/*"></div></div>
+        <button class="action primary" onclick="coachAddStudent()">Regular विद्यार्थी सेव करें</button>
+      </div>
+      <div class="card" id="coachDemoRegistration">
+        <h3>🧪 Demo Student Registration — अलग फॉर्म</h3>
+        <p class="muted">ट्रायल / Demo के लिए आने वाले विद्यार्थी यहाँ दर्ज होंगे। ये Regular Coaching Admission, फीस और उपस्थिति में शामिल नहीं होंगे।</p>
+        <div class="grid"><div><label>विद्यार्थी का नाम *</label><input id="coachDemoName" placeholder="पूरा नाम"></div><div><label>पिता / अभिभावक का नाम</label><input id="coachDemoFather" placeholder="नाम"></div><div><label>मोबाइल नंबर</label><input id="coachDemoPhone" inputmode="numeric" placeholder="मोबाइल"></div><div><label>पसंद का कोर्स</label><input id="coachDemoCourse" placeholder="जैसे REET / Maths"></div><div><label>Demo तारीख</label><input id="coachDemoDate" type="date"></div><div><label>Demo स्थिति</label><select id="coachDemoStatus"><option>Scheduled</option><option>Attended</option><option>Interested</option><option>Converted to Admission</option><option>Not Interested</option></select></div><div><label>विद्यार्थी की फोटो</label><input id="coachDemoPhoto" type="file" accept="image/*"></div><div><label>टिप्पणी</label><input id="coachDemoNote" placeholder="अन्य जानकारी"></div></div>
+        <button class="action primary" onclick="coachAddDemoStudent()">Demo विद्यार्थी सेव करें</button>
+        <button class="action teal" onclick="coachExportDemo()">📥 Demo Excel डाउनलोड करें</button>
+        <div style="overflow:auto;margin-top:12px"><table><thead><tr><th>फोटो</th><th>ID</th><th>नाम</th><th>अभिभावक</th><th>मोबाइल</th><th>कोर्स</th><th>तारीख</th><th>स्थिति</th><th>कार्यवाही</th></tr></thead><tbody id="coachDemoRows"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h3>💳 फीस जमा करें</h3>
+        <div class="grid"><div><label>विद्यार्थी</label><select id="coachFeeStudent"></select></div><div><label>जमा राशि (₹)</label><input id="coachFeeAmount" type="number" min="1"></div><div><label>तारीख</label><input id="coachFeeDate" type="date"></div><div><label>रसीद / टिप्पणी</label><input id="coachFeeNote" placeholder="Cash / UPI / Receipt No."></div></div>
+        <button class="action teal" onclick="coachCollectFee()">फीस जमा करें</button>
+      </div>
+      <div class="card">
+        <h3>🗓️ Coaching उपस्थिति</h3>
+        <div class="grid"><div><label>तारीख</label><input id="coachAttDate" type="date"></div><div><label>बैच</label><select id="coachAttBatch" onchange="coachRenderAttendanceList()"></select></div></div>
+        <div id="coachAttendanceList"></div><button class="action primary" onclick="coachSaveAttendance()">Manual उपस्थिति सेव करें</button><hr><h4>📡 Coaching Machine Punch</h4><div class="grid"><div><label>Student ID / Machine ID / RFID Card</label><input id="coachPunchId" placeholder="C-... या Card ID"></div><div><label>Machine</label><select id="coachPunchType"><option>Fingerprint</option><option>RFID</option><option>Face</option></select></div><div><label>स्थिति</label><select id="coachPunchStatus"><option value="Present">Present</option><option value="Absent">Absent</option></select></div></div><button class="action teal" onclick="coachMachinePunch()">Machine Punch दर्ज करें</button>
+      </div>
+      <div class="card" id="coachingTeacherPanel">
+        <h3>👩‍🏫 Coaching Teacher Panel — स्कूल से अलग</h3>
+        <p class="muted">यहाँ जोड़े गए शिक्षक केवल Coaching विभाग में रहेंगे।</p>
+        <div class="grid"><div><label>शिक्षक का नाम</label><input id="ctName" placeholder="नाम"></div><div><label>मोबाइल</label><input id="ctPhone" inputmode="numeric" placeholder="मोबाइल"></div><div><label>विषय</label><input id="ctSubject" placeholder="Maths / Science"></div><div><label>बैच / कोर्स</label><input id="ctBatch" placeholder="REET / 10th Maths"></div><div><label>मासिक वेतन (₹)</label><input id="ctSalary" type="number" min="0"></div></div>
+        <button class="action teal" onclick="coachAddTeacher()">Coaching शिक्षक सेव करें</button>
+        <div style="overflow:auto;margin-top:10px"><table><thead><tr><th>नाम</th><th>मोबाइल</th><th>विषय</th><th>बैच</th><th>वेतन</th><th>आज की उपस्थिति</th><th>कार्यवाही</th></tr></thead><tbody id="coachTeacherRows"></tbody></table></div>
+        <div class="grid" style="margin-top:12px"><div><label>उपस्थिति तारीख</label><input id="coachTeacherDate" type="date"></div><div><label>उपस्थिति तरीका</label><select id="coachTeacherSource"><option>Manual</option><option>Fingerprint</option><option>RFID</option><option>Face</option></select></div></div>
+        <p class="muted">मशीन integration के लिए device webhook/API जोड़ना होगा; अभी Manual entry और machine-source mapping उपलब्ध है।</p>
+      </div>
+      <div class="card" id="feeReminderCenter">
+        <h3>🔔 Due Fee Reminder — School + Coaching</h3>
+        <p class="muted">दोनों विभागों की बकाया फीस अलग-अलग दिखाई जाएगी। Manual SMS/WhatsApp खोलें या configured gateway webhook से reminders भेजें।</p>
+        <div class="grid"><div><label>SMS Gateway Webhook URL</label><input id="feeSmsWebhook" placeholder="https://... (SMS API webhook)"></div><div><label>WhatsApp API Webhook URL</label><input id="feeWaWebhook" placeholder="https://... (WhatsApp Cloud/API webhook)"></div></div>
+        <button class="action" onclick="saveFeeReminderConfig()">Gateway सेटिंग सेव करें</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button class="action outline" onclick="renderFeeReminderRows()">Due सूची Refresh</button><button class="action teal" onclick="sendAllDueFeeReminders('sms')">Auto SMS Reminder भेजें</button><button class="action teal" onclick="sendAllDueFeeReminders('whatsapp')">Auto WhatsApp Reminder भेजें</button></div>
+        <div style="overflow:auto"><table><thead><tr><th>विभाग</th><th>विद्यार्थी</th><th>मोबाइल</th><th>कुल फीस</th><th>जमा</th><th>बाकी</th><th>Manual</th></tr></thead><tbody id="feeReminderRows"></tbody></table></div>
+        <p id="feeReminderStatus" class="muted">Auto reminder चलाने के लिए SMS/WhatsApp gateway URL सेट करें।</p>
+      </div>
+      <div class="card" id="coachingOnlineExamSets">
+        <h3>🖥️ Coaching Online Exam — नए Exam Set</h3>
+        <p class="muted">हर बैच/विषय के लिए अलग सेट बनाएँ और प्रश्न-पत्र की PDF संलग्न करें। PDF यहाँ सुरक्षित रहेगी; ऑनलाइन प्रश्न मौजूदा Online Exam प्रश्न बैंक में जोड़कर परीक्षा लिंक बनाएँ।</p>
+        <div class="grid">
+          <div><label>Exam Set का नाम *</label><input id="coachExamSetName" placeholder="जैसे REET Mock Test - Set 1"></div>
+          <div><label>बैच / कोर्स</label><select id="coachExamSetBatch"><option value="">सभी बैच</option></select></div>
+          <div><label>विषय</label><input id="coachExamSetSubject" placeholder="Maths / Science / GK"></div>
+          <div><label>परीक्षा दिनांक</label><input id="coachExamSetDate" type="date"></div>
+          <div><label>समय (मिनट)</label><input id="coachExamSetDuration" type="number" min="1" value="30"></div>
+          <div><label>Set की PDF अपलोड करें</label><input id="coachExamSetPdf" type="file" accept="application/pdf,.pdf"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="action primary" type="button" onclick="coachSaveOnlineExamSet()">💾 Exam Set सेव करें</button><button class="action outline" type="button" onclick="coachExportExamSets()">📥 Exam Set सूची Excel</button></div>
+        <div style="overflow:auto;margin-top:12px"><table><thead><tr><th>Set</th><th>बैच</th><th>विषय</th><th>दिनांक</th><th>PDF</th><th>कार्य</th></tr></thead><tbody id="coachExamSetRows"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h3>📝 टेस्ट / परीक्षा रिकॉर्ड</h3>
+        <div class="grid"><div><label>विद्यार्थी</label><select id="coachTestStudent"></select></div><div><label>टेस्ट का नाम</label><input id="coachTestName" placeholder="Weekly Test"></div><div><label>प्राप्तांक</label><input id="coachTestMarks" type="number" min="0"></div><div><label>पूर्णांक</label><input id="coachTestMax" type="number" min="1"></div></div>
+        <button class="action" onclick="coachAddTest()">टेस्ट सेव करें</button>
+      </div>
+      <div class="card">
+        <h3>📋 Coaching विद्यार्थी रजिस्टर</h3>
+        <input id="coachSearch" placeholder="नाम / मोबाइल / बैच खोजें" oninput="coachRenderStudents()" style="width:100%;max-width:420px;margin-bottom:10px">
+        <div style="overflow:auto"><table><thead><tr><th>ID</th><th>नाम</th><th>पिता</th><th>मोबाइल</th><th>बैच</th><th>कुल फीस</th><th>जमा</th><th>बाकी</th><th>कार्यवाही</th></tr></thead><tbody id="coachStudentRows"></tbody></table></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="action" onclick="coachExport()">Excel/CSV रिपोर्ट डाउनलोड</button><button class="action outline" onclick="coachPrintReport()">प्रिंट रिपोर्ट</button></div>
+      </div>
+      <div class="card"><h3>📈 टेस्ट रिपोर्ट</h3><div style="overflow:auto"><table><thead><tr><th>विद्यार्थी</th><th>टेस्ट</th><th>अंक</th><th>प्रतिशत</th><th>तारीख</th></tr></thead><tbody id="coachTestRows"></tbody></table></div></div>
+      <p class="muted">ध्यान दें: Coaching का डेटा अलग coaching रजिस्टर में सेव होता है। यह स्क्रीन अलग मॉड्यूल है; ऑनलाइन multi-device सुरक्षा और अलग Coaching login के लिए Firebase Authentication/Firestore Rules में अलग role व access rules भी लागू करने होंगे।</p>
+    </section>
     <section class="panel" id="panel-teachers">
       <div class="card">
         <h2>👩‍🏫 Teacher Management — Staff ERP</h2>
@@ -2830,7 +3097,8 @@
       getFirestore,
       doc,
       getDoc,
-      setDoc
+      setDoc,
+      addDoc, collection, getDocs, query, where, updateDoc
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -2871,6 +3139,75 @@
         window.firebaseAnalytics = analytics;
         window.firebaseAuth = auth;
         window.firebaseDb = dbCloud;
+        // Public exam links use an unguessable document ID. Students can read only
+        // the published exam document; ERP data remains behind authenticated rules.
+        window.publishExamShare = async (paper) => {
+          if (!auth.currentUser) throw new Error("पहले Admin/Teacher के रूप में Firebase Login करें।");
+          const slug = (location.pathname + "|" + (new URLSearchParams(location.search).get("school") || ""))
+            .toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "default";
+          const schoolKey = "school_office_master_" + slug;
+          const shareId = (crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2))).replace(/-/g, "");
+          const stableSetId = String(paper.setId || "Set");
+          const department = paper.department === "COACHING" ? "COACHING" : "SCHOOL";
+          // Same institution + department + exam set gets the same attempt key, even if a fresh link is generated.
+          const attemptKey = ("EX_" + department + "_" + schoolKey + "_" + auth.currentUser.uid + "_" + stableSetId)
+            .toUpperCase().replace(/[^A-Z0-9_-]/g, "_").slice(0, 120);
+          const safePaper = { title: String(paper.title || "Online Exam").slice(0,160), setId: stableSetId, department, attemptKey,
+            questions: Array.isArray(paper.questions) ? paper.questions : [], board: String(paper.board || ""),
+            duration: Math.max(1, Math.min(300, Number(paper.duration || 30))), published: true,
+            schoolKey, ownerUid: auth.currentUser.uid, createdAt: new Date().toISOString() };
+          const bytes = new TextEncoder().encode(JSON.stringify(safePaper)).length;
+          if (bytes > 850000) throw new Error("प्रश्नपत्र बहुत बड़ा है। प्रश्नों की संख्या/चित्र कम करें।");
+          await setDoc(doc(dbCloud, "examShares", shareId), safePaper);
+          return shareId;
+        };
+        window.readExamShare = async (shareId) => {
+          if (!/^[a-zA-Z0-9]{20,100}$/.test(String(shareId || ""))) throw new Error("Exam Link अमान्य है।");
+          const snap = await getDoc(doc(dbCloud, "examShares", shareId));
+          if (!snap.exists() || snap.data()?.published !== true) throw new Error("यह परीक्षा लिंक उपलब्ध नहीं है या बंद कर दिया गया है।");
+          return snap.data();
+        };
+        // Student responses are append-only for students; only the owning teacher/admin can read and grade.
+        window.saveSharedExamResponse = async (shareId, response) => {
+          if (!/^[a-zA-Z0-9]{20,100}$/.test(String(shareId || ""))) throw new Error("Exam Link अमान्य है।");
+          const paperSnap = await getDoc(doc(dbCloud, "examShares", shareId));
+          if (!paperSnap.exists() || paperSnap.data()?.published !== true) throw new Error("परीक्षा बंद है या लिंक अमान्य है।");
+          const paper = paperSnap.data();
+          // One attempt per roll number for this published share link. Uppercase
+          // roll is also enforced in Firestore Rules, and document creation is create-only.
+          const roll = String(response.roll || "").trim().toUpperCase();
+          if (!/^[A-Z0-9_-]{1,40}$/.test(roll)) throw new Error("रोल नंबर में केवल English अक्षर, अंक, - और _ इस्तेमाल करें।");
+          const attemptKey = String(paper.attemptKey || "");
+          if (!/^[A-Z0-9_-]{1,120}$/.test(attemptKey)) throw new Error("इस परीक्षा लिंक की Attempt ID सही नहीं है। नया लिंक बनाएँ।");
+          const responseId = attemptKey + "_" + roll;
+          const clean = { shareId, attemptKey, department: paper.department === "COACHING" ? "COACHING" : "SCHOOL", ownerUid: paper.ownerUid, schoolKey: paper.schoolKey,
+            examTitle: String(paper.title || "Online Exam").slice(0,160),
+            roll, name: String(response.name || "").trim().slice(0,100),
+            fatherName: String(response.fatherName || "").slice(0,100), cls: String(response.cls || "").slice(0,40),
+            answers: Array.isArray(response.answers) ? response.answers.slice(0,300).map(a=>({questionIndex:Number(a.questionIndex), question:String(a.question||"").slice(0,1200), answer:String(a.answer||"").slice(0,1000)})) : [],
+            submittedAt: new Date().toISOString(), status: "Submitted" };
+          if (!clean.roll || !clean.name) throw new Error("रोल नंबर और विद्यार्थी का नाम भरें।");
+          try {
+            // setDoc on a deterministic ID: if it already exists, Firestore treats
+            // this as an update, which the student rules explicitly deny.
+            await setDoc(doc(dbCloud, "examResponses", responseId), clean);
+          } catch (err) {
+            if (err?.code === "permission-denied") throw new Error("इस रोल नंबर से इस परीक्षा में उत्तर पहले ही जमा हो चुके हैं, या Firebase Rules प्रकाशित नहीं हैं।");
+            throw err;
+          }
+          return true;
+        };
+        window.loadOwnedExamResponses = async () => {
+          if (!auth.currentUser) throw new Error("पहले Admin/Teacher लॉगिन करें।");
+          const q = query(collection(dbCloud,"examResponses"), where("ownerUid","==",auth.currentUser.uid));
+          const snap = await getDocs(q);
+          return snap.docs.map(d=>({id:d.id,...d.data()}));
+        };
+        window.gradeOwnedExamResponse = async (responseId, marks, remark) => {
+          if (!auth.currentUser) throw new Error("पहले Admin/Teacher लॉगिन करें।");
+          const ref = doc(dbCloud,"examResponses",responseId);
+          await updateDoc(ref,{teacherMarks:Number(marks),teacherRemark:String(remark||"").slice(0,500),checkedAt:new Date().toISOString(),checkedBy:auth.currentUser.uid,status:"Checked"});
+        };
         if (pill) pill.textContent = "🔥 Firebase: Connected";
         window.firebaseSignIn = (email, password) => signInWithEmailAndPassword(auth, email, password);
         window.firebaseSignOut = () => signOut(auth);
@@ -2986,13 +3323,39 @@
       if (el) el.textContent = m;
     }
     function openLock() { document.getElementById("lockOverlay").classList.add("show"); }
+
+    window.enterVidyaERP = function() {
+      const welcome = document.getElementById("welcomeScreen");
+      if (welcome) welcome.classList.remove("show");
+      if (typeof openLock === "function") openLock();
+    };
+
     window.lockApp = function lockApp() { openLock(); }
+    let currentLoginCaptcha = "";
+    window.generateLoginCaptcha = function generateLoginCaptcha() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      currentLoginCaptcha = code;
+      const display = document.getElementById("captchaText");
+      if (display) display.textContent = code;
+      const input = document.getElementById("captchaInput");
+      if (input) input.value = "";
+    };
     async function submitPin() {
+      const captchaInput = (document.getElementById("captchaInput")?.value || "").trim().toUpperCase();
+      const errEl = document.getElementById("lockErr");
+      errEl.textContent = "";
+      if (!currentLoginCaptcha) window.generateLoginCaptcha();
+      if (!captchaInput || captchaInput !== currentLoginCaptcha) {
+        errEl.textContent = "Captcha गलत है। नया Captcha देखकर सही कोड लिखें।";
+        window.generateLoginCaptcha();
+        return;
+      }
+      window.generateLoginCaptcha();
       const instituteId = document.getElementById("instituteIdInput").value.trim();
       const userName = document.getElementById("userNameInput").value.trim();
       const password = document.getElementById("pinInput").value;
-      const errEl = document.getElementById("lockErr");
-      errEl.textContent = "";
 
       if (userName.includes("@") && typeof window.firebaseSignIn === "function") {
         try {
@@ -3013,6 +3376,9 @@
         errEl.textContent = "Institute ID, User Name (या Email) या Password गलत है।";
       }
     }
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => window.generateLoginCaptcha());
+    else window.generateLoginCaptcha();
 
     function saveDb() {
       try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {}
@@ -3198,8 +3564,40 @@
       const own=document.getElementById("teacherOwnerPhone");if(own)own.value=db.phone||"";
     }
 
+
+    // Coaching module: separate data collections, independent from school student records.
+    function coachInit(){ db.coachingBatches=Array.isArray(db.coachingBatches)?db.coachingBatches:[]; db.coachingStudents=Array.isArray(db.coachingStudents)?db.coachingStudents:[]; db.coachingDemoStudents=Array.isArray(db.coachingDemoStudents)?db.coachingDemoStudents:[]; db.coachingAttendance=Array.isArray(db.coachingAttendance)?db.coachingAttendance:[]; db.coachingTests=Array.isArray(db.coachingTests)?db.coachingTests:[]; db.coachingTeachers=Array.isArray(db.coachingTeachers)?db.coachingTeachers:[]; db.coachingTeacherAttendance=Array.isArray(db.coachingTeacherAttendance)?db.coachingTeacherAttendance:{}; db.coachingStudents.forEach(x=>{x.recordType='COACHING';}); }
+    function coachEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+    function coachAddTeacher(){coachInit();const name=document.getElementById('ctName').value.trim();if(!name){alert('शिक्षक का नाम लिखें।');return;}db.coachingTeachers.push({id:'CTE-'+Date.now(),name,phone:document.getElementById('ctPhone').value.trim(),subject:document.getElementById('ctSubject').value.trim(),batch:document.getElementById('ctBatch').value.trim(),salary:Number(document.getElementById('ctSalary').value||0),active:true});saveDb();coachRender();['ctName','ctPhone','ctSubject','ctBatch','ctSalary'].forEach(id=>document.getElementById(id).value='');}
+    function coachMarkTeacher(id,status){coachInit();const date=document.getElementById('coachTeacherDate').value||new Date().toISOString().slice(0,10);db.coachingTeacherAttendance[date]=db.coachingTeacherAttendance[date]||{};db.coachingTeacherAttendance[date][id]={status,source:document.getElementById('coachTeacherSource').value,time:new Date().toLocaleTimeString()};saveDb();coachRender();}
+    function saveFeeReminderConfig(){db.feeSmsWebhook=document.getElementById('feeSmsWebhook').value.trim();db.feeWaWebhook=document.getElementById('feeWaWebhook').value.trim();saveDb();alert('Due Fee Gateway सेटिंग सेव हो गई।');}
+    function feeReminderData(){coachInit();const school=(db.students||[]).map(x=>({kind:'School',id:x.id||x.roll,name:x.name||x.studentName,phone:x.phone||x.mobile||x.fatherPhone,total:Number(x.feeTotal??x.totalFee??0),paid:Number(x.feePaid??x.paidFee??0)}));const coaching=db.coachingStudents.map(x=>({kind:'Coaching',id:x.id,name:x.name,phone:x.phone,total:Number(x.total||0),paid:Number(x.paid||0)}));return [...school,...coaching].map(x=>({...x,due:Math.max(0,x.total-x.paid)})).filter(x=>x.due>0);}
+    function renderFeeReminderRows(){const body=document.getElementById('feeReminderRows');if(!body)return;const rows=feeReminderData();body.innerHTML=rows.map(x=>`<tr><td>${coachEsc(x.kind)}</td><td>${coachEsc(x.name||'')}</td><td>${coachEsc(x.phone||'')}</td><td>₹${x.total.toLocaleString('en-IN')}</td><td>₹${x.paid.toLocaleString('en-IN')}</td><td>₹${x.due.toLocaleString('en-IN')}</td><td><button class="action outline" onclick="sendSingleDueReminder('${coachEsc(x.kind)}','${coachEsc(x.id)}','sms')">SMS</button> <button class="action teal" onclick="sendSingleDueReminder('${coachEsc(x.kind)}','${coachEsc(x.id)}','whatsapp')">WhatsApp</button></td></tr>`).join('')||'<tr><td colspan="7">कोई बकाया फीस नहीं है।</td></tr>';const a=document.getElementById('feeSmsWebhook'),b=document.getElementById('feeWaWebhook');if(a&&!a.value)a.value=db.feeSmsWebhook||db.smsWebhookUrl||'';if(b&&!b.value)b.value=db.feeWaWebhook||db.whatsappWebhookUrl||'';}
+    function feeReminderMessage(x){return `नमस्ते ${x.name||'अभिभावक'}, ${x.kind} विभाग की फीस में ₹${x.due} बाकी है। कृपया विद्यालय/कोचिंग कार्यालय से संपर्क करें। धन्यवाद।`; }
+    async function sendSingleDueReminder(kind,id,channel,automatic=false){const x=feeReminderData().find(v=>v.kind===kind&&String(v.id)===String(id));if(!x){alert('विद्यार्थी की बकाया फीस नहीं मिली।');return;}const phone=String(x.phone||'').replace(/\D/g,'');if(phone.length<10){alert('विद्यार्थी/अभिभावक का सही मोबाइल नंबर उपलब्ध नहीं है।');return;}const message=feeReminderMessage(x);if(!automatic){if(channel==='whatsapp')window.open(`https://wa.me/91${phone.slice(-10)}?text=${encodeURIComponent(message)}`,'_blank');else window.location.href=`sms:${phone}?body=${encodeURIComponent(message)}`;return;}const url=channel==='sms'?(db.feeSmsWebhook||db.smsWebhookUrl):(db.feeWaWebhook||db.whatsappWebhookUrl);if(!url){alert(`${channel.toUpperCase()} Gateway URL सेटिंग में भरें।`);return;}try{await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'due_fee_reminder',channel,department:x.kind,studentId:x.id,name:x.name,phone,message,due:x.due,school:db.schoolName})});return 'queued';}catch(e){return 'error';}}
+    async function sendAllDueFeeReminders(channel){const rows=feeReminderData();if(!rows.length){alert('कोई बकाया फीस नहीं है।');return;}if(!confirm(`${rows.length} विद्यार्थियों के ${channel.toUpperCase()} reminder gateway पर भेजने का प्रयास करें?`))return;let ok=0,fail=0;for(const x of rows){const r=await sendSingleDueReminder(x.kind,x.id,channel,true);if(r==='queued')ok++;else fail++;}const status=document.getElementById('feeReminderStatus');if(status)status.textContent=`${ok} reminders gateway को भेजने का प्रयास हुआ; ${fail} में समस्या/सेटिंग की कमी। वास्तविक delivery gateway report से जाँचें।`;alert(`Gateway request: ${ok} | समस्या: ${fail}. Delivery की पुष्टि gateway से करें।`);}
+        function coachAddBatch(){coachInit();const name=document.getElementById('coachBatchName').value.trim();if(!name){alert('बैच का नाम लिखें।');return;}db.coachingBatches.push({id:'CB-'+Date.now(),name,course:document.getElementById('coachBatchCourse').value.trim(),time:document.getElementById('coachBatchTime').value.trim(),fee:Number(document.getElementById('coachBatchFee').value||0),active:true});saveDb();coachRender();['coachBatchName','coachBatchCourse','coachBatchTime','coachBatchFee'].forEach(id=>document.getElementById(id).value='');}
+    function coachDeleteBatch(id){coachInit();if(!confirm('यह बैच हटाएँ? विद्यार्थियों के रिकॉर्ड बने रहेंगे।'))return;db.coachingBatches=db.coachingBatches.filter(x=>x.id!==id);saveDb();coachRender();}
+    function coachReadPhoto(id){return new Promise(resolve=>{const f=document.getElementById(id)?.files?.[0];if(!f){resolve('');return;}if(!f.type.startsWith('image/')){alert('कृपया फोटो फ़ाइल चुनें।');resolve('');return;}if(f.size>2*1024*1024){alert('फोटो 2 MB से छोटी रखें।');resolve('');return;}const r=new FileReader();r.onload=()=>resolve(String(r.result||''));r.onerror=()=>resolve('');r.readAsDataURL(f);});}
+    async function coachAddStudent(){coachInit();const name=document.getElementById('coachName').value.trim(),batchId=document.getElementById('coachBatchSelect').value;if(!name||!batchId){alert('विद्यार्थी का नाम और बैच चुनें।');return;}const photo=await coachReadPhoto('coachPhoto');const b=db.coachingBatches.find(x=>x.id===batchId);db.coachingStudents.push({recordType:'COACHING',id:'C-'+Date.now(),name,father:document.getElementById('coachFather').value.trim(),phone:document.getElementById('coachPhone').value.trim(),photo,deviceId:document.getElementById('coachDeviceId').value.trim(),batchId,batchName:b?.name||'',total:Number(document.getElementById('coachTotalFee').value||b?.fee||0),paid:0,joinDate:document.getElementById('coachJoinDate').value||new Date().toISOString().slice(0,10),active:true});saveDb();coachRender();['coachName','coachFather','coachPhone','coachDeviceId','coachTotalFee','coachJoinDate','coachPhoto'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});}
+    async function coachAddDemoStudent(){coachInit();const name=document.getElementById('coachDemoName').value.trim();if(!name){alert('Demo विद्यार्थी का नाम भरें।');return;}const photo=await coachReadPhoto('coachDemoPhoto');db.coachingDemoStudents.push({recordType:'COACHING_DEMO',id:'CD-'+Date.now(),name,father:document.getElementById('coachDemoFather').value.trim(),phone:document.getElementById('coachDemoPhone').value.trim(),course:document.getElementById('coachDemoCourse').value.trim(),date:document.getElementById('coachDemoDate').value||new Date().toISOString().slice(0,10),status:document.getElementById('coachDemoStatus').value,note:document.getElementById('coachDemoNote').value.trim(),photo});saveDb();coachRender();['coachDemoName','coachDemoFather','coachDemoPhone','coachDemoCourse','coachDemoDate','coachDemoNote','coachDemoPhoto'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});alert('Demo विद्यार्थी अलग रजिस्टर में सेव हो गया।');}
+    function coachDeleteDemoStudent(id){coachInit();if(!confirm('इस Demo रिकॉर्ड को हटाएँ?'))return;db.coachingDemoStudents=db.coachingDemoStudents.filter(x=>x.id!==id);saveDb();coachRender();}
+    function coachExportDemo(){coachInit();const rows=[['Demo ID','Name','Father/Guardian','Mobile','Course','Demo Date','Status','Note'],...db.coachingDemoStudents.map(x=>[x.id,x.name,x.father,x.phone,x.course,x.date,x.status,x.note])];const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='VidyaCore_Coaching_Demo_Students.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);} 
+    function coachDeleteStudent(id){coachInit();if(!confirm('इस Coaching विद्यार्थी को हटाएँ?'))return;db.coachingStudents=db.coachingStudents.filter(x=>x.id!==id);saveDb();coachRender();}
+    function coachCollectFee(){coachInit();const id=document.getElementById('coachFeeStudent').value,amount=Number(document.getElementById('coachFeeAmount').value);const st=db.coachingStudents.find(x=>x.id===id);if(!st||!amount||amount<1){alert('विद्यार्थी और सही फीस राशि चुनें।');return;}st.paid=Number(st.paid||0)+amount;st.payments=Array.isArray(st.payments)?st.payments:[];st.payments.push({amount,date:document.getElementById('coachFeeDate').value||new Date().toISOString().slice(0,10),note:document.getElementById('coachFeeNote').value.trim()});saveDb();coachRender();document.getElementById('coachFeeAmount').value='';document.getElementById('coachFeeNote').value='';alert('Coaching फीस जमा हो गई।');}
+    function coachRenderAttendanceList(){coachInit();const bid=document.getElementById('coachAttBatch').value,host=document.getElementById('coachAttendanceList');if(!host)return;const list=db.coachingStudents.filter(x=>x.batchId===bid&&x.active!==false);host.innerHTML=list.map(st=>`<label style="display:inline-flex;gap:7px;align-items:center;padding:8px;margin:5px;border:1px solid #d5dde7;border-radius:8px"><input type="checkbox" class="coach-att-check" value="${coachEsc(st.id)}" checked> ${coachEsc(st.name)}</label>`).join('')||'<p class="muted">इस बैच में विद्यार्थी नहीं हैं।</p>';}
+    function coachMachinePunch(){coachInit();const key=document.getElementById('coachPunchId').value.trim();if(!key){alert('Student ID या Machine/RFID ID लिखें।');return;}const st=db.coachingStudents.find(x=>String(x.id)===key||String(x.deviceId||'')===key||String(x.phone||'')===key);if(!st){alert('इस ID से Coaching विद्यार्थी नहीं मिला। पहले विद्यार्थी में Machine ID सेव करें।');return;}const date=document.getElementById('coachAttDate').value||new Date().toISOString().slice(0,10),status=document.getElementById('coachPunchStatus').value,source=document.getElementById('coachPunchType').value;const old=db.coachingAttendance.find(a=>a.date===date&&a.studentId===st.id);if(old){old.status=status;old.source=source;old.time=new Date().toLocaleTimeString();}else db.coachingAttendance.push({date,batchId:st.batchId,studentId:st.id,status,source,time:new Date().toLocaleTimeString()});saveDb();coachRender();alert(`${st.name}: ${source} ${status} दर्ज हुआ। वास्तविक मशीन से स्वतः sync के लिए machine API/webhook जोड़ना होगा।`);}
+    function coachSaveAttendance(){coachInit();const date=document.getElementById('coachAttDate').value||new Date().toISOString().slice(0,10),batchId=document.getElementById('coachAttBatch').value;if(!batchId){alert('बैच चुनें।');return;}const checks=[...document.querySelectorAll('.coach-att-check')];checks.forEach(c=>{const old=db.coachingAttendance.find(a=>a.date===date&&a.studentId===c.value);if(old)old.status=c.checked?'Present':'Absent';else db.coachingAttendance.push({date,batchId,studentId:c.value,status:c.checked?'Present':'Absent'});});saveDb();alert('Coaching उपस्थिति सेव हो गई।');}
+    function coachAddTest(){coachInit();const studentId=document.getElementById('coachTestStudent').value,name=document.getElementById('coachTestName').value.trim(),marks=Number(document.getElementById('coachTestMarks').value),max=Number(document.getElementById('coachTestMax').value);if(!studentId||!name||!max||marks<0||marks>max){alert('विद्यार्थी, टेस्ट नाम और सही अंक भरें।');return;}db.coachingTests.push({id:'CT-'+Date.now(),studentId,studentName:db.coachingStudents.find(x=>x.id===studentId)?.name||'',name,marks,max,date:new Date().toISOString().slice(0,10)});saveDb();coachRender();document.getElementById('coachTestName').value='';document.getElementById('coachTestMarks').value='';document.getElementById('coachTestMax').value='';}
+    function coachRenderStudents(){coachInit();const q=(document.getElementById('coachSearch')?.value||'').toLowerCase(),rows=document.getElementById('coachStudentRows');if(!rows)return;const arr=db.coachingStudents.filter(x=>[x.name,x.phone,x.batchName].join(' ').toLowerCase().includes(q));rows.innerHTML=arr.map(x=>`<tr><td>${coachEsc(x.id)}</td><td>${coachEsc(x.name)}</td><td>${coachEsc(x.father)}</td><td>${coachEsc(x.phone)}</td><td>${coachEsc(x.batchName)}</td><td>₹${Number(x.total||0).toLocaleString('en-IN')}</td><td>₹${Number(x.paid||0).toLocaleString('en-IN')}</td><td>₹${Math.max(0,Number(x.total||0)-Number(x.paid||0)).toLocaleString('en-IN')}</td><td><button class="action red" onclick="coachDeleteStudent('${coachEsc(x.id)}')">हटाएँ</button></td></tr>`).join('')||'<tr><td colspan="9">कोई Coaching विद्यार्थी नहीं मिला।</td></tr>';const demos=document.getElementById('coachDemoRows');if(demos)demos.innerHTML=db.coachingDemoStudents.map(x=>`<tr><td>${x.photo?`<img src="${x.photo}" alt="फोटो" style="width:42px;height:42px;object-fit:cover;border-radius:6px">`:'—'}</td><td>${coachEsc(x.id)}</td><td>${coachEsc(x.name)}</td><td>${coachEsc(x.father)}</td><td>${coachEsc(x.phone)}</td><td>${coachEsc(x.course)}</td><td>${coachEsc(x.date)}</td><td>${coachEsc(x.status)}</td><td><button class="action red" onclick="coachDeleteDemoStudent('${coachEsc(x.id)}')">हटाएँ</button></td></tr>`).join('')||'<tr><td colspan="9">अभी कोई Demo विद्यार्थी नहीं है।</td></tr>';}
+    function coachRender(){coachInit();const batches=db.coachingBatches,students=db.coachingStudents;const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};set('coachCount',students.length);set('coachPaid','₹'+students.reduce((n,x)=>n+Number(x.paid||0),0).toLocaleString('en-IN'));set('coachDue','₹'+students.reduce((n,x)=>n+Math.max(0,Number(x.total||0)-Number(x.paid||0)),0).toLocaleString('en-IN'));set('coachBatchCount',batches.filter(x=>x.active!==false).length);const cTotal=students.reduce((n,x)=>n+Number(x.total||0),0),cPaid=students.reduce((n,x)=>n+Number(x.paid||0),0),cDue=Math.max(0,cTotal-cPaid);set('coachDashStudents',students.length);set('coachDashTeachers',db.coachingTeachers.length);set('coachDashBatches',batches.filter(x=>x.active!==false).length);set('coachDashDue','₹'+cDue.toLocaleString('en-IN'));set('coachDashTotal','₹'+cTotal.toLocaleString('en-IN'));set('coachDashPaid','₹'+cPaid.toLocaleString('en-IN'));set('coachDashDueSummary','₹'+cDue.toLocaleString('en-IN'));const pct=(v)=>cTotal?Math.max(0,Math.min(100,v/cTotal*100)):0;[['coachFeeBarPaid',cPaid],['coachFeeBarDue',cDue],['coachFeeBarTotal',cTotal]].forEach(([id,v])=>{const e=document.getElementById(id);if(e)e.style.height=pct(v)+'%';});const br=document.getElementById('coachBatchRows');if(br)br.innerHTML=batches.map(b=>`<tr><td>${coachEsc(b.name)}</td><td>${coachEsc(b.course)}</td><td>${coachEsc(b.time)}</td><td>₹${Number(b.fee||0).toLocaleString('en-IN')}</td><td><button class="action red" onclick="coachDeleteBatch('${coachEsc(b.id)}')">हटाएँ</button></td></tr>`).join('')||'<tr><td colspan="5">अभी बैच नहीं जोड़ा गया।</td></tr>';const opts='<option value="">विद्यार्थी चुनें</option>'+students.map(x=>`<option value="${coachEsc(x.id)}">${coachEsc(x.name)} — ${coachEsc(x.batchName)}</option>`).join('');['coachFeeStudent','coachTestStudent'].forEach(id=>{const e=document.getElementById(id);if(e){const old=e.value;e.innerHTML=opts;e.value=old;}});const bopts='<option value="">बैच चुनें</option>'+batches.map(x=>`<option value="${coachEsc(x.id)}">${coachEsc(x.name)}</option>`).join('');['coachBatchSelect','coachAttBatch'].forEach(id=>{const e=document.getElementById(id);if(e){const old=e.value;e.innerHTML=bopts;e.value=old;}});const tests=document.getElementById('coachTestRows');if(tests)tests.innerHTML=db.coachingTests.map(t=>`<tr><td>${coachEsc(t.studentName)}</td><td>${coachEsc(t.name)}</td><td>${t.marks}/${t.max}</td><td>${Math.round(t.marks/t.max*100)}%</td><td>${coachEsc(t.date)}</td></tr>`).join('')||'<tr><td colspan="5">अभी टेस्ट रिकॉर्ड नहीं है।</td></tr>';const tr=document.getElementById('coachTeacherRows');if(tr){const date=document.getElementById('coachTeacherDate')?.value||new Date().toISOString().slice(0,10);tr.innerHTML=db.coachingTeachers.map(t=>{const a=db.coachingTeacherAttendance[date]?.[t.id]||{};return `<tr><td>${coachEsc(t.name)}</td><td>${coachEsc(t.phone)}</td><td>${coachEsc(t.subject)}</td><td>${coachEsc(t.batch)}</td><td>₹${Number(t.salary||0).toLocaleString('en-IN')}</td><td>${coachEsc(a.status||'Not Marked')} (${coachEsc(a.source||'—')})</td><td><button class="action green" onclick="coachMarkTeacher('${coachEsc(t.id)}','Present')">Present</button> <button class="action red" onclick="coachMarkTeacher('${coachEsc(t.id)}','Absent')">Absent</button></td></tr>`;}).join('')||'<tr><td colspan="7">अभी Coaching शिक्षक नहीं जोड़े गए।</td></tr>';}renderFeeReminderRows();coachRenderStudents();coachRenderAttendanceList();}
+    function coachExport(){coachInit();const rows=[['ID','Name','Father','Mobile','Batch','Total Fee','Paid','Due','Join Date'],...db.coachingStudents.map(x=>[x.id,x.name,x.father,x.phone,x.batchName,x.total,x.paid,Math.max(0,Number(x.total||0)-Number(x.paid||0)),x.joinDate])];const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='VidyaCore_Coaching_Register.csv';a.click();URL.revokeObjectURL(a.href);}
+    function coachPrintReport(){coachRenderStudents();window.print();}
+    Object.assign(window,{coachAddTeacher,coachMarkTeacher,coachMachinePunch,saveFeeReminderConfig,renderFeeReminderRows,sendSingleDueReminder,sendAllDueFeeReminders});
+
     function render() {
       renderTeachers();
+      coachRender();
       const sk = document.getElementById("storageKeyDisp");
       if (sk) sk.textContent = KEY;
       const ds = document.getElementById("dashStudents");
@@ -3463,6 +3861,26 @@
 
     window.submitExam = function submitExam(e) {
       e.preventDefault();
+      if (window.__sharedStudentExam) {
+        (async () => {
+          const roll = document.getElementById("exRoll").value.trim();
+          const name = document.getElementById("exName").value.trim();
+          const fatherName = document.getElementById("exFather").value.trim();
+          const cls = document.getElementById("exClass").value.trim();
+          const answers = (db.questions || []).map((q, idx) => {
+            const selected = document.querySelector(`input[name="q_${idx}"]:checked`);
+            return { questionIndex: idx, question: String(q.q || q.question || q.text || "").slice(0,1200), answer: selected ? selected.value : "" };
+          });
+          const box = document.getElementById("instantResultBox");
+          try {
+            if (typeof window.saveSharedExamResponse !== "function") throw new Error("Firebase सेवा उपलब्ध नहीं है। परीक्षा HTTPS वेबसाइट पर खोलें।");
+            await window.saveSharedExamResponse(new URLSearchParams(location.search).get("share"), {roll,name,fatherName,cls,answers});
+            const form = document.getElementById("examForm"); if(form) form.hidden = true;
+            if(box){box.classList.add("show");box.textContent="✅ आपकी परीक्षा सफलतापूर्वक जमा हो गई है। शिक्षक द्वारा जाँच के बाद परिणाम उपलब्ध होगा।";}
+          } catch(err) { alert("उत्तर जमा नहीं हुए: "+(err.message||"कृपया दोबारा प्रयास करें।")); }
+        })();
+        return;
+      }
       const roll = document.getElementById("exRoll").value.trim();
       const name = document.getElementById("exName").value.trim();
       const fatherName = document.getElementById("exFather").value.trim();
@@ -3922,9 +4340,47 @@
     if (typeof window.resetDemoData !== "function") {
       window.resetDemoData = function() { db = initState(); saveDb(); render(); setStatus("♻️ डेमो डेटा रीसेट हो गया।"); };
     }
-    if (typeof window.enterStudentExamMode !== "function") {
-      window.enterStudentExamMode = function() { document.body.classList.add("student-exam-mode"); openTab("exam"); };
-    }
+    // Publish an exam to Firestore; the URL contains only an unguessable share ID.
+    window.createStudentExamLink = async function() {
+      const setId = db.activeSetId || "Set A";
+      const selected = (db.examSets || {})[setId] || {};
+      const questions = (selected.questions && selected.questions.length) ? selected.questions : (db.questions || []);
+      if (!questions.length) { alert("पहले प्रश्न बैंक में प्रश्न जोड़ें।"); return; }
+      if (typeof window.publishExamShare !== "function") { alert("Student Exam Link बनाने के लिए ERP को Firebase वाली HTTPS वेबसाइट पर खोलें।"); return; }
+      const payload = { title: (document.getElementById("exNameTitle")?.value || selected.title || "Online Exam").trim(),
+        setId, department: selected.department === "COACHING" ? "COACHING" : "SCHOOL", questions, board: document.getElementById("exBoard")?.value || "RBSE", duration: Number(db.examDuration || 15) };
+      const status = document.getElementById("studentShareStatus");
+      if (status) status.textContent = "⏳ सुरक्षित Exam Link बनाया जा रहा है…";
+      try {
+        const shareId = await window.publishExamShare(payload);
+        db.examShareLinks = db.examShareLinks || [];
+        db.examShareLinks.unshift({shareId,title:payload.title,setId,createdAt:new Date().toISOString()}); saveDb();
+        const url = new URL(location.href); url.search = ""; url.searchParams.set("studentExam", "1");
+        url.searchParams.set("share", shareId); url.hash = "";
+        const link = url.toString();
+        if (status) status.textContent = "✅ Exam Link तैयार: " + link;
+        if (navigator.clipboard?.writeText) { try { await navigator.clipboard.writeText(link); if(status) status.textContent = "✅ सुरक्षित Student Exam Link कॉपी हो गया: " + link; } catch { prompt("इस लिंक को कॉपी करें:", link); } }
+        else prompt("इस लिंक को कॉपी करें:", link);
+      } catch (err) { if(status) status.textContent = "❌ " + (err.message || "लिंक नहीं बन पाया"); alert(err.message || "Student Exam Link नहीं बन पाया।"); }
+    };
+    window.refreshTeacherExamResponses = async function() {
+      const box=document.getElementById("teacherExamResponseRows"), status=document.getElementById("teacherExamResponseStatus");
+      if(status) status.textContent="उत्तर-पुस्तिकाएँ लोड हो रही हैं…";
+      try {
+        if(typeof window.loadOwnedExamResponses!=="function") throw new Error("Firebase HTTPS वेबसाइट पर खोलें।");
+        const rows=await window.loadOwnedExamResponses();
+        if(!box) return;
+        box.innerHTML=rows.map(r=>`<div class="card" style="margin:8px 0;padding:10px;border:1px solid var(--border)"><b>${String(r.examTitle||'परीक्षा').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</b><div>रोल: ${String(r.roll||'')} | नाम: ${String(r.name||'')} | कक्षा: ${String(r.cls||'')}</div><div>जमा: ${String(r.submittedAt||'')}</div><details><summary>उत्तर देखें (${(r.answers||[]).length})</summary>${(r.answers||[]).map(a=>`<p>प्रश्न ${Number(a.questionIndex)+1}: ${String(a.question||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}<br><b>उत्तर:</b> ${String(a.answer||'—').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</p>`).join('')}</details><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><label>अंक <input id="marks_${r.id}" type="number" min="0" step="0.5" value="${r.teacherMarks??''}" style="max-width:110px"></label><label>टिप्पणी <input id="remark_${r.id}" value="${String(r.teacherRemark||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" style="min-width:160px"></label><button class="action teal" type="button" onclick="saveTeacherExamGrade('${r.id}')">अंक सेव करें</button><b>${r.status==='Checked'?'जाँची गई':'जाँच बाकी'}</b></div></div>`).join('')||'<p>अभी कोई विद्यार्थी उत्तर जमा नहीं हुआ।</p>';
+        if(status) status.textContent=`कुल ${rows.length} उत्तर-पुस्तिकाएँ मिलीं।`;
+      } catch(err) { if(status) status.textContent="❌ "+(err.message||"उत्तर लोड नहीं हुए।"); }
+    };
+    window.saveTeacherExamGrade = async function(id) {
+      const marks=Number(document.getElementById('marks_'+id)?.value), remark=document.getElementById('remark_'+id)?.value||'';
+      if(!Number.isFinite(marks)||marks<0){alert('सही अंक दर्ज करें।');return;}
+      try { await window.gradeOwnedExamResponse(id,marks,remark); alert('अंक सेव हो गए।'); await window.refreshTeacherExamResponses(); }
+      catch(err){alert('अंक सेव नहीं हुए: '+(err.message||''));}
+    };
+    window.enterStudentExamMode = function() { document.body.classList.add("student-exam-mode"); openTab("exam"); };
     window.getTeacherPin = function() {
       return String(db.teacherPin || "1234").trim() || "1234";
     };
@@ -3998,7 +4454,7 @@
       const feePaid = Number(document.getElementById("admFeePaid")?.value || 0);
       if (!roll || !name) return;
       db.students = db.students || [];
-      db.students.push({ roll, name, father, mother, phone, cls, satrank, external, feeTotal, feePaid, photo: window._admPhotoData || "" });
+      db.students.push({ recordType:'SCHOOL', roll, name, father, mother, phone, cls, satrank, external, feeTotal, feePaid, photo: window._admPhotoData || "" });
       saveDb(); render(); openTab("students"); setStatus("✅ प्रवेश सुरक्षित हो गया।");
     };
     function ensureAttendanceMeta(dt) {
@@ -4397,7 +4853,18 @@
       const sets = Object.keys(db.examSets || { "Set A": {} });
       box.innerHTML = sets.map(k => `<button type="button" class="set-chip ${(db.activeSetId||"Set A")===k?"active":""}" onclick="db.activeSetId='${k}';saveDb();renderExamSetTabs();">${k}</button>`).join("");
     };
-    window.importQuestionsFromPdf = window.importQuestionsFromPdf || function() { setStatus("📄 PDF चुना गया।"); };
+    window.importQuestionsFromPdf = function(ev) {
+      const file = ev?.target?.files?.[0]; if (!file) return;
+      if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) { alert("कृपया PDF फ़ाइल चुनें।"); ev.target.value=""; return; }
+      if (file.size > 400 * 1024) { alert("यह PDF 400 KB से बड़ी है। अभी ERP रिकॉर्ड में सुरक्षित रखने के लिए PDF compress करके 400 KB से कम करें। बड़े PDF के लिए Firebase Storage upload जोड़ना होगा।"); ev.target.value=""; return; }
+      const reader = new FileReader(); reader.onload = () => {
+        const id = db.activeSetId || "Set A"; db.examSets = db.examSets || {}; db.examSets[id] = db.examSets[id] || {title:id,questions:[]};
+        db.examSets[id].pdfName = file.name; db.examSets[id].pdfDataUrl = String(reader.result || ""); saveDb();
+        const info=document.getElementById("setPdfInfo"); if(info) info.innerHTML = `📄 ${file.name} (${(file.size/1024/1024).toFixed(2)} MB) — PDF संलग्न है। <button type="button" class="action outline" onclick="openActiveExamSetPdf()">PDF खोलें</button>`;
+        setStatus("✅ Online Exam सेट की PDF संलग्न हो गई। PDF के प्रश्नों को प्रश्न बैंक में अलग से दर्ज/आयात करें।");
+      }; reader.readAsDataURL(file);
+    };
+    window.openActiveExamSetPdf = function(){ const f=db.examSets?.[db.activeSetId||"Set A"]?.pdfDataUrl; if(!f){alert("इस सेट की PDF उपलब्ध नहीं है।");return;} const w=window.open(); if(w) w.document.write(`<iframe src="${f}" style="border:0;width:100%;height:100vh"></iframe>`); else alert("ब्राउज़र में पॉपअप अनुमति दें।"); };
     window.printExamSetPdf = window.printExamSetPdf || function() { window.print(); };
     window.syncQueuedAttempts = window.syncQueuedAttempts || function() { setStatus("🔄 Queue चेक किया गया।"); };
     window.unlockRollPrompt = function() {
@@ -4954,7 +5421,10 @@
     window.exportPaperDraftToWord = function() {
       const txt = document.getElementById('pmQuestions')?.value || '';
       const school = (typeof db !== 'undefined' && db.schoolName) ? db.schoolName : 'Vidya Core ERP';
-      const htmlDoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Paper</title><style>body{font-family:'Mangal','Noto Sans Devanagari',Arial,sans-serif;line-height:1.6;}</style></head><body><h2 style="text-align:center;">${school}</h2><hr><pre style="font-family:inherit;white-space:pre-wrap;font-size:14pt;">${txt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</pre></body></html>`;
+      const htmlDoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Paper</title><style>body{font-family:'Mangal','Noto Sans Devanagari',Arial,sans-serif;line-height:1.6;}</style></head><body><h2 style="text-align:center;">${school}</h2><hr><pre style="font-family:inherit;white-space:pre-wrap;font-size:14pt;">${txt.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</pre>
+
+
+</body></html>`;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['\ufeff', htmlDoc], { type: 'application/msword' }));
       a.download = 'Question_Paper_Draft.doc';
@@ -6410,7 +6880,54 @@
       var sb = document.getElementById("statusBar");
       if (sb) sb.textContent = "⚠️ JS Error: " + (ev.reason && ev.reason.message ? ev.reason.message : "अंदरूनी प्रक्रिया पूरी नहीं हुई।");
     });
-    window.addEventListener("DOMContentLoaded", function() {
+    window.addEventListener("DOMContentLoaded", async function() {
+      const params = new URLSearchParams(location.search);
+      const isSharedStudentExam = params.get("studentExam") === "1";
+      if (isSharedStudentExam) {
+        // Lock the page immediately, before fetching the published exam document.
+        document.body.classList.add("student-exam-mode");
+        try {
+          const shareId = params.get("share");
+          if (!shareId || typeof window.readExamShare !== "function") throw new Error("यह सुरक्षित Exam Link है। इसे Firebase Hosting/HTTPS पर खोलें।");
+          const paper = await window.readExamShare(shareId);
+          if (paper && Array.isArray(paper.questions)) {
+            db.activeSetId = paper.setId || "Shared Exam";
+            db.examSets = db.examSets || {};
+            db.examSets[db.activeSetId] = { title: paper.title || "Online Exam", questions: paper.questions };
+            db.questions = paper.questions;
+            db.examDuration = Number(paper.duration || 15);
+            if (document.getElementById("exNameTitle")) document.getElementById("exNameTitle").value = paper.title || "Online Exam";
+            if (document.getElementById("exBoard")) document.getElementById("exBoard").value = paper.board || "RBSE";
+            const titleDisp = document.getElementById("examTitleDisp");
+            if (titleDisp) titleDisp.textContent = "परीक्षा: " + (paper.title || "Online Exam");
+            if (typeof renderExamQuestions === "function") renderExamQuestions();
+            if (typeof renderExamSetTabs === "function") renderExamSetTabs();
+          } else throw new Error("प्रश्नपत्र उपलब्ध नहीं है।");
+        } catch (err) {
+          console.error("Shared exam link invalid", err);
+          const panel = document.getElementById("panel-exam");
+          if (panel) panel.innerHTML = '<div class="card"><h2>परीक्षा लिंक उपलब्ध नहीं</h2><p>' + String(err.message || "कृपया संस्थान से नया लिंक लें।").replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) + '</p></div>';
+        }
+        document.body.classList.add("student-exam-mode");
+        document.documentElement.classList.add("student-exam-document");
+        // Lock the shared URL to the exam panel; prevent navigation back into ERP modules.
+        window.__sharedStudentExam = true;
+        const studentOnlyStyle=document.createElement('style');
+        studentOnlyStyle.textContent='body.student-exam-mode > *:not(script):not(style) { } body.student-exam-mode .student-exit-bar { display:none !important; } body.student-exam-mode #panel-exam .exam-admin-only, body.student-exam-mode #panel-exam .no-student, body.student-exam-mode #teacherExamResponsePanel, body.student-exam-mode #studentShareTools { display:none !important; } body.student-exam-mode #panel-exam { display:block !important; }';
+        document.head.appendChild(studentOnlyStyle);
+        const nav=document.querySelectorAll('#mainMenu,#moduleMenu,.scholars-topnav,.nav-chip,.topbar,.sidebar,.toolbar-grid,.quick-nav'); nav.forEach(el=>el.remove());
+        // Student links must never expose teacher/admin actions in the visible exam UI.
+        const shareTools = document.getElementById("studentShareTools");
+        if (shareTools) shareTools.hidden = true;
+        const examForm = document.getElementById("examForm");
+        if (examForm) {
+          examForm.querySelectorAll('button[type="button"]').forEach(btn => btn.hidden = true);
+        }
+        if (typeof openTab === "function") openTab("exam");
+      } else {
+        const welcome = document.getElementById("welcomeScreen");
+        if (welcome) welcome.classList.add("show");
+      }
       try {
         const tad=document.getElementById("teacherAttDate"); if(tad && !tad.value) tad.value=new Date().toISOString().slice(0,10);
         if (typeof render === "function") render();
@@ -6446,4 +6963,129 @@
 </script>
 
 
+
+<script>
+(function(){
+  let bulkRows=[];
+  const bulkPhotoMap=new Map();
+  window.loadBulkStudentPhotos=function(ev){
+    bulkPhotoMap.clear();const files=Array.from(ev.target.files||[]);let done=0;
+    files.forEach(file=>{if(!file.type.startsWith('image/')){done++;return;}const reader=new FileReader();reader.onload=()=>{bulkPhotoMap.set(file.name.toLowerCase(),String(reader.result||''));done++;if(done===files.length){const st=document.getElementById('bulkImportStatus');if(st)st.textContent+=` | ${bulkPhotoMap.size} फोटो लोड हुईं।`;}};reader.readAsDataURL(file);});
+    if(!files.length){const st=document.getElementById('bulkImportStatus');if(st)st.textContent='कोई फोटो नहीं चुनी गई।';}
+  };
+  function students(){ db.students=Array.isArray(db.students)?db.students:[]; return db.students; }
+  function getMaxSr(){
+    const nums=students().map(s=>String(s.srNo??s.scholarNo??s.roll??'').trim()).map(v=>{const m=v.match(/(\d+)\s*$/);return m?Number(m[1]):0;}).filter(Number.isFinite);
+    return Math.max(Number(db.nextSr||1)-1,0,...nums);
+  }
+  function nextSr(){return getMaxSr()+1;}
+  function updateSr(){const el=document.getElementById('admSr');if(el)el.value=String(nextSr());}
+  window.addEventListener('load',updateSr);
+  const oldRender=window.render; if(typeof oldRender==='function') window.render=function(){oldRender.apply(this,arguments);updateSr();};
+  const oldSave=window.saveAdmission;
+  window.saveAdmission=function(e){
+    const before=students().length; const assignedSr=String(nextSr());
+    if(typeof oldSave==='function') oldSave(e);
+    const list=students();
+    if(list.length>before){const rec=list[list.length-1]; if(!rec.srNo)rec.srNo=assignedSr; db.nextSr=Math.max(Number(db.nextSr||1),Number(String(rec.srNo).match(/\d+/)?.[0]||0)+1); if(typeof saveDb==='function')saveDb();}
+    updateSr();
+  };
+  function norm(v){return String(v??'').trim().toLowerCase().replace(/[ _.-]+/g,'');}
+  function pick(row,keys){const entries=Object.entries(row);for(const k of keys){const found=entries.find(([h])=>norm(h)===norm(k));if(found)return String(found[1]??'').trim();}return '';}
+  window.downloadStudentImportTemplate=function(){
+    const data=[{'Student Name':'','Father Name':'','Mother Name':'','Mobile':'','Class':'','Roll No':'','Fee Total':'','Fee Paid':'','SR No (Optional)':'','Photo File Name':'student001.jpg'}];
+    if(typeof XLSX!=='undefined'){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(data),'Students');XLSX.writeFile(wb,'Vidya_Core_Student_Import_Template.xlsx');}
+    else {const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(Object.keys(data[0]).join(',')+'\n');a.download='Vidya_Core_Student_Import_Template.csv';a.click();}
+  };
+  window.previewBulkStudents=function(ev){
+    const f=ev.target.files?.[0];bulkRows=[];const btn=document.getElementById('bulkImportBtn');if(btn)btn.disabled=true;
+    if(!f)return;
+    const readRows=(rows)=>{
+      bulkRows=rows.map(r=>({name:pick(r,['Student Name','Name','विद्यार्थी का नाम','छात्र का नाम']),father:pick(r,['Father Name','Father','पिता का नाम']),mother:pick(r,['Mother Name','Mother','माता का नाम']),phone:pick(r,['Mobile','Mobile Number','Phone','मोबाइल']),cls:pick(r,['Class','कक्षा']),roll:pick(r,['Roll No','Roll','रोल नंबर']),feeTotal:Number(pick(r,['Fee Total','Total Fee','Fees'])||0),feePaid:Number(pick(r,['Fee Paid','Paid Fee'])||0),srNo:pick(r,['SR No','SR Number','Scholar No','SR No (Optional)']),photoFileName:pick(r,['Photo File Name','Photo Filename','Photo File','Photo'])})).filter(r=>r.name);
+      const body=document.getElementById('bulkStudentPreview');const start=nextSr();
+      if(body)body.innerHTML=bulkRows.map((r,i)=>{const sr=r.srNo||String(start+i);const duplicate=students().some(s=>String(s.srNo||s.scholarNo||s.roll||'')===sr)||students().some(s=>r.roll&&String(s.roll||'')===r.roll);return `<tr><td>${sr}</td><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.father)}</td><td>${escapeHtml(r.phone)}</td><td>${escapeHtml(r.cls)}</td><td>${duplicate?'Duplicate — Import नहीं होगा':'Ready'}</td></tr>`;}).join('')||'<tr><td colspan="6">नाम वाला कोई रिकॉर्ड नहीं मिला।</td></tr>';
+      const status=document.getElementById('bulkImportStatus');if(status)status.textContent=`${bulkRows.length} विद्यार्थी मिले। Duplicate SR/Roll वाले रिकॉर्ड Import में छोड़े जाएंगे।`;if(btn)btn.disabled=!bulkRows.length;
+    };
+    const reader=new FileReader();reader.onload=()=>{try{if(typeof XLSX==='undefined')throw Error('Excel reader लोड नहीं हुआ। इंटरनेट चालू करके दोबारा खोलें।');const wb=XLSX.read(reader.result,{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];readRows(XLSX.utils.sheet_to_json(ws,{defval:'',raw:false}));}catch(err){alert('Excel पढ़ने में समस्या: '+err.message);}};reader.readAsArrayBuffer(f);
+  };
+  function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  window.confirmBulkStudentImport=function(){
+    if(!bulkRows.length)return;const list=students();let sr=nextSr(),added=0,skipped=0;
+    for(const r of bulkRows){const candidate=r.srNo||String(sr);const duplicate=list.some(s=>String(s.srNo||s.scholarNo||s.roll||'')===candidate)||(r.roll&&list.some(s=>String(s.roll||'')===r.roll));if(duplicate){skipped++;continue;}
+      list.push({recordType:'SCHOOL',srNo:candidate,roll:r.roll||candidate,name:r.name,father:r.father,mother:r.mother,phone:r.phone,cls:r.cls,feeTotal:r.feeTotal,feePaid:r.feePaid,satrank:0,external:0,photo:(r.photoFileName&&bulkPhotoMap.get(r.photoFileName.toLowerCase()))||bulkPhotoMap.get((r.srNo||candidate).toLowerCase()+'.jpg')||bulkPhotoMap.get((r.roll||'').toLowerCase()+'.jpg')||''});
+      const n=Number(String(candidate).match(/\d+/)?.[0]||0);sr=Math.max(sr,n+1);added++;
+    }
+    db.nextSr=Math.max(Number(db.nextSr||1),sr);if(typeof saveDb==='function')saveDb();if(typeof render==='function')render();
+    const status=document.getElementById('bulkImportStatus');if(status)status.textContent=`Import पूरा: ${added} विद्यार्थी जोड़े गए, ${skipped} Duplicate रिकॉर्ड छोड़े गए।`;bulkRows=[];bulkPhotoMap.clear();const photoInput=document.getElementById('bulkStudentPhotos');if(photoInput)photoInput.value='';const btn=document.getElementById('bulkImportBtn');if(btn)btn.disabled=true;const file=document.getElementById('bulkStudentFile');if(file)file.value='';alert(`Import पूरा।\nजोड़े गए: ${added}\nDuplicate छोड़े: ${skipped}`);updateSr();
+  };
+  updateSr();
+})();
+</script>
+<script>
+/* Coaching Online Exam Set manager: separate coaching records, with attached PDF files. */
+(function(){
+  function init(){ db.coachingExamSets=Array.isArray(db.coachingExamSets)?db.coachingExamSets:[]; }
+  function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  function refresh(){ init(); const batches=db.coachingBatches||[]; const sel=document.getElementById('coachExamSetBatch'); if(sel){const old=sel.value;sel.innerHTML='<option value="">सभी बैच</option>'+batches.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');sel.value=old;} const body=document.getElementById('coachExamSetRows'); if(body) body.innerHTML=db.coachingExamSets.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.batchName||'सभी बैच')}</td><td>${esc(x.subject)}</td><td>${esc(x.date||'—')}</td><td>${x.pdfDataUrl?`<button class="action outline" type="button" onclick="coachOpenExamSetPdf('${esc(x.id)}')">📄 ${esc(x.pdfName||'PDF खोलें')}</button>`:'PDF नहीं'}</td><td><button class="action teal" type="button" onclick="coachUseExamSet('${esc(x.id)}')">Online Exam में खोलें</button> <button class="action red" type="button" onclick="coachDeleteExamSet('${esc(x.id)}')">हटाएँ</button></td></tr>`).join('')||'<tr><td colspan="6">अभी कोई Coaching Exam Set नहीं बनाया गया।</td></tr>'; }
+  window.coachSaveOnlineExamSet=function(){init();const name=document.getElementById('coachExamSetName')?.value.trim();if(!name){alert('Exam Set का नाम लिखें।');return;}const batchId=document.getElementById('coachExamSetBatch')?.value||'',batch=(db.coachingBatches||[]).find(b=>b.id===batchId);const file=document.getElementById('coachExamSetPdf')?.files?.[0];const save=(pdfDataUrl='',pdfName='')=>{db.coachingExamSets.unshift({id:'CEX-'+Date.now(),name,batchId,batchName:batch?.name||'सभी बैच',subject:document.getElementById('coachExamSetSubject')?.value.trim()||'',date:document.getElementById('coachExamSetDate')?.value||'',duration:Number(document.getElementById('coachExamSetDuration')?.value||30),pdfName,pdfDataUrl,createdAt:new Date().toISOString()});saveDb();['coachExamSetName','coachExamSetSubject','coachExamSetDate'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});const fi=document.getElementById('coachExamSetPdf');if(fi)fi.value='';refresh();alert('Coaching Online Exam Set सेव हो गया।');};if(file){if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){alert('केवल PDF फ़ाइल अपलोड करें।');return;}const r=new FileReader();r.onload=()=>save(String(r.result||''),file.name);r.onerror=()=>alert('PDF पढ़ी नहीं जा सकी।');r.readAsDataURL(file);}else save();};
+  window.coachOpenExamSetPdf=function(id){const x=(db.coachingExamSets||[]).find(a=>a.id===id);if(!x?.pdfDataUrl){alert('इस सेट की PDF नहीं है।');return;}const w=window.open();if(w)w.document.write(`<iframe src="${x.pdfDataUrl}" style="border:0;width:100%;height:100vh"></iframe>`);else alert('ब्राउज़र में पॉपअप अनुमति दें।');};
+  window.coachDeleteExamSet=function(id){if(!confirm('यह Coaching Exam Set हटाएँ?'))return;db.coachingExamSets=(db.coachingExamSets||[]).filter(x=>x.id!==id);saveDb();refresh();};
+  window.coachUseExamSet=function(id){const x=(db.coachingExamSets||[]).find(a=>a.id===id);if(!x)return;const n=document.getElementById('newSetName');if(n)n.value=x.name; if(typeof createExamSet==='function')createExamSet();const active=db.activeSetId||x.name;db.examSets=db.examSets||{};db.examSets[active]=db.examSets[active]||{title:x.name,questions:[]};db.examSets[active].title=x.name;db.examSets[active].department='COACHING';db.examSets[active].pdfName=x.pdfName||'';db.examSets[active].pdfDataUrl=x.pdfDataUrl||'';db.examDuration=x.duration||30;saveDb();if(x.pdfDataUrl){const info=document.getElementById('setPdfInfo');if(info)info.textContent='Coaching PDF: '+x.pdfName;}openTab('exam');alert('Coaching Exam Set Online Exam में खुल गया। प्रश्न बैंक में प्रश्न जोड़कर Student Exam Link बनाएँ।');};
+  window.coachExportExamSets=function(){init();const rows=[['Set Name','Batch','Subject','Date','Duration','PDF'],...db.coachingExamSets.map(x=>[x.name,x.batchName,x.subject,x.date,x.duration,x.pdfName])];const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='Coaching_Online_Exam_Sets.csv';a.click();URL.revokeObjectURL(a.href);};
+  const oldRender=window.coachRender;window.coachRender=function(){if(oldRender)oldRender.apply(this,arguments);refresh();};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refresh);else refresh();
+})();
+</script>
+
+<script>
+/* Institution display mode: combined (School + Coaching) or coaching-only. */
+(function(){
+  const MODE_KEY = 'vidya_core_institution_mode_v1';
+  function mode(){ return localStorage.getItem(MODE_KEY) === 'coaching' ? 'coaching' : 'combined'; }
+  window.setInstitutionMode = function(value){
+    localStorage.setItem(MODE_KEY, value === 'coaching' ? 'coaching' : 'combined');
+    applyMode();
+  };
+  function applyMode(){
+    const onlyCoaching = mode() === 'coaching';
+    document.querySelectorAll('input[name="institutionMode"]').forEach(r => r.checked = (r.value === mode()));
+    const home = document.getElementById('panel-home');
+    if(home){
+      const launcher = home.querySelector('.module-launcher');
+      if(launcher){
+        const cards = launcher.querySelectorAll(':scope > button');
+        if(cards[0]) cards[0].style.display = onlyCoaching ? 'none' : '';
+        if(cards[1]) { cards[1].style.width = onlyCoaching ? '100%' : ''; cards[1].style.gridColumn = onlyCoaching ? '1 / -1' : ''; }
+      }
+      const hw=home.querySelector('.home-welcome'), dg=home.querySelector('.dashboard-grid');
+      if(hw) hw.style.display = onlyCoaching ? 'none' : '';
+      if(dg) dg.style.display = onlyCoaching ? 'none' : '';
+      let notice=document.getElementById('coachingOnlyHomeNotice');
+      if(onlyCoaching){
+        if(!notice){ notice=document.createElement('div'); notice.id='coachingOnlyHomeNotice'; notice.style.cssText='margin:16px 0;padding:18px;border-radius:14px;background:#eef2ff;color:#312e81;text-align:center'; notice.innerHTML='<h2>📚 Coaching Dashboard</h2><p>यह संस्थान Coaching Only मोड में है। School Management इस स्क्रीन पर उपलब्ध नहीं है।</p><button class="action primary" type="button" onclick=&quot;openTab(&quot;coaching-dashboard&quot;)&quot;>Coaching Dashboard खोलें</button>'; home.appendChild(notice); }
+        notice.style.display='block';
+      } else if(notice) notice.style.display='none';
+    }
+    document.querySelectorAll('#mainMenu button').forEach(b=>{
+      const clickCode = b.getAttribute('onclick')||'';
+      const isCoaching = /schOpen\(['"]coaching['"]\)/.test(clickCode);
+      const isOnlineExam = /(?:schOpen|openTab)\(['"]exam['"]\)/.test(clickCode) || b.getAttribute('data-tab') === 'exam' || /Online Exam/i.test(b.textContent||'');
+      b.style.display = onlyCoaching && !isCoaching && !isOnlineExam ? 'none' : '';
+    });
+    document.querySelectorAll('#moduleMenu button, #moduleMenu .sch-subheading').forEach(b=>b.style.display=onlyCoaching?'none':'');
+    document.querySelectorAll('.scholars-topnav > .topnav-icon:not(.gear-button):not(:first-child)').forEach(b=>b.style.display=onlyCoaching?'none':'');
+  }
+  const originalOpenTab = window.openTab;
+  window.openTab = function(tab, el){
+    if(window.__sharedStudentExam && tab !== 'exam') return;
+    const schoolTabs = new Set(['home','admission','students','fees','examination','attendance','teachers','paper','sheets13','portals','udise','settings','transport','scholar','gazette','admin']);
+    if(mode()==='coaching' && schoolTabs.has(tab)){
+      if(typeof window.setStatus==='function') window.setStatus('यह Coaching Only संस्थान है; School Management उपलब्ध नहीं है। Online Exam उपलब्ध रहेगा।');
+      return;
+    }
+    return originalOpenTab.apply(this, arguments);
+  };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',applyMode); else applyMode();
+})();
+</script>
 </body></html>
