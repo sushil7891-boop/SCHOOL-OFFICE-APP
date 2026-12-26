@@ -362,7 +362,6 @@
     body.student-exam-mode #queueDisp,
     body.student-exam-mode #examForm button[type="button"],
     body.student-exam-mode #examForm .exam-admin-only { display: none !important; }
-    body.student-exam-mode .student-exit-bar button { display: none !important; }
     body.student-exam-mode #examForm .grid > div:has(#exBoard),
     body.student-exam-mode #examForm .grid > div:has(#exNameTitle),
     body.student-exam-mode .exam-banner label { display: none !important; }
@@ -1436,7 +1435,10 @@
         <h2>Online Exam — Roll-Lock, Instant Excel (.xlsx) &amp; Google Sheets Sync</h2>
         <div class="set-tabs no-print" id="examSetTabs"><button type="button" class="set-chip active" onclick="db.activeSetId='Set A';saveDb();renderExamSetTabs();">Set A</button></div>
         <div class="grid no-print" style="margin-bottom:10px;">
-          <div><label>नया सेट नाम (जैसे Set B / Science)</label><input id="newSetName" placeholder="Set B"></div>
+          <div><label>नया सेट नाम (जैसे Class 5 Hindi / REET)</label><input id="newSetName" placeholder="Class 5 Hindi"></div>
+          <div><label>विभाग</label><select id="onlineSetDepartment" onchange="refreshOnlineExamScopeFields()"><option value="SCHOOL">School Management</option><option value="COACHING">Coaching Management</option></select></div>
+          <div id="onlineSetClassWrap"><label>कक्षा (School)</label><select id="onlineSetClass"><option value="">कक्षा चुनें</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></div>
+          <div id="onlineSetBatchWrap" style="display:none"><label>Coaching बैच (Coaching)</label><select id="onlineSetBatch"><option value="">पहले Coaching में बैच बनाएँ</option></select></div>
           <div><label>सेट की PDF डालें (PDF से प्रश्न जुड़ेंगे)</label><input type="file" id="setPdfInput" accept="application/pdf" onchange="importQuestionsFromPdf(event)"></div>
           <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
             <button class="action" type="button" onclick="createExamSet()">+ नया सेट</button>
@@ -1652,7 +1654,7 @@
           <div class="exam-accordion open" id="examSubAccordion">
             <button class="exam-sub-item" type="button" data-exam-view="height_weight" onclick="selectExamSubView('height_weight', this)">📄 Height Weight</button>
             <button class="exam-sub-item" type="button" data-exam-view="marks_entry" onclick="selectExamSubView('marks_entry', this)">📄 Marks Entry</button>
-            <button class="exam-sub-item" type="button" data-exam-view="marks_io" onclick="selectExamSubView('marks_io', this)">📄 Marks Import/Export</button>
+            
             <button class="exam-sub-item" type="button" data-exam-view="nonscholastic_entry" onclick="selectExamSubView('nonscholastic_entry', this)">📄 NonScholastic Assessment Entry</button>
             <button class="exam-sub-item" type="button" data-exam-view="meetings_entry" onclick="selectExamSubView('meetings_entry', this)">📄 School Meetings Entry</button>
             <button class="exam-sub-item" type="button" data-exam-view="report_card" onclick="selectExamSubView('report_card', this)">📄 Report Card</button>
@@ -1679,6 +1681,7 @@
           <button class="exam-side-item" type="button" data-exam-view="ptm" onclick="selectExamSubView('ptm', this)"><span>📄 PTM Format</span><span>›</span></button>
           <button class="exam-side-item" type="button" data-exam-view="blank_marks" onclick="selectExamSubView('blank_marks', this)"><span>📄 Subject Marks List (Blank Format)</span><span>›</span></button>
           <button class="exam-side-item" type="button" data-exam-view="roll_no" onclick="selectExamSubView('roll_no', this)"><span>📄 Roll Number</span><span>›</span></button>
+          <button class="exam-side-item" type="button" data-exam-view="marks_io" onclick="selectExamSubView('marks_io', this)"><span>📝 Offline Exam — School &amp; Coaching</span><span>›</span></button>
           <button class="exam-side-item" type="button" data-exam-view="publish_result" onclick="selectExamSubView('publish_result', this)"><span>📄 Publish Exam. Result</span><span>›</span></button>
           <button class="exam-side-item" type="button" data-exam-view="white_sheet" onclick="selectExamSubView('white_sheet', this)"><span>📄 White Sheet</span><span>›</span></button>
           <button class="exam-side-item" type="button" data-exam-view="publish_marksheet" onclick="selectExamSubView('publish_marksheet', this)"><span>📄 Publish Marksheet</span><span>›</span></button>
@@ -1760,6 +1763,7 @@
           <div id="examNameMasterBox" style="display:none;margin-top:10px;">
             <h3 style="margin:0 0 10px;color:#334155;font-weight:500;">List</h3>
             <div class="status-bar no-print" style="padding:8px 12px;margin-bottom:12px;">⌂ Home</div>
+            
             <div style="border:1px solid var(--border);border-radius:6px;padding:16px;background:#fff;">
               <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
                 <div style="display:flex;align-items:center;gap:6px;font-size:0.92rem;color:#334155;">
@@ -1864,12 +1868,39 @@
           
           <div id="marksImportExportBox" style="display:none;margin-top:10px;">
             <div style="display:flex;flex-wrap:baseline;gap:10px;align-items:baseline;margin-bottom:10px;">
-              <h3 style="margin:0;color:#263238;font-size:1.5rem;font-weight:400;">Marks Entry <small style="font-size:0.85rem;color:#66757d;font-weight:400;">List</small></h3>
+              <h3 style="margin:0;color:#263238;font-size:1.5rem;font-weight:600;">📝 Offline Exam — School &amp; Coaching <small style="font-size:0.85rem;color:#66757d;font-weight:400;">अलग अंक प्रविष्टि और परिणाम</small></h3>
             </div>
             <div class="status-bar no-print" style="padding:8px 12px;margin-bottom:12px;">⌂ Home</div>
+            <div style="padding:12px 14px;margin:0 0 12px;border:1px solid #bfdbfe;border-radius:8px;background:#eff6ff;color:#1e3a8a;"><b>अलग Offline Exam System</b><div style="margin-top:4px;font-size:.9rem;">School में कक्षा/सेक्शन चुनें या Coaching में अपना बैच चुनें। Excel से अंक अपलोड करें, अंक सेव करें और विद्यार्थी/अभिभावक को WhatsApp या SMS संदेश तैयार करें। School और Coaching के अंक अलग-अलग सुरक्षित रखे जाते हैं।</div></div>
+            <div class="mio-upload-card no-print" id="offlinePdfManager" style="margin:12px 0;padding:16px;background:#fff7ed;border:1px solid #fdba74;border-radius:8px;">
+              <h3 style="margin:0 0 8px;color:#9a3412;">📄 Offline Exam Question Paper PDF</h3>
+              <p style="margin:0 0 12px;color:#7c2d12;font-size:.9rem;">यहाँ अपना प्रश्न-पत्र PDF अपलोड करें। विभाग, कक्षा/बैच, विषय और परीक्षा चुनकर PDF सेव करें।</p>
+              <div class="exam-filter-row" style="max-width:760px;">
+                <div><label>विभाग</label><select id="opdfDepartment" onchange="populateOfflinePdfFilters()"><option value="SCHOOL">School Management</option><option value="COACHING">Coaching Management</option></select></div>
+                <div id="opdfClassWrap"><label>Class</label><select id="opdfClass"><option value="">सभी कक्षाएँ</option></select></div>
+                <div id="opdfBatchWrap" style="display:none"><label>Coaching बैच</label><select id="opdfBatch"><option value="">बैच चुनें</option></select></div>
+                <div><label>Subject</label><input id="opdfSubject" placeholder="जैसे Hindi / Mathematics"></div>
+                <div><label>Examination</label><input id="opdfExam" placeholder="जैसे Half-Yearly / Test"></div>
+                <div><label>पेपर का नाम (वैकल्पिक)</label><input id="opdfTitle" placeholder="Question Paper"></div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;">
+                <input type="file" id="offlineQuestionPdf" accept="application/pdf,.pdf" style="max-width:100%;">
+                <button class="action" type="button" onclick="saveOfflineQuestionPdf()" style="background:#c2410c;">⬆️ PDF अपलोड और सेव करें</button>
+                <button class="action outline" type="button" onclick="listOfflineQuestionPdfs()">📚 सेव किए पेपर देखें</button>
+              </div>
+              <div id="offlinePdfMessage" role="status" style="margin-top:9px;font-size:.9rem;color:#166534;"></div>
+              <div id="offlinePdfList" style="margin-top:12px;"></div>
+              <div id="offlinePdfPreview" style="display:none;margin-top:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><b>PDF Preview</b><button class="action outline" type="button" onclick="closeOfflinePdfPreview()">बंद करें</button></div>
+                <iframe id="offlinePdfFrame" title="Question paper PDF preview" style="width:100%;height:520px;border:1px solid #cbd5e1;border-radius:6px;background:white;"></iframe>
+              </div>
+              <small style="display:block;margin-top:10px;color:#64748b;">महत्वपूर्ण: PDF इस डिवाइस/ब्राउज़र के IndexedDB में सेव होगी। दूसरे मोबाइल/कंप्यूटर पर अपने-आप नहीं पहुँचेगी; सभी स्कूलों के बीच साझा करने के लिए बाद में सुरक्षित Firebase Storage और Firestore कनेक्शन जोड़ना होगा।</small>
+            </div>
             <div style="border:1px solid var(--border);border-radius:6px;padding:16px;background:#fff;">
-              <div class="exam-filter-row no-print" style="max-width:480px;">
-                <div><label>Class</label><select id="mioClass" onchange="renderMarksIOPreview()"><option value="">select an option</option></select></div>
+              <div class="exam-filter-row no-print" style="max-width:680px;">
+                <div><label>विभाग</label><select id="mioDepartment" onchange="populateMarksIOFilters()"><option value="SCHOOL">School Management</option><option value="COACHING">Coaching Management</option></select></div>
+                <div id="mioClassWrap"><label>Class</label><select id="mioClass" onchange="renderMarksIOPreview()"><option value="">select an option</option></select></div>
+                <div id="mioBatchWrap" style="display:none"><label>Coaching बैच</label><select id="mioBatch" onchange="renderMarksIOPreview()"><option value="">सभी बैच</option></select></div>
                 <div><label>Section</label><select id="mioSection" onchange="renderMarksIOPreview()"><option value="">select an option</option><option value="A">A</option><option value="B">B</option><option value="C">C</option></select></div>
                 <div>
                   <label>Subject</label>
@@ -1888,6 +1919,11 @@
                 </div>
               </div>
 
+              <div class="mio-upload-card no-print" style="margin-top:12px;padding:12px 16px;background:#f0fdfa;border-color:#99f6e4;">
+                <b>📲 ऑफलाइन परीक्षा परिणाम भेजें</b>
+                <p style="margin:5px 0;color:#475569;font-size:.9rem">Excel में Marks भरकर Upload Template करें। इसके बाद प्रत्येक विद्यार्थी के सामने WhatsApp और SMS बटन आएँगे। मोबाइल नंबर विद्यार्थी रिकॉर्ड से लिया जाएगा (WhatsApp / Phone / Mobile / Father Phone)।</p>
+                <small style="color:#64748b">ध्यान दें: WhatsApp/SMS बटन संदेश तैयार करके आपके फोन के संबंधित ऐप में खोलते हैं। अंतिम Send आपको करना होगा। स्वतः bulk delivery के लिए अधिकृत WhatsApp Business API और SMS gateway जोड़ना आवश्यक है।</small>
+              </div>
               <div id="mioPreviewWrap" style="display:none;margin-top:16px;">
                 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
                   <b id="mioCaption" style="color:var(--blue-dark);">Marks Preview</b>
@@ -1904,6 +1940,8 @@
                         <th>Subject</th>
                         <th>Max Marks</th>
                         <th>Marks Obtained</th>
+                        <th>मोबाइल</th>
+                        <th class="no-print">रिजल्ट भेजें</th>
                       </tr>
                     </thead>
                     <tbody id="mioPreviewRows"></tbody>
@@ -1913,7 +1951,7 @@
             </div>
 
             <div class="mio-upload-card no-print">
-              <div style="font-size:1.08rem;font-weight:600;color:#263238;margin-bottom:6px;">Upload Updated Marks File</div>
+              <div style="font-size:1.08rem;font-weight:600;color:#263238;margin-bottom:6px;">Upload Offline Exam Marks File</div>
               <div class="mio-file-box">
                 <input type="file" id="mioUploadFile" accept=".xlsx,.xls,.csv" onchange="handleMarksIOFileChange(event)" style="width:auto;max-width:100%;">
                 <span id="mioFileName" style="font-size:0.88rem;color:#475569;"></span>
@@ -3162,16 +3200,16 @@
         // the published exam document; ERP data remains behind authenticated rules.
         window.publishExamShare = async (paper) => {
           if (!auth.currentUser) throw new Error("पहले Admin/Teacher के रूप में Firebase Login करें।");
-          const slug = (location.pathname + "|" + (new URLSearchParams(location.search).get("school") || ""))
-            .toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "default";
-          const schoolKey = "school_office_master_" + slug;
+          const profile = activeSchoolProfile;
+          if (!profile || !activeSchoolKey) throw new Error("स्कूल की अनुमति सत्यापित नहीं है। दोबारा लॉगिन करें।");
+          const schoolKey = activeSchoolKey;
           const shareId = (crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2))).replace(/-/g, "");
           const stableSetId = String(paper.setId || "Set");
           const department = paper.department === "COACHING" ? "COACHING" : "SCHOOL";
           // Same institution + department + exam set gets the same attempt key, even if a fresh link is generated.
           const attemptKey = ("EX_" + department + "_" + schoolKey + "_" + auth.currentUser.uid + "_" + stableSetId)
             .toUpperCase().replace(/[^A-Z0-9_-]/g, "_").slice(0, 120);
-          const safePaper = { title: String(paper.title || "Online Exam").slice(0,160), setId: stableSetId, department, attemptKey,
+          const safePaper = { title: String(paper.title || "Online Exam").slice(0,160), setId: stableSetId, department, classScope:String(paper.classScope||""), batchScope:String(paper.batchScope||""), attemptKey,
             questions: Array.isArray(paper.questions) ? paper.questions : [], board: String(paper.board || ""),
             duration: Math.max(1, Math.min(300, Number(paper.duration || 30))), published: true,
             schoolKey, ownerUid: auth.currentUser.uid, createdAt: new Date().toISOString() };
@@ -3218,7 +3256,8 @@
         };
         window.loadOwnedExamResponses = async () => {
           if (!auth.currentUser) throw new Error("पहले Admin/Teacher लॉगिन करें।");
-          const q = query(collection(dbCloud,"examResponses"), where("ownerUid","==",auth.currentUser.uid));
+          if (!activeSchoolKey) throw new Error("स्कूल की अनुमति सत्यापित नहीं है।");
+          const q = query(collection(dbCloud,"examResponses"), where("schoolKey","==",activeSchoolKey));
           const snap = await getDocs(q);
           return snap.docs.map(d=>({id:d.id,...d.data()}));
         };
@@ -3228,24 +3267,102 @@
           await updateDoc(ref,{teacherMarks:Number(marks),teacherRemark:String(remark||"").slice(0,500),checkedAt:new Date().toISOString(),checkedBy:auth.currentUser.uid,status:"Checked"});
         };
         if (pill) pill.textContent = "🔥 Firebase: Connected";
-        window.firebaseSignIn = (email, password) => signInWithEmailAndPassword(auth, email, password);
-        window.firebaseSignOut = () => signOut(auth);
-        window.saveDbToFirestore = async (schoolKey, payload) => {
-          if (!auth.currentUser) return false;
-          await setDoc(doc(dbCloud, "schools", schoolKey),
-            { data: payload, updatedAt: new Date().toISOString(), uid: auth.currentUser.uid }, { merge: true });
+        // Multi-school identity: each authenticated UID must have an active UserSchools profile.
+        // The schoolId in that trusted profile, never the URL, selects the tenant.
+        let activeSchoolProfile = null;
+        let activeSchoolKey = null;
+        const profileRefFor = (uid) => doc(dbCloud, "Students", "ADM-2026", "UserSchools", uid);
+        const legacySlug = (location.pathname + "|" + (new URLSearchParams(location.search).get("school") || ""))
+          .toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "default";
+        const legacySchoolKey = "school_office_master_" + legacySlug;
+        window.getActiveSchoolProfile = () => activeSchoolProfile;
+        window.firebaseSignIn = async (email, password, instituteId) => {
+          const credential = await signInWithEmailAndPassword(auth, email, password);
+          try {
+            const profileSnap = await getDoc(profileRefFor(credential.user.uid));
+            if (!profileSnap.exists()) throw new Error("इस यूजर का स्कूल रिकॉर्ड UserSchools में नहीं मिला।");
+            const profile = profileSnap.data();
+            if (profile.active !== true) throw new Error("यह यूजर निष्क्रिय है। स्कूल एडमिन से संपर्क करें।");
+            const schoolId = String(profile.schoolId || profile.schoolID || profile.school_id || "").trim();
+            if (!schoolId) throw new Error("UserSchools रिकॉर्ड में schoolId नहीं मिला।");
+            if (instituteId && String(instituteId).trim() !== schoolId) throw new Error("Institute ID इस लॉगिन के स्कूल से मेल नहीं खाती।");
+            activeSchoolProfile = { ...profile, schoolId, uid: credential.user.uid };
+            activeSchoolKey = "school_" + schoolId.replace(/[^A-Za-z0-9_-]/g, "_");
+            return credential;
+          } catch (err) {
+            await signOut(auth);
+            activeSchoolProfile = null;
+            activeSchoolKey = null;
+            throw err;
+          }
+        };
+        window.firebaseSignOut = async () => {
+          activeSchoolProfile = null; activeSchoolKey = null;
+          return signOut(auth);
+        };
+        window.saveDbToFirestore = async (_legacyKey, payload) => {
+          if (!auth.currentUser || !activeSchoolProfile || !activeSchoolKey) return false;
+          await setDoc(doc(dbCloud, "schools", activeSchoolKey), {
+            data: payload, schoolId: activeSchoolProfile.schoolId,
+            uid: auth.currentUser.uid, updatedAt: new Date().toISOString()
+          }, { merge: true });
           return true;
         };
-        window.loadDbFromFirestore = async (schoolKey) => {
+        window.loadDbFromFirestore = async (_legacyKey) => {
           if (!auth.currentUser) return null;
-          const snap = await getDoc(doc(dbCloud, "schools", schoolKey));
-          return snap.exists() ? snap.data()?.data || null : null;
+          if (!activeSchoolProfile) {
+            const profileSnap = await getDoc(profileRefFor(auth.currentUser.uid));
+            if (!profileSnap.exists()) throw new Error("UserSchools रिकॉर्ड नहीं मिला।");
+            const profile = profileSnap.data();
+            if (profile.active !== true) throw new Error("यूजर निष्क्रिय है।");
+            const schoolId = String(profile.schoolId || profile.schoolID || profile.school_id || "").trim();
+            if (!schoolId) throw new Error("UserSchools में schoolId नहीं है।");
+            activeSchoolProfile = { ...profile, schoolId, uid: auth.currentUser.uid };
+            activeSchoolKey = "school_" + schoolId.replace(/[^A-Za-z0-9_-]/g, "_");
+          }
+          const snap = await getDoc(doc(dbCloud, "schools", activeSchoolKey));
+          if (snap.exists()) {
+            const row = snap.data();
+            if (row.schoolId !== activeSchoolProfile.schoolId) throw new Error("स्कूल डेटा की पहचान मेल नहीं खाती।");
+            return row.data || null;
+          }
+          // One-time, non-destructive migration: import only the signed-in user's own legacy document.
+          const legacySnap = await getDoc(doc(dbCloud, "schools", legacySchoolKey));
+          if (legacySnap.exists() && legacySnap.data()?.uid === auth.currentUser.uid && legacySnap.data()?.data) {
+            const legacyData = legacySnap.data().data;
+            await setDoc(doc(dbCloud, "schools", activeSchoolKey), {
+              data: legacyData, schoolId: activeSchoolProfile.schoolId,
+              uid: auth.currentUser.uid, updatedAt: new Date().toISOString(), migratedFrom: legacySchoolKey
+            }, { merge: false });
+            return legacyData;
+          }
+          return null;
         };
         onAuthStateChanged(auth, async (user) => {
           if (user) {
-            if (syncPill) syncPill.textContent = "☁️ Cloud: " + (user.email || "Signed In");
-            if (typeof window.onFirebaseUserReady === "function") await window.onFirebaseUserReady(user);
-          } else if (syncPill) syncPill.textContent = "☁️ Sheets: Not Configured";
+            try {
+              if (!activeSchoolProfile) {
+                const ps = await getDoc(profileRefFor(user.uid));
+                if (!ps.exists() || ps.data().active !== true) throw new Error("UserSchools में सक्रिय स्कूल रिकॉर्ड नहीं मिला।");
+                const profile = ps.data();
+                const schoolId = String(profile.schoolId || profile.schoolID || profile.school_id || "").trim();
+                if (!schoolId) throw new Error("UserSchools में schoolId नहीं है।");
+                activeSchoolProfile = { ...profile, schoolId, uid: user.uid };
+                activeSchoolKey = "school_" + schoolId.replace(/[^A-Za-z0-9_-]/g, "_");
+              }
+              if (syncPill) syncPill.textContent = "☁️ Cloud: " + (activeSchoolProfile.schoolId || user.email || "Signed In");
+              if (typeof window.onFirebaseUserReady === "function") await window.onFirebaseUserReady(user);
+            } catch (e) {
+              console.error("School profile validation failed:", e);
+              if (syncPill) syncPill.textContent = "⛔ स्कूल अनुमति सत्यापित नहीं";
+              await signOut(auth);
+              const errEl = document.getElementById("lockErr");
+              if (errEl) errEl.textContent = e?.message || "इस यूजर को स्कूल की अनुमति नहीं है।";
+            }
+          } else {
+            activeSchoolProfile = null; activeSchoolKey = null;
+            if (syncPill) syncPill.textContent = "☁️ Sheets: Not Configured";
+          }
         });
       } catch (err) {
         console.error("Firebase initialization failed:", err);
@@ -3260,9 +3377,14 @@
   </script>
 
   <script>
-    const _schoolSlug = (location.pathname + "|" + (new URLSearchParams(location.search).get("school") || ""))
-      .toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "default";
-    const KEY = "school_office_master_" + _schoolSlug;
+    // Local cache is only a device cache. Cloud tenant selection is always from UserSchools.
+    let KEY = "vidya_core_erp_local_cache_v2";
+    window.setTenantLocalCacheKey = function(uid) {
+      const safeUid = String(uid || "").replace(/[^A-Za-z0-9_-]/g, "_");
+      if (!safeUid) return;
+      KEY = "vidya_core_erp_user_" + safeUid;
+      db = loadDb();
+    };
     const SHEETS_13 = [
       "01_Admission", "02_Students", "03_RBSE_Marks", "04_Gazette",
       "05_Attendance", "06_Fee_Ledger", "07_Teachers", "08_PSP_Data",
@@ -3272,9 +3394,9 @@
     function initState() {
       return {
         nextSr: 1,
-        schoolName: "SUSHIL FAGERIYA",
-        owner: "SUSHIL FAGERIYA",
-        phone: "8104924116",
+        schoolName: "नया विद्यालय",
+        owner: "",
+        phone: "",
         pinHash: "",
         webhookUrl: "",
         examPasscode: "",
@@ -3303,27 +3425,9 @@
           { q: "15 × 4 का मान कितना होता है?", options: ["45", "60", "75", "90"], ans: "60" }
         ],
         admissions: [],
-        students: [
-          { roll: "101", name: "अमित शर्मा", cls: "10-A", phone: "9829000001", satrank: 19, external: 68, feeTotal: 12000, feePaid: 12000 }
-        ],
+        students: [],
         attendance: {},
-        exams: [
-          {
-            sn: 1,
-            studentId: "STU-101",
-            roll: "101",
-            name: "अमित शर्मा",
-            fatherName: "श्री रमेश शर्मा",
-            cls: "10-A",
-            exam: "Half-Yearly Test",
-            score: 2,
-            totalMarks: 2,
-            pct: 100,
-            status: "PASS",
-            tabSwitches: 0,
-            time: "2026-12-20 09:00 AM"
-          }
-        ],
+        exams: [],
         rbseImports: [],
         portalMeta: { udiseUploaded: false, pspUploaded: false }
       };
@@ -3331,8 +3435,8 @@
 
     let db = loadDb();
     function syncInstitutionBranding() {
-      const owner = String(db?.owner || db?.schoolName || "SUSHIL FAGERIYA").trim();
-      const phone = String(db?.phone || "8104924116").trim();
+      const owner = String(db?.owner || db?.schoolName || "विद्यालय व्यवस्थापक").trim();
+      const phone = String(db?.phone || "").trim();
       const ownerEl = document.getElementById("welcomeOwnerName");
       const phoneEl = document.getElementById("welcomeOwnerPhone");
       const loginEl = document.getElementById("loginOwnerLine");
@@ -3377,11 +3481,11 @@
     };
     async function submitPin() {
       const captchaInput = (document.getElementById("captchaInput")?.value || "").trim().toUpperCase();
-      const errEl = document.getElementById("lockErr");
-      errEl.textContent = "";
+      const err = document.getElementById("lockErr");
+      err.textContent = "";
       if (!currentLoginCaptcha) window.generateLoginCaptcha();
       if (!captchaInput || captchaInput !== currentLoginCaptcha) {
-        errEl.textContent = "Captcha गलत है। नया Captcha देखकर सही कोड लिखें।";
+        err.textContent = "Captcha गलत है। नया Captcha देखकर सही कोड लिखें।";
         window.generateLoginCaptcha();
         return;
       }
@@ -3390,23 +3494,17 @@
       const userName = document.getElementById("userNameInput").value.trim();
       const password = document.getElementById("pinInput").value;
 
-      if (userName.includes("@") && typeof window.firebaseSignIn === "function") {
-        try {
-          await window.firebaseSignIn(userName, password);
-          document.getElementById("lockOverlay").classList.remove("show");
-          document.getElementById("pinInput").value = "";
-          return;
-        } catch (e) {
-          errEl.textContent = "Firebase लॉगिन विफल: " + (e?.message || "credentials जांचें।");
-          return;
-        }
-      }
-
+      // Legacy Vidya Core ERP login retained: do not force Firebase Email/Password migration.
       if (instituteId === "Yaksh123" && userName === "8104924116" && password === "Yaksh@8890") {
         document.getElementById("lockOverlay").classList.remove("show");
         document.getElementById("pinInput").value = "";
+        err.textContent = "";
+        if (window.__pendingTeacherExit) {
+          window.__pendingTeacherExit = false;
+          if (typeof applyStudentExamMode === "function") applyStudentExamMode(false);
+        }
       } else {
-        errEl.textContent = "Institute ID, User Name (या Email) या Password गलत है।";
+        err.textContent = "Institute ID, User Name या Password गलत है।";
       }
     }
 
@@ -3416,22 +3514,40 @@
     function saveDb() {
       try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {}
       if (typeof window.saveDbToFirestore === "function") {
-        window.saveDbToFirestore(KEY, db).catch(() => {});
+        window.saveDbToFirestore(KEY, db).then((ok) => {
+          const sync = document.getElementById("syncPill");
+          if (sync && ok) sync.textContent = "☁️ Firebase: परीक्षा/ERP डेटा सेव";
+          if (sync && !ok && window.firebaseAuth?.currentUser) sync.textContent = "⚠️ Firebase Sync लंबित";
+        }).catch((err) => {
+          console.error("Firebase save failed:", err);
+          const sync = document.getElementById("syncPill");
+          if (sync) sync.textContent = "⚠️ Firebase सेव नहीं हुआ — Rules/Internet जाँचें";
+        });
       }
     }
 
-    window.onFirebaseUserReady = async function () {
+    window.onFirebaseUserReady = async function (user) {
+      if (user && typeof window.setTenantLocalCacheKey === "function") window.setTenantLocalCacheKey(user.uid);
       if (typeof window.loadDbFromFirestore === "function") {
         try {
           const cloudData = await window.loadDbFromFirestore(KEY);
           if (cloudData && typeof cloudData === "object") {
             db = Object.assign(initState(), cloudData);
             saveDb();
-        
-    render();
-            setStatus("☁️ Firestore से डेटा सिंक हो गया।");
+            render();
+            setStatus("☁️ आपके स्कूल का Firestore डेटा सिंक हो गया।");
+          } else {
+            // A newly provisioned school starts with clean defaults, never another user's local cache.
+            db = initState();
+            saveDb();
+            render();
+            setStatus("☁️ नया स्कूल डेटा तैयार है।");
           }
-        } catch {}
+        } catch (e) {
+          console.error("Tenant data load failed:", e);
+          setStatus("⛔ स्कूल डेटा लोड नहीं हुआ: अनुमति/Rules जाँचें।");
+          throw e;
+        }
       }
     };
     window.forgotPassword = function forgotPassword(type) {
@@ -3840,6 +3956,9 @@
       if (!q || opts.length < 2 || !ans) return;
       db.questions = db.questions || [];
       db.questions.push({ q, options: opts, ans });
+      db.examSets=db.examSets||{}; const active=db.activeSetId||'Set A';
+      db.examSets[active]=db.examSets[active]||{title:active,questions:[]};
+      db.examSets[active].questions=db.questions.slice();
       saveDb();
       renderExamQuestions();
       document.getElementById("newQText").value = "";
@@ -3850,6 +3969,8 @@
 
     window.restoreDefaultQuestions = function restoreDefaultQuestions() {
       db.questions = initState().questions;
+      db.examSets=db.examSets||{}; const active=db.activeSetId||'Set A';
+      db.examSets[active]=db.examSets[active]||{title:active,questions:[]}; db.examSets[active].questions=db.questions.slice();
       saveDb();
       renderExamQuestions();
       document.getElementById("qBankMsg").textContent = "डिफ़ॉल्ट प्रश्न वापस आ गए।";
@@ -4025,7 +4146,7 @@
         timetable: "Exam Time Table Setting",
         height_weight: "Height Weight",
         marks_entry: "Marks Entry",
-        marks_io: "Marks Import/Export",
+        marks_io: "Offline Exam — School & Coaching",
         nonscholastic_entry: "NonScholastic Assessment Entry",
         meetings_entry: "School Meetings Entry",
         report_card: "Report Card",
@@ -4380,16 +4501,16 @@
       const selected = (db.examSets || {})[setId] || {};
       const questions = (selected.questions && selected.questions.length) ? selected.questions : (db.questions || []);
       if (!questions.length) { alert("पहले प्रश्न बैंक में प्रश्न जोड़ें।"); return; }
-      if (typeof window.publishExamShare !== "function") { alert("Student Exam Link बनाने के लिए ERP को Firebase वाली HTTPS वेबसाइट पर खोलें।"); return; }
+      if (typeof window.publishExamShare !== "function") { alert("Student Exam Link बनाने के लिए GitHub Pages वाली HTTPS वेबसाइट खोलें। डाउनलोड की हुई HTML फाइल से सुरक्षित लिंक नहीं बनेगा।"); return; }
       const payload = { title: (document.getElementById("exNameTitle")?.value || selected.title || "Online Exam").trim(),
-        setId, department: selected.department === "COACHING" ? "COACHING" : "SCHOOL", questions, board: document.getElementById("exBoard")?.value || "RBSE", duration: Number(db.examDuration || 15) };
+        setId, department: selected.department === "COACHING" ? "COACHING" : "SCHOOL", classScope: selected.classScope || "", batchScope: selected.batchScope || "", batchId:selected.batchId||"", questions, board: document.getElementById("exBoard")?.value || "RBSE", duration: Number(db.examDuration || 15) };
       const status = document.getElementById("studentShareStatus");
       if (status) status.textContent = "⏳ सुरक्षित Exam Link बनाया जा रहा है…";
       try {
         const shareId = await window.publishExamShare(payload);
         db.examShareLinks = db.examShareLinks || [];
         db.examShareLinks.unshift({shareId,title:payload.title,setId,createdAt:new Date().toISOString()}); saveDb();
-        const url = new URL(location.href); url.search = ""; url.searchParams.set("studentExam", "1");
+        const url = new URL("https://sushil7891-boop.github.io/SCHOOL-OFFICE-APP/"); url.search = ""; url.searchParams.set("studentExam", "1");
         url.searchParams.set("share", shareId); url.hash = "";
         const link = url.toString();
         if (status) status.textContent = "✅ Exam Link तैयार: " + link;
@@ -4401,7 +4522,7 @@
       const box=document.getElementById("teacherExamResponseRows"), status=document.getElementById("teacherExamResponseStatus");
       if(status) status.textContent="उत्तर-पुस्तिकाएँ लोड हो रही हैं…";
       try {
-        if(typeof window.loadOwnedExamResponses!=="function") throw new Error("Firebase HTTPS वेबसाइट पर खोलें।");
+        if(typeof window.loadOwnedExamResponses!=="function") throw new Error("उत्तर-पुस्तिकाएँ देखने के लिए GitHub Pages वाली HTTPS वेबसाइट खोलें।");
         const rows=await window.loadOwnedExamResponses();
         if(!box) return;
         box.innerHTML=rows.map(r=>`<div class="card" style="margin:8px 0;padding:10px;border:1px solid var(--border)"><b>${String(r.examTitle||'परीक्षा').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</b><div>रोल: ${String(r.roll||'')} | नाम: ${String(r.name||'')} | कक्षा: ${String(r.cls||'')}</div><div>जमा: ${String(r.submittedAt||'')}</div><details><summary>उत्तर देखें (${(r.answers||[]).length})</summary>${(r.answers||[]).map(a=>`<p>प्रश्न ${Number(a.questionIndex)+1}: ${String(a.question||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}<br><b>उत्तर:</b> ${String(a.answer||'—').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</p>`).join('')}</details><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><label>अंक <input id="marks_${r.id}" type="number" min="0" step="0.5" value="${r.teacherMarks??''}" style="max-width:110px"></label><label>टिप्पणी <input id="remark_${r.id}" value="${String(r.teacherRemark||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" style="min-width:160px"></label><button class="action teal" type="button" onclick="saveTeacherExamGrade('${r.id}')">अंक सेव करें</button><b>${r.status==='Checked'?'जाँची गई':'जाँच बाकी'}</b></div></div>`).join('')||'<p>अभी कोई विद्यार्थी उत्तर जमा नहीं हुआ।</p>';
@@ -4873,19 +4994,48 @@
       const tot = Number(s.satrank||0) + Number(s.external||0);
       box.innerHTML = `<div class="receipt-sheet"><b>${s.name}</b> (Roll: ${s.roll}, Class: ${s.cls}) — Total: <b>${tot}/100</b></div>`;
     };
+    window.refreshOnlineExamScopeFields = function() {
+      const dept=document.getElementById("onlineSetDepartment")?.value||"SCHOOL";
+      const cw=document.getElementById("onlineSetClassWrap"), bw=document.getElementById("onlineSetBatchWrap");
+      if(cw) cw.style.display=dept==="SCHOOL"?"":"none";
+      if(bw) bw.style.display=dept==="COACHING"?"":"none";
+      const sel=document.getElementById("onlineSetBatch");
+      if(sel){const old=sel.value;sel.innerHTML='<option value="">बैच चुनें</option>'+(db.coachingBatches||[]).filter(b=>b.active!==false).map(b=>`<option value="${String(b.id).replace(/\"/g,'&quot;')}">${String(b.name||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</option>`).join('');if((db.coachingBatches||[]).some(b=>String(b.id)===old))sel.value=old;}
+    };
+    window.activateExamSet = function(id) {
+      db.examSets=db.examSets||{}; if(!db.examSets[id]) return;
+      db.activeSetId=id; db.questions=(db.examSets[id].questions||[]).slice(); saveDb();
+      const x=db.examSets[id];
+      const dept=document.getElementById('onlineSetDepartment'); if(dept) dept.value=x.department||'SCHOOL';
+      window.refreshOnlineExamScopeFields();
+      const cls=document.getElementById('onlineSetClass'); if(cls) cls.value=x.classScope||'';
+      const batch=document.getElementById('onlineSetBatch'); if(batch) batch.value=x.batchId||'';
+      const name=document.getElementById('newSetName'); if(name) name.value=x.title||id;
+      const info=document.getElementById('setPdfInfo'); if(info) info.textContent=x.pdfName?('सेट PDF: '+x.pdfName):'सेट PDF: कोई फ़ाइल नहीं जुड़ी।';
+      renderExamSetTabs(); renderExamQuestions();
+    };
     window.createExamSet = window.createExamSet || function() {
-      const name = (document.getElementById("newSetName")?.value || "").trim();
-      if (!name) return;
-      db.examSets = db.examSets || {};
-      db.examSets[name] = { title: name, questions: (db.questions || []).slice() };
-      db.activeSetId = name;
-      saveDb(); renderExamSetTabs(); setStatus("✅ नया सेट बना: " + name);
+      const name=(document.getElementById('newSetName')?.value||'').trim();
+      if(!name){alert('नया सेट नाम लिखें।');return;}
+      db.examSets=db.examSets||{};
+      const department=document.getElementById('onlineSetDepartment')?.value||'SCHOOL';
+      const classScope=document.getElementById('onlineSetClass')?.value||'';
+      const batchId=document.getElementById('onlineSetBatch')?.value||'';
+      const batch=(db.coachingBatches||[]).find(b=>String(b.id)===String(batchId));
+      if(department==='SCHOOL'&&!classScope){alert('School Online Exam के लिए कक्षा चुनें।');return;}
+      if(department==='COACHING'&&!batchId){alert('Coaching Online Exam के लिए पहले बनाया गया बैच चुनें।');return;}
+      const scope=department==='SCHOOL'?('CLASS_'+classScope):('BATCH_'+batchId);
+      const id=department+'__'+scope+'__'+name.replace(/[^A-Za-z0-9_-]/g,'_');
+      if(db.examSets[id]){if(!confirm('इस कक्षा/बैच में यह सेट पहले से है। नया सेट फिर भी बनाना है?'))return;}
+      db.examSets[id]={title:name,department,classScope:department==='SCHOOL'?classScope:'',batchId:department==='COACHING'?batchId:'',batchScope:department==='COACHING'?(batch?.name||''):'',questions:[],pdfName:'',pdfDataUrl:''};
+      db.activeSetId=id; db.questions=[]; saveDb(); renderExamSetTabs(); renderExamQuestions();
+      const info=document.getElementById('setPdfInfo');if(info)info.textContent='सेट PDF: कोई फ़ाइल नहीं जुड़ी।';
+      setStatus('✅ नया अलग सेट बना: '+name+' ('+(department==='SCHOOL'?'कक्षा '+classScope:batch?.name||'बैच')+')');
     };
     window.renderExamSetTabs = window.renderExamSetTabs || function() {
-      const box = document.getElementById("examSetTabs");
-      if (!box) return;
-      const sets = Object.keys(db.examSets || { "Set A": {} });
-      box.innerHTML = sets.map(k => `<button type="button" class="set-chip ${(db.activeSetId||"Set A")===k?"active":""}" onclick="db.activeSetId='${k}';saveDb();renderExamSetTabs();">${k}</button>`).join("");
+      const box=document.getElementById('examSetTabs'); if(!box)return;
+      const sets=Object.keys(db.examSets||{});
+      box.innerHTML=sets.map(k=>{const x=db.examSets[k]||{};const scope=x.department==='COACHING'?(x.batchScope||'Coaching'):(x.classScope?'कक्षा '+x.classScope:'Unassigned');const safe=k.replace(/\\/g,'\\\\').replace(/'/g,"\\'");return `<button type="button" class="set-chip ${(db.activeSetId||'Set A')===k?'active':''}" onclick="activateExamSet('${safe}')">${String(x.title||k)} · ${scope}</button>`;}).join('')||'<span>अभी कोई सेट नहीं बना। ऊपर नया सेट बनाएँ।</span>';
     };
     window.importQuestionsFromPdf = function(ev) {
       const file = ev?.target?.files?.[0]; if (!file) return;
@@ -4901,6 +5051,8 @@
     window.openActiveExamSetPdf = function(){ const f=db.examSets?.[db.activeSetId||"Set A"]?.pdfDataUrl; if(!f){alert("इस सेट की PDF उपलब्ध नहीं है।");return;} const w=window.open(); if(w) w.document.write(`<iframe src="${f}" style="border:0;width:100%;height:100vh"></iframe>`); else alert("ब्राउज़र में पॉपअप अनुमति दें।"); };
     window.printExamSetPdf = window.printExamSetPdf || function() { window.print(); };
     window.syncQueuedAttempts = window.syncQueuedAttempts || function() { setStatus("🔄 Queue चेक किया गया।"); };
+
+    document.addEventListener('DOMContentLoaded',()=>{try{window.refreshOnlineExamScopeFields();if(db.examSets&&Object.keys(db.examSets).length){if(!db.activeSetId||!db.examSets[db.activeSetId])db.activeSetId=Object.keys(db.examSets)[0];if(db.examSets[db.activeSetId]){db.questions=(db.examSets[db.activeSetId].questions||db.questions||[]).slice();}window.renderExamSetTabs();renderExamQuestions();}}catch(e){console.warn('Online exam set initialization',e);}});
     window.unlockRollPrompt = function() {
       if (!window.verifyTeacherPin("Roll Unlock करने के लिए Teacher PIN दर्ज करें")) return false;
       db.lockedKeys = [];
@@ -4950,7 +5102,7 @@
       const sec = document.getElementById("meSection")?.value || "ALL";
       const sub = document.getElementById("meSubject")?.value || "ALL";
       const ex = document.getElementById("meExam")?.value || "ALL";
-      return `${cls}__${sec}__${sub}__${ex}`;
+      return `${dept}__${cls}__${sec}__${batch}__${sub}__${ex}`;
     }
     window.displayMarksEntrySheet = function displayMarksEntrySheet() {
       const wrap = document.getElementById("meGridWrap");
@@ -5032,7 +5184,8 @@
           "Subject": document.getElementById("meSubject")?.value || "",
           "Examination": document.getElementById("meExam")?.value || "",
           "Max Marks": rec.max ?? defMax,
-          "Marks Obtained": rec.obt ?? ""
+          "Marks Obtained": rec.obt ?? "",
+          "Parent Mobile": s.whatsapp || s.phone || s.mobile || s.fatherPhone || s.parentMobile || ""
         };
       });
       if (typeof XLSX !== "undefined") {
@@ -5047,14 +5200,35 @@
     const MIO_SUBJECTS = ["Hindi", "English", "Mathematics", "Science", "Social Science", "Sanskrit", "Computer"];
     let mioPreviewVisible = false;
 
+    function getMarksIODepartment() {
+      return document.getElementById("mioDepartment")?.value === "COACHING" ? "COACHING" : "SCHOOL";
+    }
+    function getMarksIOStudentSource() {
+      if (getMarksIODepartment() === "COACHING") {
+        return (db.coachingStudents || []).map(x => ({...x, roll: x.id, cls: x.batchName || (db.coachingBatches || []).find(b => b.id === x.batchId)?.name || "Coaching", name: x.name || x.studentName, whatsapp: x.whatsapp || x.phone || x.mobile || x.fatherPhone || x.parentMobile, _department:"COACHING"}));
+      }
+      return (db.students || []).map(x => ({...x, _department:"SCHOOL"}));
+    }
     function populateMarksIOFilters() {
-      const students = db.students || [];
+      const dept = getMarksIODepartment();
+      const clsWrap = document.getElementById("mioClassWrap");
+      const batchWrap = document.getElementById("mioBatchWrap");
+      if (clsWrap) clsWrap.style.display = dept === "SCHOOL" ? "" : "none";
+      if (batchWrap) batchWrap.style.display = dept === "COACHING" ? "" : "none";
+      const students = getMarksIOStudentSource();
       const clsSel = document.getElementById("mioClass");
       if (clsSel) {
         const cur = clsSel.value;
         const classes = [...new Set(students.map(s => String(s.cls || "").trim()).filter(Boolean))];
-        clsSel.innerHTML = `<option value="">select an option</option>` + classes.map(c => `<option value="${c}">${c}</option>`).join("");
+        clsSel.innerHTML = `<option value="">सभी कक्षाएँ</option>` + classes.map(c => `<option value="${c}">${c}</option>`).join("");
         if (classes.includes(cur)) clsSel.value = cur;
+      }
+      const batchSel = document.getElementById("mioBatch");
+      if (batchSel) {
+        const cur = batchSel.value;
+        const batches = db.coachingBatches || [];
+        batchSel.innerHTML = `<option value="">सभी बैच</option>` + batches.map(b => `<option value="${b.id}">${b.name}</option>`).join("");
+        if (batches.some(b => b.id === cur)) batchSel.value = cur;
       }
       const exSel = document.getElementById("mioExam");
       if (exSel) {
@@ -5064,6 +5238,7 @@
         if (names.includes(curEx)) exSel.value = curEx;
       }
       filterMarksIOSubjects(false);
+      renderMarksIOPreview();
     }
 
     window.openMarksIOSubjectDropdown = function openMarksIOSubjectDropdown() {
@@ -5105,8 +5280,10 @@
     function getFilteredMarksIOStudents() {
       const fCls = (document.getElementById("mioClass")?.value || "").trim();
       const fSec = (document.getElementById("mioSection")?.value || "").trim();
+      const fBatch = (document.getElementById("mioBatch")?.value || "").trim();
       const orderBy = document.getElementById("mioOrderBy")?.value || "";
-      let list = (db.students || []).filter(s => {
+      let list = getMarksIOStudentSource().filter(s => {
+        if (getMarksIODepartment() === "COACHING" && fBatch && String(s.batchId || "") !== fBatch) return false;
         const c = String(s.cls || "");
         if (fCls && c !== fCls && !c.startsWith(fCls + "-")) return false;
         if (fSec && !c.endsWith("-" + fSec) && c !== fSec) return false;
@@ -5119,11 +5296,15 @@
     }
 
     function getMarksIOKey() {
-      const cls = document.getElementById("mioClass")?.value || "ALL";
-      const sec = document.getElementById("mioSection")?.value || "ALL";
+      const dept = getMarksIODepartment();
+      const cls = dept === "SCHOOL" ? (document.getElementById("mioClass")?.value || "ALL") : "COACHING";
+      const sec = dept === "SCHOOL" ? (document.getElementById("mioSection")?.value || "ALL") : "ALL";
+      const batch = dept === "COACHING" ? (document.getElementById("mioBatch")?.value || "ALL") : "ALL";
       const sub = document.getElementById("mioSubject")?.value || document.getElementById("mioSubjectInput")?.value || "ALL";
       const ex = document.getElementById("mioExam")?.value || "ALL";
-      return `${cls}__${sec}__${sub}__${ex}`;
+      // Department and batch are part of the key so School and Coaching marks
+      // can never overwrite each other inside the tenant's Firestore data.
+      return `${dept}__${cls}__${sec}__${batch}__${sub}__${ex}`;
     }
 
     window.showMarksIOList = function showMarksIOList() {
@@ -5145,6 +5326,8 @@
       if (cap) cap.textContent = `Marks Preview (${list.length} Students)`;
       tbody.innerHTML = list.map((s, idx) => {
         const rec = sheetData[s.roll] || { max: defMax, obt: "" };
+        const phone = String(s.whatsapp || s.phone || s.mobile || s.fatherPhone || s.parentMobile || "");
+        const safeRoll = String(s.roll || "").replace(/[^a-zA-Z0-9_-]/g, "");
         return `
           <tr>
             <td>${idx + 1}</td>
@@ -5154,9 +5337,11 @@
             <td>${sub || "—"}</td>
             <td>${rec.max ?? defMax}</td>
             <td><b>${rec.obt === "" || rec.obt === undefined ? "—" : rec.obt}</b></td>
+            <td>${phone || "नंबर नहीं"}</td>
+            <td class="no-print"><button class="action teal" type="button" onclick="sendOfflineExamResult('${safeRoll}','whatsapp')">WhatsApp</button> <button class="action outline" type="button" onclick="sendOfflineExamResult('${safeRoll}','sms')">SMS</button></td>
           </tr>
         `;
-      }).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--muted);">कोई छात्र रिकॉर्ड नहीं मिला।</td></tr>`;
+      }).join("") || `<tr><td colspan="9" style="text-align:center;color:var(--muted);">कोई छात्र रिकॉर्ड नहीं मिला।</td></tr>`;
     }
 
     window.downloadMarksIOTemplate = function downloadMarksIOTemplate() {
@@ -5170,6 +5355,8 @@
       const rows = (list.length ? list : [{ roll: "", name: "", cls: cls }]).map((s, idx) => {
         const rec = sheetData[s.roll] || { max: defMax, obt: "" };
         return {
+          "Department": getMarksIODepartment(),
+          "Batch ID": s.batchId || "",
           "S.N.": idx + 1,
           "Roll": s.roll,
           "Student Name": s.name,
@@ -5247,6 +5434,13 @@
             const rawObt = r["Marks Obtained"] ?? r["Obtained"] ?? r["Marks"] ?? "";
             const obtVal = rawObt === "" ? "" : Number(rawObt);
             db.marksEntries[key][roll] = { max: maxVal, obt: obtVal };
+            const mobile = String(r["Parent Mobile"] || r["Mobile"] || r["Phone"] || "").replace(/\D/g, "");
+            if (mobile) {
+              const student = getMarksIODepartment() === "COACHING"
+                ? (db.coachingStudents || []).find(st => String(st.id || "").trim() === roll)
+                : (db.students || []).find(st => String(st.roll || "").trim() === roll);
+              if (student && !String(student.whatsapp || student.phone || student.mobile || student.fatherPhone || student.parentMobile || "").trim()) student.whatsapp = mobile;
+            }
             updated++;
           });
           saveDb();
@@ -5261,6 +5455,32 @@
         }
       };
       reader.readAsArrayBuffer(file);
+    }
+
+    window.sendOfflineExamResult = function sendOfflineExamResult(roll, channel) {
+      const key = getMarksIOKey();
+      const entry = ((db.marksEntries || {})[key] || {})[String(roll)];
+      const student = getMarksIODepartment() === "COACHING"
+        ? (db.coachingStudents || []).find(st => String(st.id || "").trim() === String(roll).trim())
+        : (db.students || []).find(st => String(st.roll || "").trim() === String(roll).trim());
+      if (!student || !entry || entry.obt === "" || entry.obt === undefined || entry.obt === null) {
+        alert("इस विद्यार्थी के अंक उपलब्ध नहीं हैं। पहले Excel Upload करके Marks सेव करें।"); return;
+      }
+      const phoneRaw = student.whatsapp || student.phone || student.mobile || student.fatherPhone || student.parentMobile || "";
+      const phone = String(phoneRaw).replace(/\D/g, "").slice(-10);
+      if (phone.length !== 10) { alert("विद्यार्थी/अभिभावक का 10 अंकों का मोबाइल नंबर रिकॉर्ड में नहीं मिला। विद्यार्थी रिकॉर्ड अपडेट करें।"); return; }
+      const max = Number(entry.max || document.getElementById("mioMaxMarks")?.value || 100);
+      const obtained = Number(entry.obt);
+      const pct = max > 0 ? (obtained / max * 100).toFixed(1) : "0.0";
+      const exam = document.getElementById("mioExam")?.value || "परीक्षा";
+      const subject = document.getElementById("mioSubject")?.value || document.getElementById("mioSubjectInput")?.value || "विषय";
+      const deptLabel = getMarksIODepartment() === "COACHING" ? "बैच" : "कक्षा";
+      const classOrBatch = getMarksIODepartment() === "COACHING" ? (student.batchName || "Coaching") : (student.cls || "");
+      const rollLabel = getMarksIODepartment() === "COACHING" ? (student.id || "") : (student.roll || "");
+      const message = `${db.schoolName || "Vidya Core ERP"}%0Aप्रिय अभिभावक,%0Aविद्यार्थी: ${student.name || ""}%0A${deptLabel}: ${classOrBatch} | रोल/ID: ${rollLabel}%0Aपरीक्षा: ${exam}%0Aविषय: ${subject}%0Aप्राप्तांक: ${obtained}/${max}%0Aप्रतिशत: ${pct}%0Aधन्यवाद।`;
+      const encoded = encodeURIComponent(decodeURIComponent(message));
+      if (channel === "whatsapp") window.open(`https://wa.me/91${phone}?text=${encoded}`, "_blank");
+      else window.location.href = `sms:+91${phone}?body=${encoded}`;
     }
 
     window.closeMarksIOView = function closeMarksIOView() {
@@ -6931,6 +7151,8 @@
             db.examSets[db.activeSetId] = { title: paper.title || "Online Exam", questions: paper.questions };
             db.questions = paper.questions;
             db.examDuration = Number(paper.duration || 15);
+            const scopedClass=document.getElementById("exClass");
+            if(scopedClass){scopedClass.value=paper.department==="COACHING"?(paper.batchScope||"Coaching"):(paper.classScope||"");scopedClass.readOnly=true;scopedClass.setAttribute("aria-readonly","true");}
             if (document.getElementById("exNameTitle")) document.getElementById("exNameTitle").value = paper.title || "Online Exam";
             if (document.getElementById("exBoard")) document.getElementById("exBoard").value = paper.board || "RBSE";
             const titleDisp = document.getElementById("examTitleDisp");
@@ -7063,10 +7285,10 @@
   function init(){ db.coachingExamSets=Array.isArray(db.coachingExamSets)?db.coachingExamSets:[]; }
   function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
   function refresh(){ init(); const batches=db.coachingBatches||[]; const sel=document.getElementById('coachExamSetBatch'); if(sel){const old=sel.value;sel.innerHTML='<option value="">सभी बैच</option>'+batches.map(b=>`<option value="${esc(b.id)}">${esc(b.name)}</option>`).join('');sel.value=old;} const body=document.getElementById('coachExamSetRows'); if(body) body.innerHTML=db.coachingExamSets.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.batchName||'सभी बैच')}</td><td>${esc(x.subject)}</td><td>${esc(x.date||'—')}</td><td>${x.pdfDataUrl?`<button class="action outline" type="button" onclick="coachOpenExamSetPdf('${esc(x.id)}')">📄 ${esc(x.pdfName||'PDF खोलें')}</button>`:'PDF नहीं'}</td><td><button class="action teal" type="button" onclick="coachUseExamSet('${esc(x.id)}')">Online Exam में खोलें</button> <button class="action red" type="button" onclick="coachDeleteExamSet('${esc(x.id)}')">हटाएँ</button></td></tr>`).join('')||'<tr><td colspan="6">अभी कोई Coaching Exam Set नहीं बनाया गया।</td></tr>'; }
-  window.coachSaveOnlineExamSet=function(){init();const name=document.getElementById('coachExamSetName')?.value.trim();if(!name){alert('Exam Set का नाम लिखें।');return;}const batchId=document.getElementById('coachExamSetBatch')?.value||'',batch=(db.coachingBatches||[]).find(b=>b.id===batchId);const file=document.getElementById('coachExamSetPdf')?.files?.[0];const save=(pdfDataUrl='',pdfName='')=>{db.coachingExamSets.unshift({id:'CEX-'+Date.now(),name,batchId,batchName:batch?.name||'सभी बैच',subject:document.getElementById('coachExamSetSubject')?.value.trim()||'',date:document.getElementById('coachExamSetDate')?.value||'',duration:Number(document.getElementById('coachExamSetDuration')?.value||30),pdfName,pdfDataUrl,createdAt:new Date().toISOString()});saveDb();['coachExamSetName','coachExamSetSubject','coachExamSetDate'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});const fi=document.getElementById('coachExamSetPdf');if(fi)fi.value='';refresh();alert('Coaching Online Exam Set सेव हो गया।');};if(file){if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){alert('केवल PDF फ़ाइल अपलोड करें।');return;}const r=new FileReader();r.onload=()=>save(String(r.result||''),file.name);r.onerror=()=>alert('PDF पढ़ी नहीं जा सकी।');r.readAsDataURL(file);}else save();};
+  window.coachSaveOnlineExamSet=function(){init();const name=document.getElementById('coachExamSetName')?.value.trim();if(!name){alert('Exam Set का नाम लिखें।');return;}const batchId=document.getElementById('coachExamSetBatch')?.value||'',batch=(db.coachingBatches||[]).find(b=>b.id===batchId);if(!batchId){alert('पहले Coaching में बैच बनाएँ और यहाँ चुनें।');return;}const file=document.getElementById('coachExamSetPdf')?.files?.[0];const save=(pdfDataUrl='',pdfName='')=>{db.coachingExamSets.unshift({id:'CEX-'+Date.now(),name,batchId,batchName:batch?.name||'सभी बैच',questions:[],subject:document.getElementById('coachExamSetSubject')?.value.trim()||'',date:document.getElementById('coachExamSetDate')?.value||'',duration:Number(document.getElementById('coachExamSetDuration')?.value||30),pdfName,pdfDataUrl,createdAt:new Date().toISOString()});saveDb();['coachExamSetName','coachExamSetSubject','coachExamSetDate'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});const fi=document.getElementById('coachExamSetPdf');if(fi)fi.value='';refresh();alert('Coaching Online Exam Set सेव हो गया।');};if(file){if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){alert('केवल PDF फ़ाइल अपलोड करें।');return;}const r=new FileReader();r.onload=()=>save(String(r.result||''),file.name);r.onerror=()=>alert('PDF पढ़ी नहीं जा सकी।');r.readAsDataURL(file);}else save();};
   window.coachOpenExamSetPdf=function(id){const x=(db.coachingExamSets||[]).find(a=>a.id===id);if(!x?.pdfDataUrl){alert('इस सेट की PDF नहीं है।');return;}const w=window.open();if(w)w.document.write(`<iframe src="${x.pdfDataUrl}" style="border:0;width:100%;height:100vh"></iframe>`);else alert('ब्राउज़र में पॉपअप अनुमति दें।');};
   window.coachDeleteExamSet=function(id){if(!confirm('यह Coaching Exam Set हटाएँ?'))return;db.coachingExamSets=(db.coachingExamSets||[]).filter(x=>x.id!==id);saveDb();refresh();};
-  window.coachUseExamSet=function(id){const x=(db.coachingExamSets||[]).find(a=>a.id===id);if(!x)return;const n=document.getElementById('newSetName');if(n)n.value=x.name; if(typeof createExamSet==='function')createExamSet();const active=db.activeSetId||x.name;db.examSets=db.examSets||{};db.examSets[active]=db.examSets[active]||{title:x.name,questions:[]};db.examSets[active].title=x.name;db.examSets[active].department='COACHING';db.examSets[active].pdfName=x.pdfName||'';db.examSets[active].pdfDataUrl=x.pdfDataUrl||'';db.examDuration=x.duration||30;saveDb();if(x.pdfDataUrl){const info=document.getElementById('setPdfInfo');if(info)info.textContent='Coaching PDF: '+x.pdfName;}openTab('exam');alert('Coaching Exam Set Online Exam में खुल गया। प्रश्न बैंक में प्रश्न जोड़कर Student Exam Link बनाएँ।');};
+  window.coachUseExamSet=function(id){const x=(db.coachingExamSets||[]).find(a=>a.id===id);if(!x)return;const batch=(db.coachingBatches||[]).find(b=>String(b.id)===String(x.batchId));const key='COACHING__BATCH_'+(x.batchId||'ALL')+'__'+x.id;db.examSets=db.examSets||{};db.examSets[key]={title:x.name,department:'COACHING',classScope:'',batchId:x.batchId||'',batchScope:x.batchName||batch?.name||'सभी बैच',questions:(x.questions||[]).slice(),pdfName:x.pdfName||'',pdfDataUrl:x.pdfDataUrl||''};db.activeSetId=key;db.questions=(db.examSets[key].questions||[]).slice();db.examDuration=x.duration||30;saveDb();openTab('exam');if(typeof activateExamSet==='function')activateExamSet(key);const dept=document.getElementById('onlineSetDepartment');if(dept)dept.value='COACHING';if(typeof refreshOnlineExamScopeFields==='function'){refreshOnlineExamScopeFields();const bs=document.getElementById('onlineSetBatch');if(bs)bs.value=x.batchId||'';}alert('Coaching का यह बैच-वाला सेट Online Exam में खुल गया। प्रश्न जोड़कर Student Exam Link बनाएँ।');};
   window.coachExportExamSets=function(){init();const rows=[['Set Name','Batch','Subject','Date','Duration','PDF'],...db.coachingExamSets.map(x=>[x.name,x.batchName,x.subject,x.date,x.duration,x.pdfName])];const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='Coaching_Online_Exam_Sets.csv';a.click();URL.revokeObjectURL(a.href);};
   const oldRender=window.coachRender;window.coachRender=function(){if(oldRender)oldRender.apply(this,arguments);refresh();};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refresh);else refresh();
@@ -7143,4 +7365,135 @@
   window.addEventListener('resize',resize,{passive:true});if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){return}if(screen.classList.contains('show'))start();
 })();
 </script>
+
+<script>
+(function(){
+  const DB_NAME = "VidyaCoreOfflineQuestionPapers";
+  const STORE = "papers";
+  let activePdfUrl = null;
+  function openPdfDb(){
+    return new Promise((resolve,reject)=>{
+      if(!("indexedDB" in window)){ reject(new Error("इस ब्राउज़र में PDF storage उपलब्ध नहीं है।")); return; }
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if(!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE,{keyPath:"id"});
+      };
+      req.onsuccess = ()=>resolve(req.result);
+      req.onerror = ()=>reject(req.error || new Error("PDF storage नहीं खुला।"));
+    });
+  }
+  function pdfMessage(msg, bad){
+    const el=document.getElementById("offlinePdfMessage");
+    if(el){el.textContent=msg;el.style.color=bad?"#b91c1c":"#166534";}
+  }
+  function escPdf(s){
+    return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+  window.populateOfflinePdfFilters = function(){
+    const dept=document.getElementById("opdfDepartment")?.value || "SCHOOL";
+    const cw=document.getElementById("opdfClassWrap"), bw=document.getElementById("opdfBatchWrap");
+    if(cw) cw.style.display=dept==="SCHOOL"?"":"none";
+    if(bw) bw.style.display=dept==="COACHING"?"":"none";
+    const students=dept==="COACHING"?(db.coachingStudents||[]):(db.students||[]);
+    const cls=document.getElementById("opdfClass");
+    if(cls){
+      const values=[...new Set(students.map(s=>String(s.cls||s.class||"").trim()).filter(Boolean))];
+      cls.innerHTML='<option value="">सभी कक्षाएँ</option>'+values.map(v=>'<option value="'+escPdf(v)+'">'+escPdf(v)+'</option>').join("");
+    }
+    const batch=document.getElementById("opdfBatch");
+    if(batch){
+      batch.innerHTML='<option value="">बैच चुनें</option>'+(db.coachingBatches||[]).map(b=>'<option value="'+escPdf(b.id)+'">'+escPdf(b.name)+'</option>').join("");
+    }
+  };
+  window.saveOfflineQuestionPdf = async function(){
+    const file=document.getElementById("offlineQuestionPdf")?.files?.[0];
+    if(!file){pdfMessage("पहले PDF फाइल चुनें।",true);return;}
+    if(file.type!=="application/pdf" && !file.name.toLowerCase().endsWith(".pdf")){pdfMessage("केवल PDF फाइल अपलोड करें।",true);return;}
+    if(file.size>25*1024*1024){pdfMessage("PDF 25 MB से छोटी होनी चाहिए।",true);return;}
+    const dept=document.getElementById("opdfDepartment")?.value||"SCHOOL";
+    const cls=document.getElementById("opdfClass")?.value||"";
+    const batch=document.getElementById("opdfBatch")?.value||"";
+    const subject=document.getElementById("opdfSubject")?.value.trim()||"";
+    const exam=document.getElementById("opdfExam")?.value.trim()||"";
+    const title=document.getElementById("opdfTitle")?.value.trim()||file.name;
+    if(!subject||!exam){pdfMessage("Subject और Examination का नाम भरें।",true);return;}
+    try{
+      const id="pdf_"+Date.now()+"_"+Math.random().toString(36).slice(2,8);
+      const record={id,department:dept,className:cls,batchId:batch,subject,exam,title,fileName:file.name,size:file.size,createdAt:new Date().toISOString(),blob:file};
+      const database=await openPdfDb();
+      await new Promise((resolve,reject)=>{
+        const tx=database.transaction(STORE,"readwrite");
+        tx.objectStore(STORE).put(record);
+        tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error("PDF सेव नहीं हुई।"));
+      });
+      database.close();
+      document.getElementById("offlineQuestionPdf").value="";
+      pdfMessage("PDF सफलतापूर्वक इस डिवाइस में सेव हो गई।");
+      await window.listOfflineQuestionPdfs();
+    }catch(e){pdfMessage(e.message||"PDF सेव नहीं हो सकी।",true);}
+  };
+  window.listOfflineQuestionPdfs = async function(){
+    const target=document.getElementById("offlinePdfList");
+    if(!target)return;
+    try{
+      const database=await openPdfDb();
+      const records=await new Promise((resolve,reject)=>{
+        const tx=database.transaction(STORE,"readonly"), req=tx.objectStore(STORE).getAll();
+        req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);
+      });
+      database.close();
+      records.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
+      if(!records.length){target.innerHTML='<div style="color:#64748b;">अभी कोई PDF सेव नहीं है।</div>';return;}
+      target.innerHTML='<b>सेव किए गए प्रश्न-पत्र</b><div style="overflow:auto;margin-top:8px;"><table><thead><tr><th>विभाग</th><th>कक्षा/बैच</th><th>विषय</th><th>परीक्षा</th><th>पेपर</th><th>कार्यवाही</th></tr></thead><tbody>'+records.map(r=>{
+        const group=r.department==="COACHING"?"Coaching":"School";
+        const cls=r.department==="COACHING"?(r.batchId||"सभी बैच"):(r.className||"सभी कक्षाएँ");
+        return '<tr><td>'+group+'</td><td>'+escPdf(cls)+'</td><td>'+escPdf(r.subject)+'</td><td>'+escPdf(r.exam)+'</td><td>'+escPdf(r.title)+'</td><td><button class="action teal" type="button" onclick="previewOfflineQuestionPdf(\''+r.id+'\')">देखें</button> <button class="action outline" type="button" onclick="downloadOfflineQuestionPdf(\''+r.id+'\')">डाउनलोड</button> <button class="action outline" type="button" onclick="deleteOfflineQuestionPdf(\''+r.id+'\')">हटाएँ</button></td></tr>';
+      }).join("")+'</tbody></table></div>';
+    }catch(e){target.textContent=e.message||"PDF सूची नहीं खुली।";}
+  };
+  async function getPdfRecord(id){
+    const database=await openPdfDb();
+    const rec=await new Promise((resolve,reject)=>{
+      const req=database.transaction(STORE,"readonly").objectStore(STORE).get(id);
+      req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+    });
+    database.close();return rec;
+  }
+  window.previewOfflineQuestionPdf = async function(id){
+    try{
+      const rec=await getPdfRecord(id);if(!rec)throw new Error("PDF नहीं मिली।");
+      if(activePdfUrl)URL.revokeObjectURL(activePdfUrl);
+      activePdfUrl=URL.createObjectURL(rec.blob);
+      const frame=document.getElementById("offlinePdfFrame"), box=document.getElementById("offlinePdfPreview");
+      frame.src=activePdfUrl;box.style.display="block";box.scrollIntoView({behavior:"smooth",block:"start"});
+    }catch(e){pdfMessage(e.message,true);}
+  };
+  window.downloadOfflineQuestionPdf = async function(id){
+    try{
+      const rec=await getPdfRecord(id);if(!rec)throw new Error("PDF नहीं मिली।");
+      const url=URL.createObjectURL(rec.blob), a=document.createElement("a");
+      a.href=url;a.download=rec.fileName||"Question_Paper.pdf";a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+    }catch(e){pdfMessage(e.message,true);}
+  };
+  window.deleteOfflineQuestionPdf = async function(id){
+    if(!confirm("क्या यह PDF हटानी है?"))return;
+    try{
+      const database=await openPdfDb();
+      await new Promise((resolve,reject)=>{
+        const tx=database.transaction(STORE,"readwrite");tx.objectStore(STORE).delete(id);
+        tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+      });
+      database.close();pdfMessage("PDF हटा दी गई।");await window.listOfflineQuestionPdfs();
+    }catch(e){pdfMessage(e.message,true);}
+  };
+  window.closeOfflinePdfPreview = function(){
+    const box=document.getElementById("offlinePdfPreview"),frame=document.getElementById("offlinePdfFrame");
+    if(frame)frame.src="about:blank";if(box)box.style.display="none";
+    if(activePdfUrl){URL.revokeObjectURL(activePdfUrl);activePdfUrl=null;}
+  };
+  document.addEventListener("DOMContentLoaded",()=>{window.populateOfflinePdfFilters();});
+})();
+</script>
+
 </body></html>
