@@ -3283,7 +3283,7 @@
             if (!profileSnap.exists()) throw new Error("इस यूजर का स्कूल रिकॉर्ड UserSchools में नहीं मिला।");
             const profile = profileSnap.data();
             if (profile.active !== true) throw new Error("यह यूजर निष्क्रिय है। स्कूल एडमिन से संपर्क करें।");
-            const schoolId = String(profile.schoolId || profile.schoolID || profile.school_id || "").trim();
+            const schoolId = String(profile.schoolId || profile.schoolID || profile.school_id || profile["School id"] || "").trim();
             if (!schoolId) throw new Error("UserSchools रिकॉर्ड में schoolId नहीं मिला।");
             if (instituteId && String(instituteId).trim() !== schoolId) throw new Error("Institute ID इस लॉगिन के स्कूल से मेल नहीं खाती।");
             activeSchoolProfile = { ...profile, schoolId, uid: credential.user.uid };
@@ -3315,7 +3315,7 @@
             if (!profileSnap.exists()) throw new Error("UserSchools रिकॉर्ड नहीं मिला।");
             const profile = profileSnap.data();
             if (profile.active !== true) throw new Error("यूजर निष्क्रिय है।");
-            const schoolId = String(profile.schoolId || profile.schoolID || profile.school_id || "").trim();
+            const schoolId = String(profile.schoolId || profile.schoolID || profile.school_id || profile["School id"] || "").trim();
             if (!schoolId) throw new Error("UserSchools में schoolId नहीं है।");
             activeSchoolProfile = { ...profile, schoolId, uid: auth.currentUser.uid };
             activeSchoolKey = "school_" + schoolId.replace(/[^A-Za-z0-9_-]/g, "_");
@@ -3345,7 +3345,7 @@
                 const ps = await getDoc(profileRefFor(user.uid));
                 if (!ps.exists() || ps.data().active !== true) throw new Error("UserSchools में सक्रिय स्कूल रिकॉर्ड नहीं मिला।");
                 const profile = ps.data();
-                const schoolId = String(profile.schoolId || profile.schoolID || profile.school_id || "").trim();
+                const schoolId = String(profile.schoolId || profile.schoolID || profile.school_id || profile["School id"] || "").trim();
                 if (!schoolId) throw new Error("UserSchools में schoolId नहीं है।");
                 activeSchoolProfile = { ...profile, schoolId, uid: user.uid };
                 activeSchoolKey = "school_" + schoolId.replace(/[^A-Za-z0-9_-]/g, "_");
