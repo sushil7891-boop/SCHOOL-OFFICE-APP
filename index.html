@@ -3641,18 +3641,27 @@
       if (tab === "portals" && typeof renderPortalComparison === "function") renderPortalComparison();
     }
     window.saveCfg = function saveCfg() {
-      db.schoolName = document.getElementById("cfgSchoolName").value.trim() || db.schoolName;
-      db.owner = document.getElementById("cfgOwner").value.trim() || db.owner;
-      db.phone = document.getElementById("cfgPhone").value.trim() || db.phone;
-      syncInstitutionBranding();
-      db.webhookUrl = document.getElementById("cfgWebhook").value.trim();
-      db.smsWebhookUrl = document.getElementById("cfgSmsWebhook").value.trim();
-      db.examPasscode = document.getElementById("cfgExamPasscode").value.trim();
+      const schoolName = (document.getElementById("cfgSchoolName")?.value || "").trim();
+      if (schoolName) db.schoolName = schoolName;
+      db.owner = (document.getElementById("cfgOwner")?.value || "").trim() || db.owner;
+      db.phone = (document.getElementById("cfgPhone")?.value || "").trim() || db.phone;
+      db.webhookUrl = (document.getElementById("cfgWebhook")?.value || "").trim();
+      db.smsWebhookUrl = (document.getElementById("cfgSmsWebhook")?.value || "").trim();
+      db.examPasscode = (document.getElementById("cfgExamPasscode")?.value || "").trim();
+      db.board = document.getElementById("cfgBoard")?.value || db.board || "RBSE";
+      db.customBoard = (document.getElementById("cfgCustomBoard")?.value || "").trim();
+      const passPct = Number(document.getElementById("cfgPassPct")?.value || 0);
+      db.passPct = passPct >= 1 && passPct <= 100 ? passPct : getBoardPassPct(db.board);
       const tPinVal = (document.getElementById("cfgTeacherPin")?.value || "").trim();
       if (tPinVal) db.teacherPin = tPinVal;
       db.rollLockEnabled = !!document.getElementById("cfgRollLock")?.checked;
       db.autoAbsentSms = !!document.getElementById("cfgAutoAbsentSms")?.checked;
-      saveDb(); render(); setStatus("सेटिंग्स सेव हो गईं।");
+      syncInstitutionBranding();
+      saveDb();
+      render();
+      const nameBox = document.getElementById("cfgSchoolName");
+      if (nameBox) nameBox.value = db.schoolName || "";
+      setStatus("सेटिंग्स इस डिवाइस पर सेव हो गईं। Firebase में सेव करने के लिए Admin को Firebase से लॉगिन होना आवश्यक है।");
     }
     window.exportJsonBackup = function exportJsonBackup() {
       const a = document.createElement("a");
@@ -7087,12 +7096,30 @@
       const pill = document.getElementById("boardPill");
       const activeBoard = getActiveBoardName();
       if (pill) pill.textContent = "🏫 Board: " + activeBoard;
+      const cfgSchoolName = document.getElementById("cfgSchoolName");
+      if (cfgSchoolName && document.activeElement !== cfgSchoolName) cfgSchoolName.value = db.schoolName || "";
+      const cfgOwner = document.getElementById("cfgOwner");
+      if (cfgOwner && document.activeElement !== cfgOwner) cfgOwner.value = db.owner || "SUSHIL FAGERIYA";
+      const cfgPhone = document.getElementById("cfgPhone");
+      if (cfgPhone && document.activeElement !== cfgPhone) cfgPhone.value = db.phone || "8104924116";
+      const cfgWebhook = document.getElementById("cfgWebhook");
+      if (cfgWebhook && document.activeElement !== cfgWebhook) cfgWebhook.value = db.webhookUrl || "";
+      const cfgSmsWebhook = document.getElementById("cfgSmsWebhook");
+      if (cfgSmsWebhook && document.activeElement !== cfgSmsWebhook) cfgSmsWebhook.value = db.smsWebhookUrl || "";
+      const cfgExamPasscode = document.getElementById("cfgExamPasscode");
+      if (cfgExamPasscode && document.activeElement !== cfgExamPasscode) cfgExamPasscode.value = db.examPasscode || "";
+      const cfgTeacherPin = document.getElementById("cfgTeacherPin");
+      if (cfgTeacherPin && document.activeElement !== cfgTeacherPin) cfgTeacherPin.value = db.teacherPin || "1234";
+      const cfgRollLock = document.getElementById("cfgRollLock");
+      if (cfgRollLock) cfgRollLock.checked = db.rollLockEnabled !== false;
+      const cfgAutoAbsentSms = document.getElementById("cfgAutoAbsentSms");
+      if (cfgAutoAbsentSms) cfgAutoAbsentSms.checked = db.autoAbsentSms !== false;
       const cfgBoard = document.getElementById("cfgBoard");
       if (cfgBoard && document.activeElement !== cfgBoard) cfgBoard.value = db.board || "RBSE";
       const cfgCustom = document.getElementById("cfgCustomBoard");
       if (cfgCustom && document.activeElement !== cfgCustom) cfgCustom.value = db.customBoard || "";
       const cfgPass = document.getElementById("cfgPassPct");
-      if (cfgPass && document.activeElement !== cfgPass) cfgPass.value = getBoardPassPct(db.board || "RBSE");
+      if (cfgPass && document.activeElement !== cfgPass) cfgPass.value = Number(db.passPct || getBoardPassPct(db.board || "RBSE"));
       toggleCfgCustomBoard();
       const admBoard = document.getElementById("admBoard");
       if (admBoard && document.activeElement !== admBoard) admBoard.value = db.board || "RBSE";
