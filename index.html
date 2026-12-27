@@ -1460,6 +1460,7 @@
           <b>🔗 केवल परीक्षा वाला Student Link</b>
           <p style="margin:5px 0 9px;color:var(--muted);font-size:.9rem;">यह लिंक भेजने पर विद्यार्थी को केवल परीक्षा दिखाई देगी; ERP के बाकी फीचर नहीं दिखेंगे।</p>
           <button class="action teal" type="button" onclick="createStudentExamLink()">🔗 Student Exam Link बनाएँ / Copy करें</button>
+          <button class="action green" type="button" onclick="sendExamLinkWhatsApp()">💬 WhatsApp पर Exam Link भेजें</button>
           <div id="studentShareStatus" style="margin-top:8px;font-size:.88rem;word-break:break-all;"></div>
         </div>
         <div class="no-print card" id="teacherExamResponsePanel" style="margin:10px 0;padding:12px;">
@@ -2534,6 +2535,37 @@
     </section>
 
     <section class="panel" id="panel-admin">
+    <!-- Master Admin Multi-School Control Panel -->
+    <div id="masterAdminPanel" style="margin:16px 0;padding:16px;border:2px solid #0f766e;border-radius:14px;background:linear-gradient(135deg,#f0fdfa 0%,#ffffff 100%);box-shadow:0 4px 12px rgba(15,118,110,0.08);">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <h3 style="margin:0;color:#0f766e;font-size:1.1rem;">🛡️ Master Admin — Multi-School &amp; Login Control</h3>
+        <span id="masterModeBadge" style="font-size:.78rem;padding:4px 10px;border-radius:999px;background:#ccfbf1;color:#115e59;font-weight:700;">एक लिंक • अलग डेटा</span>
+      </div>
+      <p style="margin:0 0 12px 0;font-size:.88rem;color:#334155;line-height:1.45;">
+        हर स्कूल अपने खुद के <b>User ID / Email</b> और <b>Password</b> (+ Phone OTP) से लॉगिन करेगा। हर स्कूल का डेटा उसके <code>schoolId</code> से पूरी तरह अलग रहता है।
+      </p>
+
+      <!-- Per-School Self Login Box -->
+      <div style="padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#ffffff;margin-bottom:12px;">
+        <div style="font-weight:700;color:#1e293b;margin-bottom:8px;font-size:.92rem;">🔐 स्कूल / Master Admin लॉगिन (अपना ID &amp; Password)</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;">
+          <input id="msLoginSchoolId" type="text" placeholder="School ID (जैसे SCH_001 या MASTER_01)" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:.88rem;" />
+          <input id="msLoginEmail" type="email" placeholder="अपना Email / User ID" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:.88rem;" />
+          <input id="msLoginPassword" type="password" placeholder="अपना Password" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:.88rem;" />
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button class="action teal" type="button" onclick="window.handleMultiSchoolLogin()">🔑 अपना लॉगिन करें</button>
+          <button class="action green" type="button" onclick="window.sendExamLinkWhatsApp()">💬 WhatsApp पर Exam Link भेजें</button>
+          <button class="action" type="button" onclick="window.loadMasterSchoolRequests()">🔄 Pending स्कूल देखें</button>
+        </div>
+        <div id="msLoginStatus" style="margin-top:8px;font-size:.84rem;color:#475569;"></div>
+      </div>
+
+      <div id="masterSchoolList" style="font-size:.88rem;color:#334155;">
+        <em>HTTPS वेबसाइट (GitHub Pages) पर लॉगिन करने के बाद यहाँ सभी स्कूल और Pending रजिस्ट्रेशन दिखाई देंगे।</em>
+      </div>
+    </div>
+
       <div class="card">
         <h2>🛡️ Admin Dashboard</h2>
         <table><thead><tr><th>#</th><th>Roll</th><th>Name</th><th>Class</th><th>Exam</th><th>Score</th><th>%</th><th>Tab Switch</th><th>Status</th><th>Action</th></tr></thead><tbody id="adminExamRows">
@@ -3257,7 +3289,7 @@
         window.loadOwnedExamResponses = async () => {
           if (!auth.currentUser) throw new Error("पहले Admin/Teacher लॉगिन करें।");
           if (!activeSchoolKey) throw new Error("स्कूल की अनुमति सत्यापित नहीं है।");
-          const q = query(collection(dbCloud,"examResponses"), where("schoolKey","==",activeSchoolKey));
+          const q = query(collection(dbCloud,"examResponses"), where("ownerUid","==",auth.currentUser.uid), where("schoolKey","==",activeSchoolKey));
           const snap = await getDocs(q);
           return snap.docs.map(d=>({id:d.id,...d.data()}));
         };
@@ -4522,6 +4554,7 @@
         const url = new URL("https://sushil7891-boop.github.io/SCHOOL-OFFICE-APP/"); url.search = ""; url.searchParams.set("studentExam", "1");
         url.searchParams.set("share", shareId); url.hash = "";
         const link = url.toString();
+        window.lastCreatedExamLink = link;
         if (status) status.textContent = "✅ Exam Link तैयार: " + link;
         if (navigator.clipboard?.writeText) { try { await navigator.clipboard.writeText(link); if(status) status.textContent = "✅ सुरक्षित Student Exam Link कॉपी हो गया: " + link; } catch { prompt("इस लिंक को कॉपी करें:", link); } }
         else prompt("इस लिंक को कॉपी करें:", link);
