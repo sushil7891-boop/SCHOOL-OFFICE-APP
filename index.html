@@ -3245,8 +3245,14 @@
           // Same institution + department + exam set gets the same attempt key, even if a fresh link is generated.
           const attemptKey = ("EX_" + department + "_" + schoolKey + "_" + auth.currentUser.uid + "_" + stableSetId)
             .toUpperCase().replace(/[^A-Z0-9_-]/g, "_").slice(0, 120);
+          const pdfDataUrl = typeof paper.pdfDataUrl === "string" ? paper.pdfDataUrl : "";
+          const pdfName = String(paper.pdfName || "").slice(0,180);
+          if (pdfDataUrl && (!pdfDataUrl.startsWith("data:application/pdf;base64,") || pdfDataUrl.length > 600000)) {
+            throw new Error("PDF बहुत बड़ी या सही PDF प्रारूप में नहीं है। कृपया 400 KB से छोटी PDF अपलोड करें।");
+          }
           const safePaper = { title: String(paper.title || "Online Exam").slice(0,160), setId: stableSetId, department, classScope:String(paper.classScope||""), batchScope:String(paper.batchScope||""), attemptKey,
             questions: Array.isArray(paper.questions) ? paper.questions : [], board: String(paper.board || ""),
+            pdfName, pdfDataUrl,
             duration: Math.max(1, Math.min(300, Number(paper.duration || 30))), published: true,
             schoolKey, ownerUid: auth.currentUser.uid, createdAt: new Date().toISOString() };
           const bytes = new TextEncoder().encode(JSON.stringify(safePaper)).length;
@@ -4659,7 +4665,7 @@
       if (!questions.length) { alert("पहले प्रश्न बैंक में प्रश्न जोड़ें।"); return; }
       if (typeof window.publishExamShare !== "function") { alert("Student Exam Link बनाने के लिए GitHub Pages वाली HTTPS वेबसाइट खोलें। डाउनलोड की हुई HTML फाइल से सुरक्षित लिंक नहीं बनेगा।"); return; }
       const payload = { title: (document.getElementById("exNameTitle")?.value || selected.title || "Online Exam").trim(),
-        setId, department: selected.department === "COACHING" ? "COACHING" : "SCHOOL", classScope: selected.classScope || "", batchScope: selected.batchScope || "", batchId:selected.batchId||"", questions, board: document.getElementById("exBoard")?.value || "RBSE", duration: Number(db.examDuration || 15) };
+        setId, department: selected.department === "COACHING" ? "COACHING" : "SCHOOL", classScope: selected.classScope || "", batchScope: selected.batchScope || "", batchId:selected.batchId||"", questions, board: document.getElementById("exBoard")?.value || "RBSE", duration: Number(db.examDuration || 15), pdfName: selected.pdfName || "", pdfDataUrl: selected.pdfDataUrl || "" };
       const status = document.getElementById("studentShareStatus");
       if (status) status.textContent = "⏳ सुरक्षित Exam Link बनाया जा रहा है…";
       try {
@@ -7331,6 +7337,27 @@
             if (document.getElementById("exBoard")) document.getElementById("exBoard").value = paper.board || "RBSE";
             const titleDisp = document.getElementById("examTitleDisp");
             if (titleDisp) titleDisp.textContent = "परीक्षा: " + (paper.title || "Online Exam");
+            // Show the same PDF attached by the school before the student answers.
+            const examFormForPdf = document.getElementById("examForm");
+            if (paper.pdfDataUrl && String(paper.pdfDataUrl).startsWith("data:application/pdf;base64,") && examFormForPdf) {
+              const pdfBox = document.createElement("section");
+              pdfBox.className = "card shared-exam-paper-pdf";
+              pdfBox.style.cssText = "margin:12px 0;padding:12px;border:2px solid var(--teal);";
+              const pdfHeading = document.createElement("h3");
+              pdfHeading.textContent = "📄 प्रश्न-पत्र PDF: " + (paper.pdfName || "Question Paper");
+              const pdfFrame = document.createElement("iframe");
+              pdfFrame.title = "परीक्षा प्रश्न-पत्र PDF";
+              pdfFrame.src = paper.pdfDataUrl;
+              pdfFrame.style.cssText = "width:100%;height: min(72vh, 720px);border:1px solid #cbd5e1;border-radius:8px;background:#fff;";
+              const pdfOpen = document.createElement("a");
+              pdfOpen.href = paper.pdfDataUrl;
+              pdfOpen.target = "_blank";
+              pdfOpen.rel = "noopener";
+              pdfOpen.textContent = "PDF अलग से खोलें";
+              pdfOpen.style.cssText = "display:inline-block;margin:8px 0;font-weight:700;";
+              pdfBox.append(pdfHeading, pdfFrame, pdfOpen);
+              examFormForPdf.parentNode.insertBefore(pdfBox, examFormForPdf);
+            }
             if (typeof renderExamQuestions === "function") renderExamQuestions();
             if (typeof renderExamSetTabs === "function") renderExamSetTabs();
           } else throw new Error("प्रश्नपत्र उपलब्ध नहीं है।");
