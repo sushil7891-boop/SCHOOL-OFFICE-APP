@@ -3297,11 +3297,38 @@
           return true;
         };
         window.loadOwnedExamResponses = async () => {
-          if (!auth.currentUser) throw new Error("पहले Admin/Teacher लॉगिन करें।");
+          if (!auth.currentUser) throw new Error("पहले Admin/Teacher के रूप में Firebase Login करें।");
           if (!activeSchoolKey) throw new Error("स्कूल की अनुमति सत्यापित नहीं है।");
           const q = query(collection(dbCloud,"examResponses"), where("schoolKey","==",activeSchoolKey));
           const snap = await getDocs(q);
-          return snap.docs.map(d=>({id:d.id,...d.data()}));
+          const rows = snap.docs.map(d=>({id:d.id,...d.data()}));
+          const shareCache = new Map();
+          for (const row of rows) {
+            try {
+              if (!row.shareId) continue;
+              let paper = shareCache.get(row.shareId);
+              if (!paper) {
+                const paperSnap = await getDoc(doc(dbCloud,"examShares",row.shareId));
+                paper = paperSnap.exists() ? paperSnap.data() : null;
+                shareCache.set(row.shareId,paper);
+              }
+              const questions = Array.isArray(paper?.questions) ? paper.questions : [];
+              if (questions.length) {
+                let score = 0;
+                row.answerCheck = (row.answers||[]).map(a=>{
+                  const qx = questions[Number(a.questionIndex)];
+                  const correct = String(qx?.ans ?? "").trim();
+                  const given = String(a.answer ?? "").trim();
+                  const isCorrect = !!correct && given.toLocaleLowerCase() === correct.toLocaleLowerCase();
+                  if (isCorrect) score++;
+                  return {question:a.question||qx?.q||"", given, correct, isCorrect};
+                });
+                row.autoScore = score;
+                row.autoTotal = questions.length;
+              }
+            } catch (e) { console.warn("Answer key lookup failed",row.shareId,e); }
+          }
+          return rows;
         };
         window.gradeOwnedExamResponse = async (responseId, marks, remark) => {
           if (!auth.currentUser) throw new Error("पहले Admin/Teacher लॉगिन करें।");
@@ -4687,8 +4714,8 @@
         if(typeof window.loadOwnedExamResponses!=="function") throw new Error("उत्तर-पुस्तिकाएँ देखने के लिए GitHub Pages वाली HTTPS वेबसाइट खोलें।");
         const rows=await window.loadOwnedExamResponses();
         if(!box) return;
-        box.innerHTML=rows.map(r=>`<div class="card" style="margin:8px 0;padding:10px;border:1px solid var(--border)"><b>${String(r.examTitle||'परीक्षा').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</b><div>रोल: ${String(r.roll||'')} | नाम: ${String(r.name||'')} | कक्षा: ${String(r.cls||'')}</div><div>जमा: ${String(r.submittedAt||'')}</div><details><summary>उत्तर देखें (${(r.answers||[]).length})</summary>${(r.answers||[]).map(a=>`<p>प्रश्न ${Number(a.questionIndex)+1}: ${String(a.question||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}<br><b>उत्तर:</b> ${String(a.answer||'—').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</p>`).join('')}</details><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><label>अंक <input id="marks_${r.id}" type="number" min="0" step="0.5" value="${r.teacherMarks??''}" style="max-width:110px"></label><label>टिप्पणी <input id="remark_${r.id}" value="${String(r.teacherRemark||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" style="min-width:160px"></label><button class="action teal" type="button" onclick="saveTeacherExamGrade('${r.id}')">अंक सेव करें</button><b>${r.status==='Checked'?'जाँची गई':'जाँच बाकी'}</b></div></div>`).join('')||'<p>अभी कोई विद्यार्थी उत्तर जमा नहीं हुआ।</p>';
-        if(status) status.textContent=`कुल ${rows.length} उत्तर-पुस्तिकाएँ मिलीं।`;
+        box.innerHTML=rows.map(r=>`<div class="card" style="margin:8px 0;padding:10px;border:1px solid var(--border)"><b>${String(r.examTitle||'परीक्षा').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</b><div>रोल: ${String(r.roll||'')} | नाम: ${String(r.name||'')} | कक्षा: ${String(r.cls||'')}</div><div>जमा: ${String(r.submittedAt||'')}</div><details><summary>उत्तर देखें (${(r.answers||[]).length})</summary>${(r.answerCheck||r.answers||[]).map((a,i)=>{const given=a.given??a.answer??'';const correct=a.correct??'';const checked=typeof a.isCorrect==='boolean';return `<p>प्रश्न ${i+1}: ${String(a.question||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}<br><b>विद्यार्थी का उत्तर:</b> ${String(given||'—').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}${checked?`<br><b>सही उत्तर:</b> ${String(correct||'—').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}<br><b style="color:${a.isCorrect?'#15803d':'#b91c1c'}">${a.isCorrect?'✓ सही':'✗ गलत'}</b>`:''}</p>`}).join('')}</details><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><label>अंक <input id="marks_${r.id}" type="number" min="0" max="${r.autoTotal??300}" step="0.5" value="${r.teacherMarks??r.autoScore??''}" style="max-width:110px"></label>${Number.isFinite(r.autoScore)?`<b style="align-self:center;color:#15803d">ऑटो अंक: ${r.autoScore}/${r.autoTotal}</b>`:''}<label>टिप्पणी <input id="remark_${r.id}" value="${String(r.teacherRemark||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" style="min-width:160px"></label><button class="action teal" type="button" onclick="saveTeacherExamGrade('${r.id}')">अंक सेव करें</button><b>${r.status==='Checked'?'जाँची गई':'जाँच बाकी'}</b></div></div>`).join('')||'<p>अभी कोई विद्यार्थी उत्तर जमा नहीं हुआ।</p>';
+                if(status) status.textContent=`कुल ${rows.length} उत्तर-पुस्तिकाएँ मिलीं।`;
       } catch(err) { if(status) status.textContent="❌ "+(err.message||"उत्तर लोड नहीं हुए।"); }
     };
     window.saveTeacherExamGrade = async function(id) {
