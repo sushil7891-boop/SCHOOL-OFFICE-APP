@@ -5199,16 +5199,93 @@
       const sets=Object.keys(db.examSets||{});
       box.innerHTML=sets.map(k=>{const x=db.examSets[k]||{};const scope=x.department==='COACHING'?(x.batchScope||'Coaching'):(x.classScope?'कक्षा '+x.classScope:'Unassigned');const safe=k.replace(/\\/g,'\\\\').replace(/'/g,"\\'");return `<button type="button" class="set-chip ${(db.activeSetId||'Set A')===k?'active':''}" onclick="activateExamSet('${safe}')">${String(x.title||k)} · ${scope}</button>`;}).join('')||'<span>अभी कोई सेट नहीं बना। ऊपर नया सेट बनाएँ।</span>';
     };
-    window.importQuestionsFromPdf = function(ev) {
+    window.importQuestionsFromPdf = async function(ev) {
       const file = ev?.target?.files?.[0]; if (!file) return;
-      if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) { alert("कृपया PDF फ़ाइल चुनें।"); ev.target.value=""; return; }
-      if (file.size > 400 * 1024) { alert("यह PDF 400 KB से बड़ी है। अभी ERP रिकॉर्ड में सुरक्षित रखने के लिए PDF compress करके 400 KB से कम करें। बड़े PDF के लिए Firebase Storage upload जोड़ना होगा।"); ev.target.value=""; return; }
-      const reader = new FileReader(); reader.onload = () => {
-        const id = db.activeSetId || "Set A"; db.examSets = db.examSets || {}; db.examSets[id] = db.examSets[id] || {title:id,questions:[]};
-        db.examSets[id].pdfName = file.name; db.examSets[id].pdfDataUrl = String(reader.result || ""); saveDb();
-        const info=document.getElementById("setPdfInfo"); if(info) info.innerHTML = `📄 ${file.name} (${(file.size/1024/1024).toFixed(2)} MB) — PDF संलग्न है। <button type="button" class="action outline" onclick="openActiveExamSetPdf()">PDF खोलें</button>`;
-        setStatus("✅ Online Exam सेट की PDF संलग्न हो गई। PDF के प्रश्नों को प्रश्न बैंक में अलग से दर्ज/आयात करें।");
-      }; reader.readAsDataURL(file);
+      const info = document.getElementById("setPdfInfo");
+      const say = (msg) => { if(info) info.textContent = msg; };
+      if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+        alert("कृपया PDF फ़ाइल चुनें।"); ev.target.value=""; return;
+      }
+      if (file.size > 400 * 1024) {
+        alert("यह PDF 400 KB से बड़ी है। कृपया छोटी/Compress की हुई PDF चुनें।");
+        ev.target.value=""; return;
+      }
+      try {
+        if (!window.pdfjsLib) throw new Error("PDF पढ़ने की लाइब्रेरी लोड नहीं हुई। इंटरनेट चालू करके पेज Refresh करें।");
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const pdf = await window.pdfjsLib.getDocument({data: bytes}).promise;
+        let lines = [];
+        for (let pageNo=1; pageNo<=pdf.numPages; pageNo++) {
+          const page = await pdf.getPage(pageNo);
+          const content = await page.getTextContent();
+          const rows = new Map();
+          for (const item of content.items) {
+            if (!item.str || !item.str.trim()) continue;
+            const y = Math.round(item.transform?.[5] || 0);
+            if (!rows.has(y)) rows.set(y, []);
+            rows.get(y).push({x:item.transform?.[4] || 0, text:item.str.trim()});
+          }
+          [...rows.keys()].sort((a,b)=>b-a).forEach(y=>{
+            lines.push(rows.get(y).sort((a,b)=>a.x-b.x).map(x=>x.text).join(" ").replace(/\s+/g," ").trim());
+          });
+        }
+        const fullText = lines.join("\n");
+        const answerMatch = fullText.match(/(?:Teacher\s*)?Answer\s*Key\s*[:\-]\s*([\s\S]*)/i) ||
+                            fullText.match(/उत्तर[\s-]*कुंजी\s*[:\-]\s*([\s\S]*)/i);
+        const answerText = answerMatch ? answerMatch[1] : "";
+        const answerMap = {};
+        const answerRe = /(\d{1,3})\s*[-:.)]?\s*([A-D])\b/gi;
+        let am; while ((am=answerRe.exec(answerText))) answerMap[Number(am[1])] = am[2].toUpperCase();
+
+        const questionStarts = [];
+        const qRe = /(?:^|\n)\s*(?:Q\s*)?(\d{1,3})\s*[.)]\s*/gi;
+        let qm; while ((qm=qRe.exec(fullText))) {
+          if (answerMatch && qm.index >= answerMatch.index) continue;
+          questionStarts.push({num:Number(qm[1]), start:qm.index + qm[0].length, end:0});
+        }
+        for(let i=0;i<questionStarts.length;i++) questionStarts[i].end = i+1<questionStarts.length ? questionStarts[i+1].start - (fullText.slice(questionStarts[i].start,questionStarts[i+1].start).match(/(?:^|\n)\s*(?:Q\s*)?\d{1,3}\s*[.)]\s*$/)?.[0].length||0) : (answerMatch ? answerMatch.index : fullText.length);
+        const parsed = [];
+        for (const q of questionStarts) {
+          let block = fullText.slice(q.start,q.end).replace(/\s+/g," ").trim();
+          if (!block) continue;
+          const optionRe = /(?:^|\s)(?:\(?([A-D])\)?[.)]|([A-D])\s*[:\-])\s*/g;
+          const opts=[]; const marks=[]; let om;
+          while((om=optionRe.exec(block))) marks.push({letter:(om[1]||om[2]).toUpperCase(), index:om.index, valueStart:optionRe.lastIndex});
+          if(marks.length>=2) {
+            const question = block.slice(0,marks[0].index).trim();
+            for(let j=0;j<marks.length;j++) {
+              const val=block.slice(marks[j].valueStart, j+1<marks.length?marks[j+1].index:block.length).trim();
+              if(val) opts.push({letter:marks[j].letter,text:val});
+            }
+            if(question && opts.length>=2) {
+              const correctLetter=answerMap[q.num]||"";
+              parsed.push({q:question,options:opts.map(o=>o.text),ans:(opts.find(o=>o.letter===correctLetter)||{}).text||"",answerLetter:correctLetter,source:"PDF"});
+            }
+          }
+        }
+        if (!parsed.length) throw new Error("PDF का टेक्स्ट पढ़ा गया, लेकिन प्रश्न/विकल्प पहचान नहीं पाए। प्रश्न इस तरह लिखें: 1. प्रश्न, A. विकल्प, B. विकल्प, C. विकल्प, D. विकल्प।");
+        const id = db.activeSetId || "Set A";
+        db.examSets = db.examSets || {};
+        db.examSets[id] = db.examSets[id] || {title:id,questions:[]};
+        db.examSets[id].pdfName = file.name;
+        db.examSets[id].pdfDataUrl = await new Promise((resolve,reject)=>{
+          const r=new FileReader(); r.onload=()=>resolve(String(r.result||"")); r.onerror=()=>reject(new Error("PDF फ़ाइल पढ़ी नहीं जा सकी।")); r.readAsDataURL(file);
+        });
+        db.examSets[id].questions = parsed;
+        db.questions = parsed.slice();
+        saveDb();
+        renderExamQuestions();
+        window.renderExamSetTabs?.();
+        const keyed = parsed.filter(q=>q.ans).length;
+        say(`✅ ${file.name} — ${parsed.length} प्रश्न आयात हुए। उत्तर-कुंजी मिली: ${keyed}/${parsed.length}।`);
+        setStatus(`✅ PDF से ${parsed.length} प्रश्न और विकल्प प्रश्न बैंक में जुड़ गए।`);
+        if(keyed!==parsed.length) alert(`${parsed.length} प्रश्न आयात हुए, लेकिन केवल ${keyed} सही उत्तर मिले। बाकी प्रश्नों की सही उत्तर-कुंजी प्रश्न बैंक में जाँचकर भरें।`);
+      } catch(err) {
+        console.error("PDF question import:",err);
+        say("❌ "+(err.message||"PDF से प्रश्न आयात नहीं हो सके।"));
+        alert("PDF आयात समस्या: "+(err.message||"कृपया PDF का प्रारूप जाँचें।"));
+      }
     };
     window.openActiveExamSetPdf = function(){ const f=db.examSets?.[db.activeSetId||"Set A"]?.pdfDataUrl; if(!f){alert("इस सेट की PDF उपलब्ध नहीं है।");return;} const w=window.open(); if(w) w.document.write(`<iframe src="${f}" style="border:0;width:100%;height:100vh"></iframe>`); else alert("ब्राउज़र में पॉपअप अनुमति दें।"); };
     window.printExamSetPdf = window.printExamSetPdf || function() { window.print(); };
