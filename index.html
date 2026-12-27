@@ -1198,7 +1198,12 @@
         <div id="schoolOtpVerifyArea" style="display:none;margin-top:14px">
           <label class="login-label" for="schoolOtpCode">SMS में आया OTP</label>
           <div class="login-input-wrap"><input id="schoolOtpCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6 अंकों का OTP"></div>
-          <button type="button" class="login-submit" style="font-size:16px" onclick="verifySchoolOtpCode()">OTP सत्यापित करें और आवेदन भेजें</button>
+          <label class="login-label" for="schoolOtpEmail">अपना अलग Login ID (Email) बनाएँ</label>
+          <div class="login-input-wrap"><input id="schoolOtpEmail" type="email" autocomplete="email" placeholder="school@example.com"></div>
+          <label class="login-label" for="schoolOtpPassword">अपना Password बनाएँ</label>
+          <div class="login-input-wrap"><input id="schoolOtpPassword" type="password" autocomplete="new-password" minlength="8" placeholder="कम से कम 8 अक्षर"></div>
+          <small style="display:block;color:#64748b;margin:4px 0 10px">यह Login ID और Password केवल इसी स्कूल के होंगे। इन्हें सुरक्षित रखें और किसी से साझा न करें।</small>
+          <button type="button" class="login-submit" style="font-size:16px" onclick="verifySchoolOtpCode()">OTP सत्यापित करें और अलग Login बनाएँ</button>
         </div>
         <div id="schoolOtpStatus" class="login-error" aria-live="polite"></div>
         <div class="login-foot">VIDYA CORE ERP · सुरक्षित स्कूल डैशबोर्ड</div>
@@ -1481,6 +1486,7 @@
           <b>🧑‍🏫 विद्यार्थी उत्तर-पुस्तिका / जाँच</b>
           <p style="font-size:.88rem;color:var(--muted)">Admin/Teacher लॉगिन के बाद सबमिट हुए उत्तर देखें, अंक और टिप्पणी दर्ज करें।</p>
           <button class="action teal" type="button" onclick="refreshTeacherExamResponses()">↻ उत्तर-पुस्तिकाएँ लोड करें</button>
+          <button class="action green" type="button" onclick="recheckAllExamResponses()">🔄 सभी उत्तर-पुस्तिकाएँ दोबारा जाँचें</button>
           <div id="teacherExamResponseRows" style="overflow:auto;margin-top:10px"></div>
           <div id="teacherExamResponseStatus" role="status" style="margin-top:8px"></div>
         </div>
@@ -3184,7 +3190,7 @@
       signOut,
       onAuthStateChanged,
       EmailAuthProvider, reauthenticateWithCredential, updateEmail, updatePassword,
-      RecaptchaVerifier, signInWithPhoneNumber
+      linkWithCredential, RecaptchaVerifier, signInWithPhoneNumber
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore,
@@ -3250,13 +3256,26 @@
           if (pdfDataUrl && (!pdfDataUrl.startsWith("data:application/pdf;base64,") || pdfDataUrl.length > 600000)) {
             throw new Error("PDF बहुत बड़ी या सही PDF प्रारूप में नहीं है। कृपया 400 KB से छोटी PDF अपलोड करें।");
           }
+          const sourceQuestions = Array.isArray(paper.questions) ? paper.questions : [];
+          // Public paper contains questions/options only. Correct answers are stored
+          // separately in a teacher-only collection and are never sent to students.
+          const publicQuestions = sourceQuestions.map(q => ({
+            q: String(q?.q || "").slice(0,1200),
+            options: Array.isArray(q?.options) ? q.options.map(v=>String(v).slice(0,500)).slice(0,8) : []
+          }));
+          const answerKey = sourceQuestions.map((q,index)=>({
+            questionIndex:index,
+            ans:String(q?.ans || "").slice(0,500)
+          }));
           const safePaper = { title: String(paper.title || "Online Exam").slice(0,160), setId: stableSetId, department, classScope:String(paper.classScope||""), batchScope:String(paper.batchScope||""), attemptKey,
-            questions: Array.isArray(paper.questions) ? paper.questions : [], board: String(paper.board || ""),
+            questions: publicQuestions, board: String(paper.board || ""),
             pdfName, pdfDataUrl,
             duration: Math.max(1, Math.min(300, Number(paper.duration || 30))), published: true,
             schoolKey, ownerUid: auth.currentUser.uid, createdAt: new Date().toISOString() };
+          const privateKey = { shareId, schoolKey, ownerUid: auth.currentUser.uid, answers: answerKey, updatedAt: new Date().toISOString() };
           const bytes = new TextEncoder().encode(JSON.stringify(safePaper)).length;
           if (bytes > 850000) throw new Error("प्रश्नपत्र बहुत बड़ा है। प्रश्नों की संख्या/चित्र कम करें।");
+          await setDoc(doc(dbCloud, "examAnswerKeys", shareId), privateKey);
           await setDoc(doc(dbCloud, "examShares", shareId), safePaper);
           return shareId;
         };
@@ -3306,25 +3325,25 @@
           for (const row of rows) {
             try {
               if (!row.shareId) continue;
-              let paper = shareCache.get(row.shareId);
-              if (!paper) {
-                const paperSnap = await getDoc(doc(dbCloud,"examShares",row.shareId));
-                paper = paperSnap.exists() ? paperSnap.data() : null;
-                shareCache.set(row.shareId,paper);
+              let keyDoc = shareCache.get(row.shareId);
+              if (!keyDoc) {
+                const keySnap = await getDoc(doc(dbCloud,"examAnswerKeys",row.shareId));
+                keyDoc = keySnap.exists() ? keySnap.data() : null;
+                shareCache.set(row.shareId,keyDoc);
               }
-              const questions = Array.isArray(paper?.questions) ? paper.questions : [];
-              if (questions.length) {
+              const keys = Array.isArray(keyDoc?.answers) ? keyDoc.answers : [];
+              if (keys.length) {
                 let score = 0;
                 row.answerCheck = (row.answers||[]).map(a=>{
-                  const qx = questions[Number(a.questionIndex)];
-                  const correct = String(qx?.ans ?? "").trim();
+                  const key = keys.find(k=>Number(k.questionIndex)===Number(a.questionIndex));
+                  const correct = String(key?.ans ?? "").trim();
                   const given = String(a.answer ?? "").trim();
                   const isCorrect = !!correct && given.toLocaleLowerCase() === correct.toLocaleLowerCase();
                   if (isCorrect) score++;
-                  return {question:a.question||qx?.q||"", given, correct, isCorrect};
+                  return {question:a.question||"", given, correct, isCorrect};
                 });
                 row.autoScore = score;
-                row.autoTotal = questions.length;
+                row.autoTotal = keys.length;
               }
             } catch (e) { console.warn("Answer key lookup failed",row.shareId,e); }
           }
@@ -3376,8 +3395,24 @@
               if(typeof window.onFirebaseUserReady==="function") await window.onFirebaseUserReady(credential.user);
               return;
             }
-            await setDoc(doc(dbCloud,"schoolRequests",uid),{uid,schoolName:name,phone:credential.user.phoneNumber||"",status:"pending",createdAt:new Date().toISOString()},{merge:false});
-            status.textContent="मोबाइल सत्यापित। आवेदन Master के पास भेजा गया है। मंजूरी तक ERP डेटा नहीं खुलेगा।";
+            const email=(document.getElementById("schoolOtpEmail")?.value||"").trim().toLowerCase();
+            const password=document.getElementById("schoolOtpPassword")?.value||"";
+            if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) throw new Error("अलग Login ID के लिए सही Email लिखें।");
+            if(password.length<8) throw new Error("Password कम से कम 8 अक्षरों का रखें।");
+            // Link email/password to the verified phone-auth UID so the approved
+            // UserSchools profile and the new email/password login share one UID.
+            if(!credential.user.email) {
+              await linkWithCredential(credential.user,EmailAuthProvider.credential(email,password));
+            } else {
+              throw new Error("इस मोबाइल का Login पहले से बना है। पुराने Login से प्रवेश करें या Master से सहायता लें।");
+            }
+            const oldRequest=await getDoc(doc(dbCloud,"schoolRequests",uid));
+            if(oldRequest.exists() && oldRequest.data()?.status==="pending") {
+              status.textContent="आपका आवेदन पहले से Master की मंजूरी की प्रतीक्षा में है।";
+            } else {
+              await setDoc(doc(dbCloud,"schoolRequests",uid),{uid,schoolName:name,phone:credential.user.phoneNumber||"",status:"pending",createdAt:new Date().toISOString()},{merge:false});
+              status.textContent="मोबाइल सत्यापित। आपका अलग Login ID बन गया है। आवेदन Master के पास भेजा गया है। मंजूरी के बाद Email और Password से लॉगिन करें।";
+            }
             document.getElementById("schoolOtpVerifyArea").style.display="none";
           } catch(e){status.textContent=e?.message||"OTP सत्यापन/आवेदन विफल हुआ।";}
         };
@@ -4717,6 +4752,16 @@
         box.innerHTML=rows.map(r=>`<div class="card" style="margin:8px 0;padding:10px;border:1px solid var(--border)"><b>${String(r.examTitle||'परीक्षा').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</b><div>रोल: ${String(r.roll||'')} | नाम: ${String(r.name||'')} | कक्षा: ${String(r.cls||'')}</div><div>जमा: ${String(r.submittedAt||'')}</div><details><summary>उत्तर देखें (${(r.answers||[]).length})</summary>${(r.answerCheck||r.answers||[]).map((a,i)=>{const given=a.given??a.answer??'';const correct=a.correct??'';const checked=typeof a.isCorrect==='boolean';return `<p>प्रश्न ${i+1}: ${String(a.question||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}<br><b>विद्यार्थी का उत्तर:</b> ${String(given||'—').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}${checked?`<br><b>सही उत्तर:</b> ${String(correct||'—').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}<br><b style="color:${a.isCorrect?'#15803d':'#b91c1c'}">${a.isCorrect?'✓ सही':'✗ गलत'}</b>`:''}</p>`}).join('')}</details><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><label>अंक <input id="marks_${r.id}" type="number" min="0" max="${r.autoTotal??300}" step="0.5" value="${r.teacherMarks??r.autoScore??''}" style="max-width:110px"></label>${Number.isFinite(r.autoScore)?`<b style="align-self:center;color:#15803d">ऑटो अंक: ${r.autoScore}/${r.autoTotal}</b>`:''}<label>टिप्पणी <input id="remark_${r.id}" value="${String(r.teacherRemark||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" style="min-width:160px"></label><button class="action teal" type="button" onclick="saveTeacherExamGrade('${r.id}')">अंक सेव करें</button><b>${r.status==='Checked'?'जाँची गई':'जाँच बाकी'}</b></div></div>`).join('')||'<p>अभी कोई विद्यार्थी उत्तर जमा नहीं हुआ।</p>';
                 if(status) status.textContent=`कुल ${rows.length} उत्तर-पुस्तिकाएँ मिलीं।`;
       } catch(err) { if(status) status.textContent="❌ "+(err.message||"उत्तर लोड नहीं हुए।"); }
+    };
+    window.recheckAllExamResponses = async function() {
+      const status=document.getElementById("teacherExamResponseStatus");
+      if(status) status.textContent="नई उत्तर-कुंजी से सभी जमा उत्तर दोबारा जाँचे जा रहे हैं…";
+      try {
+        await window.refreshTeacherExamResponses();
+        if(status) status.textContent += " दोबारा जाँच पूरी। प्रत्येक विद्यार्थी के ऑटो अंक देखें और सही होने पर अंक सेव करें।";
+      } catch(err) {
+        if(status) status.textContent="❌ दोबारा जाँच नहीं हो सकी: "+(err.message||"");
+      }
     };
     window.saveTeacherExamGrade = async function(id) {
       const marks=Number(document.getElementById('marks_'+id)?.value), remark=document.getElementById('remark_'+id)?.value||'';
