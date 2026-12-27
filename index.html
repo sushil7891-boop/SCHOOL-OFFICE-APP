@@ -1186,6 +1186,21 @@
         <button class="login-submit" onclick="submitPin()">Sign In</button>
         <div class="forgot-links"><button type="button" class="forgot-password-link" onclick="forgotPassword('password')">I forgot my Password?</button><button type="button" class="forgot-password-link" onclick="forgotPassword('id')">I forgot my Institute ID?</button><button type="button" class="forgot-password-link" onclick="forgotPassword('username')">I forgot my User Name?</button></div>
         <div id="lockErr" class="login-error"></div>
+        <hr style="margin:24px 0;border:0;border-top:1px solid #ddd">
+        <h3 style="margin:0 0 8px">🏫 स्कूल मोबाइल OTP आवेदन / लॉगिन</h3>
+        <p class="login-subtitle">नया स्कूल OTP सत्यापित करके आवेदन भेजेगा। Master की मंजूरी के बाद ही ERP खुलेगा।</p>
+        <label class="login-label" for="schoolOtpName">स्कूल का नाम</label>
+        <div class="login-input-wrap"><input id="schoolOtpName" type="text" placeholder="विद्यालय का नाम"></div>
+        <label class="login-label" for="schoolOtpPhone">मोबाइल नंबर</label>
+        <div class="login-input-wrap"><input id="schoolOtpPhone" type="tel" inputmode="tel" placeholder="+919876543210"></div>
+        <div id="schoolOtpRecaptcha"></div>
+        <button type="button" class="login-submit" style="font-size:16px" onclick="sendSchoolOtpCode()">OTP भेजें</button>
+        <div id="schoolOtpVerifyArea" style="display:none;margin-top:14px">
+          <label class="login-label" for="schoolOtpCode">SMS में आया OTP</label>
+          <div class="login-input-wrap"><input id="schoolOtpCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6 अंकों का OTP"></div>
+          <button type="button" class="login-submit" style="font-size:16px" onclick="verifySchoolOtpCode()">OTP सत्यापित करें और आवेदन भेजें</button>
+        </div>
+        <div id="schoolOtpStatus" class="login-error" aria-live="polite"></div>
         <div class="login-foot">VIDYA CORE ERP · सुरक्षित स्कूल डैशबोर्ड</div>
       </div>
     </div>
@@ -2908,6 +2923,13 @@
           <button class="action teal" type="button" onclick="saveOwnLoginCredentials()">Login ID / Password अपडेट करें</button>
           <div id="credentialChangeStatus" role="status" style="margin-top:8px;"></div>
         </div>
+        <div class="card" id="schoolAccountAdminPanel" style="margin-top:16px;border:1px solid #b8c7d8;">
+          <h3>🔐 School Account Management — Master Approval</h3>
+          <p>केवल master_admin खाते से Pending आवेदन देखें और मंजूर करें।</p>
+          <button class="action teal" type="button" onclick="loadSchoolOtpRequests()">Pending स्कूल आवेदन देखें</button>
+          <div id="schoolOtpRequests" style="margin-top:12px;">आवेदन देखने के लिए बटन दबाएँ।</div>
+          <div id="schoolOtpAdminStatus" role="status" style="margin-top:8px;"></div>
+        </div>
       </div>
     </section>
 
@@ -3161,7 +3183,8 @@
       signInWithEmailAndPassword,
       signOut,
       onAuthStateChanged,
-      EmailAuthProvider, reauthenticateWithCredential, updateEmail, updatePassword
+      EmailAuthProvider, reauthenticateWithCredential, updateEmail, updatePassword,
+      RecaptchaVerifier, signInWithPhoneNumber
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore,
@@ -3285,6 +3308,64 @@
         let activeSchoolProfile = null;
         let activeSchoolKey = null;
         const profileRefFor = (uid) => doc(dbCloud, "Students", "ADM-2026", "UserSchools", uid);
+        let schoolOtpConfirmation = null;
+        let schoolOtpRecaptcha = null;
+        window.sendSchoolOtpCode = async () => {
+          const status=document.getElementById("schoolOtpStatus");
+          try {
+            const raw=(document.getElementById("schoolOtpPhone")?.value||"").replace(/[\s()-]/g,"");
+            const phone=raw.startsWith("+")?raw:("+91"+raw.replace(/^0/,""));
+            if(!/^\+[1-9]\d{7,14}$/.test(phone)) throw new Error("सही मोबाइल नंबर लिखें, जैसे +919876543210");
+            if(!schoolOtpRecaptcha) schoolOtpRecaptcha=new RecaptchaVerifier(auth,"schoolOtpRecaptcha",{size:"normal"});
+            await schoolOtpRecaptcha.render();
+            schoolOtpConfirmation=await signInWithPhoneNumber(auth,phone,schoolOtpRecaptcha);
+            document.getElementById("schoolOtpVerifyArea").style.display="block";
+            status.textContent="OTP भेज दिया गया है। OTP किसी से साझा न करें।";
+          } catch(e){status.textContent=e?.message||"OTP नहीं भेजा जा सका। Phone provider और reCAPTCHA जाँचें।";}
+        };
+        window.verifySchoolOtpCode = async () => {
+          const status=document.getElementById("schoolOtpStatus");
+          try {
+            if(!schoolOtpConfirmation) throw new Error("पहले OTP भेजें।");
+            const code=(document.getElementById("schoolOtpCode")?.value||"").trim();
+            const name=(document.getElementById("schoolOtpName")?.value||"").trim();
+            if(!/^\d{6}$/.test(code)) throw new Error("6 अंकों का OTP लिखें।");
+            if(name.length<2) throw new Error("स्कूल का नाम भरें।");
+            const credential=await schoolOtpConfirmation.confirm(code), uid=credential.user.uid;
+            const approvedProfile=await getDoc(profileRefFor(uid));
+            if(approvedProfile.exists() && approvedProfile.data()?.active===true){
+              const profile=approvedProfile.data();
+              const schoolId=String(profile.schoolId||profile.schoolID||profile.school_id||profile["School id"]||"").trim();
+              if(!schoolId) throw new Error("Approved स्कूल का schoolId सेट नहीं है। Master से संपर्क करें।");
+              activeSchoolProfile={...profile,schoolId,uid};activeSchoolKey=makeSchoolKey(activeSchoolProfile);
+              document.getElementById("lockOverlay")?.classList.remove("show");
+              status.textContent="OTP Login सफल।";
+              if(typeof window.onFirebaseUserReady==="function") await window.onFirebaseUserReady(credential.user);
+              return;
+            }
+            await setDoc(doc(dbCloud,"schoolRequests",uid),{uid,schoolName:name,phone:credential.user.phoneNumber||"",status:"pending",createdAt:new Date().toISOString()},{merge:false});
+            status.textContent="मोबाइल सत्यापित। आवेदन Master के पास भेजा गया है। मंजूरी तक ERP डेटा नहीं खुलेगा।";
+            document.getElementById("schoolOtpVerifyArea").style.display="none";
+          } catch(e){status.textContent=e?.message||"OTP सत्यापन/आवेदन विफल हुआ।";}
+        };
+        window.loadSchoolOtpRequests = async () => {
+          const out=document.getElementById("schoolOtpRequests"), status=document.getElementById("schoolOtpAdminStatus");
+          try {
+            if(!auth.currentUser||!activeSchoolProfile||activeSchoolProfile.role!=="master_admin") throw new Error("यह सुविधा केवल master_admin के लिए है।");
+            const snap=await getDocs(query(collection(dbCloud,"schoolRequests"),where("status","==","pending")));
+            out.innerHTML="";
+            if(!snap.docs.length){out.textContent="कोई Pending आवेदन नहीं है।";return;}
+            snap.docs.forEach(d=>{
+              const r=d.data(), card=document.createElement("div");card.style.cssText="padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px";
+              const title=document.createElement("b");title.textContent=r.schoolName||"स्कूल";
+              const info=document.createElement("div");info.textContent=(r.phone||"")+" · आवेदन UID: "+d.id;
+              const inp=document.createElement("input");inp.placeholder="नई School ID";inp.style.cssText="width:100%;padding:10px;margin:8px 0";
+              const btn=document.createElement("button");btn.className="action teal";btn.textContent="Approve करें";
+              btn.onclick=async()=>{try{const schoolId=inp.value.trim();if(!/^[A-Za-z0-9_-]{2,40}$/.test(schoolId))throw new Error("School ID में 2–40 English अक्षर/अंक/-/_ रखें।");await setDoc(profileRefFor(d.id),{schoolId,schoolKey:"school_"+schoolId,active:true,role:"school_admin",name:r.schoolName,phone:r.phone,approvedAt:new Date().toISOString()},{merge:false});await updateDoc(doc(dbCloud,"schoolRequests",d.id),{status:"approved",schoolId,approvedAt:new Date().toISOString()});card.remove();status.textContent="Approval पूरा हुआ।";}catch(e){status.textContent=e?.message||"Approve नहीं हुआ। Rules जाँचें।";}};
+              card.append(title,info,inp,btn);out.append(card);
+            });
+          }catch(e){status.textContent=e?.message||"आवेदन लोड नहीं हुए।";}
+        };
         const makeSchoolKey = (profile) => String(profile.schoolKey || ("school_" + String(profile.schoolId || profile.schoolID || profile.school_id || profile["School id"] || "").trim()));
         const legacySlug = (location.pathname + "|" + (new URLSearchParams(location.search).get("school") || ""))
           .toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "default";
@@ -3371,7 +3452,16 @@
             try {
               if (!activeSchoolProfile) {
                 const ps = await getDoc(profileRefFor(user.uid));
-                if (!ps.exists() || ps.data().active !== true) throw new Error("UserSchools में सक्रिय स्कूल रिकॉर्ड नहीं मिला।");
+                if (!ps.exists() || ps.data().active !== true) {
+                  const requestSnap = await getDoc(doc(dbCloud,"schoolRequests",user.uid));
+                  if (requestSnap.exists() && requestSnap.data()?.status === "pending") {
+                    const pendingMsg=document.getElementById("schoolOtpStatus");
+                    if(pendingMsg) pendingMsg.textContent="आपका स्कूल आवेदन Pending है। Master की मंजूरी के बाद इसी मोबाइल से OTP Login करें।";
+                    if(syncPill) syncPill.textContent="⏳ School Approval Pending";
+                    return;
+                  }
+                  throw new Error("UserSchools में सक्रिय स्कूल रिकॉर्ड नहीं मिला।");
+                }
                 const profile = ps.data();
                 const schoolId = String(profile.schoolId || profile.schoolID || profile.school_id || profile["School id"] || "").trim();
                 if (!schoolId) throw new Error("UserSchools में schoolId नहीं है।");
