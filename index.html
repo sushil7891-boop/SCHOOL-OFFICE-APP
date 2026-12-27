@@ -1174,7 +1174,7 @@
         <label class="login-label" for="instituteIdInput">Institute ID</label>
         <div class="login-input-wrap"><input type="text" id="instituteIdInput" autocomplete="username" placeholder="Institute ID" onkeydown="if(event.key==='Enter')submitPin()"></div>
         <label class="login-label" for="userNameInput">User Name</label>
-        <div class="login-input-wrap"><input type="text" id="userNameInput" autocomplete="username" placeholder="User Name" onkeydown="if(event.key==='Enter')submitPin()"></div>
+        <div class="login-input-wrap"><input type="email" id="userNameInput" autocomplete="username" placeholder="Firebase Email / Login ID" onkeydown="if(event.key==='Enter')submitPin()"></div>
         <label class="login-label" for="pinInput">Password</label>
         <div class="login-input-wrap"><input type="password" id="pinInput" autocomplete="current-password" placeholder="Password" onkeydown="if(event.key==='Enter')submitPin()"><span>🔒</span></div>
         <label class="login-label" for="captchaInput">Captcha Code</label>
@@ -1460,7 +1460,6 @@
           <b>🔗 केवल परीक्षा वाला Student Link</b>
           <p style="margin:5px 0 9px;color:var(--muted);font-size:.9rem;">यह लिंक भेजने पर विद्यार्थी को केवल परीक्षा दिखाई देगी; ERP के बाकी फीचर नहीं दिखेंगे।</p>
           <button class="action teal" type="button" onclick="createStudentExamLink()">🔗 Student Exam Link बनाएँ / Copy करें</button>
-          <button class="action green" type="button" onclick="sendExamLinkWhatsApp()">💬 WhatsApp पर Exam Link भेजें</button>
           <div id="studentShareStatus" style="margin-top:8px;font-size:.88rem;word-break:break-all;"></div>
         </div>
         <div class="no-print card" id="teacherExamResponsePanel" style="margin:10px 0;padding:12px;">
@@ -2535,37 +2534,6 @@
     </section>
 
     <section class="panel" id="panel-admin">
-    <!-- Master Admin Multi-School Control Panel -->
-    <div id="masterAdminPanel" style="margin:16px 0;padding:16px;border:2px solid #0f766e;border-radius:14px;background:linear-gradient(135deg,#f0fdfa 0%,#ffffff 100%);box-shadow:0 4px 12px rgba(15,118,110,0.08);">
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-        <h3 style="margin:0;color:#0f766e;font-size:1.1rem;">🛡️ Master Admin — Multi-School &amp; Login Control</h3>
-        <span id="masterModeBadge" style="font-size:.78rem;padding:4px 10px;border-radius:999px;background:#ccfbf1;color:#115e59;font-weight:700;">एक लिंक • अलग डेटा</span>
-      </div>
-      <p style="margin:0 0 12px 0;font-size:.88rem;color:#334155;line-height:1.45;">
-        हर स्कूल अपने खुद के <b>User ID / Email</b> और <b>Password</b> (+ Phone OTP) से लॉगिन करेगा। हर स्कूल का डेटा उसके <code>schoolId</code> से पूरी तरह अलग रहता है।
-      </p>
-
-      <!-- Per-School Self Login Box -->
-      <div style="padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#ffffff;margin-bottom:12px;">
-        <div style="font-weight:700;color:#1e293b;margin-bottom:8px;font-size:.92rem;">🔐 स्कूल / Master Admin लॉगिन (अपना ID &amp; Password)</div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;">
-          <input id="msLoginSchoolId" type="text" placeholder="School ID (जैसे SCH_001 या MASTER_01)" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:.88rem;" />
-          <input id="msLoginEmail" type="email" placeholder="अपना Email / User ID" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:.88rem;" />
-          <input id="msLoginPassword" type="password" placeholder="अपना Password" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:.88rem;" />
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-          <button class="action teal" type="button" onclick="window.handleMultiSchoolLogin()">🔑 अपना लॉगिन करें</button>
-          <button class="action green" type="button" onclick="window.sendExamLinkWhatsApp()">💬 WhatsApp पर Exam Link भेजें</button>
-          <button class="action" type="button" onclick="window.loadMasterSchoolRequests()">🔄 Pending स्कूल देखें</button>
-        </div>
-        <div id="msLoginStatus" style="margin-top:8px;font-size:.84rem;color:#475569;"></div>
-      </div>
-
-      <div id="masterSchoolList" style="font-size:.88rem;color:#334155;">
-        <em>HTTPS वेबसाइट (GitHub Pages) पर लॉगिन करने के बाद यहाँ सभी स्कूल और Pending रजिस्ट्रेशन दिखाई देंगे।</em>
-      </div>
-    </div>
-
       <div class="card">
         <h2>🛡️ Admin Dashboard</h2>
         <table><thead><tr><th>#</th><th>Roll</th><th>Name</th><th>Class</th><th>Exam</th><th>Score</th><th>%</th><th>Tab Switch</th><th>Status</th><th>Action</th></tr></thead><tbody id="adminExamRows">
@@ -2928,6 +2896,18 @@
           <button class="action teal" onclick="downloadOwnCode('index.html')">कोड डाउनलोड (index.html)</button>
         </div>
         <div class="status-bar" style="margin-top:12px;">Firebase Project: <code>vidya-core-erp-294d7</code> | Storage Key: <code id="storageKeyDisp">school_office_master_item_4eb6e519_3046_4fef_a60a_9bbe9bd38463</code></div>
+        <div class="card" style="margin-top:16px;border:1px solid #b8c7d8;">
+          <h3>🔐 अपना Login ID / Password बदलें</h3>
+          <p style="margin:6px 0 10px;color:#475569;">Login ID आपके Firebase Email के रूप में सुरक्षित है। बदलाव के लिए वर्तमान Password जरूरी है।</p>
+          <div class="grid">
+            <div><label>वर्तमान Login ID</label><input id="currentLoginEmail" readonly placeholder="लॉगिन के बाद दिखाई देगा"></div>
+            <div><label>नया Login ID (Email)</label><input id="newLoginEmail" type="email" autocomplete="email" placeholder="नया Email — खाली छोड़ें तो नहीं बदलेगा"></div>
+            <div><label>वर्तमान Password</label><input id="credentialCurrentPassword" type="password" autocomplete="current-password" placeholder="वर्तमान Password"></div>
+            <div><label>नया Password</label><input id="credentialNewPassword" type="password" autocomplete="new-password" placeholder="कम से कम 8 अक्षर — खाली छोड़ें तो नहीं बदलेगा"></div>
+          </div>
+          <button class="action teal" type="button" onclick="saveOwnLoginCredentials()">Login ID / Password अपडेट करें</button>
+          <div id="credentialChangeStatus" role="status" style="margin-top:8px;"></div>
+        </div>
       </div>
     </section>
 
@@ -3180,7 +3160,8 @@
       getAuth,
       signInWithEmailAndPassword,
       signOut,
-      onAuthStateChanged
+      onAuthStateChanged,
+      EmailAuthProvider, reauthenticateWithCredential, updateEmail, updatePassword
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore,
@@ -3289,7 +3270,7 @@
         window.loadOwnedExamResponses = async () => {
           if (!auth.currentUser) throw new Error("पहले Admin/Teacher लॉगिन करें।");
           if (!activeSchoolKey) throw new Error("स्कूल की अनुमति सत्यापित नहीं है।");
-          const q = query(collection(dbCloud,"examResponses"), where("ownerUid","==",auth.currentUser.uid), where("schoolKey","==",activeSchoolKey));
+          const q = query(collection(dbCloud,"examResponses"), where("schoolKey","==",activeSchoolKey));
           const snap = await getDocs(q);
           return snap.docs.map(d=>({id:d.id,...d.data()}));
         };
@@ -3304,6 +3285,7 @@
         let activeSchoolProfile = null;
         let activeSchoolKey = null;
         const profileRefFor = (uid) => doc(dbCloud, "Students", "ADM-2026", "UserSchools", uid);
+        const makeSchoolKey = (profile) => String(profile.schoolKey || ("school_" + String(profile.schoolId || profile.schoolID || profile.school_id || profile["School id"] || "").trim()));
         const legacySlug = (location.pathname + "|" + (new URLSearchParams(location.search).get("school") || ""))
           .toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "default";
         const legacySchoolKey = "school_office_master_" + legacySlug;
@@ -3319,7 +3301,7 @@
             if (!schoolId) throw new Error("UserSchools रिकॉर्ड में schoolId नहीं मिला।");
             if (instituteId && String(instituteId).trim() !== schoolId) throw new Error("Institute ID इस लॉगिन के स्कूल से मेल नहीं खाती।");
             activeSchoolProfile = { ...profile, schoolId, uid: credential.user.uid };
-            activeSchoolKey = "school_" + schoolId.replace(/[^A-Za-z0-9_-]/g, "_");
+            activeSchoolKey = makeSchoolKey(activeSchoolProfile);
             return credential;
           } catch (err) {
             await signOut(auth);
@@ -3332,11 +3314,25 @@
           activeSchoolProfile = null; activeSchoolKey = null;
           return signOut(auth);
         };
+        window.changeOwnLoginCredentials = async ({currentPassword, newEmail, newPassword}) => {
+          const user = auth.currentUser;
+          if (!user || !user.email) throw new Error("पहले Email/Password से लॉगिन करें।");
+          if (!currentPassword) throw new Error("सुरक्षा के लिए वर्तमान Password भरें।");
+          if (newPassword && newPassword.length < 8) throw new Error("नया Password कम से कम 8 अक्षरों का रखें।");
+          const credential = EmailAuthProvider.credential(user.email, currentPassword);
+          await reauthenticateWithCredential(user, credential);
+          if (newEmail && newEmail.trim().toLowerCase() !== user.email.toLowerCase()) {
+            await updateEmail(user, newEmail.trim());
+          }
+          if (newPassword) await updatePassword(user, newPassword);
+          return {email: user.email};
+        };
+        window.getFirebaseLoginEmail = () => auth.currentUser?.email || "";
         window.saveDbToFirestore = async (_legacyKey, payload) => {
           if (!auth.currentUser || !activeSchoolProfile || !activeSchoolKey) return false;
           await setDoc(doc(dbCloud, "schools", activeSchoolKey), {
-            data: payload, schoolId: activeSchoolProfile.schoolId,
-            uid: auth.currentUser.uid, updatedAt: new Date().toISOString()
+            data: payload, schoolId: activeSchoolProfile.schoolId, schoolKey: activeSchoolKey,
+            updatedAt: new Date().toISOString()
           }, { merge: true });
           return true;
         };
@@ -3350,12 +3346,12 @@
             const schoolId = String(profile.schoolId || profile.schoolID || profile.school_id || profile["School id"] || "").trim();
             if (!schoolId) throw new Error("UserSchools में schoolId नहीं है।");
             activeSchoolProfile = { ...profile, schoolId, uid: auth.currentUser.uid };
-            activeSchoolKey = "school_" + schoolId.replace(/[^A-Za-z0-9_-]/g, "_");
+            activeSchoolKey = makeSchoolKey(activeSchoolProfile);
           }
           const snap = await getDoc(doc(dbCloud, "schools", activeSchoolKey));
           if (snap.exists()) {
             const row = snap.data();
-            if (row.schoolId !== activeSchoolProfile.schoolId) throw new Error("स्कूल डेटा की पहचान मेल नहीं खाती।");
+            if (row.schoolId !== activeSchoolProfile.schoolId || (row.schoolKey && row.schoolKey !== activeSchoolKey)) throw new Error("स्कूल डेटा की पहचान मेल नहीं खाती।");
             return row.data || null;
           }
           // One-time, non-destructive migration: import only the signed-in user's own legacy document.
@@ -3363,8 +3359,8 @@
           if (legacySnap.exists() && legacySnap.data()?.uid === auth.currentUser.uid && legacySnap.data()?.data) {
             const legacyData = legacySnap.data().data;
             await setDoc(doc(dbCloud, "schools", activeSchoolKey), {
-              data: legacyData, schoolId: activeSchoolProfile.schoolId,
-              uid: auth.currentUser.uid, updatedAt: new Date().toISOString(), migratedFrom: legacySchoolKey
+              data: legacyData, schoolId: activeSchoolProfile.schoolId, schoolKey: activeSchoolKey,
+              updatedAt: new Date().toISOString(), migratedFrom: legacySchoolKey
             }, { merge: false });
             return legacyData;
           }
@@ -3380,9 +3376,11 @@
                 const schoolId = String(profile.schoolId || profile.schoolID || profile.school_id || profile["School id"] || "").trim();
                 if (!schoolId) throw new Error("UserSchools में schoolId नहीं है।");
                 activeSchoolProfile = { ...profile, schoolId, uid: user.uid };
-                activeSchoolKey = "school_" + schoolId.replace(/[^A-Za-z0-9_-]/g, "_");
+                activeSchoolKey = makeSchoolKey(activeSchoolProfile);
               }
               if (syncPill) syncPill.textContent = "☁️ Cloud: " + (activeSchoolProfile.schoolId || user.email || "Signed In");
+              const loginEmailBox = document.getElementById("currentLoginEmail");
+              if (loginEmailBox) loginEmailBox.value = user.email || "";
               if (typeof window.onFirebaseUserReady === "function") await window.onFirebaseUserReady(user);
             } catch (e) {
               console.error("School profile validation failed:", e);
@@ -3500,6 +3498,21 @@
     };
 
     window.lockApp = function lockApp() { openLock(); }
+    window.saveOwnLoginCredentials = async function() {
+      const status = document.getElementById("credentialChangeStatus");
+      const currentPassword = document.getElementById("credentialCurrentPassword")?.value || "";
+      const newEmail = document.getElementById("newLoginEmail")?.value || "";
+      const newPassword = document.getElementById("credentialNewPassword")?.value || "";
+      if (status) status.textContent = "अपडेट किया जा रहा है…";
+      try {
+        if (typeof window.changeOwnLoginCredentials !== "function") throw new Error("Firebase वेबसाइट पर लॉगिन करें; लोकल HTML में यह सुविधा उपलब्ध नहीं है।");
+        const result = await window.changeOwnLoginCredentials({currentPassword, newEmail, newPassword});
+        const emailBox = document.getElementById("currentLoginEmail");
+        if (emailBox) emailBox.value = result.email || newEmail;
+        ["credentialCurrentPassword","credentialNewPassword","newLoginEmail"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
+        if (status) status.textContent = "Login ID / Password अपडेट हो गया। अगली बार नए विवरण से लॉगिन करें।";
+      } catch (e) { if (status) status.textContent = e?.message || "अपडेट नहीं हो पाया।"; }
+    };
     let currentLoginCaptcha = "";
     window.generateLoginCaptcha = function generateLoginCaptcha() {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -3526,8 +3539,9 @@
       const userName = document.getElementById("userNameInput").value.trim();
       const password = document.getElementById("pinInput").value;
 
-      // Legacy Vidya Core ERP login retained: do not force Firebase Email/Password migration.
-      if (instituteId === "Yaksh123" && userName === "8104924116" && password === "Yaksh@8890") {
+      try {
+        if (typeof window.firebaseSignIn !== "function") throw new Error("Firebase तैयार नहीं है। ERP को HTTPS लिंक से खोलें।");
+        await window.firebaseSignIn(userName, password, instituteId);
         document.getElementById("lockOverlay").classList.remove("show");
         document.getElementById("pinInput").value = "";
         err.textContent = "";
@@ -3535,8 +3549,8 @@
           window.__pendingTeacherExit = false;
           if (typeof applyStudentExamMode === "function") applyStudentExamMode(false);
         }
-      } else {
-        err.textContent = "Institute ID, User Name या Password गलत है।";
+      } catch (e) {
+        err.textContent = e?.message || "Institute ID, User Name या Password गलत है।";
       }
     }
 
@@ -4554,7 +4568,6 @@
         const url = new URL("https://sushil7891-boop.github.io/SCHOOL-OFFICE-APP/"); url.search = ""; url.searchParams.set("studentExam", "1");
         url.searchParams.set("share", shareId); url.hash = "";
         const link = url.toString();
-        window.lastCreatedExamLink = link;
         if (status) status.textContent = "✅ Exam Link तैयार: " + link;
         if (navigator.clipboard?.writeText) { try { await navigator.clipboard.writeText(link); if(status) status.textContent = "✅ सुरक्षित Student Exam Link कॉपी हो गया: " + link; } catch { prompt("इस लिंक को कॉपी करें:", link); } }
         else prompt("इस लिंक को कॉपी करें:", link);
