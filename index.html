@@ -1603,6 +1603,42 @@
         </tbody>
           </table>
           <div class="pdf-paper-box" id="examPaperPreview"></div>
+
+          <section class="card" id="externalExamRegister" style="margin-top:18px;border:2px solid #0f766e;">
+            <h3 style="color:#0f766e;">🧑‍🎓 बाहरी विद्यार्थी परीक्षा रजिस्टर</h3>
+            <p style="font-size:.9rem;color:#475569;">जो विद्यार्थी आपके स्कूल या कोचिंग में एडमिशन नहीं हैं, उनकी जानकारी यहाँ अलग सेव करें। यह रिकॉर्ड School और Coaching admission register से अलग रहेगा।</p>
+            <form id="externalExamForm" onsubmit="saveExternalExamStudent(event)">
+              <div class="grid">
+                <div><label>विद्यार्थी का नाम *</label><input id="extName" required></div>
+                <div><label>रोल नंबर / बाहरी ID *</label><input id="extRoll" required></div>
+                <div><label>पिता का नाम</label><input id="extFather"></div>
+                <div><label>माता का नाम</label><input id="extMother"></div>
+                <div><label>मोबाइल नंबर</label><input id="extMobile" inputmode="numeric" maxlength="15"></div>
+                <div><label>WhatsApp नंबर (यदि अलग हो)</label><input id="extWhatsapp" inputmode="numeric" maxlength="15"></div>
+                <div><label>जन्मतिथि</label><input id="extDob" type="date"></div>
+                <div><label>पूरा पता</label><input id="extAddress"></div>
+                <div><label>किस स्कूल से है</label><input id="extSchool"></div>
+                <div><label>कक्षा</label><input id="extClass"></div>
+                <div><label>विषय</label><input id="extSubject"></div>
+                <div><label>परीक्षा का नाम *</label><input id="extExam" required></div>
+                <div><label>प्राप्तांक</label><input id="extMarks" type="number" min="0" step="0.01" value="0"></div>
+                <div><label>पूर्णांक</label><input id="extTotal" type="number" min="1" step="0.01" value="100"></div>
+                <div><label>परीक्षा दिनांक</label><input id="extExamDate" type="date"></div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+                <button class="action teal" type="submit">💾 बाहरी विद्यार्थी का रिकॉर्ड सेव करें</button>
+                <button class="action outline" type="button" onclick="exportExternalExamExcel()">📥 बाहरी विद्यार्थियों की अलग Excel डाउनलोड</button>
+              </div>
+            </form>
+            <h4 style="margin:16px 0 8px;">बाहरी विद्यार्थियों की परीक्षा सूची</h4>
+            <div style="overflow-x:auto;">
+              <table>
+                <thead><tr><th>रोल/ID</th><th>नाम</th><th>पिता</th><th>स्कूल</th><th>कक्षा</th><th>विषय</th><th>परीक्षा</th><th>अंक</th><th>मोबाइल</th><th>संदेश</th></tr></thead>
+                <tbody id="externalExamRows"><tr><td colspan="10">अभी कोई बाहरी विद्यार्थी दर्ज नहीं है।</td></tr></tbody>
+              </table>
+            </div>
+            <p id="externalExamStatus" style="font-size:.85rem;color:#0f766e;"></p>
+          </section>
         </div>
       </div>
     </section>
@@ -3630,6 +3666,7 @@
         students: [],
         attendance: {},
         exams: [],
+        externalExamStudents: [],
         rbseImports: [],
         portalMeta: { udiseUploaded: false, pspUploaded: false }
       };
@@ -3998,6 +4035,7 @@
     Object.assign(window,{coachAddTeacher,coachMarkTeacher,coachMachinePunch,saveFeeReminderConfig,renderFeeReminderRows,sendSingleDueReminder,sendAllDueFeeReminders});
 
     function render() {
+      renderExternalExamStudents();
       renderTeachers();
       coachRender();
       const sk = document.getElementById("storageKeyDisp");
@@ -4379,16 +4417,57 @@
     }
 
 
+    // Resolve the student against School and Coaching registers using roll/admission IDs,
+    // then a cautious name + class fallback. School admission stores the phone in `phone`.
+    function findExamStudent(record) {
+      const all = [
+        ...(db.students || []),
+        ...(db.coachingStudents || [])
+      ];
+      const norm = v => String(v ?? "").trim().toUpperCase().replace(/^STU-/, "").replace(/[^A-Z0-9]/g, "");
+      const wantedRoll = norm(record.roll || record.studentId || "");
+      const wantedName = norm(record.name || "");
+      const wantedClass = norm(record.cls || "");
+      let found = all.find(s => {
+        const ids = [s.roll, s.rollNo, s.admissionNo, s.srNo, s.studentId, s.id, s.admissionNumber]
+          .map(norm).filter(Boolean);
+        return wantedRoll && ids.includes(wantedRoll);
+      });
+      if (!found && wantedName) {
+        found = all.find(s => {
+          const nm = norm(s.name || s.studentName || "");
+          const cl = norm(s.cls || s.class || s.className || s.batchName ||
+            (db.coachingBatches || []).find(b => b.id === s.batchId)?.name || "");
+          return nm === wantedName && (!wantedClass || !cl || cl === wantedClass);
+        });
+      }
+      return found || null;
+    }
+
+    function getExamStudentPhone(student) {
+      const values = [
+        student?.whatsapp, student?.phone, student?.mobile, student?.mobile1,
+        student?.fatherPhone, student?.fatherMobile, student?.parentMobile,
+        student?.guardianMobile, student?.phoneNumber, student?.contact
+      ];
+      for (const value of values) {
+        const digits = String(value ?? "").replace(/\D/g, "");
+        const phone = digits.length > 10 ? digits.slice(-10) : digits;
+        if (phone.length === 10) return phone;
+      }
+      return "";
+    }
+
     // Send result notice; only hide the row after the operator confirms the message was actually sent.
     window.sendOnlineExamResultMessage = function sendOnlineExamResultMessage(index, channel) {
       const record = db.exams?.[Number(index)];
       if (!record) { alert("परिणाम रिकॉर्ड नहीं मिला।"); return; }
-      const student = (db.students || []).find(s =>
-        String(s.roll || "").trim().toUpperCase() === String(record.roll || record.studentId || "").replace(/^STU-/i,"").trim().toUpperCase()
-      );
-      const phoneRaw = student?.whatsapp || student?.phone || student?.mobile || student?.fatherPhone || student?.parentMobile || "";
-      const phone = String(phoneRaw).replace(/\D/g,"").slice(-10);
-      if (phone.length !== 10) { alert("इस विद्यार्थी/अभिभावक का सही 10 अंकों का मोबाइल नंबर विद्यार्थी रिकॉर्ड में नहीं मिला।"); return; }
+      const student = findExamStudent(record);
+      const phone = getExamStudentPhone(student);
+      if (phone.length !== 10) {
+        alert("मोबाइल नंबर नहीं मिला। विद्यार्थी रजिस्टर में इस रोल नंबर/नाम के सामने Phone या Mobile भरें।\nरोल: " + (record.roll || record.studentId || "") + "\nनाम: " + (record.name || ""));
+        return;
+      }
       const message = `${db.schoolName || "विद्यालय"}\\nप्रिय अभिभावक,\\nविद्यार्थी: ${record.name || ""}\\nरोल: ${record.roll || record.studentId || ""}\\nकक्षा: ${record.cls || ""}\\nपरीक्षा: ${record.exam || ""}\\nप्राप्तांक: ${record.score ?? 0}/${record.totalMarks ?? 0}\\nप्रतिशत: ${record.pct ?? 0}%\\nस्थिति: ${record.status || ""}`;
       if (channel === "whatsapp") {
         window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(message)}`, "_blank");
@@ -4433,15 +4512,10 @@
         alert("इस परीक्षा की Answer Key नहीं मिली। सही पेपर/सेट चुनकर जाँचें।");
         return;
       }
-      const student = (db.students || []).find(s => {
-        const candidate = String(s.roll || s.rollNo || s.admissionNo || s.srNo || s.studentId || "").replace(/^STU-/i,"").trim().toUpperCase();
-        const wanted = String(record.roll || record.studentId || "").replace(/^STU-/i,"").trim().toUpperCase();
-        return candidate && candidate === wanted;
-      });
-      const phoneRaw = student?.whatsapp || student?.phone || student?.mobile || student?.fatherPhone || student?.parentMobile || student?.mobile1 || "";
-      const phone = String(phoneRaw).replace(/\D/g,"").slice(-10);
+      const student = findExamStudent(record);
+      const phone = getExamStudentPhone(student);
       if (phone.length !== 10) {
-        alert("विद्यार्थी/अभिभावक का सही 10 अंकों का मोबाइल नंबर विद्यार्थी रिकॉर्ड में नहीं मिला।");
+        alert("मोबाइल नंबर नहीं मिला। विद्यार्थी रजिस्टर में इस रोल नंबर/नाम के सामने Phone या Mobile भरें।\nरोल: " + (record.roll || record.studentId || "") + "\nनाम: " + (record.name || ""));
         return;
       }
       const paperNumber = String(paper.paperNumber || setId || record.exam || "पेपर").slice(0,100);
@@ -4463,6 +4537,119 @@
       } else {
         setStatus("Answer Key भेजने की पुष्टि सेव नहीं की गई। आप बाद में फिर भेज सकते हैं।");
       }
+    };
+
+    // External exam candidates are stored separately from school/coaching admission registers.
+    const extEsc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+    window.saveExternalExamStudent = async function saveExternalExamStudent(event) {
+      event.preventDefault();
+      const value = id => String(document.getElementById(id)?.value || "").trim();
+      const name = value("extName"), roll = value("extRoll"), exam = value("extExam");
+      if (!name || !roll || !exam) { alert("नाम, रोल नंबर और परीक्षा का नाम भरें।"); return; }
+      const marks = Number(value("extMarks") || 0), total = Number(value("extTotal") || 100);
+      if (!Number.isFinite(marks) || !Number.isFinite(total) || total <= 0 || marks < 0 || marks > total) {
+        alert("प्राप्तांक सही भरें। प्राप्तांक पूर्णांक से अधिक नहीं हो सकता।"); return;
+      }
+      db.externalExamStudents = db.externalExamStudents || [];
+      const record = {
+        id: "EXT-" + Date.now(),
+        studentType: "External",
+        name, roll,
+        fatherName: value("extFather"),
+        motherName: value("extMother"),
+        mobile: value("extMobile"),
+        whatsapp: value("extWhatsapp"),
+        dob: value("extDob"),
+        address: value("extAddress"),
+        previousSchool: value("extSchool"),
+        cls: value("extClass"),
+        subject: value("extSubject"),
+        exam,
+        marks, totalMarks: total,
+        percentage: Math.round((marks / total) * 10000) / 100,
+        examDate: value("extExamDate"),
+        savedAt: new Date().toISOString()
+      };
+      db.externalExamStudents.push(record);
+      // Save to this device first, then explicitly await the tenant-scoped Firestore save.
+      try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (err) {
+        console.warn("Local cache save failed:", err);
+      }
+      let cloudSaved = false;
+      try {
+        if (window.firebaseAuth?.currentUser && typeof window.saveDbToFirestore === "function") {
+          cloudSaved = await window.saveDbToFirestore(KEY, db);
+        }
+      } catch (err) {
+        console.error("External exam cloud save failed:", err);
+      }
+      renderExternalExamStudents();
+      document.getElementById("externalExamForm")?.reset();
+      const totalInput = document.getElementById("extTotal"); if (totalInput) totalInput.value = "100";
+      const status = document.getElementById("externalExamStatus");
+      if (cloudSaved) {
+        if (status) status.textContent = "✅ रिकॉर्ड इस डिवाइस और Firebase में सेव हो गया। इसी स्कूल के दूसरे डिवाइस पर उसी स्कूल लॉगिन से खुलेगा।";
+        setStatus("☁️ बाहरी विद्यार्थी का रिकॉर्ड Firebase में सेव हो गया।");
+      } else {
+        if (status) status.textContent = "⚠️ रिकॉर्ड इस डिवाइस में सेव है, लेकिन Firebase पर सेव होने की पुष्टि नहीं हुई। HTTPS वेबसाइट, लॉगिन और Rules जाँचें।";
+        setStatus("⚠️ बाहरी विद्यार्थी का रिकॉर्ड अभी केवल इस डिवाइस में हो सकता है। Firebase Sync जाँचें।");
+      }
+    };
+
+    window.renderExternalExamStudents = function renderExternalExamStudents() {
+      const body = document.getElementById("externalExamRows");
+      if (!body) return;
+      const rows = db.externalExamStudents || [];
+      body.innerHTML = rows.map((r, i) => `<tr>
+        <td>${extEsc(r.roll)}</td><td>${extEsc(r.name)}</td><td>${extEsc(r.fatherName)}</td>
+        <td>${extEsc(r.previousSchool)}</td><td>${extEsc(r.cls)}</td><td>${extEsc(r.subject)}</td>
+        <td>${extEsc(r.exam)}</td><td>${Number(r.marks||0)}/${Number(r.totalMarks||0)} (${Number(r.percentage||0)}%)</td>
+        <td>${extEsc(r.mobile || r.whatsapp)}</td>
+        <td><button class="action teal" type="button" onclick="messageExternalExamStudent(${i},'whatsapp')">WhatsApp</button>
+        <button class="action outline" type="button" onclick="messageExternalExamStudent(${i},'sms')">SMS</button></td>
+      </tr>`).join("") || '<tr><td colspan="10" style="text-align:center;">अभी कोई बाहरी विद्यार्थी दर्ज नहीं है।</td></tr>';
+    };
+
+    window.exportExternalExamExcel = function exportExternalExamExcel() {
+      const rows = db.externalExamStudents || [];
+      if (!rows.length) { alert("अभी बाहरी विद्यार्थी का कोई रिकॉर्ड नहीं है।"); return; }
+      const data = rows.map((r, i) => ({
+        "S.N.": i + 1, "Student Type": "External", "External ID / Roll No": r.roll || "",
+        "Student Name": r.name || "", "Father Name": r.fatherName || "",
+        "Mother Name": r.motherName || "", "Mobile": r.mobile || "",
+        "WhatsApp": r.whatsapp || "", "Date of Birth": r.dob || "",
+        "Full Address": r.address || "", "Previous School": r.previousSchool || "",
+        "Class": r.cls || "", "Subject": r.subject || "", "Exam Name": r.exam || "",
+        "Exam Date": r.examDate || "", "Marks Obtained": Number(r.marks || 0),
+        "Total Marks": Number(r.totalMarks || 0), "Percentage": Number(r.percentage || 0) + "%",
+        "Saved At": r.savedAt || ""
+      }));
+      if (typeof XLSX !== "undefined") {
+        const ws = XLSX.utils.json_to_sheet(data);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "External_Exam_Students");
+        XLSX.writeFile(wb, "External_Students_Exam_Complete_Data.xlsx");
+      } else {
+        const headers = Object.keys(data[0]);
+        const csv = [headers.join(","), ...data.map(row => headers.map(h => '"' + String(row[h] ?? "").replace(/"/g,'""') + '"').join(","))].join("\r\n");
+        const a = document.createElement("a");
+        const url = URL.createObjectURL(new Blob(["\ufeff" + csv], {type:"text/csv;charset=utf-8;"}));
+        a.href = url; a.download = "External_Students_Exam_Complete_Data.csv"; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      setStatus("बाहरी विद्यार्थियों की अलग Excel/CSV डाउनलोड हो गई।");
+    };
+
+    window.messageExternalExamStudent = function messageExternalExamStudent(index, channel) {
+      const r = (db.externalExamStudents || [])[Number(index)];
+      if (!r) { alert("बाहरी विद्यार्थी का रिकॉर्ड नहीं मिला।"); return; }
+      const raw = channel === "whatsapp" ? (r.whatsapp || r.mobile) : (r.mobile || r.whatsapp);
+      const digits = String(raw || "").replace(/\D/g, "");
+      const phone = digits.length > 10 ? digits.slice(-10) : digits;
+      if (phone.length !== 10) { alert("इस बाहरी विद्यार्थी का सही 10 अंकों का मोबाइल नंबर दर्ज करें।"); return; }
+      const message = `${db.schoolName || "विद्यालय"}\nबाहरी विद्यार्थी: ${r.name}\nरोल नंबर: ${r.roll}\nपरीक्षा: ${r.exam}\nविषय: ${r.subject || "-"}\nप्राप्तांक: ${r.marks}/${r.totalMarks}\nप्रतिशत: ${r.percentage}%`;
+      if (channel === "whatsapp") window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(message)}`, "_blank");
+      else window.open(`sms:+91${phone}?body=${encodeURIComponent(message)}`, "_blank");
     };
 
     // Hide a completed exam from the ERP lists without deleting its data or revoking student links.
