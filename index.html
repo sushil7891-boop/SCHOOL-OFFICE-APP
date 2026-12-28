@@ -1169,8 +1169,8 @@
       <div class="login-brand"><div class="login-brand-name">VIDYA CORE <span>ERP</span></div><div class="login-brand-line">SCHOOL &amp; COACHING MANAGEMENT ERP</div><div class="login-owner-line" id="loginOwnerLine">SUSHIL FAGERIYA&nbsp; | &nbsp;📞 8104924116</div></div>
       <div class="login-banner"><div class="login-banner-art">📚</div><div class="login-banner-copy">शिक्षा • प्रबंधन • प्रगति</div></div>
       <div class="login-form-area">
-        <h2 id="lockTitle">Sign In</h2>
-        <p class="login-subtitle">Institute ID, User Name और Password दर्ज करें।</p>
+        <h2 id="lockTitle">🔐 Master Admin Login</h2>
+        <p class="login-subtitle">यह ऊपर वाला लॉगिन केवल Master Admin के लिए है। स्कूल इस फॉर्म से लॉगिन नहीं करेंगे।</p>
         <label class="login-label" for="instituteIdInput">Institute ID</label>
         <div class="login-input-wrap"><input type="text" id="instituteIdInput" autocomplete="username" placeholder="Institute ID" onkeydown="if(event.key==='Enter')submitPin()"></div>
         <label class="login-label" for="userNameInput">User Name</label>
@@ -1206,6 +1206,15 @@
           <button type="button" class="login-submit" style="font-size:16px" onclick="verifySchoolOtpCode()">OTP सत्यापित करें और अलग Login बनाएँ</button>
         </div>
         <div id="schoolOtpStatus" class="login-error" aria-live="polite"></div>
+        <hr style="margin:22px 0;border:0;border-top:1px solid #ddd">
+        <h3 style="margin:0 0 8px">🏫 मंजूर स्कूल का Login</h3>
+        <p class="login-subtitle">Master की मंजूरी मिलने के बाद अपने बनाए Email और Password से यहाँ लॉगिन करें।</p>
+        <label class="login-label" for="schoolLoginEmail">School Login ID (Email)</label>
+        <div class="login-input-wrap"><input id="schoolLoginEmail" type="email" autocomplete="username" placeholder="आपका स्कूल Email"></div>
+        <label class="login-label" for="schoolLoginPassword">Password</label>
+        <div class="login-input-wrap"><input id="schoolLoginPassword" type="password" autocomplete="current-password" placeholder="आपका स्कूल Password"></div>
+        <button type="button" class="login-submit" style="font-size:16px" onclick="schoolAccountLogin()">स्कूल Login करें</button>
+        <div id="schoolLoginStatus" class="login-error" aria-live="polite"></div>
         <div class="login-foot">VIDYA CORE ERP · सुरक्षित स्कूल डैशबोर्ड</div>
       </div>
     </div>
@@ -1462,6 +1471,8 @@
           <div><label>सेट की PDF डालें (PDF से प्रश्न जुड़ेंगे)</label><input type="file" id="setPdfInput" accept="application/pdf" onchange="importQuestionsFromPdf(event)"></div>
           <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
             <button class="action" type="button" onclick="createExamSet()">+ नया सेट</button>
+            <button class="action teal" type="button" onclick="archiveCurrentExamAndResults()">📦 पेपर और परिणाम मुख्य सूची से हटाएँ</button>
+            <button class="action outline" type="button" onclick="restoreArchivedExamResults()">↩️ छिपाए परिणाम वापस दिखाएँ</button>
             <button class="action teal" type="button" onclick="printExamSetPdf()">📄 Set PDF प्रिंट/सेव</button>
           </div>
         </div>
@@ -3705,11 +3716,7 @@
         if (isExistingMaster) {
           await window.firebaseSignIn("sushil7891@gmail.com", password);
         } else {
-          // दूसरे स्कूलों के लिए Firebase Authentication का पूरा Email आवश्यक है।
-          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(userName)) {
-            throw new Error("स्कूल लॉगिन में User Name की जगह Firebase में दर्ज पूरा Email लिखें।");
-          }
-          await window.firebaseSignIn(userName, password, instituteId);
+          throw new Error("यह लॉगिन केवल Master Admin के लिए है। स्कूल नीचे दिए गए School Login से प्रवेश करें।");
         }
         document.getElementById("lockOverlay").classList.remove("show");
         document.getElementById("pinInput").value = "";
@@ -3722,6 +3729,24 @@
         err.textContent = e?.message || "Institute ID, User Name या Password गलत है।";
       }
     }
+
+    window.schoolAccountLogin = async function() {
+      const email=(document.getElementById("schoolLoginEmail")?.value||"").trim().toLowerCase();
+      const password=document.getElementById("schoolLoginPassword")?.value||"";
+      const status=document.getElementById("schoolLoginStatus");
+      if(status) status.textContent="";
+      if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) { if(status) status.textContent="सही School Login Email लिखें।"; return; }
+      if(!password) { if(status) status.textContent="Password लिखें।"; return; }
+      try {
+        if(typeof window.firebaseSignIn!=="function") throw new Error("Firebase तैयार नहीं है। मुख्य HTTPS वेबसाइट खोलें।");
+        await window.firebaseSignIn(email,password);
+        document.getElementById("lockOverlay")?.classList.remove("show");
+        document.getElementById("schoolLoginPassword").value="";
+        if(status) status.textContent="";
+      } catch(err) {
+        if(status) status.textContent=err?.message||"लॉगिन नहीं हुआ। Master की मंजूरी और Login विवरण जाँचें।";
+      }
+    };
 
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => window.generateLoginCaptcha());
     else window.generateLoginCaptcha();
@@ -4311,9 +4336,11 @@
 
     function renderExamTable() {
       const tbody = document.getElementById("examRows");
-      const rows = db.exams || [];
+      const allRows = db.exams || [];
+      const hiddenTitles = Array.isArray(db.archivedExamTitles) ? db.archivedExamTitles : [];
+      const rows = allRows.map((r, i) => ({r, i})).filter(x => !hiddenTitles.includes(String(x.r.exam || '').trim()));
       if (tbody) {
-        tbody.innerHTML = rows.map((r, i) => `
+        tbody.innerHTML = rows.map(({r, i}, visibleIndex) => `
           <tr>
             <td>${r.sn || (i + 1)}</td>
             <td>${r.studentId || r.roll || ""}</td>
@@ -4327,11 +4354,11 @@
             <td>${r.status || ""}</td>
             <td>${r.time || ""}</td>
           </tr>
-        `).join("");
+        `).join("") || '<tr><td colspan="11" style="text-align:center;color:#64748b;padding:14px;">इस समय कोई परिणाम दिखाई नहीं दे रहा है।</td></tr>';
       }
       const admBody = document.getElementById("adminExamRows");
       if (admBody) {
-        admBody.innerHTML = rows.map((r, i) => `
+        admBody.innerHTML = rows.map(({r, i}) => `
           <tr>
             <td>${r.sn || (i + 1)}</td>
             <td>${r.studentId || r.roll || ""}</td>
@@ -4344,9 +4371,52 @@
             <td>${r.status || ""}</td>
             <td><button class="action outline" type="button" onclick="downloadExamExcel([db.exams[${i}]], 'Exam_${r.studentId || i}.xlsx')">Excel</button></td>
           </tr>
-        `).join("");
+        `).join("") || '<tr><td colspan="10" style="text-align:center;color:#64748b;padding:14px;">इस समय कोई परिणाम दिखाई नहीं दे रहा है।</td></tr>';
       }
     }
+
+    // Hide a completed exam from the ERP lists without deleting its data or revoking student links.
+    window.archiveCurrentExamAndResults = function archiveCurrentExamAndResults() {
+      db.examSets = db.examSets || {};
+      const setId = db.activeSetId || '';
+      const set = db.examSets[setId];
+      const examInput = document.getElementById('exNameTitle');
+      const examTitle = String(examInput?.value || '').trim();
+      if (!set) { alert('पहले वह परीक्षा सेट चुनें जिसे मुख्य सूची से हटाना है।'); return; }
+      if (!examTitle) { alert('परीक्षा का नाम खाली है। पहले परीक्षा का नाम लिखें।'); return; }
+      if (!confirm(`क्या “${set.title || setId}” पेपर और “${examTitle}” के परिणाम मुख्य ERP सूची से छिपाने हैं? Firebase के पुराने परिणाम और विद्यार्थी लिंक डिलीट नहीं होंगे।`)) return;
+      set.archived = true;
+      set.archivedAt = new Date().toISOString();
+      db.archivedExamTitles = Array.isArray(db.archivedExamTitles) ? db.archivedExamTitles : [];
+      if (!db.archivedExamTitles.includes(examTitle)) db.archivedExamTitles.push(examTitle);
+      const remaining = Object.keys(db.examSets).filter(k => !db.examSets[k]?.archived);
+      if (remaining.length) {
+        db.activeSetId = remaining[0];
+        db.questions = (db.examSets[remaining[0]].questions || []).slice();
+      } else {
+        db.activeSetId = '';
+        db.questions = [];
+      }
+      saveDb();
+      renderExamSetTabs();
+      renderExamQuestions();
+      renderExamTable();
+      setStatus('📦 पेपर और उसके परिणाम मुख्य सूची से छिपा दिए गए। पुराना डेटा और Student Link सुरक्षित हैं।');
+    };
+
+    window.restoreArchivedExamResults = function restoreArchivedExamResults() {
+      const hidden = Array.isArray(db.archivedExamTitles) ? db.archivedExamTitles : [];
+      const archivedSets = Object.keys(db.examSets || {}).filter(k => db.examSets[k]?.archived);
+      if (!hidden.length && !archivedSets.length) { alert('कोई छिपाया हुआ पेपर या परिणाम नहीं है।'); return; }
+      if (!confirm('सभी छिपाए गए पेपर और परिणाम फिर से मुख्य सूची में दिखाएँ?')) return;
+      db.archivedExamTitles = [];
+      archivedSets.forEach(k => { db.examSets[k].archived = false; delete db.examSets[k].archivedAt; });
+      if (!db.activeSetId || !db.examSets[db.activeSetId]) db.activeSetId = Object.keys(db.examSets || {})[0] || '';
+      if (db.activeSetId) db.questions = (db.examSets[db.activeSetId].questions || []).slice();
+      saveDb();
+      renderExamSetTabs(); renderExamQuestions(); renderExamTable();
+      setStatus('↩️ छिपाए गए पेपर और परिणाम फिर से दिखाई दे रहे हैं।');
+    };
 
 
     let activeExamSubView = "admit_print";
@@ -5268,7 +5338,7 @@
     };
     window.renderExamSetTabs = window.renderExamSetTabs || function() {
       const box=document.getElementById('examSetTabs'); if(!box)return;
-      const sets=Object.keys(db.examSets||{});
+      const sets=Object.keys(db.examSets||{}).filter(k=>!(db.examSets[k]||{}).archived);
       box.innerHTML=sets.map(k=>{const x=db.examSets[k]||{};const scope=x.department==='COACHING'?(x.batchScope||'Coaching'):(x.classScope?'कक्षा '+x.classScope:'Unassigned');const safe=k.replace(/\\/g,'\\\\').replace(/'/g,"\\'");return `<button type="button" class="set-chip ${(db.activeSetId||'Set A')===k?'active':''}" onclick="activateExamSet('${safe}')">${String(x.title||k)} · ${scope}</button>`;}).join('')||'<span>अभी कोई सेट नहीं बना। ऊपर नया सेट बनाएँ।</span>';
     };
     window.importQuestionsFromPdf = async function(ev) {
