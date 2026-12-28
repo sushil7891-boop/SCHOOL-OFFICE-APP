@@ -1489,7 +1489,8 @@
         <h2>Online Exam — Roll-Lock, Instant Excel (.xlsx) &amp; Google Sheets Sync</h2>
         <div class="set-tabs no-print" id="examSetTabs"><button type="button" class="set-chip active" onclick="db.activeSetId='Set A';saveDb();renderExamSetTabs();">Set A</button></div>
         <div class="grid no-print" style="margin-bottom:10px;">
-          <div><label>नया सेट नाम (जैसे Class 5 Hindi / REET)</label><input id="newSetName" placeholder="Class 5 Hindi"></div>
+          <div><label>नया सेट नाम</label><input id="newSetName" placeholder="जैसे Half-Yearly Set 1"></div>
+          <div><label>विषय (Subject)</label><input id="onlineSetSubject" placeholder="जैसे Hindi, English, Maths"></div>
           <div><label>विभाग</label><select id="onlineSetDepartment" onchange="refreshOnlineExamScopeFields()"><option value="SCHOOL">School Management</option><option value="COACHING">Coaching Management</option></select></div>
           <div id="onlineSetClassWrap"><label>कक्षा (School)</label><select id="onlineSetClass"><option value="">कक्षा चुनें</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></div>
           <div id="onlineSetBatchWrap" style="display:none"><label>Coaching बैच (Coaching)</label><select id="onlineSetBatch"><option value="">पहले Coaching में बैच बनाएँ</option></select></div>
@@ -3350,7 +3351,7 @@
             questionIndex:index,
             ans:String(q?.ans || "").slice(0,500)
           }));
-          const safePaper = { title: String(paper.title || "Online Exam").slice(0,160), setId: stableSetId, paperNumber: String(paper.paperNumber || stableSetId).slice(0,120), department, classScope:String(paper.classScope||""), batchScope:String(paper.batchScope||""), attemptKey,
+          const safePaper = { title: String(paper.title || "Online Exam").slice(0,160), subject:String(paper.subject||"").slice(0,100), setId: stableSetId, paperNumber: String(paper.paperNumber || stableSetId).slice(0,120), department, classScope:String(paper.classScope||""), batchScope:String(paper.batchScope||""), batchId:String(paper.batchId||""), attemptKey,
             questions: publicQuestions, board: String(paper.board || ""),
             pdfName, pdfDataUrl,
             duration: Math.max(1, Math.min(300, Number(paper.duration || 30))), published: true,
@@ -3376,7 +3377,11 @@
               if (oldDoc.id === shareId) continue;
               const oldData = oldDoc.data() || {};
               const oldDepartment = oldData.department === "COACHING" ? "COACHING" : "SCHOOL";
-              if (oldData.published === true && oldDepartment === department) {
+              const sameScope = department === "COACHING"
+                ? String(oldData.batchId || "") === String(paper.batchId || "")
+                : String(oldData.classScope || "") === String(paper.classScope || "");
+              const sameSubject = String(oldData.subject || "") === String(paper.subject || "");
+              if (oldData.published === true && oldDepartment === department && sameScope && sameSubject) {
                 await updateDoc(doc(dbCloud, "examShares", oldDoc.id), {
                   published: false,
                   replacedBy: shareId,
@@ -4799,15 +4804,35 @@
       const batchId = String(document.getElementById('onlineSetBatch')?.value || '').trim();
 
       if (!setId) {
-        let candidates = Object.keys(sets).filter(id => {
+        const norm = value => String(value || '').trim().toLocaleLowerCase();
+        // First identify the visible class/batch and department. The "new set
+        // name" box may contain a draft name, so it must not block finding the
+        // already selected class set.
+        const scopedCandidates = Object.keys(sets).filter(id => {
           const x = sets[id] || {};
           if (x.archived) return false;
-          if (department === 'COACHING') return x.department === 'COACHING' && (!batchId || String(x.batchId || '') === batchId) && (!chosenName || String(x.title || '').trim() === chosenName);
-          return (x.department || 'SCHOOL') !== 'COACHING' && (!classScope || String(x.classScope || '') === classScope) && (!chosenName || String(x.title || '').trim() === chosenName);
+          if (department === 'COACHING') {
+            return x.department === 'COACHING' &&
+              (!batchId || String(x.batchId || '') === batchId);
+          }
+          return (x.department || 'SCHOOL') !== 'COACHING' &&
+            (!classScope || norm(x.classScope) === norm(classScope));
         });
-        if (candidates.length === 1) setId = candidates[0];
-        else if (chosenName) {
-          const exact = Object.keys(sets).filter(id => !sets[id]?.archived && String(sets[id]?.title || '').trim() === chosenName);
+        if (chosenName) {
+          const named = scopedCandidates.filter(id => norm(sets[id]?.title) === norm(chosenName));
+          if (named.length === 1) setId = named[0];
+          else if (named.length > 1) {
+            alert('इस नाम के एक से अधिक परीक्षा सेट हैं। सही Set चुनें।'); return;
+          }
+        }
+        // If only one active set belongs to the selected class/batch, use it
+        // even when the name box contains a draft or slightly different text.
+        if (!setId && scopedCandidates.length === 1) setId = scopedCandidates[0];
+        if (!setId && !classScope && !batchId && scopedCandidates.length === 1) setId = scopedCandidates[0];
+        if (!setId && chosenName) {
+          const exact = Object.keys(sets).filter(id =>
+            !sets[id]?.archived && norm(sets[id]?.title) === norm(chosenName)
+          );
           if (exact.length === 1) setId = exact[0];
           else if (exact.length > 1) {
             alert('इस नाम के एक से अधिक परीक्षा सेट हैं। ऊपर सही कक्षा/बैच और सेट चुनें।'); return;
@@ -5225,7 +5250,7 @@
       if (!questions.length) { alert("पहले प्रश्न बैंक में प्रश्न जोड़ें।"); return; }
       if (typeof window.publishExamShare !== "function") { alert("Student Exam Link बनाने के लिए GitHub Pages वाली HTTPS वेबसाइट खोलें। डाउनलोड की हुई HTML फाइल से सुरक्षित लिंक नहीं बनेगा।"); return; }
       const payload = { title: (document.getElementById("exNameTitle")?.value || selected.title || "Online Exam").trim(),
-        setId, department: selected.department === "COACHING" ? "COACHING" : "SCHOOL", classScope: selected.classScope || "", batchScope: selected.batchScope || "", batchId:selected.batchId||"", questions, board: document.getElementById("exBoard")?.value || "RBSE", duration: Number(db.examDuration || 15), pdfName: selected.pdfName || "", pdfDataUrl: selected.pdfDataUrl || "" };
+        setId, subject: selected.subject || "", department: selected.department === "COACHING" ? "COACHING" : "SCHOOL", classScope: selected.classScope || "", batchScope: selected.batchScope || "", batchId:selected.batchId||"", questions, board: document.getElementById("exBoard")?.value || "RBSE", duration: Number(db.examDuration || 15), pdfName: selected.pdfName || "", pdfDataUrl: selected.pdfDataUrl || "" };
       const status = document.getElementById("studentShareStatus");
       if (status) status.textContent = "⏳ सुरक्षित Exam Link बनाया जा रहा है…";
       try {
@@ -5237,8 +5262,8 @@
         const link = url.toString();
         if (status) status.textContent = window.__examOldLinkRetireWarning
           ? "⚠️ नया लिंक प्रकाशित हुआ, लेकिन पुराने लिंक बंद नहीं हो सके। Firebase Rules/Index जाँचें: " + link
-          : "✅ नया लिंक प्रकाशित हुआ। इसी विभाग के पुराने Student Links बंद कर दिए गए: " + link;
-        if (navigator.clipboard?.writeText) { try { await navigator.clipboard.writeText(link); if(status) status.textContent = (window.__examOldLinkRetireWarning ? "⚠️ नया लिंक कॉपी हुआ; पुराने लिंक बंद नहीं हुए: " : "✅ नया लिंक कॉपी हुआ; पुराने लिंक बंद हैं: ") + link; } catch { prompt("इस लिंक को कॉपी करें:", link); } }
+          : "✅ नया लिंक प्रकाशित हुआ। इसी कक्षा/विषय के पुराने Student Links बंद कर दिए गए: " + link;
+        if (navigator.clipboard?.writeText) { try { await navigator.clipboard.writeText(link); if(status) status.textContent = (window.__examOldLinkRetireWarning ? "⚠️ नया लिंक कॉपी हुआ; पुराने लिंक बंद नहीं हुए: " : "✅ नया लिंक कॉपी हुआ; उसी कक्षा/विषय का पुराना लिंक बंद है: ") + link; } catch { prompt("इस लिंक को कॉपी करें:", link); } }
         else prompt("इस लिंक को कॉपी करें:", link);
       } catch (err) { if(status) status.textContent = "❌ " + (err.message || "लिंक नहीं बन पाया"); alert(err.message || "Student Exam Link नहीं बन पाया।"); }
     };
@@ -5777,7 +5802,9 @@
     };
     window.createExamSet = window.createExamSet || function() {
       const name=(document.getElementById('newSetName')?.value||'').trim();
+      const subject=(document.getElementById('onlineSetSubject')?.value||'').trim();
       if(!name){alert('नया सेट नाम लिखें।');return;}
+      if(!subject){alert('इस सेट का विषय लिखें, जैसे Hindi या Maths।');return;}
       db.examSets=db.examSets||{};
       const department=document.getElementById('onlineSetDepartment')?.value||'SCHOOL';
       const classScope=document.getElementById('onlineSetClass')?.value||'';
@@ -5786,9 +5813,10 @@
       if(department==='SCHOOL'&&!classScope){alert('School Online Exam के लिए कक्षा चुनें।');return;}
       if(department==='COACHING'&&!batchId){alert('Coaching Online Exam के लिए पहले बनाया गया बैच चुनें।');return;}
       const scope=department==='SCHOOL'?('CLASS_'+classScope):('BATCH_'+batchId);
-      const id=department+'__'+scope+'__'+name.replace(/[^A-Za-z0-9_-]/g,'_');
-      if(db.examSets[id]){if(!confirm('इस कक्षा/बैच में यह सेट पहले से है। नया सेट फिर भी बनाना है?'))return;}
-      db.examSets[id]={title:name,department,classScope:department==='SCHOOL'?classScope:'',batchId:department==='COACHING'?batchId:'',batchScope:department==='COACHING'?(batch?.name||''):'',questions:[],pdfName:'',pdfDataUrl:''};
+      const safePart=value=>String(value||'').replace(/[^A-Za-z0-9_-]/g,'_');
+      const id=department+'__'+scope+'__'+safePart(subject)+'__'+safePart(name);
+      if(db.examSets[id]){if(!confirm('इस कक्षा/विषय में यह सेट पहले से है। नया सेट फिर भी बनाना है?'))return;}
+      db.examSets[id]={title:name,subject,department,classScope:department==='SCHOOL'?classScope:'',batchId:department==='COACHING'?batchId:'',batchScope:department==='COACHING'?(batch?.name||''):'',questions:[],pdfName:'',pdfDataUrl:''};
       db.activeSetId=id; db.questions=[]; saveDb(); renderExamSetTabs(); renderExamQuestions();
       const info=document.getElementById('setPdfInfo');if(info)info.textContent='सेट PDF: कोई फ़ाइल नहीं जुड़ी।';
       setStatus('✅ नया अलग सेट बना: '+name+' ('+(department==='SCHOOL'?'कक्षा '+classScope:batch?.name||'बैच')+')');
@@ -5796,7 +5824,7 @@
     window.renderExamSetTabs = window.renderExamSetTabs || function() {
       const box=document.getElementById('examSetTabs'); if(!box)return;
       const sets=Object.keys(db.examSets||{}).filter(k=>!(db.examSets[k]||{}).archived);
-      box.innerHTML=sets.map(k=>{const x=db.examSets[k]||{};const scope=x.department==='COACHING'?(x.batchScope||'Coaching'):(x.classScope?'कक्षा '+x.classScope:'Unassigned');const safe=k.replace(/\\/g,'\\\\').replace(/'/g,"\\'");return `<button type="button" class="set-chip ${(db.activeSetId||'Set A')===k?'active':''}" onclick="activateExamSet('${safe}')">${String(x.title||k)} · ${scope}</button>`;}).join('')||'<span>अभी कोई सेट नहीं बना। ऊपर नया सेट बनाएँ।</span>';
+      box.innerHTML=sets.map(k=>{const x=db.examSets[k]||{};const scope=x.department==='COACHING'?(x.batchScope||'Coaching'):(x.classScope?'कक्षा '+x.classScope:'Unassigned');const safe=k.replace(/\\/g,'\\\\').replace(/'/g,"\\'");return `<button type="button" class="set-chip ${(db.activeSetId||'Set A')===k?'active':''}" onclick="activateExamSet('${safe}')">${String(x.title||k)} · ${String(x.subject||'विषय नहीं') } · ${scope}</button>`;}).join('')||'<span>अभी कोई सेट नहीं बना। ऊपर नया सेट बनाएँ।</span>';
     };
     window.importQuestionsFromPdf = async function(ev) {
       const file = ev?.target?.files?.[0]; if (!file) return;
@@ -5829,35 +5857,56 @@
             lines.push(rows.get(y).sort((a,b)=>a.x-b.x).map(x=>x.text).join(" ").replace(/\s+/g," ").trim());
           });
         }
-        const fullText = lines.join("\n");
-        const answerMatch = fullText.match(/(?:Teacher\s*)?Answer\s*Key\s*[:\-]\s*([\s\S]*)/i) ||
-                            fullText.match(/उत्तर[\s-]*कुंजी\s*[:\-]\s*([\s\S]*)/i);
+        let fullText = lines.join("\n");
+        // Normalize common PDF extraction artifacts: split markers like "1 ." / "A .",
+        // non-breaking spaces, and line-wrapped question/option text.
+        fullText = fullText.replace(/\u00a0/g, " ")
+          .replace(/[ \t]+/g, " ")
+          .replace(/(^|\n)\s*(Q\s*)?(\d{1,3})\s+([.)])/gi, "$1$2$3$4")
+          .replace(/(^|\n)\s*\(?([A-D])\)?\s+([.)])/gim, "$1$2$3")
+          .replace(/\r/g, "\n");
+
+        const answerMatch = fullText.match(/(?:Teacher\s*)?Answer\s*Key\s*[:\-]?\s*([\s\S]*)/i) ||
+                            fullText.match(/उत्तर[\s-]*कुंजी\s*[:\-]?\s*([\s\S]*)/i);
         const answerText = answerMatch ? answerMatch[1] : "";
         const answerMap = {};
-        const answerRe = /(\d{1,3})\s*[-:.)]?\s*([A-D])\b/gi;
+        const answerRe = /(?:Q\s*)?(\d{1,3})\s*[-:.)]?\s*[\(\[]?([A-D])[\)\]]?\b/gi;
         let am; while ((am=answerRe.exec(answerText))) answerMap[Number(am[1])] = am[2].toUpperCase();
 
-        const questionStarts = [];
-        const qRe = /(?:^|\n)\s*(?:Q\s*)?(\d{1,3})\s*[.)]\s*/gi;
-        let qm; while ((qm=qRe.exec(fullText))) {
+        // Recognize numbered questions whether the PDF uses "1.", "1)", "Q1.",
+        // or puts the number at the beginning of a separate extracted line.
+        const questionRe = /(?:^|\n)\s*(?:Q\s*)?(\d{1,3})\s*[.)]\s*/gi;
+        const starts = [];
+        let qm;
+        while ((qm=questionRe.exec(fullText))) {
           if (answerMatch && qm.index >= answerMatch.index) continue;
-          questionStarts.push({num:Number(qm[1]), start:qm.index + qm[0].length, end:0});
+          starts.push({num:Number(qm[1]), start:questionRe.lastIndex});
         }
-        for(let i=0;i<questionStarts.length;i++) questionStarts[i].end = i+1<questionStarts.length ? questionStarts[i+1].start - (fullText.slice(questionStarts[i].start,questionStarts[i+1].start).match(/(?:^|\n)\s*(?:Q\s*)?\d{1,3}\s*[.)]\s*$/)?.[0].length||0) : (answerMatch ? answerMatch.index : fullText.length);
         const parsed = [];
-        for (const q of questionStarts) {
-          let block = fullText.slice(q.start,q.end).replace(/\s+/g," ").trim();
+        const optionMarker = /(?:^|\s)(?:\(([A-D])\)|([A-D])\s*[.)]|([A-D])\s*[:\-])\s*/gi;
+        for (let qi=0; qi<starts.length; qi++) {
+          const q = starts[qi];
+          const endAt = qi+1<starts.length ? starts[qi+1].start : (answerMatch ? answerMatch.index : fullText.length);
+          let block = fullText.slice(q.start, endAt).replace(/\s+/g, " ").trim();
           if (!block) continue;
-          const optionRe = /(?:^|\s)(?:\(?([A-D])\)?[.)]|([A-D])\s*[:\-])\s*/g;
-          const opts=[]; const marks=[]; let om;
-          while((om=optionRe.exec(block))) marks.push({letter:(om[1]||om[2]).toUpperCase(), index:om.index, valueStart:optionRe.lastIndex});
-          if(marks.length>=2) {
-            const question = block.slice(0,marks[0].index).trim();
-            for(let j=0;j<marks.length;j++) {
-              const val=block.slice(marks[j].valueStart, j+1<marks.length?marks[j+1].index:block.length).trim();
-              if(val) opts.push({letter:marks[j].letter,text:val});
+          const marks = [];
+          optionMarker.lastIndex = 0;
+          let om;
+          while ((om=optionMarker.exec(block))) {
+            const letter = (om[1]||om[2]||om[3]||"").toUpperCase();
+            // Require A, B, C, D in order; avoids treating ordinary words as choices.
+            if (!letter) continue;
+            marks.push({letter, index:om.index, valueStart:optionMarker.lastIndex});
+          }
+          const ordered = marks.filter((m,idx)=>idx===0 || "ABCD".indexOf(m.letter) > "ABCD".indexOf(marks[idx-1].letter));
+          if (ordered.length >= 2) {
+            const question = block.slice(0, ordered[0].index).trim();
+            const opts = [];
+            for (let j=0;j<ordered.length;j++) {
+              const val=block.slice(ordered[j].valueStart, j+1<ordered.length?ordered[j+1].index:block.length).trim();
+              if (val) opts.push({letter:ordered[j].letter,text:val});
             }
-            if(question && opts.length>=2) {
+            if (question && opts.length>=2) {
               const correctLetter=answerMap[q.num]||"";
               parsed.push({q:question,options:opts.map(o=>o.text),ans:(opts.find(o=>o.letter===correctLetter)||{}).text||"",answerLetter:correctLetter,source:"PDF"});
             }
@@ -8046,8 +8095,30 @@
         if (shareTools) shareTools.hidden = true;
         const examForm = document.getElementById("examForm");
         if (examForm) {
+          // In a shared student URL, show only the exam banner and student form.
+          // Hide every other direct section in the exam card, including question
+          // bank, teacher response tools, set controls, demo buttons and results.
+          const examCard = examForm.parentElement;
+          if (examCard) {
+            Array.from(examCard.children).forEach(child => {
+              if (child !== examForm && !child.contains(examForm) &&
+                  !child.classList.contains("exam-banner")) {
+                child.hidden = true;
+                child.style.setProperty("display", "none", "important");
+              }
+            });
+          }
+          examForm.querySelectorAll('button:not(#sharedStudentStartBtn):not([type="submit"])').forEach(btn => {
+            btn.hidden = true;
+            btn.style.setProperty("display", "none", "important");
+          });
           examForm.querySelectorAll('button[type="button"]').forEach(btn => btn.hidden = true);
           const gate = document.getElementById("sharedStudentStartGate");
+          ["exBoard","exNameTitle","exPasscodeEntered"].forEach(id => {
+            const field = document.getElementById(id);
+            const wrap = field?.closest(".grid > div");
+            if (wrap) { wrap.hidden = true; wrap.style.setProperty("display","none","important"); }
+          });
           const questions = document.getElementById("questionsContainer");
           const submitRow = examForm.querySelector('button[type="submit"]')?.parentElement;
           const startBtn = document.getElementById("sharedStudentStartBtn");
