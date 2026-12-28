@@ -4231,9 +4231,9 @@
 
     function renderExamQuestions() {
       const box = document.getElementById("questionsContainer");
-      const qs = db.questions || [];
+      const qs = Array.isArray(db.questions) ? db.questions : [];
       if (box) {
-        box.innerHTML = qs.map((item, idx) => `
+        box.innerHTML = qs.length ? qs.map((item, idx) => `
           <div class="q-card">
             <p>Q${idx + 1}. ${item.q}</p>
             <div class="opt-row">
@@ -4242,7 +4242,7 @@
               `).join("")}
             </div>
           </div>
-        `).join("");
+        `).join("") : `<div class="card">इस परीक्षा में MCQ प्रश्न उपलब्ध नहीं हैं। कृपया शिक्षक से परीक्षा लिंक दोबारा बनवाएँ।</div>`;
       }
       const bank = document.getElementById("qBankList");
       if (bank) {
@@ -7871,27 +7871,7 @@
             if (document.getElementById("exBoard")) document.getElementById("exBoard").value = paper.board || "RBSE";
             const titleDisp = document.getElementById("examTitleDisp");
             if (titleDisp) titleDisp.textContent = "परीक्षा: " + (paper.title || "Online Exam");
-            // Show the same PDF attached by the school before the student answers.
-            const examFormForPdf = document.getElementById("examForm");
-            if (paper.pdfDataUrl && String(paper.pdfDataUrl).startsWith("data:application/pdf;base64,") && examFormForPdf) {
-              const pdfBox = document.createElement("section");
-              pdfBox.className = "card shared-exam-paper-pdf";
-              pdfBox.style.cssText = "margin:12px 0;padding:12px;border:2px solid var(--teal);";
-              const pdfHeading = document.createElement("h3");
-              pdfHeading.textContent = "📄 प्रश्न-पत्र PDF: " + (paper.pdfName || "Question Paper");
-              const pdfFrame = document.createElement("iframe");
-              pdfFrame.title = "परीक्षा प्रश्न-पत्र PDF";
-              pdfFrame.src = paper.pdfDataUrl;
-              pdfFrame.style.cssText = "width:100%;height: min(72vh, 720px);border:1px solid #cbd5e1;border-radius:8px;background:#fff;";
-              const pdfOpen = document.createElement("a");
-              pdfOpen.href = paper.pdfDataUrl;
-              pdfOpen.target = "_blank";
-              pdfOpen.rel = "noopener";
-              pdfOpen.textContent = "PDF अलग से खोलें";
-              pdfOpen.style.cssText = "display:inline-block;margin:8px 0;font-weight:700;";
-              pdfBox.append(pdfHeading, pdfFrame, pdfOpen);
-              examFormForPdf.parentNode.insertBefore(pdfBox, examFormForPdf);
-            }
+            // Do not show the uploaded source PDF to students: it may contain the teacher answer key.
             if (typeof renderExamQuestions === "function") renderExamQuestions();
             if (typeof renderExamSetTabs === "function") renderExamSetTabs();
           } else throw new Error("प्रश्नपत्र उपलब्ध नहीं है।");
@@ -7905,7 +7885,7 @@
         // Lock the shared URL to the exam panel; prevent navigation back into ERP modules.
         window.__sharedStudentExam = true;
         const studentOnlyStyle=document.createElement('style');
-        studentOnlyStyle.textContent='body.student-exam-mode > *:not(script):not(style) { } body.student-exam-mode .student-exit-bar { display:none !important; } body.student-exam-mode #panel-exam .exam-admin-only, body.student-exam-mode #panel-exam .no-student, body.student-exam-mode #teacherExamResponsePanel, body.student-exam-mode #studentShareTools { display:none !important; } body.student-exam-mode #panel-exam { display:block !important; }';
+        studentOnlyStyle.textContent='body.student-exam-mode #sharedStudentStartBtn { display:inline-block !important; visibility:visible !important; opacity:1 !important; position:relative !important; z-index:10 !important; } body.student-exam-mode .student-exit-bar { display:none !important; } body.student-exam-mode #panel-exam .exam-admin-only, body.student-exam-mode #panel-exam .no-student, body.student-exam-mode #teacherExamResponsePanel, body.student-exam-mode #studentShareTools { display:none !important; } body.student-exam-mode #panel-exam { display:block !important; }';
         document.head.appendChild(studentOnlyStyle);
         const nav=document.querySelectorAll('#mainMenu,#moduleMenu,.scholars-topnav,.nav-chip,.topbar,.sidebar,.toolbar-grid,.quick-nav'); nav.forEach(el=>el.remove());
         // Student links must never expose teacher/admin actions in the visible exam UI.
@@ -7922,7 +7902,7 @@
           const submitButton = examForm.querySelector('button[type="submit"]');
           if (submitRow) { submitRow.hidden = true; submitRow.style.display = "none"; }
           if (submitButton) { submitButton.hidden = true; submitButton.style.display = "none"; }
-          if (startBtn) { startBtn.hidden = false; startBtn.removeAttribute("hidden"); startBtn.style.display = "inline-block"; }
+          if (startBtn) { startBtn.hidden = false; startBtn.removeAttribute("hidden"); startBtn.style.display = "inline-block"; startBtn.style.visibility = "visible"; startBtn.style.opacity = "1"; }
           if (gate) { gate.hidden = false; gate.removeAttribute("hidden"); gate.style.display = "block"; }
           if (startBtn) startBtn.addEventListener("click", function () {
             const roll = document.getElementById("exRoll")?.value.trim() || "";
@@ -7942,6 +7922,44 @@
             startBtn.style.display = "none";
             questions?.scrollIntoView({behavior:"smooth",block:"start"});
           });
+        }
+        // Mobile-safe fallback: guarantee the student start button exists and remains visible.
+        const studentGateFallback = document.getElementById("sharedStudentStartGate");
+        if (studentGateFallback) {
+          let studentStartFallback = document.getElementById("sharedStudentStartBtn");
+          if (!studentStartFallback) {
+            studentStartFallback = document.createElement("button");
+            studentStartFallback.id = "sharedStudentStartBtn";
+            studentStartFallback.type = "button";
+            studentStartFallback.className = "action teal";
+            studentStartFallback.textContent = "✅ जानकारी भर दी — परीक्षा शुरू करें";
+            studentGateFallback.appendChild(studentStartFallback);
+            studentStartFallback.addEventListener("click", function () {
+              const roll = document.getElementById("exRoll")?.value.trim() || "";
+              const name = document.getElementById("exName")?.value.trim() || "";
+              const father = document.getElementById("exFather")?.value.trim() || "";
+              const mother = document.getElementById("exMother")?.value.trim() || "";
+              const mobile = (document.getElementById("exMobile")?.value || "").replace(/[^0-9]/g, "");
+              if (!roll || !name || !father || !mother || !/^[0-9]{10}$/.test(mobile)) {
+                alert("कृपया रोल नंबर, विद्यार्थी का नाम, पिता का नाम, माता का नाम और सही 10 अंकों का मोबाइल नंबर भरें।");
+                return;
+              }
+              const q = document.getElementById("questionsContainer");
+              const submit = document.querySelector('#examForm button[type="submit"]');
+              studentGateFallback.style.display = "none";
+              if (q) { q.hidden = false; q.style.setProperty("display", "block", "important"); }
+              if (submit) { submit.hidden = false; submit.style.setProperty("display", "inline-block", "important"); }
+              q?.scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+          }
+          studentStartFallback.hidden = false;
+          studentStartFallback.removeAttribute("hidden");
+          studentStartFallback.style.setProperty("display", "inline-block", "important");
+          studentStartFallback.style.setProperty("visibility", "visible", "important");
+          studentStartFallback.style.setProperty("opacity", "1", "important");
+          studentStartFallback.style.setProperty("margin-top", "12px", "important");
+          studentStartFallback.style.setProperty("position", "relative", "important");
+          studentStartFallback.style.setProperty("z-index", "10", "important");
         }
         if (typeof openTab === "function") openTab("exam");
       } else {
