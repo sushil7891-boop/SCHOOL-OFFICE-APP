@@ -1,3 +1,4 @@
+<!-- Vidya Core ERP build: exam result columns limited to submitted student details + exam outcome. -->
 <!DOCTYPE html>
 <html lang="hi"><head>
   <meta charset="UTF-8">
@@ -1592,7 +1593,7 @@
           <h3 style="margin:18px 0 6px;color:var(--blue-dark);">परीक्षा परिणाम सूची</h3>
           <table>
             <thead>
-              <tr><th>S.N.</th><th>Student ID</th><th>Student Name</th><th>Father Name</th><th>PSP Class</th><th>UDISE Class</th><th>Exam</th><th>Score</th><th>Total Marks</th><th>%</th><th>Mobile</th><th>Status</th><th>Time</th><th>परिणाम भेजें</th></tr>
+              <tr><th>S.N.</th><th>Roll No.</th><th>Student Name</th><th>Father Name</th><th>Mother Name</th><th>Mobile Number</th><th>Exam</th><th>Score</th><th>Total Marks</th><th>%</th><th>Status</th><th>Time</th><th>परिणाम भेजें</th></tr>
             </thead>
             <tbody id="examRows">
           <tr>
@@ -4280,9 +4281,11 @@
     function buildExamExcelRows(rows) {
       return (rows || []).map((r, i) => ({
         "S.N.": r.sn || (i + 1),
-        "Student ID": r.studentId || r.roll || "",
+        "Roll No.": r.roll || r.studentId || "",
         "Student Name": r.name || "",
         "Father Name": r.fatherName || "",
+        "Mother Name": r.motherName || "",
+        "Mobile Number": r.mobile || "",
         "Class": r.cls || "",
         "Exam": r.exam || "",
         "Score": Number(r.score || 0),
@@ -4426,20 +4429,20 @@
         tbody.innerHTML = rows.map(({r, i}, visibleIndex) => `
           <tr>
             <td>${r.sn || (i + 1)}</td>
-            <td>${r.studentId || r.roll || ""}</td>
+            <td>${r.roll || r.studentId || ""}</td>
             <td><b>${r.name || ""}</b></td>
-            <td>${r.cls || ""}</td>
             <td>${r.fatherName || ""}</td>
+            <td>${r.motherName || ""}</td>
+            <td>${r.mobile || ""}</td>
             <td>${r.exam || ""}</td>
             <td>${r.score ?? 0}</td>
             <td>${r.totalMarks ?? 0}</td>
             <td>${r.pct ?? 0}%</td>
-            <td>${r.mobile || ""}</td>
             <td>${r.status || ""}</td>
             <td>${r.time || ""}</td>
             <td class="no-print"><button class="action teal" type="button" onclick="sendOnlineExamResultMessage(${i},'whatsapp')">WhatsApp</button> <button class="action outline" type="button" onclick="sendOnlineExamResultMessage(${i},'sms')">SMS</button> <button class="action teal" type="button" onclick="sendExamAnswerKeyToStudent(${i},'whatsapp')">Answer Key WhatsApp</button> <button class="action outline" type="button" onclick="sendExamAnswerKeyToStudent(${i},'sms')">Answer Key SMS</button></td>
           </tr>
-        `).join("") || '<tr><td colspan="14" style="text-align:center;color:#64748b;padding:14px;">इस समय कोई परिणाम दिखाई नहीं दे रहा है।</td></tr>';
+        `).join("") || '<tr><td colspan="13" style="text-align:center;color:#64748b;padding:14px;">इस समय कोई परिणाम दिखाई नहीं दे रहा है।</td></tr>';
       }
       const admBody = document.getElementById("adminExamRows");
       if (admBody) {
