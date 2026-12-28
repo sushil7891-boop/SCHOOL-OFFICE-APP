@@ -1466,7 +1466,7 @@
           <tr><td>Firebase Authentication</td><td>सुरक्षित लॉगिन</td></tr>
           <tr><td>Cloud Functions</td><td>सर्वर आधारित प्रक्रिया</td></tr>
         </tbody></table>
-        <p style="color:#fbbf24;font-size:.9rem;margin:12px 0 0">नोट: ऊपर तकनीकी दिशा दिखाई गई है; मौजूदा सिस्टम में React/Next.js या Cloud Functions का माइग्रेशन इस बदलाव में नहीं किया गया है।</p>
+        <p style="color:#fbbf24;font-size:.9rem;margin:12px 0 0">नोट: यह तालिका ERP की तकनीकी जानकारी दर्शाती है।</p>
       </div>
       <div class="vc-home-hidden">
         <span id="dashStudents">0</span><span id="dashAttendance">0</span>
@@ -3359,7 +3359,34 @@
           const bytes = new TextEncoder().encode(JSON.stringify(safePaper)).length;
           if (bytes > 850000) throw new Error("प्रश्नपत्र बहुत बड़ा है। प्रश्नों की संख्या/चित्र कम करें।");
           await setDoc(doc(dbCloud, "examAnswerKeys", shareId), privateKey);
+          // Publish the new paper first. Only after it is safely written do we
+          // close older published links for this same school and exam set.
           await setDoc(doc(dbCloud, "examShares", shareId), safePaper);
+          window.__examOldLinkRetireWarning = false;
+          let oldLinksClosed = 0;
+          try {
+            const oldShares = await getDocs(query(
+              collection(dbCloud, "examShares"),
+              where("schoolKey", "==", schoolKey),
+              where("ownerUid", "==", auth.currentUser.uid),
+              where("setId", "==", stableSetId)
+            ));
+            for (const oldDoc of oldShares.docs) {
+              if (oldDoc.id === shareId) continue;
+              const oldData = oldDoc.data() || {};
+              if (oldData.published === true) {
+                await updateDoc(doc(dbCloud, "examShares", oldDoc.id), {
+                  published: false,
+                  replacedBy: shareId,
+                  replacedAt: new Date().toISOString()
+                });
+                oldLinksClosed++;
+              }
+            }
+          } catch (retireError) {
+            console.warn("नया पेपर प्रकाशित हुआ, लेकिन पुराने लिंक बंद करने की अनुमति/इंडेक्स उपलब्ध नहीं:", retireError);
+            window.__examOldLinkRetireWarning = true;
+          }
           return shareId;
         };
         window.readExamShare = async (shareId) => {
@@ -4352,6 +4379,11 @@
           const motherName = document.getElementById("exMother")?.value.trim() || "";
           const mobile = document.getElementById("exMobile")?.value.replace(/[^0-9]/g,"") || "";
           const cls = document.getElementById("exClass").value.trim();
+          if (!cls) {
+            alert("कृपया अपनी कक्षा / बैच भरें।");
+            document.getElementById("exClass")?.focus();
+            return;
+          }
           const answers = (db.questions || []).map((q, idx) => {
             const selected = document.querySelector(`input[name="q_${idx}"]:checked`);
             return { questionIndex: idx, question: String(q.q || q.question || q.text || "").slice(0,1200), answer: selected ? selected.value : "" };
@@ -5201,8 +5233,10 @@
         const url = new URL("https://sushil7891-boop.github.io/SCHOOL-OFFICE-APP/"); url.search = ""; url.searchParams.set("studentExam", "1");
         url.searchParams.set("share", shareId); url.hash = "";
         const link = url.toString();
-        if (status) status.textContent = "✅ Exam Link तैयार: " + link;
-        if (navigator.clipboard?.writeText) { try { await navigator.clipboard.writeText(link); if(status) status.textContent = "✅ सुरक्षित Student Exam Link कॉपी हो गया: " + link; } catch { prompt("इस लिंक को कॉपी करें:", link); } }
+        if (status) status.textContent = window.__examOldLinkRetireWarning
+          ? "⚠️ नया लिंक प्रकाशित हुआ, लेकिन पुराने लिंक बंद नहीं हो सके। Firebase Rules/Index जाँचें: " + link
+          : "✅ नया लिंक प्रकाशित हुआ। इसी परीक्षा सेट के पुराने Student Links बंद कर दिए गए: " + link;
+        if (navigator.clipboard?.writeText) { try { await navigator.clipboard.writeText(link); if(status) status.textContent = (window.__examOldLinkRetireWarning ? "⚠️ नया लिंक कॉपी हुआ; पुराने लिंक बंद नहीं हुए: " : "✅ नया लिंक कॉपी हुआ; पुराने लिंक बंद हैं: ") + link; } catch { prompt("इस लिंक को कॉपी करें:", link); } }
         else prompt("इस लिंक को कॉपी करें:", link);
       } catch (err) { if(status) status.textContent = "❌ " + (err.message || "लिंक नहीं बन पाया"); alert(err.message || "Student Exam Link नहीं बन पाया।"); }
     };
@@ -7972,7 +8006,18 @@
             db.questions = paper.questions;
             db.examDuration = Number(paper.duration || 15);
             const scopedClass=document.getElementById("exClass");
-            if(scopedClass){scopedClass.value=paper.department==="COACHING"?(paper.batchScope||"Coaching"):(paper.classScope||"");scopedClass.readOnly=true;scopedClass.setAttribute("aria-readonly","true");}
+            if(scopedClass){
+              const publishedClass = paper.department === "COACHING"
+                ? String(paper.batchScope || "").trim()
+                : String(paper.classScope || "").trim();
+              scopedClass.value = publishedClass;
+              // If the publisher did not set a class/batch, let the student enter it.
+              scopedClass.readOnly = !!publishedClass;
+              scopedClass.required = true;
+              scopedClass.placeholder = publishedClass ? "प्रकाशित कक्षा/बैच" : "अपनी कक्षा / बैच लिखें";
+              if(publishedClass) scopedClass.setAttribute("aria-readonly","true");
+              else scopedClass.removeAttribute("aria-readonly");
+            }
             if (document.getElementById("exNameTitle")) document.getElementById("exNameTitle").value = paper.title || "Online Exam";
             if (document.getElementById("exBoard")) document.getElementById("exBoard").value = paper.board || "RBSE";
             const titleDisp = document.getElementById("examTitleDisp");
