@@ -4723,32 +4723,55 @@
       else window.open(`sms:+91${phone}?body=${encodeURIComponent(message)}`, "_blank");
     };
 
-    // Hide a completed exam from the ERP lists without deleting its data or revoking student links.
+    // Hide the selected exam set for every school class/coaching batch.
+    // Resolve the target from activeSetId first, then from the visible set form fields.
     window.archiveCurrentExamAndResults = function archiveCurrentExamAndResults() {
       db.examSets = db.examSets || {};
-      const setId = db.activeSetId || '';
-      const set = db.examSets[setId];
-      const examInput = document.getElementById('exNameTitle');
-      const examTitle = String(examInput?.value || '').trim();
-      if (!set) { alert('पहले वह परीक्षा सेट चुनें जिसे मुख्य सूची से हटाना है।'); return; }
+      const sets = db.examSets;
+      const isVisible = (id) => !!sets[id] && !sets[id].archived;
+      let setId = String(db.activeSetId || '');
+      if (!isVisible(setId)) setId = '';
+
+      const nameInput = document.getElementById('newSetName');
+      const titleInput = document.getElementById('exNameTitle');
+      const chosenName = String(nameInput?.value || '').trim();
+      const examTitle = String(titleInput?.value || '').trim();
+      const department = String(document.getElementById('onlineSetDepartment')?.value || 'SCHOOL');
+      const classScope = String(document.getElementById('onlineSetClass')?.value || '').trim();
+      const batchId = String(document.getElementById('onlineSetBatch')?.value || '').trim();
+
+      if (!setId) {
+        let candidates = Object.keys(sets).filter(id => {
+          const x = sets[id] || {};
+          if (x.archived) return false;
+          if (department === 'COACHING') return x.department === 'COACHING' && (!batchId || String(x.batchId || '') === batchId) && (!chosenName || String(x.title || '').trim() === chosenName);
+          return (x.department || 'SCHOOL') !== 'COACHING' && (!classScope || String(x.classScope || '') === classScope) && (!chosenName || String(x.title || '').trim() === chosenName);
+        });
+        if (candidates.length === 1) setId = candidates[0];
+        else if (chosenName) {
+          const exact = Object.keys(sets).filter(id => !sets[id]?.archived && String(sets[id]?.title || '').trim() === chosenName);
+          if (exact.length === 1) setId = exact[0];
+          else if (exact.length > 1) {
+            alert('इस नाम के एक से अधिक परीक्षा सेट हैं। ऊपर सही कक्षा/बैच और सेट चुनें।'); return;
+          }
+        }
+      }
+      const set = sets[setId];
+      if (!set || set.archived) { alert('पहले ऊपर सही कक्षा/बैच का परीक्षा सेट चुनें या उसका सेट नाम भरें।'); return; }
       if (!examTitle) { alert('परीक्षा का नाम खाली है। पहले परीक्षा का नाम लिखें।'); return; }
-      if (!confirm(`क्या “${set.title || setId}” पेपर और “${examTitle}” के परिणाम मुख्य ERP सूची से छिपाने हैं? Firebase के पुराने परिणाम और विद्यार्थी लिंक डिलीट नहीं होंगे।`)) return;
+      const scope = set.department === 'COACHING' ? (set.batchScope || 'Coaching') : (set.classScope ? 'कक्षा ' + set.classScope : 'School');
+      if (!confirm(`क्या “${set.title || setId}” (${scope}) पेपर और “${examTitle}” के परिणाम मुख्य ERP सूची से छिपाने हैं? Firebase के पुराने परिणाम और विद्यार्थी लिंक डिलीट नहीं होंगे।`)) return;
+
       set.archived = true;
       set.archivedAt = new Date().toISOString();
-      // Results remain visible until a WhatsApp/SMS result message is confirmed sent.
-      const remaining = Object.keys(db.examSets).filter(k => !db.examSets[k]?.archived);
-      if (remaining.length) {
-        db.activeSetId = remaining[0];
-        db.questions = (db.examSets[remaining[0]].questions || []).slice();
-      } else {
-        db.activeSetId = '';
-        db.questions = [];
-      }
+      const remaining = Object.keys(sets).filter(k => !sets[k]?.archived);
+      db.activeSetId = remaining[0] || '';
+      db.questions = db.activeSetId ? (sets[db.activeSetId].questions || []).slice() : [];
       saveDb();
       renderExamSetTabs();
       renderExamQuestions();
       renderExamTable();
-      setStatus('📦 पेपर मुख्य सूची से छिपा दिया गया। परिणाम तब तक दिखेंगे जब तक WhatsApp/SMS भेजने की पुष्टि न हो। पुराना Student Link और Answer Key सुरक्षित हैं।');
+      setStatus('📦 ' + scope + ' का पेपर मुख्य सूची से छिपा दिया गया। Firebase के पुराने परिणाम और विद्यार्थी लिंक सुरक्षित हैं।');
     };
 
     window.restoreArchivedExamResults = function restoreArchivedExamResults() {
