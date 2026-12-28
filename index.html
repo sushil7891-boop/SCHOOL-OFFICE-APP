@@ -7918,10 +7918,12 @@
           const questions = document.getElementById("questionsContainer");
           const submitRow = examForm.querySelector('button[type="submit"]')?.parentElement;
           const startBtn = document.getElementById("sharedStudentStartBtn");
-          if (questions) questions.hidden = true;
-          if (submitRow) submitRow.hidden = true;
-          if (startBtn) startBtn.hidden = false;
-          if (gate) gate.hidden = false;
+          if (questions) { questions.hidden = true; questions.style.display = "none"; }
+          const submitButton = examForm.querySelector('button[type="submit"]');
+          if (submitRow) { submitRow.hidden = true; submitRow.style.display = "none"; }
+          if (submitButton) { submitButton.hidden = true; submitButton.style.display = "none"; }
+          if (startBtn) { startBtn.hidden = false; startBtn.removeAttribute("hidden"); startBtn.style.display = "inline-block"; }
+          if (gate) { gate.hidden = false; gate.removeAttribute("hidden"); gate.style.display = "block"; }
           if (startBtn) startBtn.addEventListener("click", function () {
             const roll = document.getElementById("exRoll")?.value.trim() || "";
             const name = document.getElementById("exName")?.value.trim() || "";
@@ -7932,10 +7934,12 @@
               alert("कृपया रोल नंबर, विद्यार्थी का नाम, पिता का नाम, माता का नाम और सही 10 अंकों का मोबाइल नंबर भरें।");
               return;
             }
-            if (gate) gate.hidden = true;
-            if (questions) questions.hidden = false;
-            if (submitRow) submitRow.hidden = false;
+            if (gate) { gate.hidden = true; gate.style.display = "none"; }
+            if (questions) { questions.hidden = false; questions.removeAttribute("hidden"); questions.style.display = "block"; }
+            if (submitRow) { submitRow.hidden = false; submitRow.removeAttribute("hidden"); submitRow.style.display = ""; }
+            if (submitButton) { submitButton.hidden = false; submitButton.removeAttribute("hidden"); submitButton.style.display = "inline-block"; }
             startBtn.hidden = true;
+            startBtn.style.display = "none";
             questions?.scrollIntoView({behavior:"smooth",block:"start"});
           });
         }
