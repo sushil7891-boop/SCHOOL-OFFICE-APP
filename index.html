@@ -4471,12 +4471,34 @@
       return "";
     }
 
+
+    // Student Link mobile is saved in Firebase examResponses; prefer it for result messages.
+    window.getStudentLinkExamPhone = async function(record) {
+      const norm = v => String(v ?? "").trim().toUpperCase().replace(/^STU-/, "").replace(/[^A-Z0-9]/g, "");
+      const roll = norm(record?.roll || record?.studentId || "");
+      const name = norm(record?.name || "");
+      let rows = Array.isArray(window.__teacherExamResponseCache) ? window.__teacherExamResponseCache : [];
+      let matched = rows.find(r => roll && norm(r.roll) === roll) ||
+                    rows.find(r => name && norm(r.name) === name);
+      if (!matched && typeof window.loadOwnedExamResponses === "function" && auth?.currentUser) {
+        try {
+          rows = await window.loadOwnedExamResponses();
+          window.__teacherExamResponseCache = rows;
+          matched = rows.find(r => roll && norm(r.roll) === roll) ||
+                    rows.find(r => name && norm(r.name) === name);
+        } catch (e) { console.warn("Student-link phone lookup failed", e); }
+      }
+      const digits = String(matched?.mobile || "").replace(/\D/g, "");
+      return digits.length >= 10 ? digits.slice(-10) : "";
+    };
+
     // Send result notice; only hide the row after the operator confirms the message was actually sent.
-    window.sendOnlineExamResultMessage = function sendOnlineExamResultMessage(index, channel) {
+    window.sendOnlineExamResultMessage = async function sendOnlineExamResultMessage(index, channel) {
       const record = db.exams?.[Number(index)];
       if (!record) { alert("परिणाम रिकॉर्ड नहीं मिला।"); return; }
       const student = findExamStudent(record);
-      const phone = getExamStudentPhone(student);
+      // Student Link में भरा नंबर पहले; रजिस्टर का नंबर वैकल्पिक fallback.
+      const phone = (await window.getStudentLinkExamPhone(record)) || getExamStudentPhone(student);
       if (phone.length !== 10) {
         alert("मोबाइल नंबर नहीं मिला। विद्यार्थी रजिस्टर में इस रोल नंबर/नाम के सामने Phone या Mobile भरें।\nरोल: " + (record.roll || record.studentId || "") + "\nनाम: " + (record.name || ""));
         return;
@@ -4503,7 +4525,7 @@
 
     // Share the completed paper's answer key with the student/parent by WhatsApp or SMS.
     // The key is released only from the teacher/admin result screen after a submission exists.
-    window.sendExamAnswerKeyToStudent = function sendExamAnswerKeyToStudent(index, channel) {
+    window.sendExamAnswerKeyToStudent = async function sendExamAnswerKeyToStudent(index, channel) {
       const record = db.exams?.[Number(index)];
       if (!record) { alert("परीक्षा रिकॉर्ड नहीं मिला।"); return; }
       if (String(record.status || "").toUpperCase().includes("CANCELLED")) {
@@ -4526,7 +4548,8 @@
         return;
       }
       const student = findExamStudent(record);
-      const phone = getExamStudentPhone(student);
+      // Student Link में भरा नंबर पहले; रजिस्टर का नंबर वैकल्पिक fallback.
+      const phone = (await window.getStudentLinkExamPhone(record)) || getExamStudentPhone(student);
       if (phone.length !== 10) {
         alert("मोबाइल नंबर नहीं मिला। विद्यार्थी रजिस्टर में इस रोल नंबर/नाम के सामने Phone या Mobile भरें।\nरोल: " + (record.roll || record.studentId || "") + "\nनाम: " + (record.name || ""));
         return;
