@@ -1497,6 +1497,7 @@
           <b>🧑‍🏫 विद्यार्थी उत्तर-पुस्तिका / जाँच</b>
           <p style="font-size:.88rem;color:var(--muted)">Admin/Teacher लॉगिन के बाद सबमिट हुए उत्तर देखें, अंक और टिप्पणी दर्ज करें।</p>
           <button class="action teal" type="button" onclick="refreshTeacherExamResponses()">↻ उत्तर-पुस्तिकाएँ लोड करें</button>
+          <button class="action green" type="button" onclick="exportTeacherExamResponsesExcel()">📥 सभी विद्यार्थी विवरण Excel में</button>
           <button class="action green" type="button" onclick="recheckAllExamResponses()">🔄 सभी उत्तर-पुस्तिकाएँ दोबारा जाँचें</button>
           <div id="teacherExamResponseRows" style="overflow:auto;margin-top:10px"></div>
           <div id="teacherExamResponseStatus" role="status" style="margin-top:8px"></div>
@@ -1506,6 +1507,8 @@
             <div><label>रोल नं. (Roll No)</label><input id="exRoll" required="" placeholder="101"></div>
             <div><label>छात्र का नाम (Name)</label><input id="exName" required="" placeholder="अमित शर्मा"></div>
             <div><label>पिता का नाम (Father Name)</label><input id="exFather" required="" placeholder="श्री रमेश शर्मा"></div>
+            <div><label>माता का नाम (Mother Name)</label><input id="exMother" required="" placeholder="श्रीमती सीमा शर्मा"></div>
+            <div><label>मोबाइल नंबर (Mobile)</label><input id="exMobile" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required="" placeholder="10 अंकों का मोबाइल नंबर"></div>
             <div><label>कक्षा (Class)</label><input id="exClass" required="" value="10-A"></div>
             <div>
               <label>Board (बोर्ड)</label>
@@ -1524,6 +1527,11 @@
             <div><label>Exam Passcode (वैकल्पिक)</label><input id="exPasscodeEntered" placeholder="यदि सेट है तो डालें"></div>
           </div>
 
+          <div id="sharedStudentStartGate" class="card" style="margin:12px 0;padding:14px;border:2px solid var(--teal);background:#f0fdfa;">
+            <b>📝 परीक्षा शुरू करने से पहले अपनी पूरी जानकारी भरें</b>
+            <p style="margin:6px 0;color:var(--muted);font-size:.9rem;">नाम, पिता-माता का नाम और मोबाइल नंबर सही भरना जरूरी है। जानकारी जाँचने के बाद ही प्रश्न खुलेंगे।</p>
+            <button class="action teal" type="button" id="sharedStudentStartBtn">✅ जानकारी भर दी — परीक्षा शुरू करें</button>
+          </div>
           <div id="questionsContainer">
           <div class="q-card">
             <p>Q1. राजस्थान की राजधानी क्या है?</p>
@@ -3351,10 +3359,13 @@
           const clean = { shareId, attemptKey, department: paper.department === "COACHING" ? "COACHING" : "SCHOOL", ownerUid: paper.ownerUid, schoolKey: paper.schoolKey,
             examTitle: String(paper.title || "Online Exam").slice(0,160),
             roll, name: String(response.name || "").trim().slice(0,100),
-            fatherName: String(response.fatherName || "").slice(0,100), cls: String(response.cls || "").slice(0,40),
+            fatherName: String(response.fatherName || "").trim().slice(0,100),
+            motherName: String(response.motherName || "").trim().slice(0,100),
+            mobile: String(response.mobile || "").replace(/[^0-9]/g,"").slice(0,10),
+            cls: String(response.cls || "").slice(0,40),
             answers: Array.isArray(response.answers) ? response.answers.slice(0,300).map(a=>({questionIndex:Number(a.questionIndex), question:String(a.question||"").slice(0,1200), answer:String(a.answer||"").slice(0,1000)})) : [],
             submittedAt: new Date().toISOString(), status: "Submitted" };
-          if (!clean.roll || !clean.name) throw new Error("रोल नंबर और विद्यार्थी का नाम भरें।");
+          if (!clean.roll || !clean.name || !clean.fatherName || !clean.motherName || !/^[0-9]{10}$/.test(clean.mobile)) throw new Error("रोल नंबर, नाम, पिता-माता का नाम और 10 अंकों का मोबाइल नंबर भरें।");
           try {
             // setDoc on a deterministic ID: if it already exists, Firestore treats
             // this as an update, which the student rules explicitly deny.
@@ -4311,6 +4322,8 @@
           const roll = document.getElementById("exRoll").value.trim();
           const name = document.getElementById("exName").value.trim();
           const fatherName = document.getElementById("exFather").value.trim();
+          const motherName = document.getElementById("exMother")?.value.trim() || "";
+          const mobile = document.getElementById("exMobile")?.value.replace(/[^0-9]/g,"") || "";
           const cls = document.getElementById("exClass").value.trim();
           const answers = (db.questions || []).map((q, idx) => {
             const selected = document.querySelector(`input[name="q_${idx}"]:checked`);
@@ -4319,7 +4332,7 @@
           const box = document.getElementById("instantResultBox");
           try {
             if (typeof window.saveSharedExamResponse !== "function") throw new Error("Firebase सेवा उपलब्ध नहीं है। परीक्षा HTTPS वेबसाइट पर खोलें।");
-            await window.saveSharedExamResponse(new URLSearchParams(location.search).get("share"), {roll,name,fatherName,cls,answers});
+            await window.saveSharedExamResponse(new URLSearchParams(location.search).get("share"), {roll,name,fatherName,motherName,mobile,cls,answers});
             const form = document.getElementById("examForm"); if(form) form.hidden = true;
             if(box){box.classList.add("show");box.textContent="✅ आपकी परीक्षा सफलतापूर्वक जमा हो गई है। शिक्षक द्वारा जाँच के बाद परिणाम उपलब्ध होगा।";}
           } catch(err) { alert("उत्तर जमा नहीं हुए: "+(err.message||"कृपया दोबारा प्रयास करें।")); }
@@ -5088,14 +5101,40 @@
         else prompt("इस लिंक को कॉपी करें:", link);
       } catch (err) { if(status) status.textContent = "❌ " + (err.message || "लिंक नहीं बन पाया"); alert(err.message || "Student Exam Link नहीं बन पाया।"); }
     };
+    window.__teacherExamResponseCache = [];
+    window.exportTeacherExamResponsesExcel = function() {
+      const rows = window.__teacherExamResponseCache || [];
+      if (!rows.length) { alert("पहले 'उत्तर-पुस्तिकाएँ लोड करें' दबाएँ।"); return; }
+      const data = rows.map((r, i) => ({
+        "क्रमांक": i + 1,
+        "परीक्षा": r.examTitle || "",
+        "रोल नंबर": r.roll || "",
+        "विद्यार्थी का नाम": r.name || "",
+        "पिता का नाम": r.fatherName || "",
+        "माता का नाम": r.motherName || "",
+        "मोबाइल नंबर": r.mobile || "",
+        "कक्षा": r.cls || "",
+        "जमा करने का समय": r.submittedAt || "",
+        "ऑटो अंक": r.autoScore ?? "",
+        "कुल प्रश्न": r.autoTotal ?? "",
+        "शिक्षक द्वारा अंक": r.teacherMarks ?? "",
+        "टिप्पणी": r.teacherRemark || "",
+        "स्थिति": r.status || "Submitted"
+      }));
+      if (typeof XLSX === "undefined") { alert("Excel सुविधा लोड नहीं हुई। इंटरनेट चालू करके पेज दोबारा खोलें।"); return; }
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data), "विद्यार्थी विवरण");
+      XLSX.writeFile(wb, "Vidya_Core_Student_Exam_Details.xlsx");
+    };
     window.refreshTeacherExamResponses = async function() {
       const box=document.getElementById("teacherExamResponseRows"), status=document.getElementById("teacherExamResponseStatus");
       if(status) status.textContent="उत्तर-पुस्तिकाएँ लोड हो रही हैं…";
       try {
         if(typeof window.loadOwnedExamResponses!=="function") throw new Error("उत्तर-पुस्तिकाएँ देखने के लिए GitHub Pages वाली HTTPS वेबसाइट खोलें।");
         const rows=await window.loadOwnedExamResponses();
+        window.__teacherExamResponseCache = rows;
         if(!box) return;
-        box.innerHTML=rows.map(r=>`<div class="card" style="margin:8px 0;padding:10px;border:1px solid var(--border)"><b>${String(r.examTitle||'परीक्षा').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</b><div>रोल: ${String(r.roll||'')} | नाम: ${String(r.name||'')} | कक्षा: ${String(r.cls||'')}</div><div>जमा: ${String(r.submittedAt||'')}</div><details><summary>उत्तर देखें (${(r.answers||[]).length})</summary>${(r.answerCheck||r.answers||[]).map((a,i)=>{const given=a.given??a.answer??'';const correct=a.correct??'';const checked=typeof a.isCorrect==='boolean';return `<p>प्रश्न ${i+1}: ${String(a.question||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}<br><b>विद्यार्थी का उत्तर:</b> ${String(given||'—').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}${checked?`<br><b>सही उत्तर:</b> ${String(correct||'—').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}<br><b style="color:${a.isCorrect?'#15803d':'#b91c1c'}">${a.isCorrect?'✓ सही':'✗ गलत'}</b>`:''}</p>`}).join('')}</details><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><label>अंक <input id="marks_${r.id}" type="number" min="0" max="${r.autoTotal??300}" step="0.5" value="${r.teacherMarks??r.autoScore??''}" style="max-width:110px"></label>${Number.isFinite(r.autoScore)?`<b style="align-self:center;color:#15803d">ऑटो अंक: ${r.autoScore}/${r.autoTotal}</b>`:''}<label>टिप्पणी <input id="remark_${r.id}" value="${String(r.teacherRemark||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" style="min-width:160px"></label><button class="action teal" type="button" onclick="saveTeacherExamGrade('${r.id}')">अंक सेव करें</button><b>${r.status==='Checked'?'जाँची गई':'जाँच बाकी'}</b></div></div>`).join('')||'<p>अभी कोई विद्यार्थी उत्तर जमा नहीं हुआ।</p>';
+        box.innerHTML=rows.map(r=>`<div class="card" style="margin:8px 0;padding:10px;border:1px solid var(--border)"><b>${String(r.examTitle||'परीक्षा').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</b><div>रोल: ${String(r.roll||'')} | नाम: ${String(r.name||'')} | कक्षा: ${String(r.cls||'')}</div><div>पिता: ${String(r.fatherName||'')} | माता: ${String(r.motherName||'')} | मोबाइल: ${String(r.mobile||'')}</div><div>जमा: ${String(r.submittedAt||'')}</div><details><summary>उत्तर देखें (${(r.answers||[]).length})</summary>${(r.answerCheck||r.answers||[]).map((a,i)=>{const given=a.given??a.answer??'';const correct=a.correct??'';const checked=typeof a.isCorrect==='boolean';return `<p>प्रश्न ${i+1}: ${String(a.question||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}<br><b>विद्यार्थी का उत्तर:</b> ${String(given||'—').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}${checked?`<br><b>सही उत्तर:</b> ${String(correct||'—').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}<br><b style="color:${a.isCorrect?'#15803d':'#b91c1c'}">${a.isCorrect?'✓ सही':'✗ गलत'}</b>`:''}</p>`}).join('')}</details><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><label>अंक <input id="marks_${r.id}" type="number" min="0" max="${r.autoTotal??300}" step="0.5" value="${r.teacherMarks??r.autoScore??''}" style="max-width:110px"></label>${Number.isFinite(r.autoScore)?`<b style="align-self:center;color:#15803d">ऑटो अंक: ${r.autoScore}/${r.autoTotal}</b>`:''}<label>टिप्पणी <input id="remark_${r.id}" value="${String(r.teacherRemark||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" style="min-width:160px"></label><button class="action teal" type="button" onclick="saveTeacherExamGrade('${r.id}')">अंक सेव करें</button><b>${r.status==='Checked'?'जाँची गई':'जाँच बाकी'}</b></div></div>`).join('')||'<p>अभी कोई विद्यार्थी उत्तर जमा नहीं हुआ।</p>';
                 if(status) status.textContent=`कुल ${rows.length} उत्तर-पुस्तिकाएँ मिलीं।`;
       } catch(err) { if(status) status.textContent="❌ "+(err.message||"उत्तर लोड नहीं हुए।"); }
     };
@@ -7875,6 +7914,30 @@
         const examForm = document.getElementById("examForm");
         if (examForm) {
           examForm.querySelectorAll('button[type="button"]').forEach(btn => btn.hidden = true);
+          const gate = document.getElementById("sharedStudentStartGate");
+          const questions = document.getElementById("questionsContainer");
+          const submitRow = examForm.querySelector('button[type="submit"]')?.parentElement;
+          const startBtn = document.getElementById("sharedStudentStartBtn");
+          if (questions) questions.hidden = true;
+          if (submitRow) submitRow.hidden = true;
+          if (startBtn) startBtn.hidden = false;
+          if (gate) gate.hidden = false;
+          if (startBtn) startBtn.addEventListener("click", function () {
+            const roll = document.getElementById("exRoll")?.value.trim() || "";
+            const name = document.getElementById("exName")?.value.trim() || "";
+            const father = document.getElementById("exFather")?.value.trim() || "";
+            const mother = document.getElementById("exMother")?.value.trim() || "";
+            const mobile = (document.getElementById("exMobile")?.value || "").replace(/[^0-9]/g,"");
+            if (!roll || !name || !father || !mother || !/^[0-9]{10}$/.test(mobile)) {
+              alert("कृपया रोल नंबर, विद्यार्थी का नाम, पिता का नाम, माता का नाम और सही 10 अंकों का मोबाइल नंबर भरें।");
+              return;
+            }
+            if (gate) gate.hidden = true;
+            if (questions) questions.hidden = false;
+            if (submitRow) submitRow.hidden = false;
+            startBtn.hidden = true;
+            questions?.scrollIntoView({behavior:"smooth",block:"start"});
+          });
         }
         if (typeof openTab === "function") openTab("exam");
       } else {
