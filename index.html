@@ -1584,7 +1584,7 @@
           <h3 style="margin:18px 0 6px;color:var(--blue-dark);">परीक्षा परिणाम सूची</h3>
           <table>
             <thead>
-              <tr><th>S.N.</th><th>Student ID</th><th>Student Name</th><th>Father Name</th><th>PSP Class</th><th>UDISE Class</th><th>Exam</th><th>Score</th><th>Total Marks</th><th>%</th><th>Status</th><th>Time</th></tr>
+              <tr><th>S.N.</th><th>Student ID</th><th>Student Name</th><th>Father Name</th><th>PSP Class</th><th>UDISE Class</th><th>Exam</th><th>Score</th><th>Total Marks</th><th>%</th><th>Status</th><th>Time</th><th>परिणाम भेजें</th></tr>
             </thead>
             <tbody id="examRows">
           <tr>
@@ -3274,11 +3274,14 @@
             q: String(q?.q || "").slice(0,1200),
             options: Array.isArray(q?.options) ? q.options.map(v=>String(v).slice(0,500)).slice(0,8) : []
           }));
+          const paperNumber = String(paper.paperNumber || paper.setId || stableSetId).slice(0,120);
           const answerKey = sourceQuestions.map((q,index)=>({
+            paperNumber,
+            questionNo:index + 1,
             questionIndex:index,
             ans:String(q?.ans || "").slice(0,500)
           }));
-          const safePaper = { title: String(paper.title || "Online Exam").slice(0,160), setId: stableSetId, department, classScope:String(paper.classScope||""), batchScope:String(paper.batchScope||""), attemptKey,
+          const safePaper = { title: String(paper.title || "Online Exam").slice(0,160), setId: stableSetId, paperNumber: String(paper.paperNumber || stableSetId).slice(0,120), department, classScope:String(paper.classScope||""), batchScope:String(paper.batchScope||""), attemptKey,
             questions: publicQuestions, board: String(paper.board || ""),
             pdfName, pdfDataUrl,
             duration: Math.max(1, Math.min(300, Number(paper.duration || 30))), published: true,
@@ -3346,7 +3349,7 @@
               if (keys.length) {
                 let score = 0;
                 row.answerCheck = (row.answers||[]).map(a=>{
-                  const key = keys.find(k=>Number(k.questionIndex)===Number(a.questionIndex));
+                  const key = keys.find(k=>Number(k.questionNo)===Number(a.questionIndex)+1) || keys.find(k=>Number(k.questionIndex)===Number(a.questionIndex));
                   const correct = String(key?.ans ?? "").trim();
                   const given = String(a.answer ?? "").trim();
                   const isCorrect = !!correct && given.toLocaleLowerCase() === correct.toLocaleLowerCase();
@@ -4337,8 +4340,7 @@
     function renderExamTable() {
       const tbody = document.getElementById("examRows");
       const allRows = db.exams || [];
-      const hiddenTitles = Array.isArray(db.archivedExamTitles) ? db.archivedExamTitles : [];
-      const rows = allRows.map((r, i) => ({r, i})).filter(x => !hiddenTitles.includes(String(x.r.exam || '').trim()));
+      const rows = allRows.map((r, i) => ({r, i})).filter(x => !x.r.resultMessageSent);
       if (tbody) {
         tbody.innerHTML = rows.map(({r, i}, visibleIndex) => `
           <tr>
@@ -4353,8 +4355,9 @@
             <td>${r.pct ?? 0}%</td>
             <td>${r.status || ""}</td>
             <td>${r.time || ""}</td>
+            <td class="no-print"><button class="action teal" type="button" onclick="sendOnlineExamResultMessage(${i},'whatsapp')">WhatsApp</button> <button class="action outline" type="button" onclick="sendOnlineExamResultMessage(${i},'sms')">SMS</button> <button class="action teal" type="button" onclick="sendExamAnswerKeyToStudent(${i},'whatsapp')">Answer Key WhatsApp</button> <button class="action outline" type="button" onclick="sendExamAnswerKeyToStudent(${i},'sms')">Answer Key SMS</button></td>
           </tr>
-        `).join("") || '<tr><td colspan="11" style="text-align:center;color:#64748b;padding:14px;">इस समय कोई परिणाम दिखाई नहीं दे रहा है।</td></tr>';
+        `).join("") || '<tr><td colspan="12" style="text-align:center;color:#64748b;padding:14px;">इस समय कोई परिणाम दिखाई नहीं दे रहा है।</td></tr>';
       }
       const admBody = document.getElementById("adminExamRows");
       if (admBody) {
@@ -4369,11 +4372,98 @@
             <td>${r.pct ?? 0}%</td>
             <td>${r.tabSwitches ?? 0}</td>
             <td>${r.status || ""}</td>
-            <td><button class="action outline" type="button" onclick="downloadExamExcel([db.exams[${i}]], 'Exam_${r.studentId || i}.xlsx')">Excel</button></td>
+            <td><button class="action outline" type="button" onclick="downloadExamExcel([db.exams[${i}]], 'Exam_${r.studentId || i}.xlsx')">Excel</button> <button class="action teal" type="button" onclick="sendOnlineExamResultMessage(${i},'whatsapp')">WhatsApp</button> <button class="action outline" type="button" onclick="sendOnlineExamResultMessage(${i},'sms')">SMS</button> <button class="action teal" type="button" onclick="sendExamAnswerKeyToStudent(${i},'whatsapp')">Answer Key WhatsApp</button> <button class="action outline" type="button" onclick="sendExamAnswerKeyToStudent(${i},'sms')">Answer Key SMS</button></td>
           </tr>
         `).join("") || '<tr><td colspan="10" style="text-align:center;color:#64748b;padding:14px;">इस समय कोई परिणाम दिखाई नहीं दे रहा है।</td></tr>';
       }
     }
+
+
+    // Send result notice; only hide the row after the operator confirms the message was actually sent.
+    window.sendOnlineExamResultMessage = function sendOnlineExamResultMessage(index, channel) {
+      const record = db.exams?.[Number(index)];
+      if (!record) { alert("परिणाम रिकॉर्ड नहीं मिला।"); return; }
+      const student = (db.students || []).find(s =>
+        String(s.roll || "").trim().toUpperCase() === String(record.roll || record.studentId || "").replace(/^STU-/i,"").trim().toUpperCase()
+      );
+      const phoneRaw = student?.whatsapp || student?.phone || student?.mobile || student?.fatherPhone || student?.parentMobile || "";
+      const phone = String(phoneRaw).replace(/\D/g,"").slice(-10);
+      if (phone.length !== 10) { alert("इस विद्यार्थी/अभिभावक का सही 10 अंकों का मोबाइल नंबर विद्यार्थी रिकॉर्ड में नहीं मिला।"); return; }
+      const message = `${db.schoolName || "विद्यालय"}\\nप्रिय अभिभावक,\\nविद्यार्थी: ${record.name || ""}\\nरोल: ${record.roll || record.studentId || ""}\\nकक्षा: ${record.cls || ""}\\nपरीक्षा: ${record.exam || ""}\\nप्राप्तांक: ${record.score ?? 0}/${record.totalMarks ?? 0}\\nप्रतिशत: ${record.pct ?? 0}%\\nस्थिति: ${record.status || ""}`;
+      if (channel === "whatsapp") {
+        window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(message)}`, "_blank");
+      } else {
+        window.open(`sms:+91${phone}?body=${encodeURIComponent(message)}`, "_blank");
+      }
+      const confirmSent = confirm("संदेश ऐप खुल गया है। क्या आपने विद्यार्थी/अभिभावक को परिणाम संदेश वास्तव में भेज दिया?");
+      if (confirmSent) {
+        record.resultMessageSent = true;
+        record.resultMessageChannel = channel;
+        record.resultMessageSentAt = new Date().toISOString();
+        saveDb();
+        renderExamTable();
+        setStatus("✅ भेजे गए परिणाम को मुख्य परिणाम सूची से छिपा दिया गया। रिकॉर्ड सुरक्षित है।");
+      } else {
+        setStatus("परिणाम सूची में रखा गया है। संदेश भेजने के बाद ही उसे छिपाएँ।");
+      }
+    };
+
+
+    // Share the completed paper's answer key with the student/parent by WhatsApp or SMS.
+    // The key is released only from the teacher/admin result screen after a submission exists.
+    window.sendExamAnswerKeyToStudent = function sendExamAnswerKeyToStudent(index, channel) {
+      const record = db.exams?.[Number(index)];
+      if (!record) { alert("परीक्षा रिकॉर्ड नहीं मिला।"); return; }
+      if (String(record.status || "").toUpperCase().includes("CANCELLED")) {
+        alert("रद्द/मिनिमाइज़ हुई परीक्षा की Answer Key नहीं भेजी जा सकती।");
+        return;
+      }
+      const sets = Object.entries(db.examSets || {});
+      let matched = sets.find(([id, set]) =>
+        String(set?.title || id).trim().toLowerCase() === String(record.exam || "").trim().toLowerCase()
+      );
+      if (!matched && db.activeSetId && db.examSets?.[db.activeSetId] &&
+          String(db.examSets[db.activeSetId].title || db.activeSetId).trim().toLowerCase() === String(record.exam || "").trim().toLowerCase()) {
+        matched = [db.activeSetId, db.examSets[db.activeSetId]];
+      }
+      const setId = matched?.[0] || "";
+      const paper = matched?.[1];
+      const questions = Array.isArray(paper?.questions) ? paper.questions : [];
+      if (!questions.length) {
+        alert("इस परीक्षा की Answer Key नहीं मिली। सही पेपर/सेट चुनकर जाँचें।");
+        return;
+      }
+      const student = (db.students || []).find(s => {
+        const candidate = String(s.roll || s.rollNo || s.admissionNo || s.srNo || s.studentId || "").replace(/^STU-/i,"").trim().toUpperCase();
+        const wanted = String(record.roll || record.studentId || "").replace(/^STU-/i,"").trim().toUpperCase();
+        return candidate && candidate === wanted;
+      });
+      const phoneRaw = student?.whatsapp || student?.phone || student?.mobile || student?.fatherPhone || student?.parentMobile || student?.mobile1 || "";
+      const phone = String(phoneRaw).replace(/\D/g,"").slice(-10);
+      if (phone.length !== 10) {
+        alert("विद्यार्थी/अभिभावक का सही 10 अंकों का मोबाइल नंबर विद्यार्थी रिकॉर्ड में नहीं मिला।");
+        return;
+      }
+      const paperNumber = String(paper.paperNumber || setId || record.exam || "पेपर").slice(0,100);
+      const lines = questions.map((q, i) => `प्रश्न ${i + 1}: ${String(q?.ans || "उत्तर उपलब्ध नहीं").trim()}`);
+      const message = `${db.schoolName || "विद्यालय"}\\n📘 परीक्षा की Answer Key\\nपेपर नंबर: ${paperNumber}\\nपरीक्षा: ${record.exam || paper.title || ""}\\nविद्यार्थी: ${record.name || ""}\\nरोल नंबर: ${record.roll || record.studentId || ""}\\n\\n${lines.join("\\n")}\\n\\n— ${db.schoolName || "विद्यालय"}`;
+      if (channel === "whatsapp") {
+        window.open(`https://wa.me/91${phone}?text=${encodeURIComponent(message)}`, "_blank");
+      } else {
+        window.open(`sms:+91${phone}?body=${encodeURIComponent(message)}`, "_blank");
+      }
+      const sent = confirm("Answer Key भेजने वाला ऐप खुल गया है। क्या आपने Answer Key वास्तव में भेज दी?");
+      if (sent) {
+        record.answerKeySent = true;
+        record.answerKeySentChannel = channel;
+        record.answerKeySentAt = new Date().toISOString();
+        record.answerKeyPaperNumber = paperNumber;
+        saveDb();
+        setStatus(`✅ पेपर नंबर ${paperNumber} की Answer Key भेजने की पुष्टि सेव हो गई।`);
+      } else {
+        setStatus("Answer Key भेजने की पुष्टि सेव नहीं की गई। आप बाद में फिर भेज सकते हैं।");
+      }
+    };
 
     // Hide a completed exam from the ERP lists without deleting its data or revoking student links.
     window.archiveCurrentExamAndResults = function archiveCurrentExamAndResults() {
@@ -4387,8 +4477,7 @@
       if (!confirm(`क्या “${set.title || setId}” पेपर और “${examTitle}” के परिणाम मुख्य ERP सूची से छिपाने हैं? Firebase के पुराने परिणाम और विद्यार्थी लिंक डिलीट नहीं होंगे।`)) return;
       set.archived = true;
       set.archivedAt = new Date().toISOString();
-      db.archivedExamTitles = Array.isArray(db.archivedExamTitles) ? db.archivedExamTitles : [];
-      if (!db.archivedExamTitles.includes(examTitle)) db.archivedExamTitles.push(examTitle);
+      // Results remain visible until a WhatsApp/SMS result message is confirmed sent.
       const remaining = Object.keys(db.examSets).filter(k => !db.examSets[k]?.archived);
       if (remaining.length) {
         db.activeSetId = remaining[0];
@@ -4401,7 +4490,7 @@
       renderExamSetTabs();
       renderExamQuestions();
       renderExamTable();
-      setStatus('📦 पेपर और उसके परिणाम मुख्य सूची से छिपा दिए गए। पुराना डेटा और Student Link सुरक्षित हैं।');
+      setStatus('📦 पेपर मुख्य सूची से छिपा दिया गया। परिणाम तब तक दिखेंगे जब तक WhatsApp/SMS भेजने की पुष्टि न हो। पुराना Student Link और Answer Key सुरक्षित हैं।');
     };
 
     window.restoreArchivedExamResults = function restoreArchivedExamResults() {
