@@ -1592,7 +1592,7 @@
           <h3 style="margin:18px 0 6px;color:var(--blue-dark);">परीक्षा परिणाम सूची</h3>
           <table>
             <thead>
-              <tr><th>S.N.</th><th>Student ID</th><th>Student Name</th><th>Father Name</th><th>PSP Class</th><th>UDISE Class</th><th>Exam</th><th>Score</th><th>Total Marks</th><th>%</th><th>Status</th><th>Time</th><th>परिणाम भेजें</th></tr>
+              <tr><th>S.N.</th><th>Student ID</th><th>Student Name</th><th>Father Name</th><th>PSP Class</th><th>UDISE Class</th><th>Exam</th><th>Score</th><th>Total Marks</th><th>%</th><th>Mobile</th><th>Status</th><th>Time</th><th>परिणाम भेजें</th></tr>
             </thead>
             <tbody id="examRows">
           <tr>
@@ -4390,8 +4390,38 @@
 
     function renderExamTable() {
       const tbody = document.getElementById("examRows");
+      // Merge successful Student Link submissions into the visible result list.
+      // CANCELLED/MINIMIZED local browser records are not real submitted answer sheets.
+      const submitted = Array.isArray(window.__teacherExamResponseCache) ? window.__teacherExamResponseCache : [];
+      db.exams = db.exams || [];
+      submitted.filter(x => String(x.status || "Submitted").toLowerCase() !== "cancelled").forEach(x => {
+        const responseId = String(x.id || "");
+        if (!responseId) return;
+        let existing = db.exams.find(r => r.sourceResponseId === responseId);
+        const score = Number(x.teacherMarks ?? x.autoScore ?? 0);
+        const total = Number(x.autoTotal ?? (Array.isArray(x.answers) ? x.answers.length : 0));
+        const pct = total > 0 ? Math.round(score / total * 100) : 0;
+        const mapped = {
+          sourceResponseId: responseId,
+          studentId: "STU-" + String(x.roll || ""),
+          roll: String(x.roll || ""),
+          name: String(x.name || ""),
+          fatherName: String(x.fatherName || ""),
+          motherName: String(x.motherName || ""),
+          mobile: String(x.mobile || ""),
+          cls: String(x.cls || ""),
+          exam: String(x.examTitle || "Online Exam"),
+          score, totalMarks: total, pct,
+          status: x.status === "Checked" ? (pct >= 33 ? "PASS" : "FAIL") : "SUBMITTED",
+          time: x.submittedAt || ""
+        };
+        if (existing) Object.assign(existing, mapped);
+        else db.exams.push(mapped);
+      });
       const allRows = db.exams || [];
-      const rows = allRows.map((r, i) => ({r, i})).filter(x => !x.r.resultMessageSent);
+      const rows = allRows.map((r, i) => ({r, i})).filter(x =>
+        !x.r.resultMessageSent && !String(x.r.status || "").toUpperCase().includes("CANCELLED")
+      );
       if (tbody) {
         tbody.innerHTML = rows.map(({r, i}, visibleIndex) => `
           <tr>
@@ -4404,11 +4434,12 @@
             <td>${r.score ?? 0}</td>
             <td>${r.totalMarks ?? 0}</td>
             <td>${r.pct ?? 0}%</td>
+            <td>${r.mobile || ""}</td>
             <td>${r.status || ""}</td>
             <td>${r.time || ""}</td>
             <td class="no-print"><button class="action teal" type="button" onclick="sendOnlineExamResultMessage(${i},'whatsapp')">WhatsApp</button> <button class="action outline" type="button" onclick="sendOnlineExamResultMessage(${i},'sms')">SMS</button> <button class="action teal" type="button" onclick="sendExamAnswerKeyToStudent(${i},'whatsapp')">Answer Key WhatsApp</button> <button class="action outline" type="button" onclick="sendExamAnswerKeyToStudent(${i},'sms')">Answer Key SMS</button></td>
           </tr>
-        `).join("") || '<tr><td colspan="12" style="text-align:center;color:#64748b;padding:14px;">इस समय कोई परिणाम दिखाई नहीं दे रहा है।</td></tr>';
+        `).join("") || '<tr><td colspan="14" style="text-align:center;color:#64748b;padding:14px;">इस समय कोई परिणाम दिखाई नहीं दे रहा है।</td></tr>';
       }
       const admBody = document.getElementById("adminExamRows");
       if (admBody) {
@@ -4421,6 +4452,7 @@
             <td>${r.exam || ""}</td>
             <td>${r.score ?? 0}/${r.totalMarks ?? 0}</td>
             <td>${r.pct ?? 0}%</td>
+            <td>${r.mobile || ""}</td>
             <td>${r.tabSwitches ?? 0}</td>
             <td>${r.status || ""}</td>
             <td><button class="action outline" type="button" onclick="downloadExamExcel([db.exams[${i}]], 'Exam_${r.studentId || i}.xlsx')">Excel</button> <button class="action teal" type="button" onclick="sendOnlineExamResultMessage(${i},'whatsapp')">WhatsApp</button> <button class="action outline" type="button" onclick="sendOnlineExamResultMessage(${i},'sms')">SMS</button> <button class="action teal" type="button" onclick="sendExamAnswerKeyToStudent(${i},'whatsapp')">Answer Key WhatsApp</button> <button class="action outline" type="button" onclick="sendExamAnswerKeyToStudent(${i},'sms')">Answer Key SMS</button></td>
@@ -5156,6 +5188,7 @@
         if(typeof window.loadOwnedExamResponses!=="function") throw new Error("उत्तर-पुस्तिकाएँ देखने के लिए GitHub Pages वाली HTTPS वेबसाइट खोलें।");
         const rows=await window.loadOwnedExamResponses();
         window.__teacherExamResponseCache = rows;
+        renderExamTable();
         if(!box) return;
         box.innerHTML=rows.map(r=>`<div class="card" style="margin:8px 0;padding:10px;border:1px solid var(--border)"><b>${String(r.examTitle||'परीक्षा').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</b><div>रोल: ${String(r.roll||'')} | नाम: ${String(r.name||'')} | कक्षा: ${String(r.cls||'')}</div><div>पिता: ${String(r.fatherName||'')} | माता: ${String(r.motherName||'')} | मोबाइल: ${String(r.mobile||'')}</div><div>जमा: ${String(r.submittedAt||'')}</div><details><summary>उत्तर देखें (${(r.answers||[]).length})</summary>${(r.answerCheck||r.answers||[]).map((a,i)=>{const given=a.given??a.answer??'';const correct=a.correct??'';const checked=typeof a.isCorrect==='boolean';return `<p>प्रश्न ${i+1}: ${String(a.question||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}<br><b>विद्यार्थी का उत्तर:</b> ${String(given||'—').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}${checked?`<br><b>सही उत्तर:</b> ${String(correct||'—').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}<br><b style="color:${a.isCorrect?'#15803d':'#b91c1c'}">${a.isCorrect?'✓ सही':'✗ गलत'}</b>`:''}</p>`}).join('')}</details><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><label>अंक <input id="marks_${r.id}" type="number" min="0" max="${r.autoTotal??300}" step="0.5" value="${r.teacherMarks??r.autoScore??''}" style="max-width:110px"></label>${Number.isFinite(r.autoScore)?`<b style="align-self:center;color:#15803d">ऑटो अंक: ${r.autoScore}/${r.autoTotal}</b>`:''}<label>टिप्पणी <input id="remark_${r.id}" value="${String(r.teacherRemark||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" style="min-width:160px"></label><button class="action teal" type="button" onclick="saveTeacherExamGrade('${r.id}')">अंक सेव करें</button><b>${r.status==='Checked'?'जाँची गई':'जाँच बाकी'}</b></div></div>`).join('')||'<p>अभी कोई विद्यार्थी उत्तर जमा नहीं हुआ।</p>';
                 if(status) status.textContent=`कुल ${rows.length} उत्तर-पुस्तिकाएँ मिलीं।`;
