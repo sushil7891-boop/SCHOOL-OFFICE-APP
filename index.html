@@ -3365,16 +3365,18 @@
           window.__examOldLinkRetireWarning = false;
           let oldLinksClosed = 0;
           try {
+            // Replace the previous published link for this school + department,
+            // even when the new paper uses a different set ID/class set.
             const oldShares = await getDocs(query(
               collection(dbCloud, "examShares"),
               where("schoolKey", "==", schoolKey),
-              where("ownerUid", "==", auth.currentUser.uid),
-              where("setId", "==", stableSetId)
+              where("ownerUid", "==", auth.currentUser.uid)
             ));
             for (const oldDoc of oldShares.docs) {
               if (oldDoc.id === shareId) continue;
               const oldData = oldDoc.data() || {};
-              if (oldData.published === true) {
+              const oldDepartment = oldData.department === "COACHING" ? "COACHING" : "SCHOOL";
+              if (oldData.published === true && oldDepartment === department) {
                 await updateDoc(doc(dbCloud, "examShares", oldDoc.id), {
                   published: false,
                   replacedBy: shareId,
@@ -5235,7 +5237,7 @@
         const link = url.toString();
         if (status) status.textContent = window.__examOldLinkRetireWarning
           ? "⚠️ नया लिंक प्रकाशित हुआ, लेकिन पुराने लिंक बंद नहीं हो सके। Firebase Rules/Index जाँचें: " + link
-          : "✅ नया लिंक प्रकाशित हुआ। इसी परीक्षा सेट के पुराने Student Links बंद कर दिए गए: " + link;
+          : "✅ नया लिंक प्रकाशित हुआ। इसी विभाग के पुराने Student Links बंद कर दिए गए: " + link;
         if (navigator.clipboard?.writeText) { try { await navigator.clipboard.writeText(link); if(status) status.textContent = (window.__examOldLinkRetireWarning ? "⚠️ नया लिंक कॉपी हुआ; पुराने लिंक बंद नहीं हुए: " : "✅ नया लिंक कॉपी हुआ; पुराने लिंक बंद हैं: ") + link; } catch { prompt("इस लिंक को कॉपी करें:", link); } }
         else prompt("इस लिंक को कॉपी करें:", link);
       } catch (err) { if(status) status.textContent = "❌ " + (err.message || "लिंक नहीं बन पाया"); alert(err.message || "Student Exam Link नहीं बन पाया।"); }
