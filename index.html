@@ -3941,8 +3941,8 @@ window.startVidyaReadOnlyDemo=function(){
     document.body.appendChild(banner);
   }
   // Demo is a presentation-only session: prevent form entry/submission and downloads.
-  document.querySelectorAll('form').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();},true));
-  document.querySelectorAll('input,select,textarea').forEach(el=>{
+  document.querySelectorAll('form:not(#vdlDemoRequestForm)').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();},true));
+  document.querySelectorAll('input,select,textarea').forEach(el=>{ if(el.closest('#vidyaDemoLanding')) return;
     if(!['button','submit','reset'].includes((el.type||'').toLowerCase())) el.disabled=true;
   });
   const blocked=/save|सेव|जोड़ें|जोडें|delete|हटाएँ|हटाये|reset|restore|backup|download|excel|print|प्रिंट|whatsapp|sms|send|भेज|import|upload|अपलोड|edit|बदलें|submit|जमा करें|create|add|remove|update|export|clear|sync|सेट करें|बनाएँ|बनाये/i;
@@ -3957,19 +3957,19 @@ window.startVidyaReadOnlyDemo=function(){
   }
   if(typeof openTab==='function') openTab('home');
 };
-document.addEventListener('beforeinput',function(e){if(window.__VIDYA_READ_ONLY_DEMO__){e.preventDefault();}},true);
-document.addEventListener('change',function(e){if(window.__VIDYA_READ_ONLY_DEMO__ && e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)){e.preventDefault();e.stopImmediatePropagation();}},true);
-document.addEventListener('keydown',function(e){if(window.__VIDYA_READ_ONLY_DEMO__ && (e.key==='Enter' || e.key==='Delete' || (e.ctrlKey && ['s','p','x','v'].includes(e.key.toLowerCase())))){e.preventDefault();}},true);
+document.addEventListener('beforeinput',function(e){if(window.__VIDYA_READ_ONLY_DEMO__ && !e.target.closest('#vidyaDemoLanding')){e.preventDefault();}},true);
+document.addEventListener('change',function(e){if(window.__VIDYA_READ_ONLY_DEMO__ && e.target && !e.target.closest('#vidyaDemoLanding') && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)){e.preventDefault();e.stopImmediatePropagation();}},true);
+document.addEventListener('keydown',function(e){if(window.__VIDYA_READ_ONLY_DEMO__ && !e.target.closest('#vidyaDemoLanding') && (e.key==='Enter' || e.key==='Delete' || (e.ctrlKey && ['s','p','x','v'].includes(e.key.toLowerCase())))){e.preventDefault();}},true);
 document.addEventListener('click',function(e){
   if(!window.__VIDYA_READ_ONLY_DEMO__) return;
   const el=e.target.closest('button,input[type=submit],a');
   if(!el) return;
   const t=((el.innerText||el.value||el.getAttribute('aria-label')||'')+' '+(el.getAttribute('onclick')||'')).toLowerCase();
   if(/save|सेव|जोड़ें|जोडें|delete|हटाएँ|हटाये|reset|restore|backup|download|excel|print|प्रिंट|whatsapp|sms|send|भेज|import|upload|अपलोड|edit|बदलें|submit|जमा करें/.test(t)){
-    e.preventDefault(); e.stopImmediatePropagation(); alert('यह Read Only Demo है। यहाँ बदलाव या डेटा सेव नहीं किया जा सकता।');
+    e.preventDefault(); e.stopImmediatePropagation(); alert('ERP का Demo केवल देखने के लिए है। Admission/रिकॉर्ड में बदलाव सेव नहीं होंगे। Demo अनुरोध फॉर्म अलग से इस्तेमाल कर सकते हैं।');
   }
 },true);
-document.addEventListener('submit',function(e){if(window.__VIDYA_READ_ONLY_DEMO__){e.preventDefault();e.stopImmediatePropagation();alert('Read Only Demo में फॉर्म सेव नहीं होंगे।')}},true);
+document.addEventListener('submit',function(e){if(window.__VIDYA_READ_ONLY_DEMO__ && !e.target.closest('#vidyaDemoLanding')){e.preventDefault();e.stopImmediatePropagation();alert('Read Only Demo में ERP के फॉर्म सेव नहीं होंगे।')}},true);
 window.enterVidyaERP = function() {
       if (window.__VIDYA_READ_ONLY_DEMO__ || location.hash === "#demo") {
         alert("यह केवल Read Only Demo है। असली ERP Login के लिए मुख्य पेज पर Login चुनें।");
