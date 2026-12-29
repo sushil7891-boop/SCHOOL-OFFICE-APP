@@ -1,17 +1,18 @@
 <!-- Vidya Core ERP build: exam result columns limited to submitted student details + exam outcome. -->
 <!DOCTYPE html>
-<html lang="hi" data-vidya-demo="true"><head>
+<html data-vidya-demo="true" lang="hi"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vidya Core ERP | Integrated Institution Management System</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'self'; frame-src data: blob:;">
+  <title>Vidya Core ERP | Integrated Institution Management System — DEMO</title>
   <meta name="description" content="Vidya Core ERP एक Integrated Institution Management System है। इसमें School और Coaching संचालन, विद्यार्थी, शिक्षक, फीस, उपस्थिति, परीक्षा और रिपोर्ट की सुविधाएँ हैं।">
   <meta name="keywords" content="Vidya Core ERP, Integrated Institution Management System, School and Coaching ERP, Student Management, Fee Management, Attendance, Online Examination, Rajasthan ERP">
-  <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="googlebot" content="index, follow">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="googlebot" content="noindex, nofollow">
   <meta name="author" content="Vidya Core ERP">
   <meta name="application-name" content="Vidya Core ERP">
   <meta name="theme-color" content="#1e3a8a">
-  <link rel="canonical" href="https://sushil7891-boop.github.io/SCHOOL-OFFICE-APP/">
+  <!-- Demo page: no canonical URL to the production ERP -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Vidya Core ERP">
   <meta property="og:title" content="Vidya Core ERP | Integrated Institution Management System">
@@ -1071,25 +1072,7 @@
       padding: 8px 12px; margin-bottom: 12px; font-size: 0.86rem; font-weight: 700;
     }
 
-  
-/* Main public landing page */
-#vidyaLanding{position:fixed;inset:0;z-index:9000;overflow:auto;background:linear-gradient(135deg,#f8f7ff,#e9e8ff);color:#101b3b;font-family:Arial,sans-serif}
-#vidyaLanding .top{background:linear-gradient(100deg,#092b59,#5b4bd6);color:#fff;padding:13px 6%;font-size:15px}
-#vidyaLanding .nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 6%;background:#fff}
-#vidyaLanding .brand{font-size:clamp(24px,5vw,38px);font-weight:900;color:#102b69;letter-spacing:-1.5px}
-#vidyaLanding .brand span{color:#ef8c16}
-#vidyaLanding .login{border:1px solid #ddd;background:#fff;border-radius:30px;padding:13px 27px;font-weight:800;font-size:17px}
-#vidyaLanding .hero{max-width:1100px;margin:auto;padding:50px 6% 70px}
-#vidyaLanding .pill{display:inline-block;background:#fff;border-radius:28px;padding:12px 22px;color:#6153c8;font-weight:800;letter-spacing:1px}
-#vidyaLanding h1{font-size:clamp(42px,8vw,76px);line-height:1.08;margin:50px 0 24px;color:#07132f;letter-spacing:-2px}
-#vidyaLanding h1 span{color:#253d91}
-#vidyaLanding p{font-size:clamp(19px,3vw,27px);line-height:1.65;color:#62677a;max-width:900px}
-#vidyaLanding .actions{display:flex;gap:18px;flex-wrap:wrap;margin-top:42px}
-#vidyaLanding .actions button{border:0;border-radius:30px;padding:20px 32px;font-size:20px;font-weight:800;cursor:pointer}
-#vidyaLanding .demo{background:linear-gradient(100deg,#082e65,#6650d6);color:white}
-#vidyaLanding .features{background:#fff;color:#101b3b;box-shadow:0 2px 8px #0001}
-@media(max-width:560px){#vidyaLanding .nav{padding:16px 5%}#vidyaLanding .hero{padding-top:30px}#vidyaLanding h1{margin-top:38px}}
-</style>
+  </style>
 <script crossorigin="anonymous" src="https://www.googletagmanager.com/gtag/js?l=dataLayer&amp;id=G-Y7PC76CZLS" async=""></script>  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -1130,24 +1113,21 @@
       transition: width 0.2s;
     }
   </style>
+<style id="vidya-demo-contact-style">
+.vidya-demo-contact-strip{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;background:linear-gradient(100deg,#102b55,#245b62);color:#fff;padding:9px 14px;margin:0 0 12px;border-radius:10px;font-size:13px;line-height:1.35}
+.vidya-demo-contact-strip strong{font-weight:800}
+.vidya-demo-contact-phone{display:inline-flex;align-items:center;gap:6px}
+@media(max-width:480px){.vidya-demo-contact-strip{gap:7px 14px;font-size:12px;padding:8px 10px}}
+</style>
+<style id="vidya-demo-final-header-style">
+.vidya-demo-title-notice{display:inline-block;margin-top:7px;padding:7px 11px;border-radius:9px;background:#7c2d12;color:#fff;font-size:12px;font-weight:800;line-height:1.35}
+.hero .vidya-demo-contact-strip{display:flex!important;visibility:visible!important;opacity:1!important;width:100%;box-sizing:border-box;min-height:38px}
+@media(max-width:480px){.vidya-demo-title-notice{font-size:11px}.hero .vidya-demo-contact-strip{justify-content:center}}
+</style>
 </head>
 <body>
 
 
-
-<div id="vidyaLanding">
-  <div class="top">Smart Education Management Platform　　☎ <a href="tel:8104924116" style="color:inherit;text-decoration:none">8104924116</a>　　Managed by <strong>SUSHIL FAGERIYA</strong></div>
-  <div class="nav"><div class="brand">V<span>idya</span> ERP</div><button class="login" type="button" onclick="openVidyaCore('login')">LOGIN</button></div>
-  <main class="hero">
-    <div class="pill">✧ SMART EDUCATION MANAGEMENT PLATFORM</div>
-    <h1>One Smart ERP.<br><span>Every Part of Education.</span></h1>
-    <p>Digitize, simplify and manage your entire educational institution with one powerful integrated ERP platform built for modern schools, colleges and institutions.</p>
-    <div class="actions">
-      <button class="demo" type="button" onclick="openVidyaCore('demo')">Request a Demo　➜</button>
-      <button class="features" type="button" onclick="openVidyaCore('login')">Explore Features</button>
-    </div>
-  </main>
-</div>
   <section id="welcomeScreen" aria-label="Vidya Core ERP Welcome">
     <canvas id="welcomeFireworks" aria-hidden="true"></canvas>
     <div class="welcome-card">
@@ -1217,6 +1197,8 @@
         </div>
         <div class="login-input-wrap"><input type="text" id="captchaInput" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ऊपर दिखा Captcha लिखें" onkeydown="if(event.key==='Enter')submitPin()"></div>
         <button class="login-submit" onclick="submitPin()">Sign In</button>
+        <button type="button" class="login-submit" style="margin-top:10px;background:#0f8b68" onclick="enterDemoMode()">🧪 बिना Login Demo देखें</button>
+        <p style="font-size:12px;color:#64748b;text-align:center;margin:8px 0 0">डेमो में नमूना डेटा है। बदलाव केवल इसी डिवाइस पर सेव होंगे।</p>
         <div class="forgot-links"><button type="button" class="forgot-password-link" onclick="forgotPassword('password')">I forgot my Password?</button><button type="button" class="forgot-password-link" onclick="forgotPassword('id')">I forgot my Institute ID?</button><button type="button" class="forgot-password-link" onclick="forgotPassword('username')">I forgot my User Name?</button></div>
         <div id="lockErr" class="login-error"></div>
         <hr style="margin:24px 0;border:0;border-top:1px solid #ddd">
@@ -1255,6 +1237,10 @@
 
   <header class="hero">
     <div class="hero-inner">
+      <div class="vidya-demo-contact-strip" aria-label="ERP संचालक और संपर्क">
+        <span>Managed by <strong>SUSHIL FAGERIYA</strong></span>
+        <span class="vidya-demo-contact-phone"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.11.37 2.31.56 3.58.56a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.27.19 2.47.56 3.58a1 1 0 01-.25 1.02l-2.19 2.19z"/></svg><strong>8104924116</strong></span>
+      </div>
       <div class="brand-lockup" aria-label="Vidya Core ERP by Sushil Fageriya">
         <div class="brand-mark round-logo" aria-hidden="true">
           <svg viewBox="0 0 72 72" role="img" focusable="false">
@@ -1279,7 +1265,8 @@
         </div>
         <div class="brand-title-wrap">
           <h1 id="mainBrand">Vidya Core ERP</h1>
-          <p class="brand-owner-sub" id="dashboardOwnerLine"><svg class="managed-badge-svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"></circle><path d="M12 6.2l4.8 1.9v4.2c0 3.1-2 5.4-4.8 6.5-2.8-1.1-4.8-3.4-4.8-6.5V8.1L12 6.2z" fill="#065f46"></path><path d="M9.6 12.2l1.6 1.7 3.3-3.4" fill="none" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>Managed by <strong>SUSHIL FAGERIYA</strong> • 📞 <strong>8104924116</strong></p>
+          <div class="vidya-demo-title-notice">🧪 DEMO: नमूना डेटा • केवल देखने के लिए • असली SMS/WhatsApp/Firebase बंद</div>
+          <p class="brand-owner-sub" id="dashboardOwnerLine" style="display:none"></p>
           <p class="brand-tagline">INTEGRATED SCHOOL &amp; COACHING MANAGEMENT ERP</p>
         </div>
       </div>
@@ -3029,7 +3016,7 @@
           <button class="action" onclick="saveCfg()">सेव करें</button>
           <button class="action teal" onclick="downloadOwnCode('index.html')">कोड डाउनलोड (index.html)</button>
         </div>
-        <div class="status-bar" style="margin-top:12px;">Firebase Project: <code>vidya-core-erp-294d7</code> | Storage Key: <code id="storageKeyDisp">school_office_master_item_4eb6e519_3046_4fef_a60a_9bbe9bd38463</code></div>
+        <div class="status-bar" style="margin-top:12px;">Firebase Project: <code>DEMO — Firebase बंद</code> | Storage Key: <code id="storageKeyDisp">school_office_master_item_4eb6e519_3046_4fef_a60a_9bbe9bd38463</code></div>
         <div class="card" style="margin-top:16px;border:1px solid #b8c7d8;">
           <h3>🔐 अपना Login ID / Password बदलें</h3>
           <p style="margin:6px 0 10px;color:#475569;">Login ID आपके Firebase Email के रूप में सुरक्षित है। बदलाव के लिए वर्तमान Password जरूरी है।</p>
@@ -3313,32 +3300,15 @@
       addDoc, collection, getDocs, query, where, updateDoc
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // Select a completely separate Firebase project for the Demo URL hash.
-    // Normal Login continues to use the original production project unchanged.
-    const isDemoRuntime = location.hash === "#demo";
-    window.__VIDYA_READ_ONLY_DEMO__ = isDemoRuntime;
-    const firebaseConfig = isDemoRuntime ? {
-      apiKey: "AIzaSyAd3e4fjCNX-VMm1EB0A7drL7jXt_txLfs",
-      authDomain: "vidya-core-erp-demo.firebaseapp.com",
-      projectId: "vidya-core-erp-demo",
-      storageBucket: "vidya-core-erp-demo.firebasestorage.app",
-      messagingSenderId: "343574997530",
-      appId: "1:343574997530:web:b2a1d0de4415ca53ab7fa3",
-      measurementId: "G-W68NT06N9Y"
-    } : {
-      apiKey: "AIzaSyB0CU0E___jmX8AumsKPcK1OiL2VCzdl1c",
-      authDomain: "vidya-core-erp-294d7.firebaseapp.com",
-      projectId: "vidya-core-erp-294d7",
-      storageBucket: "vidya-core-erp-294d7.firebasestorage.app",
-      messagingSenderId: "921399649067",
-      appId: "1:921399649067:web:33990ea174659dbea65b6e",
-      measurementId: "G-Y7PC76CZLS"
-    };
+    // Public demo build: production Firebase configuration intentionally omitted.
+    // Demo mode never initializes Firebase or connects to the production project.
+    const firebaseConfig = null;
 
     // A downloaded HTML opened through Android content:// or Windows file:// has
     // an opaque local origin. Firebase Auth cannot safely initialize there.
     // Keep the ERP usable locally and initialize cloud services only on HTTP(S).
-    const localFileMode = location.protocol === "file:" || location.protocol === "content:";
+    const demoMode = document.documentElement.dataset.vidyaDemo === "true";
+    const localFileMode = demoMode || location.protocol === "file:" || location.protocol === "content:";
     const pill = document.getElementById("firebasePill");
     const syncPill = document.getElementById("syncPill");
     window.firebaseApp = null;
@@ -3347,8 +3317,8 @@
     window.firebaseDb = null;
 
     if (localFileMode) {
-      if (pill) pill.textContent = "💾 Firebase: वेबसाइट पर खोलने पर कनेक्ट होगा";
-      if (syncPill) syncPill.textContent = "☁️ Local Mode — डेटा इस डिवाइस में";
+      if (pill) pill.textContent = demoMode ? "🧪 Demo Mode — Firebase बंद" : "💾 Firebase: वेबसाइट पर खोलने पर कनेक्ट होगा";
+      if (syncPill) syncPill.textContent = demoMode ? "🧪 Demo डेटा — केवल इस डिवाइस में" : "☁️ Local Mode — डेटा इस डिवाइस में";
       window.firebaseSignIn = async () => { throw new Error("Firebase Login के लिए ERP को HTTPS वेबसाइट पर खोलें।"); };
       window.firebaseSignOut = async () => true;
       window.saveDbToFirestore = async () => false;
@@ -3363,22 +3333,6 @@
         window.firebaseAnalytics = analytics;
         window.firebaseAuth = auth;
         window.firebaseDb = dbCloud;
-        // Demo reads one public, synthetic summary document from the isolated Demo project.
-        // Firestore Rules deny every write and every other document path.
-        if (isDemoRuntime) {
-          getDoc(doc(dbCloud, "demoPublic", "demoSchool")).then((snap) => {
-            if (snap.exists() && typeof window.applyDemoFirestoreRecord === "function") {
-              window.applyDemoFirestoreRecord(snap.data());
-            } else {
-              const status = document.getElementById("syncPill");
-              if (status) status.textContent = "Demo sample record नहीं मिला";
-            }
-          }).catch((err) => {
-            console.warn("Demo sample read unavailable:", err);
-            const status = document.getElementById("syncPill");
-            if (status) status.textContent = "Demo sample load नहीं हुआ — Firestore Rules जाँचें";
-          });
-        }
         // Public exam links use an unguessable document ID. Students can read only
         // the published exam document; ERP data remains behind authenticated rules.
         window.publishExamShare = async (paper) => {
@@ -3746,7 +3700,7 @@
 
   <script>
     // Local cache is only a device cache. Cloud tenant selection is always from UserSchools.
-    let KEY = location.hash === "#demo" ? "vidya_core_erp_demo_readonly_v1" : "vidya_core_erp_local_cache_v2";
+    let KEY = "vidya_core_erp_demo_cache_v1";
     window.setTenantLocalCacheKey = function(uid) {
       const safeUid = String(uid || "").replace(/[^A-Za-z0-9_-]/g, "_");
       if (!safeUid) return;
@@ -3804,29 +3758,13 @@
 
     let db = loadDb();
 
-    // Public demo bridge: keep demo records in a separate local-only cache.
-    // This function must live inside the main ERP script so it can access db/initState.
+    // Public bridge for the isolated demo launcher. Keep initState/db/KEY inside
+    // the ERP script; expose only this controlled sample-data initializer.
     window.__vidyaLoadIsolatedDemo = function(sample) {
       if (!sample || typeof sample !== "object") throw new Error("डेमो नमूना डेटा उपलब्ध नहीं है।");
-      KEY = "vidya_core_erp_demo_isolated_local_v3";
+      KEY = "vidya_core_erp_demo_cache_v1";
       db = Object.assign(initState(), sample);
-      db.students = Array.isArray(sample.students) ? sample.students : [];
-      db.teachers = Array.isArray(sample.teachers) ? sample.teachers : [];
-      db.admissions = Array.isArray(sample.admissions) ? sample.admissions : [];
-      db.examSets = sample.examSets && typeof sample.examSets === "object" ? sample.examSets : {};
-      db.questions = Array.isArray(sample.questions) ? sample.questions : [];
-      db.attendance = sample.attendance || {};
-      db.exams = Array.isArray(sample.exams) ? sample.exams : [];
-      db.externalExamStudents = [];
-      db.rbseImports = [];
-      db.feeRecords = [];
-      db.expenses = [];
-      db.syncQueue = [];
-      db.smsLogs = [];
-      db.examShareLinks = [];
-      db.demoMode = true;
-      try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { console.warn("Demo local cache unavailable", e); }
-      window.__VIDYA_READ_ONLY_DEMO__ = true;
+      localStorage.setItem(KEY, JSON.stringify(db));
       return true;
     };
     function syncInstitutionBranding() {
@@ -3843,40 +3781,6 @@
       if (dashboardEl) { const strong = dashboardEl.querySelectorAll("strong"); if (strong[0]) strong[0].textContent = owner; if (strong[1]) strong[1].textContent = phone; }
     }
     syncInstitutionBranding();
-
-    // Convert the single synthetic Firestore demo record into in-memory display data.
-    // These rows are generated locally for presentation only; no personal data is stored.
-    window.applyDemoFirestoreRecord = function(record) {
-      if (!(window.__VIDYA_READ_ONLY_DEMO__ || location.hash === "#demo") || !record) return;
-      const safeCount = (v, fallback, max=100) => Math.max(0, Math.min(max, Number.isFinite(Number(v)) ? Math.floor(Number(v)) : fallback));
-      const studentCount = safeCount(record.studentsCount, 25, 100);
-      const teacherCount = safeCount(record.teachersCount, 5, 30);
-      db.schoolName = String(record.schoolName || "VIDYA CORE ERP DEMO SCHOOL");
-      db.board = String(record.board || "RBSE");
-      db.owner = "Demo Administrator";
-      db.phone = "";
-      db.students = Array.from({length: studentCount}, (_, i) => ({
-        recordType: "DEMO_SAMPLE", roll: String(101+i), name: ["आरव शर्मा","अनन्या वर्मा","विवान सिंह","सिया चौधरी","अद्विक यादव"][i%5] + (i>=5 ? " " + (Math.floor(i/5)+1) : ""),
-        father: "Demo अभिभावक", mother: "Demo अभिभावक", phone: "", cls: ["6-A","7-A","8-A","9-A","10-A"][i%5],
-        satrank: 42 + (i%9), external: 38 + (i%11), feeTotal: 12000, feePaid: 9000
-      }));
-      db.teachers = Array.from({length: teacherCount}, (_, i) => ({
-        id: "T-DEMO-" + String(i+1).padStart(2,"0"), name: ["शिक्षक नमूना 1","शिक्षक नमूना 2","शिक्षक नमूना 3","शिक्षक नमूना 4","शिक्षक नमूना 5"][i%5],
-        phone: "", role: "Teacher", subject: ["Hindi","English","Mathematics","Science","Social Science"][i%5], classes: "6–10", salary: 0, active: "Active"
-      }));
-      db.coachingStudents = [];
-      db.coachingTeachers = [];
-      db.coachingBatches = [];
-      db.coachingDemoStudents = [];
-      syncInstitutionBranding();
-      if (typeof render === "function") render();
-      const status = document.getElementById("syncPill");
-      if (status) status.textContent = "👁️ Demo नमूना डेटा — केवल देखने के लिए";
-      const schoolName = document.getElementById("cfgSchoolName");
-      if (schoolName) schoolName.value = db.schoolName;
-      return true;
-    };
-
     function loadDb() {
       const base = initState();
       try {
@@ -3890,81 +3794,7 @@
     }
     function openLock() { document.getElementById("lockOverlay").classList.add("show"); }
 
-    
-window.openVidyaCore = function(mode){
-  const target = mode === 'demo' ? '#demo' : '#login';
-  if (location.hash !== target) {
-    location.hash = target;
-    location.reload();
-    return;
-  }
-  const landing=document.getElementById('vidyaLanding');
-  if(landing) landing.style.display='none';
-  const welcome=document.getElementById('welcomeScreen');
-  if(welcome) welcome.classList.add('show');
-  window.__VIDYA_READ_ONLY_DEMO__ = mode === 'demo';
-  const start=document.getElementById('welcomeStartBtn');
-  if(start){
-    if(!document.getElementById('welcomeDemoBtn')){
-      start.insertAdjacentHTML('afterend','<button type="button" id="welcomeDemoBtn" class="welcome-start" style="margin-top:10px;background:#fff;color:#075b49;border:2px solid #fff" onclick="startVidyaReadOnlyDemo()">👁️ केवल Demo देखें (Read Only)</button>');
-    }
-    if(mode==='demo') start.style.display='none';
-    else { start.style.display=''; document.getElementById('welcomeDemoBtn')?.remove(); }
-  }
-};
-if (location.hash === '#demo') {
-  setTimeout(() => window.openVidyaCore('demo'), 0);
-} else if (location.hash === '#login') {
-  setTimeout(() => window.openVidyaCore('login'), 0);
-}
-window.startVidyaReadOnlyDemo=function(){
-  window.__VIDYA_READ_ONLY_DEMO__=true;
-  document.getElementById('welcomeScreen')?.classList.remove('show');
-  const lock=document.getElementById('lockOverlay');
-  if(lock) lock.classList.remove('show');
-  document.body.classList.add('vidya-readonly-demo');
-  if(!document.getElementById('vidyaDemoBanner')){
-    const banner=document.createElement('div');
-    banner.id='vidyaDemoBanner';
-    banner.textContent='DEMO MODE — केवल देखने की सुविधा • कोई डेटा सेव, बदलाव, डिलीट या संदेश नहीं';
-    banner.style.cssText='position:fixed;top:0;left:0;right:0;z-index:8000;background:#fff3cd;color:#664d03;text-align:center;padding:9px;font-weight:800';
-    document.body.appendChild(banner);
-  }
-  // Demo is a presentation-only session: prevent form entry/submission and downloads.
-  document.querySelectorAll('form').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();},true));
-  document.querySelectorAll('input,select,textarea').forEach(el=>{
-    if(!['button','submit','reset'].includes((el.type||'').toLowerCase())) el.disabled=true;
-  });
-  const blocked=/save|सेव|जोड़ें|जोडें|delete|हटाएँ|हटाये|reset|restore|backup|download|excel|print|प्रिंट|whatsapp|sms|send|भेज|import|upload|अपलोड|edit|बदलें|submit|जमा करें|create|add|remove|update|export|clear|sync|सेट करें|बनाएँ|बनाये/i;
-  const lockActions=()=>document.querySelectorAll('button,input[type=submit],input[type=button],a').forEach(el=>{
-    const label=((el.innerText||el.value||el.getAttribute('aria-label')||'')+' '+(el.getAttribute('onclick')||'')).trim();
-    if(blocked.test(label)){el.disabled=true;el.setAttribute('aria-disabled','true');el.style.pointerEvents='none';el.style.opacity='.45';}
-  });
-  lockActions();
-  if(!window.__VIDYA_DEMO_OBSERVER__){
-    window.__VIDYA_DEMO_OBSERVER__=new MutationObserver(()=>{if(window.__VIDYA_READ_ONLY_DEMO__) lockActions();});
-    window.__VIDYA_DEMO_OBSERVER__.observe(document.body,{childList:true,subtree:true});
-  }
-  if(typeof openTab==='function') openTab('home');
-};
-document.addEventListener('beforeinput',function(e){if(window.__VIDYA_READ_ONLY_DEMO__){e.preventDefault();}},true);
-document.addEventListener('change',function(e){if(window.__VIDYA_READ_ONLY_DEMO__ && e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)){e.preventDefault();e.stopImmediatePropagation();}},true);
-document.addEventListener('keydown',function(e){if(window.__VIDYA_READ_ONLY_DEMO__ && (e.key==='Enter' || e.key==='Delete' || (e.ctrlKey && ['s','p','x','v'].includes(e.key.toLowerCase())))){e.preventDefault();}},true);
-document.addEventListener('click',function(e){
-  if(!window.__VIDYA_READ_ONLY_DEMO__) return;
-  const el=e.target.closest('button,input[type=submit],a');
-  if(!el) return;
-  const t=((el.innerText||el.value||el.getAttribute('aria-label')||'')+' '+(el.getAttribute('onclick')||'')).toLowerCase();
-  if(/save|सेव|जोड़ें|जोडें|delete|हटाएँ|हटाये|reset|restore|backup|download|excel|print|प्रिंट|whatsapp|sms|send|भेज|import|upload|अपलोड|edit|बदलें|submit|जमा करें/.test(t)){
-    e.preventDefault(); e.stopImmediatePropagation(); alert('यह Read Only Demo है। यहाँ बदलाव या डेटा सेव नहीं किया जा सकता।');
-  }
-},true);
-document.addEventListener('submit',function(e){if(window.__VIDYA_READ_ONLY_DEMO__){e.preventDefault();e.stopImmediatePropagation();alert('Read Only Demo में फॉर्म सेव नहीं होंगे।')}},true);
-window.enterVidyaERP = function() {
-      if (window.__VIDYA_READ_ONLY_DEMO__ || location.hash === "#demo") {
-        alert("यह केवल Read Only Demo है। असली ERP Login के लिए मुख्य पेज पर Login चुनें।");
-        return;
-      }
+    window.enterVidyaERP = function() {
       const welcome = document.getElementById("welcomeScreen");
       if (welcome) welcome.classList.remove("show");
       if (typeof openLock === "function") openLock();
@@ -4056,8 +3886,6 @@ window.enterVidyaERP = function() {
     else window.generateLoginCaptcha();
 
     function saveDb() {
-      // Read-only demo never persists user changes locally or to Firestore.
-      if (window.__VIDYA_READ_ONLY_DEMO__ || location.hash === "#demo") return false;
       try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {}
       if (typeof window.saveDbToFirestore === "function") {
         window.saveDbToFirestore(KEY, db).then((ok) => {
@@ -6762,6 +6590,75 @@ window.enterVidyaERP = function() {
 
 
 
+
+<script id="vidya-demo-safety-and-simulation">
+(function(){
+  if(document.documentElement.dataset.vidyaDemo!=="true") return;
+  // Demo is an isolated local practice copy. Never send data to a real service.
+  const note = "यह Demo मोड है। यह कार्रवाई केवल नमूना डेटा पर दिखाई जाएगी; कोई वास्तविक SMS, WhatsApp, Firebase या बाहरी सेवा नहीं चलेगी।";
+  window.vidyaDemoNotice = function(message){
+    let box=document.getElementById('vidyaDemoNoticeBox');
+    if(!box){box=document.createElement('div');box.id='vidyaDemoNoticeBox';box.style.cssText='position:fixed;left:12px;right:12px;bottom:18px;z-index:2000000;background:#10285e;color:#fff;padding:14px 16px;border-radius:12px;box-shadow:0 8px 30px #0004;font:600 14px/1.5 Arial,sans-serif;text-align:center';document.body.appendChild(box);}
+    box.textContent=message||note; box.style.display='block'; clearTimeout(window.__vdlDemoNoticeTimer); window.__vdlDemoNoticeTimer=setTimeout(()=>box.style.display='none',4200);
+  };
+  const realOpen=window.open.bind(window);
+  window.open=function(url){
+    const u=String(url||'');
+    if(/^https?:\/\//i.test(u) && !u.startsWith(location.origin)) { window.vidyaDemoNotice('Demo में बाहरी लिंक नहीं खोला जाएगा। इसका केवल नमूना अभ्यास उपलब्ध है।'); return null; }
+    if(/^(sms:|mailto:|tel:)/i.test(u) || /wa\.me|whatsapp/i.test(u)){window.vidyaDemoNotice('Demo में वास्तविक WhatsApp/SMS/कॉल नहीं भेजे जाते।');return null;}
+    return realOpen.apply(window,arguments);
+  };
+  const realFetch=window.fetch ? window.fetch.bind(window) : null;
+  if(realFetch) window.fetch=function(){return Promise.reject(new Error('Demo mode: external network requests are disabled.'));};
+  document.addEventListener('click',function(ev){
+    const a=ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+    if(!a) return;
+    const href=a.getAttribute('href')||'';
+    if(/^(https?:\/\/|sms:|mailto:|tel:)/i.test(href) && !href.startsWith(location.origin)){
+      ev.preventDefault();ev.stopImmediatePropagation();window.vidyaDemoNotice(/^(sms:|mailto:|tel:)/i.test(href)?'Demo में वास्तविक संदेश या कॉल नहीं भेजे जाते।':'Demo में बाहरी वेबसाइट नहीं खोली जाएगी।');
+    }
+  },true);
+  // No banner is injected on the public landing page.\n})();
+
+    // Demo initializer bridge (declared after the complete ERP engine).
+    window.__vidyaLoadIsolatedDemo = function(sample) {
+      if (!sample || typeof sample !== "object") throw new Error("डेमो नमूना डेटा उपलब्ध नहीं है।");
+      KEY = "vidya_core_erp_demo_cache_v1";
+      db = Object.assign(initState(), sample);
+      localStorage.setItem(KEY, JSON.stringify(db));
+      return true;
+    };
+</script>
+
+<style id="vidya-demo-readonly-style">
+#vidyaDemoReadonlyNotice{position:sticky;top:0;z-index:99999;background:#102b55;color:#fff;padding:9px 14px;text-align:center;font-weight:700;font-size:14px;box-shadow:0 2px 8px #0002}
+#vidyaDemoReadonlyNotice span{font-weight:400;display:block;font-size:12px;margin-top:2px}
+.vidya-demo-locked{opacity:.72!important;cursor:not-allowed!important}
+</style>
+<script id="vidya-demo-readonly-guard">/* Landing page is public; demo actions are protected by the isolated demo guard. */</script>
+
+<script id="vidya-demo-network-isolation">
+(()=>{
+  if(document.documentElement.dataset.vidyaDemo!=='true') return;
+  const blocked=()=>Promise.reject(new TypeError('Demo mode: external network access is disabled.'));
+  try{window.fetch=blocked;}catch(e){}
+  try{window.XMLHttpRequest=function(){throw new TypeError('Demo mode: network access is disabled.');};}catch(e){}
+  try{if(navigator.sendBeacon) navigator.sendBeacon=()=>false;}catch(e){}
+  try{window.WebSocket=function(){throw new TypeError('Demo mode: network access is disabled.');};}catch(e){}
+  try{window.EventSource=function(){throw new TypeError('Demo mode: network access is disabled.');};}catch(e){}
+  try{window.open=()=>null;}catch(e){}
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('a[href]'); if(!a) return;
+    const href=(a.getAttribute('href')||'').trim();
+    if(/^(https?:|sms:|mailto:|tel:|intent:)/i.test(href)){e.preventDefault();e.stopImmediatePropagation();alert('यह केवल सुरक्षित Demo है। बाहरी लिंक और संदेश भेजना बंद है।');}
+  },true);
+})();
+</script>
+
+<style id="vidya-demo-banner-cleanup">
+  #vidyaDemoLanding ~ #vidyaDemoReadonlyNotice,
+  body:not(.vidya-demo-active) .vidya-demo-title-notice { display:none !important; }
+</style>
 </body></html>`;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['\ufeff', htmlDoc], { type: 'application/msword' }));
@@ -8697,9 +8594,9 @@ window.enterVidyaERP = function() {
 })();
 </script>
 
-
 <script id="vidya-demo-mode">
 (function(){
+  if (document.documentElement.dataset.vidyaDemo !== "true") return;
   window.enterDemoMode = function(){
     try {
       const sample = {
@@ -8738,13 +8635,13 @@ window.enterVidyaERP = function() {
       document.getElementById("lockOverlay")?.classList.remove("show");
       document.getElementById("welcomeScreen")?.classList.remove("show");
       document.body.classList.add("vidya-demo-active");
-      if(document.getElementById("firebasePill")) document.getElementById("firebasePill").textContent="🧪 Demo Mode — Firebase बंद";
-      if(document.getElementById("syncPill")) document.getElementById("syncPill").textContent="🧪 नमूना डेटा — लोकल";
-      if (typeof syncInstitutionBranding === "function") syncInstitutionBranding();
-      if (typeof render === "function") render();
-      if (typeof renderExamSetTabs === "function") renderExamSetTabs();
-      if (typeof renderExamQuestions === "function") renderExamQuestions();
-      if (typeof setStatus === "function") setStatus("🧪 डेमो खुला है — यह वास्तविक स्कूल डेटा नहीं है।");
+      document.getElementById("firebasePill").textContent="🧪 Demo Mode — Firebase बंद";
+      document.getElementById("syncPill").textContent="🧪 नमूना डेटा — लोकल";
+      syncInstitutionBranding();
+      render();
+      renderExamSetTabs();
+      renderExamQuestions();
+      setStatus("🧪 डेमो खुला है — यह वास्तविक स्कूल डेटा नहीं है।");
     } catch(e) { console.error(e); alert("डेमो शुरू नहीं हो पाया: "+(e.message||e)); }
   };
   const style=document.createElement("style");
@@ -8835,11 +8732,7 @@ window.enterVidyaERP = function() {
       'जरूरत: '+(d.get('message')||'नहीं बताई')
     ];
     const url='https://wa.me/918104924116?text='+encodeURIComponent(lines.join('\n'));
-    if (typeof window.__vdlOpenDemoWhatsApp === 'function') {
-      window.__vdlOpenDemoWhatsApp(url);
-    } else {
-      alert('WhatsApp लिंक अभी उपलब्ध नहीं है। कृपया पेज रीफ्रेश करें।');
-    }
+    window.open(url,'_blank','noopener,noreferrer');
   });}
   const oldEnter=window.enterDemoMode;
   window.enterDemoMode=function(){
@@ -8858,6 +8751,7 @@ window.enterVidyaERP = function() {
 
 <script id="vidya-demo-safety-and-simulation">
 (function(){
+  if(document.documentElement.dataset.vidyaDemo!=="true") return;
   // Demo is an isolated local practice copy. Never send data to a real service.
   const note = "यह Demo मोड है। यह कार्रवाई केवल नमूना डेटा पर दिखाई जाएगी; कोई वास्तविक SMS, WhatsApp, Firebase या बाहरी सेवा नहीं चलेगी।";
   window.vidyaDemoNotice = function(message){
@@ -8866,20 +8760,10 @@ window.enterVidyaERP = function() {
     box.textContent=message||note; box.style.display='block'; clearTimeout(window.__vdlDemoNoticeTimer); window.__vdlDemoNoticeTimer=setTimeout(()=>box.style.display='none',4200);
   };
   const realOpen=window.open.bind(window);
-  // केवल सार्वजनिक डेमो अनुरोध फॉर्म को WhatsApp खोलने दें।
-  // ERP के अंदर से बाकी बाहरी लिंक और संदेश बंद रहेंगे।
-  window.__vdlOpenDemoWhatsApp=function(url){
-    const u=String(url||'');
-    if(!/^https:\/\/wa\.me\/918104924116\?text=/i.test(u)){
-      window.vidyaDemoNotice('यह WhatsApp लिंक मान्य नहीं है।');
-      return null;
-    }
-    return realOpen(u,'_blank','noopener,noreferrer');
-  };
   window.open=function(url){
     const u=String(url||'');
-    if(/^https?:\/\//i.test(u) && !u.startsWith(location.origin)) { window.vidyaDemoNotice('Demo में बाहरी लिंक नहीं खोला जाएगा।'); return null; }
-    if(/^(sms:|mailto:|tel:)/i.test(u) || /wa\.me|whatsapp/i.test(u)){window.vidyaDemoNotice('Demo में ERP से वास्तविक WhatsApp/SMS/कॉल नहीं भेजे जाते।');return null;}
+    if(/^https?:\/\//i.test(u) && !u.startsWith(location.origin)) { window.vidyaDemoNotice('Demo में बाहरी लिंक नहीं खोला जाएगा। इसका केवल नमूना अभ्यास उपलब्ध है।'); return null; }
+    if(/^(sms:|mailto:|tel:)/i.test(u) || /wa\.me|whatsapp/i.test(u)){window.vidyaDemoNotice('Demo में वास्तविक WhatsApp/SMS/कॉल नहीं भेजे जाते।');return null;}
     return realOpen.apply(window,arguments);
   };
   const realFetch=window.fetch ? window.fetch.bind(window) : null;
@@ -8892,9 +8776,7 @@ window.enterVidyaERP = function() {
       ev.preventDefault();ev.stopImmediatePropagation();window.vidyaDemoNotice(/^(sms:|mailto:|tel:)/i.test(href)?'Demo में वास्तविक संदेश या कॉल नहीं भेजे जाते।':'Demo में बाहरी वेबसाइट नहीं खोली जाएगी।');
     }
   },true);
-  // Public landing page पर कोई अतिरिक्त लाल पट्टी नहीं दिखाएँ।
-})();
+  // Public landing page पर कोई अतिरिक्त लाल पट्टी नहीं दिखाएँ।\n})();
 </script>
-
 
 </body></html>
