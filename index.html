@@ -8835,7 +8835,11 @@ window.enterVidyaERP = function() {
       'जरूरत: '+(d.get('message')||'नहीं बताई')
     ];
     const url='https://wa.me/918104924116?text='+encodeURIComponent(lines.join('\n'));
-    window.open(url,'_blank','noopener,noreferrer');
+    if (typeof window.__vdlOpenDemoWhatsApp === 'function') {
+      window.__vdlOpenDemoWhatsApp(url);
+    } else {
+      alert('WhatsApp लिंक अभी उपलब्ध नहीं है। कृपया पेज रीफ्रेश करें।');
+    }
   });}
   const oldEnter=window.enterDemoMode;
   window.enterDemoMode=function(){
@@ -8862,10 +8866,20 @@ window.enterVidyaERP = function() {
     box.textContent=message||note; box.style.display='block'; clearTimeout(window.__vdlDemoNoticeTimer); window.__vdlDemoNoticeTimer=setTimeout(()=>box.style.display='none',4200);
   };
   const realOpen=window.open.bind(window);
+  // केवल सार्वजनिक डेमो अनुरोध फॉर्म को WhatsApp खोलने दें।
+  // ERP के अंदर से बाकी बाहरी लिंक और संदेश बंद रहेंगे।
+  window.__vdlOpenDemoWhatsApp=function(url){
+    const u=String(url||'');
+    if(!/^https:\/\/wa\.me\/918104924116\?text=/i.test(u)){
+      window.vidyaDemoNotice('यह WhatsApp लिंक मान्य नहीं है।');
+      return null;
+    }
+    return realOpen(u,'_blank','noopener,noreferrer');
+  };
   window.open=function(url){
     const u=String(url||'');
-    if(/^https?:\/\//i.test(u) && !u.startsWith(location.origin)) { window.vidyaDemoNotice('Demo में बाहरी लिंक नहीं खोला जाएगा। इसका केवल नमूना अभ्यास उपलब्ध है।'); return null; }
-    if(/^(sms:|mailto:|tel:)/i.test(u) || /wa\.me|whatsapp/i.test(u)){window.vidyaDemoNotice('Demo में वास्तविक WhatsApp/SMS/कॉल नहीं भेजे जाते।');return null;}
+    if(/^https?:\/\//i.test(u) && !u.startsWith(location.origin)) { window.vidyaDemoNotice('Demo में बाहरी लिंक नहीं खोला जाएगा।'); return null; }
+    if(/^(sms:|mailto:|tel:)/i.test(u) || /wa\.me|whatsapp/i.test(u)){window.vidyaDemoNotice('Demo में ERP से वास्तविक WhatsApp/SMS/कॉल नहीं भेजे जाते।');return null;}
     return realOpen.apply(window,arguments);
   };
   const realFetch=window.fetch ? window.fetch.bind(window) : null;
