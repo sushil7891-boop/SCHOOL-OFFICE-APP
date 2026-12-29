@@ -1130,6 +1130,16 @@
       transition: width 0.2s;
     }
   </style>
+<style id="vdl-contact-strip-style">
+#vidyaDemoLanding .vdl-contact-strip{max-width:900px;margin:24px auto 0;padding:17px 18px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;background:#fff;border:1px solid #e1e5ef;border-radius:18px;box-shadow:0 5px 20px #18234a0b;text-align:left}
+#vidyaDemoLanding .vdl-contact-heading{grid-column:1/-1;color:#18244a;font-size:15px;text-align:center;padding-bottom:4px}
+#vidyaDemoLanding .vdl-contact-strip a{display:flex;align-items:flex-start;gap:10px;min-width:0;padding:10px;border-radius:12px;color:#17213c;text-decoration:none;background:#f7f8ff;overflow-wrap:anywhere}
+#vidyaDemoLanding .vdl-contact-strip a>span:first-child{font-size:22px;line-height:1.3}
+#vidyaDemoLanding .vdl-contact-strip a small{display:block;color:#667085;font-size:12px;margin-bottom:4px}
+#vidyaDemoLanding .vdl-contact-strip a strong{display:block;font-size:14px;line-height:1.5;font-weight:700}
+@media(max-width:650px){#vidyaDemoLanding .vdl-contact-strip{grid-template-columns:1fr;margin:20px 14px 0;padding:14px}#vidyaDemoLanding .vdl-contact-strip a{align-items:center}}
+</style>
+
 </head>
 <body>
 
@@ -8757,7 +8767,13 @@ window.enterVidyaERP = function() {
 <section id="vidyaDemoLanding" aria-label="Vidya Core ERP Demo Welcome">
   <header class="vdl-topline"><span>Smart School &amp; Coaching Management Platform</span><span>☎ सहायता • Vidya Core ERP</span></header>
   <nav class="vdl-nav"><div class="vdl-logo"><span class="vdl-mark">V</span><span>Vidya <b>Core ERP</b><small>MANAGE • AUTOMATE • GROW</small></span></div><button type="button" class="vdl-login" onclick="vdlOpenLogin()">LOGIN</button><button type="button" class="vdl-menu" onclick="vdlShowFeatures()" aria-label="सुविधाएँ देखें">☰</button></nav>
-  <main class="vdl-hero"><div class="vdl-chip">✧ SMART EDUCATION MANAGEMENT PLATFORM</div><h1>One Smart ERP.<br><span>Every Part of Education.</span></h1><p class="vdl-intro">स्कूल और कोचिंग का डिजिटल प्रबंधन — विद्यार्थी, प्रवेश, फीस, उपस्थिति, परीक्षा, परिणाम और शिक्षक प्रबंधन एक ही प्लेटफॉर्म पर।</p><div class="vdl-actions"><button type="button" class="vdl-primary" onclick="enterDemoMode()">Request a Demo&nbsp; →</button><button type="button" class="vdl-secondary" onclick="vdlShowFeatures()">सुविधाएँ देखें</button></div><div class="vdl-note">🧪 यह Demo नमूना डेटा पर चलता है। वास्तविक स्कूल डेटा सुरक्षित और अलग रहता है।</div></main>
+  <main class="vdl-hero"><div class="vdl-chip">✧ SMART EDUCATION MANAGEMENT PLATFORM</div><h1>One Smart ERP.<br><span>Every Part of Education.</span></h1><p class="vdl-intro">स्कूल और कोचिंग का डिजिटल प्रबंधन — विद्यार्थी, प्रवेश, फीस, उपस्थिति, परीक्षा, परिणाम और शिक्षक प्रबंधन एक ही प्लेटफॉर्म पर।</p><div class="vdl-actions"><button type="button" class="vdl-primary" onclick="enterDemoMode()">Request a Demo&nbsp; →</button><button type="button" class="vdl-secondary" onclick="vdlShowFeatures()">सुविधाएँ देखें</button></div><div class="vdl-note">🧪 यह Demo नमूना डेटा पर चलता है। वास्तविक स्कूल डेटा सुरक्षित और अलग रहता है।</div>
+<div class="vdl-contact-strip" aria-label="संपर्क जानकारी">
+  <div class="vdl-contact-heading">प्रबंधक: <strong>SUSHIL FAGERIYA</strong></div>
+  <a href="tel:8104924116"><span aria-hidden="true">📞</span><span><small>मोबाइल नंबर</small><strong>8104924116</strong></span></a>
+  <a href="mailto:sushil7891@gmail.com"><span aria-hidden="true">✉️</span><span><small>ईमेल</small><strong>sushil7891@gmail.com</strong></span></a>
+  <a href="https://www.google.com/maps/search/?api=1&amp;query=49%2C+Jhunjhunu+Road%2C+Basant+Vihar%2C+Todi%2C+Gudha+Gorji%2C+Rajasthan%2C+India" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">📍</span><span><small>पता</small><strong>49, Jhunjhunu Road, Basant Vihar, Todi, Gudha Gorji</strong></span></a>
+</div></main>
   <section id="vdlFeatures" class="vdl-features" tabindex="-1" aria-label="Vidya Core ERP की सुविधाएँ"><div class="vdl-chip">VIDYA CORE ERP</div><h2>हमारे ERP की प्रमुख सुविधाएँ</h2><p class="vdl-feature-intro">एक ही जगह पर स्कूल और कोचिंग संस्थान के रोज़मर्रा के काम का सरल डिजिटल प्रबंधन। नीचे दी गई सुविधाओं की जानकारी केवल देखने के लिए है।</p><div class="vdl-grid">
 <article>🎓 <b>विद्यार्थी प्रबंधन</b><small>विद्यार्थी का नाम, कक्षा, रोल नंबर, अभिभावक और संपर्क विवरण व्यवस्थित रखें।</small></article>
 <article>📝 <b>नया प्रवेश</b><small>प्रवेश फॉर्म, एडमिशन नंबर और विद्यार्थी का रिकॉर्ड तैयार करने की सुविधा।</small></article>
