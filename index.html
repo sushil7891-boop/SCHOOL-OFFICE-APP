@@ -6619,15 +6619,6 @@
     }
   },true);
   // No banner is injected on the public landing page.\n})();
-
-    // Demo initializer bridge (declared after the complete ERP engine).
-    window.__vidyaLoadIsolatedDemo = function(sample) {
-      if (!sample || typeof sample !== "object") throw new Error("डेमो नमूना डेटा उपलब्ध नहीं है।");
-      KEY = "vidya_core_erp_demo_cache_v1";
-      db = Object.assign(initState(), sample);
-      localStorage.setItem(KEY, JSON.stringify(db));
-      return true;
-    };
 </script>
 
 <style id="vidya-demo-readonly-style">
@@ -8736,14 +8727,10 @@
   });}
   const oldEnter=window.enterDemoMode;
   window.enterDemoMode=function(){
-    if(typeof oldEnter!=='function'){alert("डेमो इंजन लोड नहीं हुआ। पेज रीफ्रेश करें।");return;}
-    try {
-      oldEnter();
-      if(document.body.classList.contains('vidya-demo-active') && landing) landing.style.display='none';
-    } catch(err) {
-      console.error("Demo launch failed",err);
-      alert("डेमो शुरू नहीं हो पाया: "+(err.message||err));
-    }
+    if(typeof oldEnter!=='function'){alert("डेमो अभी तैयार नहीं है। पेज रीफ्रेश करके दोबारा प्रयास करें।");return;}
+    if(landing)landing.style.display='none';
+    oldEnter();
+    if(landing && document.body.classList.contains('vidya-demo-active')) landing.style.display='none';
   };
 })();
 </script>
@@ -8776,7 +8763,12 @@
       ev.preventDefault();ev.stopImmediatePropagation();window.vidyaDemoNotice(/^(sms:|mailto:|tel:)/i.test(href)?'Demo में वास्तविक संदेश या कॉल नहीं भेजे जाते।':'Demo में बाहरी वेबसाइट नहीं खोली जाएगी।');
     }
   },true);
-  // Public landing page पर कोई अतिरिक्त लाल पट्टी नहीं दिखाएँ।\n})();
+  document.addEventListener('DOMContentLoaded',function(){
+    const tag=document.createElement('div');tag.textContent='🧪 DEMO: नमूना डेटा • बदलाव इसी ब्राउज़र में • असली SMS/WhatsApp/Firebase बंद';
+    tag.style.cssText='position:sticky;top:0;z-index:1999999;background:#7c2d12;color:#fff;text-align:center;padding:7px 8px;font:700 12px Arial,sans-serif';
+    document.body.insertBefore(tag,document.body.firstChild);
+  });
+})();
 </script>
 
 </body></html>
