@@ -3756,10 +3756,8 @@
       };
     }
 
-    let db = loadDb();
-
-    // Public bridge for the isolated demo launcher. Keep initState/db/KEY inside
-    // the ERP script; expose only this controlled sample-data initializer.
+    // Define the demo bridge before loading local storage. The demo launcher
+    // runs only after this complete ERP script has initialized.
     window.__vidyaLoadIsolatedDemo = function(sample) {
       if (!sample || typeof sample !== "object") throw new Error("डेमो नमूना डेटा उपलब्ध नहीं है।");
       KEY = "vidya_core_erp_demo_cache_v1";
@@ -3767,6 +3765,8 @@
       localStorage.setItem(KEY, JSON.stringify(db));
       return true;
     };
+
+    let db = loadDb();
     function syncInstitutionBranding() {
       const owner = String(db?.owner || db?.schoolName || "विद्यालय व्यवस्थापक").trim();
       const phone = String(db?.phone || "").trim();
@@ -8652,8 +8652,8 @@
 
 <!-- Vidya Core ERP public demo landing page -->
 <section id="vidyaDemoLanding" aria-label="Vidya Core ERP Demo Welcome">
-  <header class="vdl-topline"><span>Smart School &amp; Coaching Management Platform</span><span>☎ सहायता • Vidya Core ERP</span></header>
-  <nav class="vdl-nav"><div class="vdl-logo"><span class="vdl-mark">V</span><span>Vidya <b>Core ERP</b><small>MANAGE • AUTOMATE • GROW</small></span></div><button type="button" class="vdl-login" onclick="vdlOpenLogin()">LOGIN</button><button type="button" class="vdl-menu" onclick="vdlShowFeatures()" aria-label="सुविधाएँ देखें">☰</button></nav>
+  <header class="vdl-topline"><span>Smart School &amp; Coaching Management Platform</span><span>☎ 8104924116 &nbsp; • &nbsp; Managed by SUSHIL FAGERIYA</span></header>
+  <nav class="vdl-nav"><div class="vdl-logo"><span class="vdl-mark">V</span><span>Vidya <b>Core ERP</b><small>MANAGE • AUTOMATE • GROW<br>Managed by SUSHIL FAGERIYA • 8104924116</small></span></div><button type="button" class="vdl-login" onclick="vdlOpenLogin()">LOGIN</button><button type="button" class="vdl-menu" onclick="vdlShowFeatures()" aria-label="सुविधाएँ देखें">☰</button></nav>
   <main class="vdl-hero"><div class="vdl-chip">✧ SMART EDUCATION MANAGEMENT PLATFORM</div><h1>One Smart ERP.<br><span>Every Part of Education.</span></h1><p class="vdl-intro">स्कूल और कोचिंग का डिजिटल प्रबंधन — विद्यार्थी, प्रवेश, फीस, उपस्थिति, परीक्षा, परिणाम और शिक्षक प्रबंधन एक ही प्लेटफॉर्म पर।</p><div class="vdl-actions"><button type="button" class="vdl-primary" onclick="enterDemoMode()">Request a Demo&nbsp; →</button><button type="button" class="vdl-secondary" onclick="vdlShowFeatures()">सुविधाएँ देखें</button></div><div class="vdl-note">🧪 यह Demo नमूना डेटा पर चलता है। वास्तविक स्कूल डेटा सुरक्षित और अलग रहता है।</div></main>
   <section id="vdlFeatures" class="vdl-features" tabindex="-1" aria-label="Vidya Core ERP की सुविधाएँ"><div class="vdl-chip">VIDYA CORE ERP</div><h2>हमारे ERP की प्रमुख सुविधाएँ</h2><p class="vdl-feature-intro">एक ही जगह पर स्कूल और कोचिंग संस्थान के रोज़मर्रा के काम का सरल डिजिटल प्रबंधन। नीचे दी गई सुविधाओं की जानकारी केवल देखने के लिए है।</p><div class="vdl-grid">
 <article>🎓 <b>विद्यार्थी प्रबंधन</b><small>विद्यार्थी का नाम, कक्षा, रोल नंबर, अभिभावक और संपर्क विवरण व्यवस्थित रखें।</small></article>
