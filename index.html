@@ -1071,7 +1071,25 @@
       padding: 8px 12px; margin-bottom: 12px; font-size: 0.86rem; font-weight: 700;
     }
 
-  </style>
+  
+/* Main public landing page */
+#vidyaLanding{position:fixed;inset:0;z-index:9000;overflow:auto;background:linear-gradient(135deg,#f8f7ff,#e9e8ff);color:#101b3b;font-family:Arial,sans-serif}
+#vidyaLanding .top{background:linear-gradient(100deg,#092b59,#5b4bd6);color:#fff;padding:13px 6%;font-size:15px}
+#vidyaLanding .nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 6%;background:#fff}
+#vidyaLanding .brand{font-size:clamp(24px,5vw,38px);font-weight:900;color:#102b69;letter-spacing:-1.5px}
+#vidyaLanding .brand span{color:#ef8c16}
+#vidyaLanding .login{border:1px solid #ddd;background:#fff;border-radius:30px;padding:13px 27px;font-weight:800;font-size:17px}
+#vidyaLanding .hero{max-width:1100px;margin:auto;padding:50px 6% 70px}
+#vidyaLanding .pill{display:inline-block;background:#fff;border-radius:28px;padding:12px 22px;color:#6153c8;font-weight:800;letter-spacing:1px}
+#vidyaLanding h1{font-size:clamp(42px,8vw,76px);line-height:1.08;margin:50px 0 24px;color:#07132f;letter-spacing:-2px}
+#vidyaLanding h1 span{color:#253d91}
+#vidyaLanding p{font-size:clamp(19px,3vw,27px);line-height:1.65;color:#62677a;max-width:900px}
+#vidyaLanding .actions{display:flex;gap:18px;flex-wrap:wrap;margin-top:42px}
+#vidyaLanding .actions button{border:0;border-radius:30px;padding:20px 32px;font-size:20px;font-weight:800;cursor:pointer}
+#vidyaLanding .demo{background:linear-gradient(100deg,#082e65,#6650d6);color:white}
+#vidyaLanding .features{background:#fff;color:#101b3b;box-shadow:0 2px 8px #0001}
+@media(max-width:560px){#vidyaLanding .nav{padding:16px 5%}#vidyaLanding .hero{padding-top:30px}#vidyaLanding h1{margin-top:38px}}
+</style>
 <script crossorigin="anonymous" src="https://www.googletagmanager.com/gtag/js?l=dataLayer&amp;id=G-Y7PC76CZLS" async=""></script>  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script defer crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -1116,6 +1134,20 @@
 <body>
 
 
+
+<div id="vidyaLanding">
+  <div class="top">Smart Education Management Platform　　☎ <a href="tel:8104924116" style="color:inherit;text-decoration:none">8104924116</a>　　Managed by <strong>SUSHIL FAGERIYA</strong></div>
+  <div class="nav"><div class="brand">V<span>idya</span> ERP</div><button class="login" type="button" onclick="openVidyaCore('login')">LOGIN</button></div>
+  <main class="hero">
+    <div class="pill">✧ SMART EDUCATION MANAGEMENT PLATFORM</div>
+    <h1>One Smart ERP.<br><span>Every Part of Education.</span></h1>
+    <p>Digitize, simplify and manage your entire educational institution with one powerful integrated ERP platform built for modern schools, colleges and institutions.</p>
+    <div class="actions">
+      <button class="demo" type="button" onclick="openVidyaCore('demo')">Request a Demo　➜</button>
+      <button class="features" type="button" onclick="openVidyaCore('login')">Explore Features</button>
+    </div>
+  </main>
+</div>
   <section id="welcomeScreen" aria-label="Vidya Core ERP Welcome">
     <canvas id="welcomeFireworks" aria-hidden="true"></canvas>
     <div class="welcome-card">
@@ -3281,7 +3313,19 @@
       addDoc, collection, getDocs, query, where, updateDoc
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    const firebaseConfig = {
+    // Select a completely separate Firebase project for the Demo URL hash.
+    // Normal Login continues to use the original production project unchanged.
+    const isDemoRuntime = location.hash === "#demo";
+    window.__VIDYA_READ_ONLY_DEMO__ = isDemoRuntime;
+    const firebaseConfig = isDemoRuntime ? {
+      apiKey: "AIzaSyAd3e4fjCNX-VMm1EB0A7drL7jXt_txLfs",
+      authDomain: "vidya-core-erp-demo.firebaseapp.com",
+      projectId: "vidya-core-erp-demo",
+      storageBucket: "vidya-core-erp-demo.firebasestorage.app",
+      messagingSenderId: "343574997530",
+      appId: "1:343574997530:web:b2a1d0de4415ca53ab7fa3",
+      measurementId: "G-W68NT06N9Y"
+    } : {
       apiKey: "AIzaSyB0CU0E___jmX8AumsKPcK1OiL2VCzdl1c",
       authDomain: "vidya-core-erp-294d7.firebaseapp.com",
       projectId: "vidya-core-erp-294d7",
@@ -3319,6 +3363,22 @@
         window.firebaseAnalytics = analytics;
         window.firebaseAuth = auth;
         window.firebaseDb = dbCloud;
+        // Demo reads one public, synthetic summary document from the isolated Demo project.
+        // Firestore Rules deny every write and every other document path.
+        if (isDemoRuntime) {
+          getDoc(doc(dbCloud, "demoPublic", "demoSchool")).then((snap) => {
+            if (snap.exists() && typeof window.applyDemoFirestoreRecord === "function") {
+              window.applyDemoFirestoreRecord(snap.data());
+            } else {
+              const status = document.getElementById("syncPill");
+              if (status) status.textContent = "Demo sample record नहीं मिला";
+            }
+          }).catch((err) => {
+            console.warn("Demo sample read unavailable:", err);
+            const status = document.getElementById("syncPill");
+            if (status) status.textContent = "Demo sample load नहीं हुआ — Firestore Rules जाँचें";
+          });
+        }
         // Public exam links use an unguessable document ID. Students can read only
         // the published exam document; ERP data remains behind authenticated rules.
         window.publishExamShare = async (paper) => {
@@ -3686,7 +3746,7 @@
 
   <script>
     // Local cache is only a device cache. Cloud tenant selection is always from UserSchools.
-    let KEY = "vidya_core_erp_local_cache_v2";
+    let KEY = location.hash === "#demo" ? "vidya_core_erp_demo_readonly_v1" : "vidya_core_erp_local_cache_v2";
     window.setTenantLocalCacheKey = function(uid) {
       const safeUid = String(uid || "").replace(/[^A-Za-z0-9_-]/g, "_");
       if (!safeUid) return;
@@ -3757,6 +3817,40 @@
       if (dashboardEl) { const strong = dashboardEl.querySelectorAll("strong"); if (strong[0]) strong[0].textContent = owner; if (strong[1]) strong[1].textContent = phone; }
     }
     syncInstitutionBranding();
+
+    // Convert the single synthetic Firestore demo record into in-memory display data.
+    // These rows are generated locally for presentation only; no personal data is stored.
+    window.applyDemoFirestoreRecord = function(record) {
+      if (!(window.__VIDYA_READ_ONLY_DEMO__ || location.hash === "#demo") || !record) return;
+      const safeCount = (v, fallback, max=100) => Math.max(0, Math.min(max, Number.isFinite(Number(v)) ? Math.floor(Number(v)) : fallback));
+      const studentCount = safeCount(record.studentsCount, 25, 100);
+      const teacherCount = safeCount(record.teachersCount, 5, 30);
+      db.schoolName = String(record.schoolName || "VIDYA CORE ERP DEMO SCHOOL");
+      db.board = String(record.board || "RBSE");
+      db.owner = "Demo Administrator";
+      db.phone = "";
+      db.students = Array.from({length: studentCount}, (_, i) => ({
+        recordType: "DEMO_SAMPLE", roll: String(101+i), name: ["आरव शर्मा","अनन्या वर्मा","विवान सिंह","सिया चौधरी","अद्विक यादव"][i%5] + (i>=5 ? " " + (Math.floor(i/5)+1) : ""),
+        father: "Demo अभिभावक", mother: "Demo अभिभावक", phone: "", cls: ["6-A","7-A","8-A","9-A","10-A"][i%5],
+        satrank: 42 + (i%9), external: 38 + (i%11), feeTotal: 12000, feePaid: 9000
+      }));
+      db.teachers = Array.from({length: teacherCount}, (_, i) => ({
+        id: "T-DEMO-" + String(i+1).padStart(2,"0"), name: ["शिक्षक नमूना 1","शिक्षक नमूना 2","शिक्षक नमूना 3","शिक्षक नमूना 4","शिक्षक नमूना 5"][i%5],
+        phone: "", role: "Teacher", subject: ["Hindi","English","Mathematics","Science","Social Science"][i%5], classes: "6–10", salary: 0, active: "Active"
+      }));
+      db.coachingStudents = [];
+      db.coachingTeachers = [];
+      db.coachingBatches = [];
+      db.coachingDemoStudents = [];
+      syncInstitutionBranding();
+      if (typeof render === "function") render();
+      const status = document.getElementById("syncPill");
+      if (status) status.textContent = "👁️ Demo नमूना डेटा — केवल देखने के लिए";
+      const schoolName = document.getElementById("cfgSchoolName");
+      if (schoolName) schoolName.value = db.schoolName;
+      return true;
+    };
+
     function loadDb() {
       const base = initState();
       try {
@@ -3770,7 +3864,81 @@
     }
     function openLock() { document.getElementById("lockOverlay").classList.add("show"); }
 
-    window.enterVidyaERP = function() {
+    
+window.openVidyaCore = function(mode){
+  const target = mode === 'demo' ? '#demo' : '#login';
+  if (location.hash !== target) {
+    location.hash = target;
+    location.reload();
+    return;
+  }
+  const landing=document.getElementById('vidyaLanding');
+  if(landing) landing.style.display='none';
+  const welcome=document.getElementById('welcomeScreen');
+  if(welcome) welcome.classList.add('show');
+  window.__VIDYA_READ_ONLY_DEMO__ = mode === 'demo';
+  const start=document.getElementById('welcomeStartBtn');
+  if(start){
+    if(!document.getElementById('welcomeDemoBtn')){
+      start.insertAdjacentHTML('afterend','<button type="button" id="welcomeDemoBtn" class="welcome-start" style="margin-top:10px;background:#fff;color:#075b49;border:2px solid #fff" onclick="startVidyaReadOnlyDemo()">👁️ केवल Demo देखें (Read Only)</button>');
+    }
+    if(mode==='demo') start.style.display='none';
+    else { start.style.display=''; document.getElementById('welcomeDemoBtn')?.remove(); }
+  }
+};
+if (location.hash === '#demo') {
+  setTimeout(() => window.openVidyaCore('demo'), 0);
+} else if (location.hash === '#login') {
+  setTimeout(() => window.openVidyaCore('login'), 0);
+}
+window.startVidyaReadOnlyDemo=function(){
+  window.__VIDYA_READ_ONLY_DEMO__=true;
+  document.getElementById('welcomeScreen')?.classList.remove('show');
+  const lock=document.getElementById('lockOverlay');
+  if(lock) lock.classList.remove('show');
+  document.body.classList.add('vidya-readonly-demo');
+  if(!document.getElementById('vidyaDemoBanner')){
+    const banner=document.createElement('div');
+    banner.id='vidyaDemoBanner';
+    banner.textContent='DEMO MODE — केवल देखने की सुविधा • कोई डेटा सेव, बदलाव, डिलीट या संदेश नहीं';
+    banner.style.cssText='position:fixed;top:0;left:0;right:0;z-index:8000;background:#fff3cd;color:#664d03;text-align:center;padding:9px;font-weight:800';
+    document.body.appendChild(banner);
+  }
+  // Demo is a presentation-only session: prevent form entry/submission and downloads.
+  document.querySelectorAll('form').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();},true));
+  document.querySelectorAll('input,select,textarea').forEach(el=>{
+    if(!['button','submit','reset'].includes((el.type||'').toLowerCase())) el.disabled=true;
+  });
+  const blocked=/save|सेव|जोड़ें|जोडें|delete|हटाएँ|हटाये|reset|restore|backup|download|excel|print|प्रिंट|whatsapp|sms|send|भेज|import|upload|अपलोड|edit|बदलें|submit|जमा करें|create|add|remove|update|export|clear|sync|सेट करें|बनाएँ|बनाये/i;
+  const lockActions=()=>document.querySelectorAll('button,input[type=submit],input[type=button],a').forEach(el=>{
+    const label=((el.innerText||el.value||el.getAttribute('aria-label')||'')+' '+(el.getAttribute('onclick')||'')).trim();
+    if(blocked.test(label)){el.disabled=true;el.setAttribute('aria-disabled','true');el.style.pointerEvents='none';el.style.opacity='.45';}
+  });
+  lockActions();
+  if(!window.__VIDYA_DEMO_OBSERVER__){
+    window.__VIDYA_DEMO_OBSERVER__=new MutationObserver(()=>{if(window.__VIDYA_READ_ONLY_DEMO__) lockActions();});
+    window.__VIDYA_DEMO_OBSERVER__.observe(document.body,{childList:true,subtree:true});
+  }
+  if(typeof openTab==='function') openTab('home');
+};
+document.addEventListener('beforeinput',function(e){if(window.__VIDYA_READ_ONLY_DEMO__){e.preventDefault();}},true);
+document.addEventListener('change',function(e){if(window.__VIDYA_READ_ONLY_DEMO__ && e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)){e.preventDefault();e.stopImmediatePropagation();}},true);
+document.addEventListener('keydown',function(e){if(window.__VIDYA_READ_ONLY_DEMO__ && (e.key==='Enter' || e.key==='Delete' || (e.ctrlKey && ['s','p','x','v'].includes(e.key.toLowerCase())))){e.preventDefault();}},true);
+document.addEventListener('click',function(e){
+  if(!window.__VIDYA_READ_ONLY_DEMO__) return;
+  const el=e.target.closest('button,input[type=submit],a');
+  if(!el) return;
+  const t=((el.innerText||el.value||el.getAttribute('aria-label')||'')+' '+(el.getAttribute('onclick')||'')).toLowerCase();
+  if(/save|सेव|जोड़ें|जोडें|delete|हटाएँ|हटाये|reset|restore|backup|download|excel|print|प्रिंट|whatsapp|sms|send|भेज|import|upload|अपलोड|edit|बदलें|submit|जमा करें/.test(t)){
+    e.preventDefault(); e.stopImmediatePropagation(); alert('यह Read Only Demo है। यहाँ बदलाव या डेटा सेव नहीं किया जा सकता।');
+  }
+},true);
+document.addEventListener('submit',function(e){if(window.__VIDYA_READ_ONLY_DEMO__){e.preventDefault();e.stopImmediatePropagation();alert('Read Only Demo में फॉर्म सेव नहीं होंगे।')}},true);
+window.enterVidyaERP = function() {
+      if (window.__VIDYA_READ_ONLY_DEMO__ || location.hash === "#demo") {
+        alert("यह केवल Read Only Demo है। असली ERP Login के लिए मुख्य पेज पर Login चुनें।");
+        return;
+      }
       const welcome = document.getElementById("welcomeScreen");
       if (welcome) welcome.classList.remove("show");
       if (typeof openLock === "function") openLock();
@@ -3862,6 +4030,8 @@
     else window.generateLoginCaptcha();
 
     function saveDb() {
+      // Read-only demo never persists user changes locally or to Firestore.
+      if (window.__VIDYA_READ_ONLY_DEMO__ || location.hash === "#demo") return false;
       try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {}
       if (typeof window.saveDbToFirestore === "function") {
         window.saveDbToFirestore(KEY, db).then((ok) => {
