@@ -6631,6 +6631,63 @@
     else if(title) title.insertAdjacentElement('afterend',tag);
   });
 })();
+
+
+/* Demo mode — kept inside the ERP script scope */
+
+(function(){
+  if (document.documentElement.dataset.vidyaDemo !== "true") return;
+  window.enterDemoMode = function(){
+    try {
+      const sample = {
+        schoolName:"आदर्श पब्लिक स्कूल (डेमो)", owner:"Demo Administrator", phone:"0000000000",
+        teacherPin:"1234", rollLockEnabled:true, activeSetId:"DEMO_CLASS5_MATHS", examDuration:30,
+        students:[
+          {id:"D001",srNo:"1001",admissionNo:"ADM-DEMO-001",name:"आरव शर्मा",fatherName:"रमेश शर्मा",motherName:"सीमा शर्मा",cls:"5",section:"A",mobile:"0000000001",status:"Active"},
+          {id:"D002",srNo:"1002",admissionNo:"ADM-DEMO-002",name:"अनन्या वर्मा",fatherName:"सुरेश वर्मा",motherName:"रीना वर्मा",cls:"5",section:"A",mobile:"0000000002",status:"Active"},
+          {id:"D003",srNo:"1003",admissionNo:"ADM-DEMO-003",name:"विवान सिंह",fatherName:"महेश सिंह",motherName:"पूजा सिंह",cls:"6",section:"A",mobile:"0000000003",status:"Active"}
+        ],
+        teachers:[
+          {id:"T001",name:"सीमा जोशी",subject:"हिंदी",mobile:"0000000011",status:"Active"},
+          {id:"T002",name:"अमित कुमार",subject:"गणित",mobile:"0000000012",status:"Active"}
+        ],
+        admissions:[{id:"A001",name:"काव्या मीणा",fatherName:"मोहन मीणा",cls:"5",mobile:"0000000021",status:"Pending"}],
+        examSets:{
+          "DEMO_CLASS5_MATHS":{title:"Unit Test 1",subject:"गणित",department:"SCHOOL",classScope:"5",questions:[
+            {q:"12 × 3 का मान कितना है?",options:["24","30","36","42"],ans:"36"},
+            {q:"25 + 15 कितना है?",options:["35","40","45","50"],ans:"40"}]},
+          "DEMO_CLASS5_HINDI":{title:"Unit Test 1",subject:"हिंदी",department:"SCHOOL",classScope:"5",questions:[
+            {q:"'कमल' का पर्यायवाची कौन-सा है?",options:["पंकज","आकाश","पवन","जल"],ans:"पंकज"}]},
+          "DEMO_CLASS6_SCIENCE":{title:"Practice Set 1",subject:"विज्ञान",department:"SCHOOL",classScope:"6",questions:[
+            {q:"पौधे अपना भोजन किसकी सहायता से बनाते हैं?",options:["चंद्रमा","सूर्य का प्रकाश","मिट्टी","हवा"],ans:"सूर्य का प्रकाश"}]}
+        },
+        questions:[
+          {q:"12 × 3 का मान कितना है?",options:["24","30","36","42"],ans:"36"},
+          {q:"25 + 15 कितना है?",options:["35","40","45","50"],ans:"40"}],
+        exams:[{id:"EX-DEMO-1",name:"Unit Test 1",cls:"5",subject:"गणित",totalMarks:20,date:"2026-12-20"}],
+        attendance:{},examShareLinks:[],syncQueue:[],smsLogs:[],rbseImports:[],
+        externalExamStudents:[],marksEntries:{},feeRecords:[],expenses:[]
+      };
+      localStorage.setItem("vidya_core_erp_demo_cache_v1",JSON.stringify(sample));
+      KEY="vidya_core_erp_demo_cache_v1";
+      db=Object.assign(initState(),sample);
+      document.getElementById("lockOverlay")?.classList.remove("show");
+      document.getElementById("welcomeScreen")?.classList.remove("show");
+      document.body.classList.add("vidya-demo-active");
+      document.getElementById("firebasePill").textContent="🧪 Demo Mode — Firebase बंद";
+      document.getElementById("syncPill").textContent="🧪 नमूना डेटा — लोकल";
+      syncInstitutionBranding();
+      render();
+      renderExamSetTabs();
+      renderExamQuestions();
+      setStatus("🧪 डेमो खुला है — यह वास्तविक स्कूल डेटा नहीं है।");
+    } catch(e) { console.error(e); alert("डेमो शुरू नहीं हो पाया: "+(e.message||e)); }
+  };
+  const style=document.createElement("style");
+  style.textContent="body.vidya-demo-active #lockOverlay{display:none!important}";
+  document.head.appendChild(style);
+})();
+
 </script>
 
 <style id="vidya-demo-readonly-style">
@@ -8642,60 +8699,7 @@
 })();
 </script>
 
-<script id="vidya-demo-mode">
-(function(){
-  if (document.documentElement.dataset.vidyaDemo !== "true") return;
-  window.enterDemoMode = function(){
-    try {
-      const sample = {
-        schoolName:"आदर्श पब्लिक स्कूल (डेमो)", owner:"Demo Administrator", phone:"0000000000",
-        teacherPin:"1234", rollLockEnabled:true, activeSetId:"DEMO_CLASS5_MATHS", examDuration:30,
-        students:[
-          {id:"D001",srNo:"1001",admissionNo:"ADM-DEMO-001",name:"आरव शर्मा",fatherName:"रमेश शर्मा",motherName:"सीमा शर्मा",cls:"5",section:"A",mobile:"0000000001",status:"Active"},
-          {id:"D002",srNo:"1002",admissionNo:"ADM-DEMO-002",name:"अनन्या वर्मा",fatherName:"सुरेश वर्मा",motherName:"रीना वर्मा",cls:"5",section:"A",mobile:"0000000002",status:"Active"},
-          {id:"D003",srNo:"1003",admissionNo:"ADM-DEMO-003",name:"विवान सिंह",fatherName:"महेश सिंह",motherName:"पूजा सिंह",cls:"6",section:"A",mobile:"0000000003",status:"Active"}
-        ],
-        teachers:[
-          {id:"T001",name:"सीमा जोशी",subject:"हिंदी",mobile:"0000000011",status:"Active"},
-          {id:"T002",name:"अमित कुमार",subject:"गणित",mobile:"0000000012",status:"Active"}
-        ],
-        admissions:[{id:"A001",name:"काव्या मीणा",fatherName:"मोहन मीणा",cls:"5",mobile:"0000000021",status:"Pending"}],
-        examSets:{
-          "DEMO_CLASS5_MATHS":{title:"Unit Test 1",subject:"गणित",department:"SCHOOL",classScope:"5",questions:[
-            {q:"12 × 3 का मान कितना है?",options:["24","30","36","42"],ans:"36"},
-            {q:"25 + 15 कितना है?",options:["35","40","45","50"],ans:"40"}]},
-          "DEMO_CLASS5_HINDI":{title:"Unit Test 1",subject:"हिंदी",department:"SCHOOL",classScope:"5",questions:[
-            {q:"'कमल' का पर्यायवाची कौन-सा है?",options:["पंकज","आकाश","पवन","जल"],ans:"पंकज"}]},
-          "DEMO_CLASS6_SCIENCE":{title:"Practice Set 1",subject:"विज्ञान",department:"SCHOOL",classScope:"6",questions:[
-            {q:"पौधे अपना भोजन किसकी सहायता से बनाते हैं?",options:["चंद्रमा","सूर्य का प्रकाश","मिट्टी","हवा"],ans:"सूर्य का प्रकाश"}]}
-        },
-        questions:[
-          {q:"12 × 3 का मान कितना है?",options:["24","30","36","42"],ans:"36"},
-          {q:"25 + 15 कितना है?",options:["35","40","45","50"],ans:"40"}],
-        exams:[{id:"EX-DEMO-1",name:"Unit Test 1",cls:"5",subject:"गणित",totalMarks:20,date:"2026-12-20"}],
-        attendance:{},examShareLinks:[],syncQueue:[],smsLogs:[],rbseImports:[],
-        externalExamStudents:[],marksEntries:{},feeRecords:[],expenses:[]
-      };
-      localStorage.setItem("vidya_core_erp_demo_cache_v1",JSON.stringify(sample));
-      KEY="vidya_core_erp_demo_cache_v1";
-      db=Object.assign(initState(),sample);
-      document.getElementById("lockOverlay")?.classList.remove("show");
-      document.getElementById("welcomeScreen")?.classList.remove("show");
-      document.body.classList.add("vidya-demo-active");
-      document.getElementById("firebasePill").textContent="🧪 Demo Mode — Firebase बंद";
-      document.getElementById("syncPill").textContent="🧪 नमूना डेटा — लोकल";
-      syncInstitutionBranding();
-      render();
-      renderExamSetTabs();
-      renderExamQuestions();
-      setStatus("🧪 डेमो खुला है — यह वास्तविक स्कूल डेटा नहीं है।");
-    } catch(e) { console.error(e); alert("डेमो शुरू नहीं हो पाया: "+(e.message||e)); }
-  };
-  const style=document.createElement("style");
-  style.textContent="body.vidya-demo-active #lockOverlay{display:none!important}";
-  document.head.appendChild(style);
-})();
-</script>
+
 
 <!-- Vidya Core ERP public demo landing page -->
 <section id="vidyaDemoLanding" aria-label="Vidya Core ERP Demo Welcome">
