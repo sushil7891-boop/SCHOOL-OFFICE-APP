@@ -3803,6 +3803,32 @@
     }
 
     let db = loadDb();
+
+    // Public demo bridge: keep demo records in a separate local-only cache.
+    // This function must live inside the main ERP script so it can access db/initState.
+    window.__vidyaLoadIsolatedDemo = function(sample) {
+      if (!sample || typeof sample !== "object") throw new Error("डेमो नमूना डेटा उपलब्ध नहीं है।");
+      KEY = "vidya_core_erp_demo_isolated_local_v3";
+      db = Object.assign(initState(), sample);
+      db.students = Array.isArray(sample.students) ? sample.students : [];
+      db.teachers = Array.isArray(sample.teachers) ? sample.teachers : [];
+      db.admissions = Array.isArray(sample.admissions) ? sample.admissions : [];
+      db.examSets = sample.examSets && typeof sample.examSets === "object" ? sample.examSets : {};
+      db.questions = Array.isArray(sample.questions) ? sample.questions : [];
+      db.attendance = sample.attendance || {};
+      db.exams = Array.isArray(sample.exams) ? sample.exams : [];
+      db.externalExamStudents = [];
+      db.rbseImports = [];
+      db.feeRecords = [];
+      db.expenses = [];
+      db.syncQueue = [];
+      db.smsLogs = [];
+      db.examShareLinks = [];
+      db.demoMode = true;
+      try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { console.warn("Demo local cache unavailable", e); }
+      window.__VIDYA_READ_ONLY_DEMO__ = true;
+      return true;
+    };
     function syncInstitutionBranding() {
       const owner = String(db?.owner || db?.schoolName || "विद्यालय व्यवस्थापक").trim();
       const phone = String(db?.phone || "").trim();
