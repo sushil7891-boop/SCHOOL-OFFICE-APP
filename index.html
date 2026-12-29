@@ -3582,6 +3582,21 @@
         window.getActiveSchoolProfile = () => activeSchoolProfile;
         window.firebaseSignIn = async (email, password, instituteId) => {
           const credential = await signInWithEmailAndPassword(auth, email, password);
+
+          // Master Admin is a separately authenticated owner account, not a school tenant.
+          // Do not require a UserSchools document for this one exact, pre-existing owner email.
+          if (String(credential.user.email || "").trim().toLowerCase() === "sushil7891@gmail.com") {
+            activeSchoolProfile = {
+              active: true,
+              role: "master_admin",
+              name: "SUSHIL FAGERIYA",
+              email: credential.user.email,
+              uid: credential.user.uid
+            };
+            activeSchoolKey = null;
+            return credential;
+          }
+
           try {
             const profileSnap = await getDoc(profileRefFor(credential.user.uid));
             if (!profileSnap.exists()) throw new Error("इस यूजर का स्कूल रिकॉर्ड UserSchools में नहीं मिला।");
@@ -3659,7 +3674,17 @@
         onAuthStateChanged(auth, async (user) => {
           if (user) {
             try {
-              if (!activeSchoolProfile) {
+              // Restore the owner role on refresh without looking for a school tenant profile.
+              if (String(user.email || "").trim().toLowerCase() === "sushil7891@gmail.com") {
+                activeSchoolProfile = {
+                  active: true,
+                  role: "master_admin",
+                  name: "SUSHIL FAGERIYA",
+                  email: user.email,
+                  uid: user.uid
+                };
+                activeSchoolKey = null;
+              } else if (!activeSchoolProfile) {
                 const ps = await getDoc(profileRefFor(user.uid));
                 if (!ps.exists() || ps.data().active !== true) {
                   const requestSnap = await getDoc(doc(dbCloud,"schoolRequests",user.uid));
@@ -3909,6 +3934,13 @@
 
     window.onFirebaseUserReady = async function (user) {
       if (user && typeof window.setTenantLocalCacheKey === "function") window.setTenantLocalCacheKey(user.uid);
+
+      // Master Admin manages approvals and settings; school tenant data must not be loaded for this account.
+      if (String(user?.email || "").trim().toLowerCase() === "sushil7891@gmail.com") {
+        setStatus("🔐 Master Admin Login सफल। स्कूल आवेदन और व्यवस्थापन उपलब्ध हैं।");
+        return;
+      }
+
       if (typeof window.loadDbFromFirestore === "function") {
         try {
           const cloudData = await window.loadDbFromFirestore(KEY);
