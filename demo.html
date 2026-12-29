@@ -3,15 +3,16 @@
 <html data-vidya-demo="true" lang="hi"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'self'; frame-src data: blob:;">
   <title>Vidya Core ERP | Integrated Institution Management System — DEMO</title>
   <meta name="description" content="Vidya Core ERP एक Integrated Institution Management System है। इसमें School और Coaching संचालन, विद्यार्थी, शिक्षक, फीस, उपस्थिति, परीक्षा और रिपोर्ट की सुविधाएँ हैं।">
   <meta name="keywords" content="Vidya Core ERP, Integrated Institution Management System, School and Coaching ERP, Student Management, Fee Management, Attendance, Online Examination, Rajasthan ERP">
-  <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="googlebot" content="index, follow">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="googlebot" content="noindex, nofollow">
   <meta name="author" content="Vidya Core ERP">
   <meta name="application-name" content="Vidya Core ERP">
   <meta name="theme-color" content="#1e3a8a">
-  <link rel="canonical" href="https://sushil7891-boop.github.io/SCHOOL-OFFICE-APP/">
+  <!-- Demo page: no canonical URL to the production ERP -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Vidya Core ERP">
   <meta property="og:title" content="Vidya Core ERP | Integrated Institution Management System">
@@ -2999,7 +3000,7 @@
           <button class="action" onclick="saveCfg()">सेव करें</button>
           <button class="action teal" onclick="downloadOwnCode('index.html')">कोड डाउनलोड (index.html)</button>
         </div>
-        <div class="status-bar" style="margin-top:12px;">Firebase Project: <code>vidya-core-erp-294d7</code> | Storage Key: <code id="storageKeyDisp">school_office_master_item_4eb6e519_3046_4fef_a60a_9bbe9bd38463</code></div>
+        <div class="status-bar" style="margin-top:12px;">Firebase Project: <code>DEMO — Firebase बंद</code> | Storage Key: <code id="storageKeyDisp">school_office_master_item_4eb6e519_3046_4fef_a60a_9bbe9bd38463</code></div>
         <div class="card" style="margin-top:16px;border:1px solid #b8c7d8;">
           <h3>🔐 अपना Login ID / Password बदलें</h3>
           <p style="margin:6px 0 10px;color:#475569;">Login ID आपके Firebase Email के रूप में सुरक्षित है। बदलाव के लिए वर्तमान Password जरूरी है।</p>
@@ -3283,15 +3284,9 @@
       addDoc, collection, getDocs, query, where, updateDoc
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyB0CU0E___jmX8AumsKPcK1OiL2VCzdl1c",
-      authDomain: "vidya-core-erp-294d7.firebaseapp.com",
-      projectId: "vidya-core-erp-294d7",
-      storageBucket: "vidya-core-erp-294d7.firebasestorage.app",
-      messagingSenderId: "921399649067",
-      appId: "1:921399649067:web:33990ea174659dbea65b6e",
-      measurementId: "G-Y7PC76CZLS"
-    };
+    // Public demo build: production Firebase configuration intentionally omitted.
+    // Demo mode never initializes Firebase or connects to the production project.
+    const firebaseConfig = null;
 
     // A downloaded HTML opened through Android content:// or Windows file:// has
     // an opaque local origin. Firebase Auth cannot safely initialize there.
@@ -6569,6 +6564,93 @@
 
 
 
+
+<script id="vidya-demo-safety-and-simulation">
+(function(){
+  if(document.documentElement.dataset.vidyaDemo!=="true") return;
+  // Demo is an isolated local practice copy. Never send data to a real service.
+  const note = "यह Demo मोड है। यह कार्रवाई केवल नमूना डेटा पर दिखाई जाएगी; कोई वास्तविक SMS, WhatsApp, Firebase या बाहरी सेवा नहीं चलेगी।";
+  window.vidyaDemoNotice = function(message){
+    let box=document.getElementById('vidyaDemoNoticeBox');
+    if(!box){box=document.createElement('div');box.id='vidyaDemoNoticeBox';box.style.cssText='position:fixed;left:12px;right:12px;bottom:18px;z-index:2000000;background:#10285e;color:#fff;padding:14px 16px;border-radius:12px;box-shadow:0 8px 30px #0004;font:600 14px/1.5 Arial,sans-serif;text-align:center';document.body.appendChild(box);}
+    box.textContent=message||note; box.style.display='block'; clearTimeout(window.__vdlDemoNoticeTimer); window.__vdlDemoNoticeTimer=setTimeout(()=>box.style.display='none',4200);
+  };
+  const realOpen=window.open.bind(window);
+  window.open=function(url){
+    const u=String(url||'');
+    if(/^https?:\/\//i.test(u) && !u.startsWith(location.origin)) { window.vidyaDemoNotice('Demo में बाहरी लिंक नहीं खोला जाएगा। इसका केवल नमूना अभ्यास उपलब्ध है।'); return null; }
+    if(/^(sms:|mailto:|tel:)/i.test(u) || /wa\.me|whatsapp/i.test(u)){window.vidyaDemoNotice('Demo में वास्तविक WhatsApp/SMS/कॉल नहीं भेजे जाते।');return null;}
+    return realOpen.apply(window,arguments);
+  };
+  const realFetch=window.fetch ? window.fetch.bind(window) : null;
+  if(realFetch) window.fetch=function(){return Promise.reject(new Error('Demo mode: external network requests are disabled.'));};
+  document.addEventListener('click',function(ev){
+    const a=ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+    if(!a) return;
+    const href=a.getAttribute('href')||'';
+    if(/^(https?:\/\/|sms:|mailto:|tel:)/i.test(href) && !href.startsWith(location.origin)){
+      ev.preventDefault();ev.stopImmediatePropagation();window.vidyaDemoNotice(/^(sms:|mailto:|tel:)/i.test(href)?'Demo में वास्तविक संदेश या कॉल नहीं भेजे जाते।':'Demo में बाहरी वेबसाइट नहीं खोली जाएगी।');
+    }
+  },true);
+  document.addEventListener('DOMContentLoaded',function(){
+    const tag=document.createElement('div');tag.textContent='🧪 DEMO: नमूना डेटा • बदलाव इसी ब्राउज़र में • असली SMS/WhatsApp/Firebase बंद';
+    tag.style.cssText='position:sticky;top:0;z-index:1999999;background:#7c2d12;color:#fff;text-align:center;padding:7px 8px;font:700 12px Arial,sans-serif';
+    document.body.insertBefore(tag,document.body.firstChild);
+  });
+})();
+</script>
+
+<style id="vidya-demo-readonly-style">
+#vidyaDemoReadonlyNotice{position:sticky;top:0;z-index:99999;background:#102b55;color:#fff;padding:9px 14px;text-align:center;font-weight:700;font-size:14px;box-shadow:0 2px 8px #0002}
+#vidyaDemoReadonlyNotice span{font-weight:400;display:block;font-size:12px;margin-top:2px}
+.vidya-demo-locked{opacity:.72!important;cursor:not-allowed!important}
+</style>
+<script id="vidya-demo-readonly-guard">
+(()=>{
+  if(document.documentElement.dataset.vidyaDemo!=='true') return;
+  const notice=document.createElement('div');
+  notice.id='vidyaDemoReadonlyNotice';
+  notice.innerHTML='👁️ VIDYA CORE ERP — VIEW ONLY DEMO<span>आप सभी सुविधाएँ देख सकते हैं। डेटा जोड़ना, बदलना, हटाना या असली लिंक/संदेश भेजना बंद है।</span>';
+  document.body.insertBefore(notice,document.body.firstChild);
+  const allowed=/^(openTab|showFeeView|openScholarService|openDocPack|toggleScholarSubmenu|close[A-Z]|scrollTo|enterDemoMode|enterVidyaERP|resetDemoData)/;
+  function isNav(el){
+    const h=el.getAttribute('onclick')||'';
+    return allowed.test(h.trim()) || /scrollIntoView|\.style\.(display|visibility)|classList\.(add|remove|toggle)/.test(h);
+  }
+  document.addEventListener('click',e=>{
+    const el=e.target.closest('button,input[type=button],input[type=submit],a[role=button]');
+    if(!el) return;
+    if(el.id==='vidyaDemoReadonlyNotice') return;
+    if(isNav(el)) { if(/^resetDemoData/.test(el.getAttribute('onclick')||'')) {e.preventDefault();e.stopImmediatePropagation();} return; }
+    e.preventDefault();e.stopImmediatePropagation();
+    const old=el.getAttribute('title'); el.setAttribute('title','यह केवल देखने वाला Demo है — बदलाव बंद हैं।');
+    el.classList.add('vidya-demo-locked');
+  },true);
+  document.addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();},true);
+  document.addEventListener('change',e=>{if(e.target.matches('input,select,textarea')){e.preventDefault();e.stopImmediatePropagation();}},true);
+  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['s','p'].includes(e.key.toLowerCase())){if(e.key.toLowerCase()==='s'){e.preventDefault();}}},true);
+  document.querySelectorAll('input:not([type=button]):not([type=submit]),select,textarea').forEach(el=>{el.disabled=true;el.setAttribute('aria-disabled','true');});
+})();
+</script>
+
+<script id="vidya-demo-network-isolation">
+(()=>{
+  if(document.documentElement.dataset.vidyaDemo!=='true') return;
+  const blocked=()=>Promise.reject(new TypeError('Demo mode: external network access is disabled.'));
+  try{window.fetch=blocked;}catch(e){}
+  try{window.XMLHttpRequest=function(){throw new TypeError('Demo mode: network access is disabled.');};}catch(e){}
+  try{if(navigator.sendBeacon) navigator.sendBeacon=()=>false;}catch(e){}
+  try{window.WebSocket=function(){throw new TypeError('Demo mode: network access is disabled.');};}catch(e){}
+  try{window.EventSource=function(){throw new TypeError('Demo mode: network access is disabled.');};}catch(e){}
+  try{window.open=()=>null;}catch(e){}
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('a[href]'); if(!a) return;
+    const href=(a.getAttribute('href')||'').trim();
+    if(/^(https?:|sms:|mailto:|tel:|intent:)/i.test(href)){e.preventDefault();e.stopImmediatePropagation();alert('यह केवल सुरक्षित Demo है। बाहरी लिंक और संदेश भेजना बंद है।');}
+  },true);
+})();
+</script>
+
 </body></html>`;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['\ufeff', htmlDoc], { type: 'application/msword' }));
@@ -8513,15 +8595,15 @@
         schoolName:"आदर्श पब्लिक स्कूल (डेमो)", owner:"Demo Administrator", phone:"0000000000",
         teacherPin:"1234", rollLockEnabled:true, activeSetId:"DEMO_CLASS5_MATHS", examDuration:30,
         students:[
-          {id:"D001",srNo:"1001",admissionNo:"ADM-DEMO-001",name:"आरव शर्मा",fatherName:"रमेश शर्मा",motherName:"सीमा शर्मा",cls:"5",section:"A",mobile:"9000000001",status:"Active"},
-          {id:"D002",srNo:"1002",admissionNo:"ADM-DEMO-002",name:"अनन्या वर्मा",fatherName:"सुरेश वर्मा",motherName:"रीना वर्मा",cls:"5",section:"A",mobile:"9000000002",status:"Active"},
-          {id:"D003",srNo:"1003",admissionNo:"ADM-DEMO-003",name:"विवान सिंह",fatherName:"महेश सिंह",motherName:"पूजा सिंह",cls:"6",section:"A",mobile:"9000000003",status:"Active"}
+          {id:"D001",srNo:"1001",admissionNo:"ADM-DEMO-001",name:"आरव शर्मा",fatherName:"रमेश शर्मा",motherName:"सीमा शर्मा",cls:"5",section:"A",mobile:"0000000001",status:"Active"},
+          {id:"D002",srNo:"1002",admissionNo:"ADM-DEMO-002",name:"अनन्या वर्मा",fatherName:"सुरेश वर्मा",motherName:"रीना वर्मा",cls:"5",section:"A",mobile:"0000000002",status:"Active"},
+          {id:"D003",srNo:"1003",admissionNo:"ADM-DEMO-003",name:"विवान सिंह",fatherName:"महेश सिंह",motherName:"पूजा सिंह",cls:"6",section:"A",mobile:"0000000003",status:"Active"}
         ],
         teachers:[
-          {id:"T001",name:"सीमा जोशी",subject:"हिंदी",mobile:"9000000011",status:"Active"},
-          {id:"T002",name:"अमित कुमार",subject:"गणित",mobile:"9000000012",status:"Active"}
+          {id:"T001",name:"सीमा जोशी",subject:"हिंदी",mobile:"0000000011",status:"Active"},
+          {id:"T002",name:"अमित कुमार",subject:"गणित",mobile:"0000000012",status:"Active"}
         ],
-        admissions:[{id:"A001",name:"काव्या मीणा",fatherName:"मोहन मीणा",cls:"5",mobile:"9000000021",status:"Pending"}],
+        admissions:[{id:"A001",name:"काव्या मीणा",fatherName:"मोहन मीणा",cls:"5",mobile:"0000000021",status:"Pending"}],
         examSets:{
           "DEMO_CLASS5_MATHS":{title:"Unit Test 1",subject:"गणित",department:"SCHOOL",classScope:"5",questions:[
             {q:"12 × 3 का मान कितना है?",options:["24","30","36","42"],ans:"36"},
@@ -8586,6 +8668,42 @@
   window.vdlOpenLogin=function(){if(landing)landing.style.display='none';document.getElementById('welcomeScreen')?.classList.remove('show');document.getElementById('lockOverlay')?.classList.add('show');};
   const oldEnter=window.enterDemoMode;
   window.enterDemoMode=function(){if(landing)landing.style.display='none';if(typeof oldEnter==='function')oldEnter();};
+})();
+</script>
+
+
+<script id="vidya-demo-safety-and-simulation">
+(function(){
+  if(document.documentElement.dataset.vidyaDemo!=="true") return;
+  // Demo is an isolated local practice copy. Never send data to a real service.
+  const note = "यह Demo मोड है। यह कार्रवाई केवल नमूना डेटा पर दिखाई जाएगी; कोई वास्तविक SMS, WhatsApp, Firebase या बाहरी सेवा नहीं चलेगी।";
+  window.vidyaDemoNotice = function(message){
+    let box=document.getElementById('vidyaDemoNoticeBox');
+    if(!box){box=document.createElement('div');box.id='vidyaDemoNoticeBox';box.style.cssText='position:fixed;left:12px;right:12px;bottom:18px;z-index:2000000;background:#10285e;color:#fff;padding:14px 16px;border-radius:12px;box-shadow:0 8px 30px #0004;font:600 14px/1.5 Arial,sans-serif;text-align:center';document.body.appendChild(box);}
+    box.textContent=message||note; box.style.display='block'; clearTimeout(window.__vdlDemoNoticeTimer); window.__vdlDemoNoticeTimer=setTimeout(()=>box.style.display='none',4200);
+  };
+  const realOpen=window.open.bind(window);
+  window.open=function(url){
+    const u=String(url||'');
+    if(/^https?:\/\//i.test(u) && !u.startsWith(location.origin)) { window.vidyaDemoNotice('Demo में बाहरी लिंक नहीं खोला जाएगा। इसका केवल नमूना अभ्यास उपलब्ध है।'); return null; }
+    if(/^(sms:|mailto:|tel:)/i.test(u) || /wa\.me|whatsapp/i.test(u)){window.vidyaDemoNotice('Demo में वास्तविक WhatsApp/SMS/कॉल नहीं भेजे जाते।');return null;}
+    return realOpen.apply(window,arguments);
+  };
+  const realFetch=window.fetch ? window.fetch.bind(window) : null;
+  if(realFetch) window.fetch=function(){return Promise.reject(new Error('Demo mode: external network requests are disabled.'));};
+  document.addEventListener('click',function(ev){
+    const a=ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+    if(!a) return;
+    const href=a.getAttribute('href')||'';
+    if(/^(https?:\/\/|sms:|mailto:|tel:)/i.test(href) && !href.startsWith(location.origin)){
+      ev.preventDefault();ev.stopImmediatePropagation();window.vidyaDemoNotice(/^(sms:|mailto:|tel:)/i.test(href)?'Demo में वास्तविक संदेश या कॉल नहीं भेजे जाते।':'Demo में बाहरी वेबसाइट नहीं खोली जाएगी।');
+    }
+  },true);
+  document.addEventListener('DOMContentLoaded',function(){
+    const tag=document.createElement('div');tag.textContent='🧪 DEMO: नमूना डेटा • बदलाव इसी ब्राउज़र में • असली SMS/WhatsApp/Firebase बंद';
+    tag.style.cssText='position:sticky;top:0;z-index:1999999;background:#7c2d12;color:#fff;text-align:center;padding:7px 8px;font:700 12px Arial,sans-serif';
+    document.body.insertBefore(tag,document.body.firstChild);
+  });
 })();
 </script>
 
