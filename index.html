@@ -6657,6 +6657,61 @@
   #vidyaDemoLanding ~ #vidyaDemoReadonlyNotice,
   body:not(.vidya-demo-active) .vidya-demo-title-notice { display:none !important; }
 </style>
+
+<script id="vidya-login-classic-fallback">
+/* Classic-script bridge for buttons that use inline onclick handlers. */
+(function () {
+  let captcha = "";
+  function refreshCaptcha() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    captcha = Array.from({length:6}, () => chars[Math.floor(Math.random()*chars.length)]).join("");
+    const display = document.getElementById("captchaText");
+    if (display) display.textContent = captcha;
+    const input = document.getElementById("captchaInput");
+    if (input) input.value = "";
+  }
+  window.generateLoginCaptcha = refreshCaptcha;
+  window.submitPin = async function () {
+    const err = document.getElementById("lockErr");
+    if (err) err.textContent = "";
+    const entered = (document.getElementById("captchaInput")?.value || "").trim().toUpperCase();
+    if (!captcha) refreshCaptcha();
+    if (!entered || entered !== captcha) {
+      if (err) err.textContent = "Captcha गलत है। नया Captcha देखकर सही कोड लिखें।";
+      refreshCaptcha();
+      return;
+    }
+    const instituteId = (document.getElementById("instituteIdInput")?.value || "").trim();
+    const userName = (document.getElementById("userNameInput")?.value || "").trim();
+    const password = document.getElementById("pinInput")?.value || "";
+    refreshCaptcha();
+    try {
+      if (instituteId !== "Yaksh123" || userName !== "8104924116") {
+        throw new Error("यह लॉगिन केवल Master Admin के लिए है। स्कूल नीचे दिए गए School Login से प्रवेश करें।");
+      }
+      if (typeof window.firebaseSignIn !== "function" || !window.firebaseAuth) {
+        throw new Error("Firebase अभी तैयार नहीं है। इंटरनेट जाँचकर पेज Refresh करें।");
+      }
+      await window.firebaseSignIn("sushil7891@gmail.com", password);
+      document.getElementById("lockOverlay")?.classList.remove("show");
+      const pin = document.getElementById("pinInput");
+      if (pin) pin.value = "";
+      if (window.__pendingTeacherExit) {
+        window.__pendingTeacherExit = false;
+        if (typeof window.applyStudentExamMode === "function") window.applyStudentExamMode(false);
+      }
+    } catch (e) {
+      if (err) err.textContent = e?.message || "Login नहीं हुआ। विवरण और इंटरनेट जाँचें।";
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", refreshCaptcha, {once:true});
+  } else {
+    refreshCaptcha();
+  }
+})();
+</script>
+
 </body></html>`;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['\ufeff', htmlDoc], { type: 'application/msword' }));
@@ -8594,7 +8649,6 @@
 
 <script id="vidya-demo-mode">
 (function(){
-  if (document.documentElement.dataset.vidyaDemo !== "true") return;
   window.enterDemoMode = function(){
     try {
       const sample = {
@@ -8652,7 +8706,7 @@
 <section id="vidyaDemoLanding" aria-label="Vidya Core ERP Demo Welcome">
   <header class="vdl-topline"><span>Smart School &amp; Coaching Management Platform</span><span>☎ सहायता • Vidya Core ERP</span></header>
   <nav class="vdl-nav"><div class="vdl-logo"><span class="vdl-mark">V</span><span>Vidya <b>Core ERP</b><small>MANAGE • AUTOMATE • GROW</small></span></div><button type="button" class="vdl-login" onclick="vdlOpenLogin()">LOGIN</button><button type="button" class="vdl-menu" onclick="vdlShowFeatures()" aria-label="सुविधाएँ देखें">☰</button></nav>
-  <main class="vdl-hero"><div class="vdl-chip">✧ SMART EDUCATION MANAGEMENT PLATFORM</div><h1>One Smart ERP.<br><span>Every Part of Education.</span></h1><p class="vdl-intro">स्कूल और कोचिंग का डिजिटल प्रबंधन — विद्यार्थी, प्रवेश, फीस, उपस्थिति, परीक्षा, परिणाम और शिक्षक प्रबंधन एक ही प्लेटफॉर्म पर।</p><div class="vdl-actions"><button type="button" class="vdl-primary" onclick="enterDemoMode()">Request a Demo&nbsp; →</button><button type="button" class="vdl-secondary" onclick="vdlShowFeatures()">सुविधाएँ देखें</button></div><div class="vdl-note">🧪 यह Demo नमूना डेटा पर चलता है। वास्तविक स्कूल डेटा सुरक्षित और अलग रहता है।</div></main>
+  <main class="vdl-hero"><div class="vdl-chip">✧ SMART EDUCATION MANAGEMENT PLATFORM</div><h1>One Smart ERP.<br><span>Every Part of Education.</span></h1><p class="vdl-intro">स्कूल और कोचिंग का डिजिटल प्रबंधन — विद्यार्थी, प्रवेश, फीस, उपस्थिति, परीक्षा, परिणाम और शिक्षक प्रबंधन एक ही प्लेटफॉर्म पर।</p><div class="vdl-actions"><button type="button" class="vdl-primary" onclick="vdlShowDemoRequest()">Request a Demo&nbsp; →</button><button type="button" class="vdl-secondary" onclick="vdlShowFeatures()">सुविधाएँ देखें</button></div><div class="vdl-note">🧪 यह Demo नमूना डेटा पर चलता है। वास्तविक स्कूल डेटा सुरक्षित और अलग रहता है।</div></main>
   <section id="vdlFeatures" class="vdl-features" tabindex="-1" aria-label="Vidya Core ERP की सुविधाएँ"><div class="vdl-chip">VIDYA CORE ERP</div><h2>हमारे ERP की प्रमुख सुविधाएँ</h2><p class="vdl-feature-intro">एक ही जगह पर स्कूल और कोचिंग संस्थान के रोज़मर्रा के काम का सरल डिजिटल प्रबंधन। नीचे दी गई सुविधाओं की जानकारी केवल देखने के लिए है।</p><div class="vdl-grid">
 <article>🎓 <b>विद्यार्थी प्रबंधन</b><small>विद्यार्थी का नाम, कक्षा, रोल नंबर, अभिभावक और संपर्क विवरण व्यवस्थित रखें।</small></article>
 <article>📝 <b>नया प्रवेश</b><small>प्रवेश फॉर्म, एडमिशन नंबर और विद्यार्थी का रिकॉर्ड तैयार करने की सुविधा।</small></article>
@@ -8708,40 +8762,56 @@
 #vidyaDemoLanding #vdlDemoRequestForm button{border:0;border-radius:15px;padding:16px 18px;background:linear-gradient(100deg,#10285e,#6845c8);color:#fff;font-size:16px;font-weight:800}
 #vidyaDemoLanding #vdlDemoRequestForm>small{font-size:12px;line-height:1.6;color:#667085;text-align:center}
 </style>
-<script>
+<script id="vidya-demo-landing-actions">
 (function(){
   const landing=document.getElementById('vidyaDemoLanding');
-  window.vdlShowFeatures=function(){const section=document.getElementById('vdlFeatures');if(!section)return;section.scrollIntoView({behavior:'smooth',block:'start'});section.focus({preventScroll:true});};
-  window.vdlOpenLogin=function(){if(landing)landing.style.display='none';document.getElementById('welcomeScreen')?.classList.remove('show');document.getElementById('lockOverlay')?.classList.add('show');};
-
-  const requestForm=document.getElementById('vdlDemoRequestForm');
-  if(requestForm){requestForm.addEventListener('submit',function(ev){
-    ev.preventDefault();
-    if(!requestForm.reportValidity()) return;
-    const d=new FormData(requestForm);
-    const lines=[
-      'Vidya Core ERP — डेमो अनुरोध',
-      'नाम: '+(d.get('name')||''),
-      'ईमेल: '+(d.get('email')||'नहीं दिया'),
-      'मोबाइल: '+(d.get('phone')||''),
-      'संस्था: '+(d.get('institution')||''),
-      'संस्था का प्रकार: '+(d.get('type')||''),
-      'विद्यार्थियों की संख्या: '+(d.get('students')||''),
-      'जरूरत: '+(d.get('message')||'नहीं बताई')
-    ];
-    const url='https://wa.me/918104924116?text='+encodeURIComponent(lines.join('\n'));
-    window.open(url,'_blank','noopener,noreferrer');
-  });}
-  const oldEnter=window.enterDemoMode;
-  window.enterDemoMode=function(){
-    if(typeof oldEnter!=='function'){alert("डेमो अभी तैयार नहीं है। पेज रीफ्रेश करके दोबारा प्रयास करें।");return;}
-    if(landing)landing.style.display='none';
-    oldEnter();
-    if(landing && document.body.classList.contains('vidya-demo-active')) landing.style.display='none';
+  window.vdlShowFeatures=function(){
+    const section=document.getElementById('vdlFeatures');
+    if(section) section.scrollIntoView({behavior:'smooth',block:'start'});
   };
+  window.vdlShowDemoRequest=function(){
+    const form=document.getElementById('vdlDemoRequestForm');
+    const wrap=form && form.closest('.vdl-request-wrap');
+    if(!wrap){alert('डेमो अनुरोध फॉर्म नहीं मिला। पेज रीफ्रेश करें।');return;}
+    wrap.scrollIntoView({behavior:'smooth',block:'start'});
+    const first=form.querySelector('input[name="name"]');
+    if(first) setTimeout(()=>first.focus({preventScroll:true}),400);
+  };
+  window.vdlOpenLogin=function(){
+    if(landing) landing.style.display='none';
+    const welcome=document.getElementById('welcomeScreen');
+    if(welcome) welcome.classList.remove('show');
+    const lock=document.getElementById('lockOverlay');
+    if(lock){lock.style.display='flex';lock.classList.add('show');lock.style.position='fixed';lock.style.inset='0';lock.style.zIndex='2147483000';}
+    else alert('Login स्क्रीन नहीं मिली। पेज रीफ्रेश करें।');
+  };
+  const requestForm=document.getElementById('vdlDemoRequestForm');
+  if(requestForm && !requestForm.dataset.bound){
+    requestForm.dataset.bound='true';
+    requestForm.addEventListener('submit',function(ev){
+      ev.preventDefault();
+      if(!requestForm.reportValidity()) return;
+      const d=new FormData(requestForm);
+      const lines=['Vidya Core ERP — डेमो अनुरोध','नाम: '+(d.get('name')||''),'ईमेल: '+(d.get('email')||'नहीं दिया'),'मोबाइल: '+(d.get('phone')||''),'संस्था: '+(d.get('institution')||''),'संस्था का प्रकार: '+(d.get('type')||''),'विद्यार्थियों की संख्या: '+(d.get('students')||''),'जरूरत: '+(d.get('message')||'नहीं बताई')];
+      const url='https://wa.me/918104924116?text='+encodeURIComponent(lines.join('\\n'));
+      window.open(url,'_blank','noopener,noreferrer');
+    });
+  }
 })();
 </script>
-
+<script id="vidya-demo-engine-fallback">
+window.addEventListener('load',function(){
+  const demoButtons=document.querySelectorAll('button[onclick="enterDemoMode()"]');
+  if(typeof window.enterDemoMode!=='function'){
+    window.enterDemoMode=function(){
+      if(typeof window.__vidyaLoadIsolatedDemo!=='function'){
+        alert('डेमो इंजन लोड नहीं हुआ। कृपया पेज को एक बार रीफ्रेश करें।');return;
+      }
+      alert('डेमो इंजन उपलब्ध है, लेकिन नमूना डेटा आरंभ नहीं हो पाया। कृपया सहायता से संपर्क करें।');
+    };
+  }
+});
+</script>
 
 <script id="vidya-demo-safety-and-simulation">
 (function(){
