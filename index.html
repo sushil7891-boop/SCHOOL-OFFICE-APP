@@ -3757,6 +3757,16 @@
     }
 
     let db = loadDb();
+
+    // Public bridge for the isolated demo launcher. Keep initState/db/KEY inside
+    // the ERP script; expose only this controlled sample-data initializer.
+    window.__vidyaLoadIsolatedDemo = function(sample) {
+      if (!sample || typeof sample !== "object") throw new Error("डेमो नमूना डेटा उपलब्ध नहीं है।");
+      KEY = "vidya_core_erp_demo_cache_v1";
+      db = Object.assign(initState(), sample);
+      localStorage.setItem(KEY, JSON.stringify(db));
+      return true;
+    };
     function syncInstitutionBranding() {
       const owner = String(db?.owner || db?.schoolName || "विद्यालय व्यवस्थापक").trim();
       const phone = String(db?.phone || "").trim();
@@ -6608,20 +6618,7 @@
       ev.preventDefault();ev.stopImmediatePropagation();window.vidyaDemoNotice(/^(sms:|mailto:|tel:)/i.test(href)?'Demo में वास्तविक संदेश या कॉल नहीं भेजे जाते।':'Demo में बाहरी वेबसाइट नहीं खोली जाएगी।');
     }
   },true);
-  document.addEventListener('DOMContentLoaded',function(){
-    const tag=document.createElement('div');tag.textContent='🧪 DEMO: नमूना डेटा • बदलाव इसी ब्राउज़र में • असली SMS/WhatsApp/Firebase बंद';
-    tag.style.cssText='position:sticky;top:0;z-index:1999999;background:#7c2d12;color:#fff;text-align:center;padding:7px 8px;font:700 12px Arial,sans-serif';
-    const welcomeTitle=document.querySelector('#welcomeScreen .welcome-title');
-    if(welcomeTitle){
-      tag.style.cssText='position:relative;z-index:10;background:#7c2d12;color:#fff;text-align:center;padding:8px 10px;margin:12px auto 0;max-width:520px;border-radius:10px;font:700 12px Arial,sans-serif';
-      welcomeTitle.insertAdjacentElement('afterend',tag);
-    }else{
-      const brand=document.querySelector('.hero .brand-lockup');
-      if(brand) brand.insertAdjacentElement('afterend',tag);
-      else document.body.insertBefore(tag,document.body.firstChild);
-    }
-  });
-})();
+  // No banner is injected on the public landing page.\n})();
 </script>
 
 <style id="vidya-demo-readonly-style">
@@ -6629,33 +6626,7 @@
 #vidyaDemoReadonlyNotice span{font-weight:400;display:block;font-size:12px;margin-top:2px}
 .vidya-demo-locked{opacity:.72!important;cursor:not-allowed!important}
 </style>
-<script id="vidya-demo-readonly-guard">
-(()=>{
-  if(document.documentElement.dataset.vidyaDemo!=='true') return;
-  const notice=document.createElement('div');
-  notice.id='vidyaDemoReadonlyNotice';
-  notice.innerHTML='👁️ VIDYA CORE ERP — VIEW ONLY DEMO<span>आप सभी सुविधाएँ देख सकते हैं। डेटा जोड़ना, बदलना, हटाना या असली लिंक/संदेश भेजना बंद है।</span>';
-  document.body.insertBefore(notice,document.body.firstChild);
-  const allowed=/^(openTab|showFeeView|openScholarService|openDocPack|toggleScholarSubmenu|close[A-Z]|scrollTo|enterDemoMode|enterVidyaERP|resetDemoData)/;
-  function isNav(el){
-    const h=el.getAttribute('onclick')||'';
-    return allowed.test(h.trim()) || /scrollIntoView|\.style\.(display|visibility)|classList\.(add|remove|toggle)/.test(h);
-  }
-  document.addEventListener('click',e=>{
-    const el=e.target.closest('button,input[type=button],input[type=submit],a[role=button]');
-    if(!el) return;
-    if(el.id==='vidyaDemoReadonlyNotice') return;
-    if(isNav(el)) { if(/^resetDemoData/.test(el.getAttribute('onclick')||'')) {e.preventDefault();e.stopImmediatePropagation();} return; }
-    e.preventDefault();e.stopImmediatePropagation();
-    const old=el.getAttribute('title'); el.setAttribute('title','यह केवल देखने वाला Demo है — बदलाव बंद हैं।');
-    el.classList.add('vidya-demo-locked');
-  },true);
-  document.addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();},true);
-  document.addEventListener('change',e=>{if(e.target.matches('input,select,textarea')){e.preventDefault();e.stopImmediatePropagation();}},true);
-  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['s','p'].includes(e.key.toLowerCase())){if(e.key.toLowerCase()==='s'){e.preventDefault();}}},true);
-  document.querySelectorAll('input:not([type=button]):not([type=submit]),select,textarea').forEach(el=>{el.disabled=true;el.setAttribute('aria-disabled','true');});
-})();
-</script>
+<script id="vidya-demo-readonly-guard">/* Landing page is public; demo actions are protected by the isolated demo guard. */</script>
 
 <script id="vidya-demo-network-isolation">
 (()=>{
@@ -6675,6 +6646,10 @@
 })();
 </script>
 
+<style id="vidya-demo-banner-cleanup">
+  #vidyaDemoLanding ~ #vidyaDemoReadonlyNotice,
+  body:not(.vidya-demo-active) .vidya-demo-title-notice { display:none !important; }
+</style>
 </body></html>`;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['\ufeff', htmlDoc], { type: 'application/msword' }));
@@ -8644,9 +8619,10 @@
         attendance:{},examShareLinks:[],syncQueue:[],smsLogs:[],rbseImports:[],
         externalExamStudents:[],marksEntries:{},feeRecords:[],expenses:[]
       };
-      localStorage.setItem("vidya_core_erp_demo_cache_v1",JSON.stringify(sample));
-      KEY="vidya_core_erp_demo_cache_v1";
-      db=Object.assign(initState(),sample);
+      if (typeof window.__vidyaLoadIsolatedDemo !== "function") {
+        throw new Error("ERP का डेमो इंजन अभी तैयार नहीं हुआ। पेज रीफ्रेश करके दोबारा प्रयास करें।");
+      }
+      window.__vidyaLoadIsolatedDemo(sample);
       document.getElementById("lockOverlay")?.classList.remove("show");
       document.getElementById("welcomeScreen")?.classList.remove("show");
       document.body.classList.add("vidya-demo-active");
@@ -8660,7 +8636,7 @@
     } catch(e) { console.error(e); alert("डेमो शुरू नहीं हो पाया: "+(e.message||e)); }
   };
   const style=document.createElement("style");
-  style.textContent="body.vidya-demo-active::before{content:'🧪 DEMO VERSION — नमूना डेटा, Firebase बंद';position:sticky;top:0;z-index:99999;display:block;text-align:center;padding:8px 10px;background:#7c2d12;color:#fff;font-weight:800}body.vidya-demo-active #lockOverlay{display:none!important}";
+  style.textContent="body.vidya-demo-active #lockOverlay{display:none!important}";
   document.head.appendChild(style);
 })();
 </script>
@@ -8750,7 +8726,12 @@
     window.open(url,'_blank','noopener,noreferrer');
   });}
   const oldEnter=window.enterDemoMode;
-  window.enterDemoMode=function(){if(landing)landing.style.display='none';if(typeof oldEnter==='function')oldEnter();};
+  window.enterDemoMode=function(){
+    if(typeof oldEnter!=='function'){alert("डेमो अभी तैयार नहीं है। पेज रीफ्रेश करके दोबारा प्रयास करें।");return;}
+    if(landing)landing.style.display='none';
+    oldEnter();
+    if(landing && document.body.classList.contains('vidya-demo-active')) landing.style.display='none';
+  };
 })();
 </script>
 
