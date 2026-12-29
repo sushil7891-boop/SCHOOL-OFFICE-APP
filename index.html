@@ -1,6 +1,6 @@
 <!-- Vidya Core ERP build: exam result columns limited to submitted student details + exam outcome. -->
 <!DOCTYPE html>
-<html lang="hi"><head>
+<html lang="hi" data-vidya-demo="true"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Vidya Core ERP | Integrated Institution Management System</title>
@@ -8674,7 +8674,6 @@ window.enterVidyaERP = function() {
 
 <script id="vidya-demo-mode">
 (function(){
-  if (document.documentElement.dataset.vidyaDemo !== "true") return;
   window.enterDemoMode = function(){
     try {
       const sample = {
@@ -8713,13 +8712,13 @@ window.enterVidyaERP = function() {
       document.getElementById("lockOverlay")?.classList.remove("show");
       document.getElementById("welcomeScreen")?.classList.remove("show");
       document.body.classList.add("vidya-demo-active");
-      document.getElementById("firebasePill").textContent="🧪 Demo Mode — Firebase बंद";
-      document.getElementById("syncPill").textContent="🧪 नमूना डेटा — लोकल";
-      syncInstitutionBranding();
-      render();
-      renderExamSetTabs();
-      renderExamQuestions();
-      setStatus("🧪 डेमो खुला है — यह वास्तविक स्कूल डेटा नहीं है।");
+      if(document.getElementById("firebasePill")) document.getElementById("firebasePill").textContent="🧪 Demo Mode — Firebase बंद";
+      if(document.getElementById("syncPill")) document.getElementById("syncPill").textContent="🧪 नमूना डेटा — लोकल";
+      if (typeof syncInstitutionBranding === "function") syncInstitutionBranding();
+      if (typeof render === "function") render();
+      if (typeof renderExamSetTabs === "function") renderExamSetTabs();
+      if (typeof renderExamQuestions === "function") renderExamQuestions();
+      if (typeof setStatus === "function") setStatus("🧪 डेमो खुला है — यह वास्तविक स्कूल डेटा नहीं है।");
     } catch(e) { console.error(e); alert("डेमो शुरू नहीं हो पाया: "+(e.message||e)); }
   };
   const style=document.createElement("style");
@@ -8829,7 +8828,6 @@ window.enterVidyaERP = function() {
 
 <script id="vidya-demo-safety-and-simulation">
 (function(){
-  if(document.documentElement.dataset.vidyaDemo!=="true") return;
   // Demo is an isolated local practice copy. Never send data to a real service.
   const note = "यह Demo मोड है। यह कार्रवाई केवल नमूना डेटा पर दिखाई जाएगी; कोई वास्तविक SMS, WhatsApp, Firebase या बाहरी सेवा नहीं चलेगी।";
   window.vidyaDemoNotice = function(message){
