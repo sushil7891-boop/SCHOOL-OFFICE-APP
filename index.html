@@ -3411,17 +3411,29 @@
         // Demo reads one public, synthetic summary document from the isolated Demo project.
         // Firestore Rules deny every write and every other document path.
         if (isDemoRuntime) {
+          // Demo must remain usable even before its optional demo Firestore document
+          // has been created. Use synthetic, non-personal sample counts as a fallback.
+          const loadLocalDemoFallback = () => {
+            if (typeof window.applyDemoFirestoreRecord === "function") {
+              window.applyDemoFirestoreRecord({
+                schoolName: "VIDYA CORE ERP DEMO SCHOOL",
+                board: "RBSE",
+                studentsCount: 25,
+                teachersCount: 5
+              });
+            }
+            const status = document.getElementById("syncPill");
+            if (status) status.textContent = "👁️ Demo नमूना डेटा — केवल देखने के लिए";
+          };
           getDoc(doc(dbCloud, "demoPublic", "demoSchool")).then((snap) => {
             if (snap.exists() && typeof window.applyDemoFirestoreRecord === "function") {
               window.applyDemoFirestoreRecord(snap.data());
             } else {
-              const status = document.getElementById("syncPill");
-              if (status) status.textContent = "Demo sample record नहीं मिला";
+              loadLocalDemoFallback();
             }
           }).catch((err) => {
-            console.warn("Demo sample read unavailable:", err);
-            const status = document.getElementById("syncPill");
-            if (status) status.textContent = "Demo sample load नहीं हुआ — Firestore Rules जाँचें";
+            console.warn("Demo sample read unavailable; using local synthetic demo:", err);
+            loadLocalDemoFallback();
           });
         }
         // Public exam links use an unguessable document ID. Students can read only
@@ -3963,6 +3975,7 @@ if (location.hash === '#demo') {
   setTimeout(() => window.openVidyaCore('login'), 0);
 }
 window.startVidyaReadOnlyDemo=function(){
+  if (location.hash !== '#demo') { window.location.hash = '#demo'; window.location.reload(); return; }
   window.__VIDYA_READ_ONLY_DEMO__=true;
   document.getElementById('welcomeScreen')?.classList.remove('show');
   const lock=document.getElementById('lockOverlay');
