@@ -285,7 +285,7 @@ function renderFees(){
   if(!feeRows.length){$("feeList").className="student-empty";$("feeList").textContent="अभी कोई फीस जमा रिकॉर्ड नहीं है। ऊपर फॉर्म से पहली फीस जमा करें।";return}
   $("feeList").className="student-table-wrap";
   $("feeList").innerHTML='<table class="fee-table"><thead><tr><th>रसीद संख्या</th><th>तारीख</th><th>प्रवेश संख्या</th><th>विद्यार्थी</th><th>विवरण / किस्त</th><th>राशि</th><th>तरीका</th><th>कार्यवाही</th></tr></thead><tbody>'+
-    feeRows.map(f=>'<tr><td>'+safeText(f.receiptNo)+'</td><td>'+safeText(f.date)+'</td><td>'+safeText(f.admissionNo)+'</td><td>'+safeText(f.studentName)+'</td><td>'+safeText(f.description)+'</td><td>'+money(f.amount)+'</td><td>'+safeText(f.mode)+'</td><td><button type="button" class="secondary" data-fee-print="'+safeText(f.id)+'">रसीद प्रिंट</button> <button type="button" class="secondary" data-fee-wa="'+safeText(f.id)+'">WhatsApp</button></td><td><button type="button" class="secondary" data-admission-print="'+safeText(s.id)+'">फॉर्म प्रिंट</button></td><td><button type="button" class="secondary" data-admission-print="'+safeText(s.id)+'">फॉर्म प्रिंट</button></td><td><button type="button" class="secondary" data-admission-print="'+safeText(s.id)+'">फॉर्म प्रिंट</button></td></tr>').join("")+
+    feeRows.map(f=>'<tr><td>'+safeText(f.receiptNo)+'</td><td>'+safeText(f.date)+'</td><td>'+safeText(f.admissionNo)+'</td><td>'+safeText(f.studentName)+'</td><td>'+safeText(f.description)+'</td><td>'+money(f.amount)+'</td><td>'+safeText(f.mode)+'</td><td><button type="button" class="secondary" data-fee-print="'+safeText(f.id)+'">रसीद प्रिंट</button> <button type="button" class="secondary" data-fee-wa="'+safeText(f.id)+'">WhatsApp</button></td><td><button type="button" class="secondary" data-admission-print="'+safeText(s.id)+'">फॉर्म प्रिंट</button></td><td><button type="button" class="secondary" data-admission-print="'+safeText(s.id)+'">फॉर्म प्रिंट</button></td><td><button type="button" class="secondary" data-admission-print="'+safeText(s.id)+'">फॉर्म प्रिंट</button></td><td><button type="button" class="secondary" data-idcard-print="'+safeText(s.id)+'">ID कार्ड</button></td></tr>').join("")+
     '</tbody></table>';
 }
 async function loadFees(){
@@ -496,7 +496,7 @@ function renderScholarRegister(){
   $("scholarSummary").innerHTML='<span>कुल विद्यार्थी: '+studentRows.length+'</span><span>दिख रहे: '+rows.length+'</span><span>निर्धारित फीस: ₹'+totalFee.toLocaleString("en-IN")+'</span>';
   if(!rows.length){$("scholarTable").className="student-empty";$("scholarTable").textContent="कोई विद्यार्थी रिकॉर्ड नहीं मिला।";return}
   $("scholarTable").className="student-table-wrap";
-  $("scholarTable").innerHTML='<table class="student-table" style="min-width:1100px"><thead><tr><th>SR नंबर</th><th>फोटो</th><th>प्रवेश संख्या</th><th>विद्यार्थी</th><th>पिता</th><th>माता</th><th>कक्षा</th><th>मोबाइल</th><th>जन्मतिथि</th><th>लिंग</th><th>सत्र</th><th>पता</th><th>निर्धारित फीस</th><th>प्रवेश फॉर्म</th></tr></thead><tbody>'+
+  $("scholarTable").innerHTML='<table class="student-table" style="min-width:1100px"><thead><tr><th>SR नंबर</th><th>फोटो</th><th>प्रवेश संख्या</th><th>विद्यार्थी</th><th>पिता</th><th>माता</th><th>कक्षा</th><th>मोबाइल</th><th>जन्मतिथि</th><th>लिंग</th><th>सत्र</th><th>पता</th><th>निर्धारित फीस</th><th>प्रवेश फॉर्म</th><th>ID कार्ड</th></tr></thead><tbody>'+
     rows.map(s=>'<tr><td>'+safeText(s.srNo||"—")+'</td><td>'+(s.photoDataUrl?'<img src="'+s.photoDataUrl+'" alt="फोटो" style="width:42px;height:42px;object-fit:cover;border-radius:6px">':"—")+'</td><td>'+safeText(s.admissionNo)+'</td><td>'+safeText(s.name)+'</td><td>'+safeText(s.fatherName)+'</td><td>'+safeText(s.motherName)+'</td><td>'+safeText(s.className)+'</td><td>'+safeText(s.mobile)+'</td><td>'+safeText(s.dob)+'</td><td>'+safeText(s.gender)+'</td><td>'+safeText(s.session)+'</td><td>'+safeText(s.address)+'</td><td>₹'+Number(s.totalFee||0).toLocaleString("en-IN")+'</td><td><button type="button" class="secondary" data-admission-print="'+safeText(s.id)+'">फॉर्म प्रिंट</button></td></tr>').join("")+
     '</tbody></table>';
 }
@@ -508,6 +508,19 @@ async function openScholarRegister(){
   catch(e){$("scholarTable").textContent="रजिस्टर लोड नहीं हुआ: "+(e.code||e.message)+"। Firestore Rules जाँचें।"}
 }
 
+
+$("scholarTable").addEventListener("click",ev=>{
+  const btn=ev.target.closest("[data-idcard-print]");
+  if(!btn)return;
+  const s=studentRows.find(x=>x.id===btn.dataset.idcardPrint);
+  if(!s)return;
+  const w=window.open("","_blank");
+  if(!w)return alert("प्रिंट विंडो नहीं खुली। ब्राउज़र में pop-up अनुमति दें।");
+  const photo=s.photoDataUrl?'<img src="'+s.photoDataUrl+'" alt="विद्यार्थी फोटो">':'<div class="photo-empty">PHOTO</div>';
+  const esc=v=>safeText(v||"—");
+  w.document.write('<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>Student ID Card</title><style>@page{size:A4;margin:12mm}body{font-family:Arial,sans-serif;color:#142c50}.sheet{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}.card{width:330px;height:205px;border:1.5px solid #244a7b;border-radius:12px;overflow:hidden;box-sizing:border-box;position:relative;background:#fff}.head{background:#173b6b;color:white;padding:10px 12px;font-size:17px;font-weight:bold;text-align:center}.sub{font-size:10px;font-weight:normal;margin-top:3px}.body{display:flex;gap:12px;padding:12px}.photo img,.photo-empty{width:82px;height:100px;object-fit:cover;border:1px solid #aab7c8;border-radius:5px}.photo-empty{display:flex;align-items:center;justify-content:center;font-size:11px;color:#777}.details{font-size:11px;line-height:1.65;flex:1}.name{font-size:15px;font-weight:bold;color:#173b6b;margin-bottom:3px}.foot{position:absolute;bottom:0;left:0;right:0;background:#edf3fb;padding:5px 10px;font-size:9px;text-align:center}.back{padding:14px;font-size:11px;line-height:1.6}.back h3{text-align:center;margin:0 0 8px;color:#173b6b}.sign{margin-top:35px;display:flex;justify-content:space-between;font-size:10px}.hint{font-size:9px;color:#555;margin-top:14px}@media print{.card{break-inside:avoid}}</style></head><body><div class="sheet"><section class="card"><div class="head">Vidya Core ERP<div class="sub">STUDENT IDENTITY CARD</div></div><div class="body"><div class="photo">'+photo+'</div><div class="details"><div class="name">'+esc(s.name)+'</div><div>SR No.: '+esc(s.srNo)+'</div><div>Admission No.: '+esc(s.admissionNo)+'</div><div>Father: '+esc(s.fatherName)+'</div><div>Class: '+esc(s.className)+'</div><div>Session: '+esc(s.session)+'</div><div>Mobile: '+esc(s.mobile)+'</div></div></div><div class="foot">स्कूल ID: '+esc(currentSchoolId)+'</div></section><section class="card"><div class="head">महत्वपूर्ण जानकारी</div><div class="back"><h3>STUDENT ID CARD</h3><div>• यह पहचान पत्र विद्यालय की संपत्ति है।</div><div>• मिलने पर कृपया विद्यालय में जमा करें।</div><div>• आपात स्थिति में विद्यालय से संपर्क करें।</div><div class="sign"><span>अभिभावक</span><span>प्रधानाचार्य</span></div><div class="hint">यह कार्ड केवल संबंधित विद्यार्थी के लिए जारी किया गया है।</div></div><div class="foot">Vidya Core ERP • Smart School Management</div></section></div><script>window.onload=()=>window.print();<\\/script></body></html>');
+  w.document.close();
+});
 $("scholarTable").addEventListener("click",ev=>{
   const btn=ev.target.closest("[data-admission-print]");
   if(!btn)return;
