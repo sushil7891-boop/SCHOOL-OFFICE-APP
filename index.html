@@ -773,21 +773,35 @@ if(!isPublicExam)onAuthStateChanged(auth,async user=>{
   $("loginPanel").classList.remove("hidden");
   if(!user){["studentView","scholarView","attendanceView","feesView","examView","studentExamView"].forEach(id=>$(id)?.classList.add("hidden"));return;}
   try{
-    const s=await getDoc(doc(db,"Students","ADM-2026","UserSchools",user.uid));
-    if(!s.exists()){show("OTP सही है, लेकिन इस UID की स्कूल प्रोफाइल नहीं मिली। Master Admin से UserSchools में UID की प्रोफाइल बनवाएँ।",true);await signOut(auth);return}
+    show("OTP सत्यापित। UID मिल गया; स्कूल प्रोफाइल पढ़ी जा रही है…");
+    const profileRef=doc(db,"Students","ADM-2026","UserSchools",user.uid);
+    const profilePromise=getDoc(profileRef);
+    const s=await Promise.race([
+      profilePromise,
+      new Promise((_,reject)=>setTimeout(()=>reject(new Error("Firestore से 15 सेकंड में जवाब नहीं मिला। इंटरनेट, Firestore Rules और Firebase नेटवर्क जाँचें।")),15000))
+    ]);
+    if(!s.exists()){
+      show("OTP सही है, लेकिन इस UID की स्कूल प्रोफाइल नहीं मिली। Authentication UID और UserSchools Document ID का पूरा मिलान करें।",true);
+      return;
+    }
     const p=s.data();
-    if(p.active!==true||!p.schoolId||!p.role){show("स्कूल खाता सक्रिय नहीं है या प्रोफाइल में schoolId/role अधूरा है।",true);await signOut(auth);return}
+    if(p.active!==true||!String(p.schoolId||"").trim()||String(p.role||"").trim()!=="school"){
+      show("स्कूल प्रोफाइल मिली, लेकिन मान गलत हैं। active=true, role=school और schoolId सही होना चाहिए।",true);
+      return;
+    }
     currentSchoolId=String(p.schoolId).trim();
     $("profileText").textContent="स्कूल ID: "+currentSchoolId+"  •  भूमिका: "+p.role;
     $("loginPanel").classList.add("hidden");
-    $("dashboard").classList.remove("hidden");$("studentView").classList.add("hidden");$("attendanceView").classList.add("hidden");$("homeView").classList.remove("hidden");show("सफलतापूर्वक लॉगिन हुआ।")
+    $("dashboard").classList.remove("hidden");
+    ["studentView","scholarView","attendanceView","feesView","examView","studentExamView"].forEach(id=>$(id)?.classList.add("hidden"));
+    $("homeView").classList.remove("hidden");
+    show("सफलतापूर्वक लॉगिन हुआ।");
    }catch(e){
     currentSchoolId=null;
     $("dashboard").classList.add("hidden");
     $("loginPanel").classList.remove("hidden");
     ["studentView","scholarView","attendanceView","feesView","examView","studentExamView"].forEach(id=>$(id)?.classList.add("hidden"));
-    show("खाते की अनुमति जाँची नहीं जा सकी: "+(e.code||e.message||"अज्ञात त्रुटि"),true);
-    await signOut(auth);
+    show("स्कूल प्रोफाइल जाँच में त्रुटि: "+(e.code||e.message||"अज्ञात त्रुटि"),true);
   }
 });
 $("logout").onclick=async()=>{
