@@ -84,6 +84,9 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 .fee-table{border-collapse:collapse;width:100%;min-width:760px;font-size:13px}
 .fee-table th,.fee-table td{padding:10px;border-bottom:1px solid #e8edf5;text-align:left;white-space:nowrap}
 .fee-table th{background:#f3f7ff;color:#27436f}
+#feeReport{margin-top:12px}
+#feeReport .fee-table{min-width:650px}
+#selectedFeeBalance{background:#f0f5ff;color:#24477f}
 .fee-table td button{margin:0;padding:7px 10px;font-size:12px}
 #feeReceipt{display:none}
 @media(max-width:760px){.fee-form{grid-template-columns:1fr 1fr}}
@@ -141,6 +144,7 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
           <div class="field"><label for="studentGender">लिंग</label><select id="studentGender"><option value="">चुनें</option><option>बालक</option><option>बालिका</option><option>अन्य</option></select></div>
           <div class="field"><label for="studentSession">सत्र</label><input id="studentSession" value="2026-27" maxlength="20"></div>
           <div class="field"><label for="studentAddress">पता</label><input id="studentAddress" maxlength="250" placeholder="गाँव / शहर"></div>
+          <div class="field"><label for="studentTotalFee">सत्र की कुल निर्धारित फीस (₹)</label><input id="studentTotalFee" type="number" min="0" step="0.01" value="0" placeholder="जैसे 12000"></div>
         </div>
         <div class="student-actions">
           <button type="submit" id="saveStudent">विद्यार्थी सेव करें</button>
@@ -172,11 +176,16 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
           <div class="field"><label for="feeMode">भुगतान का तरीका</label><select id="feeMode"><option>नकद</option><option>UPI</option><option>बैंक ट्रांसफर</option><option>चेक</option><option>अन्य</option></select></div>
           <div class="field"><label for="feeNote">टिप्पणी</label><input id="feeNote" maxlength="200" placeholder="वैकल्पिक"></div>
         </div>
-        <div class="student-actions"><button type="submit" id="saveFee">फीस जमा करें और रसीद बनाएँ</button><span id="feeMessage" class="muted" aria-live="polite"></span></div>
+        <div id="selectedFeeBalance" class="status" style="margin-top:12px">विद्यार्थी चुनने पर कुल फीस, जमा और बाकी राशि यहाँ दिखेगी।</div>
+        <div class="student-actions"><button type="submit" id="saveFee">फीस की किस्त जमा करें और रसीद बनाएँ</button><span id="feeMessage" class="muted" aria-live="polite"></span></div>
       </form>
     </div>
     <div class="fee-summary" id="feeSummary"></div>
-    <div class="student-toolbar"><strong>फीस जमा रिकॉर्ड</strong><button type="button" id="reloadFees" class="secondary">↻ सूची रीफ्रेश करें</button></div>
+    <div class="box" style="margin-top:14px">
+      <div class="student-toolbar"><div><h3 style="margin:0">विद्यार्थी फीस रिपोर्ट / बकाया</h3><div class="muted">विद्यार्थी की निर्धारित फीस, जमा फीस और बाकी राशि।</div></div><input id="feeReportSearch" placeholder="नाम / प्रवेश संख्या खोजें" style="max-width:280px"></div>
+      <div id="feeReport" class="student-empty">रिपोर्ट लोड हो रही है…</div>
+    </div>
+    <div class="student-toolbar" style="margin-top:18px"><strong>फीस जमा रिकॉर्ड / किस्तें</strong><button type="button" id="reloadFees" class="secondary">↻ सूची रीफ्रेश करें</button></div>
     <div id="feeList" class="student-empty">फीस रिकॉर्ड लोड किए जा रहे हैं…</div>
     <div id="feeReceipt" aria-live="polite"></div>
   </section>
@@ -215,18 +224,47 @@ $("saveAttendance").addEventListener("click",async()=>{if(!currentSchoolId)retur
 
 function feeMsg(t,isError=false){$("feeMessage").textContent=t;$("feeMessage").style.color=isError?"#a33":"#26704d"}
 function money(v){return "₹"+Number(v||0).toLocaleString("en-IN",{maximumFractionDigits:2})}
+
 function fillFeeStudents(){
   const select=$("feeStudent"),old=select.value;
   select.innerHTML='<option value="">विद्यार्थी चुनें</option>'+studentRows.map(s=>'<option value="'+safeText(s.id)+'">'+safeText(s.admissionNo)+' — '+safeText(s.name)+' ('+safeText(s.className)+')</option>').join("");
   if(studentRows.some(s=>s.id===old))select.value=old;
+  updateSelectedFeeBalance();
+}
+function paidForStudent(studentId){
+  return feeRows.filter(f=>f.studentId===studentId).reduce((n,f)=>n+Number(f.amount||0),0);
+}
+function feeBalanceForStudent(s){
+  const total=Math.max(0,Number(s.totalFee||0)),paid=paidForStudent(s.id);
+  return {total,paid,balance:Math.max(0,total-paid),overpaid:Math.max(0,paid-total)};
+}
+function updateSelectedFeeBalance(){
+  const s=studentRows.find(x=>x.id===$("feeStudent").value);
+  let el=$("selectedFeeBalance");
+  if(!el)return;
+  if(!s){el.textContent="विद्यार्थी चुनने पर कुल फीस, जमा और बाकी राशि यहाँ दिखेगी।";return}
+  const b=feeBalanceForStudent(s);
+  el.textContent="निर्धारित फीस: "+money(b.total)+"  |  जमा: "+money(b.paid)+"  |  बाकी: "+money(b.balance)+(b.overpaid?"  |  अतिरिक्त जमा: "+money(b.overpaid):"");
+}
+function renderFeeReport(){
+  const term=($("feeReportSearch")?.value||"").trim().toLocaleLowerCase("hi");
+  const rows=studentRows.filter(s=>[s.admissionNo,s.name,s.className].some(v=>String(v||"").toLocaleLowerCase("hi").includes(term)));
+  if(!rows.length){$("feeReport").className="student-empty";$("feeReport").textContent="कोई विद्यार्थी रिकॉर्ड नहीं मिला।";return}
+  $("feeReport").className="student-table-wrap";
+  $("feeReport").innerHTML='<table class="fee-table"><thead><tr><th>प्रवेश संख्या</th><th>विद्यार्थी</th><th>कक्षा</th><th>निर्धारित फीस</th><th>जमा फीस</th><th>बाकी फीस</th><th>स्थिति</th></tr></thead><tbody>'+
+    rows.map(s=>{const b=feeBalanceForStudent(s);return '<tr><td>'+safeText(s.admissionNo)+'</td><td>'+safeText(s.name)+'</td><td>'+safeText(s.className)+'</td><td>'+money(b.total)+'</td><td>'+money(b.paid)+'</td><td><b>'+money(b.balance)+'</b></td><td>'+(b.total<=0?'<span style="color:#80631c">कुल फीस सेट करें</span>':b.balance<=0?'<span style="color:#26704d">पूर्ण</span>':'<span style="color:#a33">बकाया</span>')+'</td></tr>'}).join("")+
+    '</tbody></table>';
 }
 function renderFees(){
   const total=feeRows.reduce((n,f)=>n+Number(f.amount||0),0);
-  $("feeSummary").innerHTML='<span>कुल रसीदें: '+feeRows.length+'</span><span>कुल जमा फीस: '+money(total)+'</span>';
+  const prescribed=studentRows.reduce((n,s)=>n+Math.max(0,Number(s.totalFee||0)),0);
+  const outstanding=studentRows.reduce((n,s)=>n+feeBalanceForStudent(s).balance,0);
+  $("feeSummary").innerHTML='<span>कुल विद्यार्थी: '+studentRows.length+'</span><span>कुल निर्धारित फीस: '+money(prescribed)+'</span><span>कुल जमा फीस: '+money(total)+'</span><span>कुल बकाया: '+money(outstanding)+'</span>';
+  renderFeeReport();updateSelectedFeeBalance();
   if(!feeRows.length){$("feeList").className="student-empty";$("feeList").textContent="अभी कोई फीस जमा रिकॉर्ड नहीं है। ऊपर फॉर्म से पहली फीस जमा करें।";return}
   $("feeList").className="student-table-wrap";
-  $("feeList").innerHTML='<table class="fee-table"><thead><tr><th>रसीद संख्या</th><th>तारीख</th><th>प्रवेश संख्या</th><th>विद्यार्थी</th><th>विवरण</th><th>राशि</th><th>तरीका</th><th>कार्यवाही</th></tr></thead><tbody>'+
-    feeRows.map(f=>'<tr><td>'+safeText(f.receiptNo)+'</td><td>'+safeText(f.date)+'</td><td>'+safeText(f.admissionNo)+'</td><td>'+safeText(f.studentName)+'</td><td>'+safeText(f.description)+'</td><td>'+money(f.amount)+'</td><td>'+safeText(f.mode)+'</td><td><button type="button" class="secondary" data-fee-print="'+safeText(f.id)+'">रसीद प्रिंट</button></td></tr>').join("")+
+  $("feeList").innerHTML='<table class="fee-table"><thead><tr><th>रसीद संख्या</th><th>तारीख</th><th>प्रवेश संख्या</th><th>विद्यार्थी</th><th>विवरण / किस्त</th><th>राशि</th><th>तरीका</th><th>कार्यवाही</th></tr></thead><tbody>'+
+    feeRows.map(f=>'<tr><td>'+safeText(f.receiptNo)+'</td><td>'+safeText(f.date)+'</td><td>'+safeText(f.admissionNo)+'</td><td>'+safeText(f.studentName)+'</td><td>'+safeText(f.description)+'</td><td>'+money(f.amount)+'</td><td>'+safeText(f.mode)+'</td><td><button type="button" class="secondary" data-fee-print="'+safeText(f.id)+'">रसीद प्रिंट</button> <button type="button" class="secondary" data-fee-wa="'+safeText(f.id)+'">WhatsApp</button></td></tr>').join("")+
     '</tbody></table>';
 }
 async function loadFees(){
@@ -252,6 +290,36 @@ function openFeesModule(){
   if(!$("feeDate").value)$("feeDate").value=localDateValue();
   loadFees();
 }
+
+function receiptMarkup(f){
+  const s=studentRows.find(x=>x.id===f.studentId)||{};
+  const b=feeBalanceForStudent(s);
+  return '<div style="max-width:680px;margin:auto;border:2px solid #183d72;padding:24px;font-family:Arial,sans-serif;background:#fff;color:#111"><h2 style="text-align:center;margin:0">🏫 Vidya Core ERP</h2><h3 style="text-align:center;margin:8px 0">फीस जमा रसीद</h3><hr><p><b>रसीद संख्या:</b> '+safeText(f.receiptNo)+'</p><p><b>तारीख:</b> '+safeText(f.date)+'</p><p><b>विद्यार्थी:</b> '+safeText(f.studentName)+'</p><p><b>प्रवेश संख्या:</b> '+safeText(f.admissionNo)+'</p><p><b>कक्षा:</b> '+safeText(f.className)+'</p><p><b>फीस विवरण / किस्त:</b> '+safeText(f.description)+'</p><p><b>भुगतान तरीका:</b> '+safeText(f.mode)+'</p><h2 style="text-align:right">जमा राशि: '+money(f.amount)+'</h2><p><b>कुल निर्धारित फीस:</b> '+money(b.total)+'</p><p><b>अब तक कुल जमा:</b> '+money(b.paid)+'</p><p><b>बाकी फीस:</b> '+money(b.balance)+'</p><p><b>टिप्पणी:</b> '+safeText(f.note||"—")+'</p><hr><p style="text-align:right;margin-top:45px">अधिकृत हस्ताक्षर</p></div>';
+}
+function shareReceiptWhatsApp(f){
+  const s=studentRows.find(x=>x.id===f.studentId)||{};
+  let phone=String(s.mobile||"").replace(/\D/g,"");
+  if(phone.length===10)phone="91"+phone;
+  if(phone.startsWith("0")&&phone.length===11)phone="91"+phone.slice(1);
+  if(!phone||phone.length<11){feeMsg("इस विद्यार्थी का सही मोबाइल नंबर दर्ज नहीं है। विद्यार्थी रिकॉर्ड में मोबाइल नंबर अपडेट करें।",true);return}
+  const b=feeBalanceForStudent(s);
+  const message=[
+    "Vidya Core ERP - फीस जमा रसीद",
+    "रसीद संख्या: "+f.receiptNo,
+    "विद्यार्थी: "+f.studentName,
+    "प्रवेश संख्या: "+f.admissionNo,
+    "कक्षा: "+f.className,
+    "फीस विवरण: "+f.description,
+    "जमा राशि: "+money(f.amount),
+    "कुल निर्धारित फीस: "+money(b.total),
+    "अब तक जमा: "+money(b.paid),
+    "बाकी फीस: "+money(b.balance),
+    "तारीख: "+f.date,
+    "भुगतान: "+f.mode,
+    "धन्यवाद - Vidya Core ERP"
+  ].join("\n");
+  window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(message),"_blank","noopener");
+}
 $("feeForm").addEventListener("submit",async ev=>{
   ev.preventDefault();
   if(!currentSchoolId||!currentUser)return feeMsg("स्कूल प्रोफाइल उपलब्ध नहीं है।",true);
@@ -259,6 +327,7 @@ $("feeForm").addEventListener("submit",async ev=>{
   const amount=Number($("feeAmount").value);
   if(!s)return feeMsg("विद्यार्थी चुनना जरूरी है।",true);
   if(!Number.isFinite(amount)||amount<=0)return feeMsg("जमा राशि सही भरें।",true);
+  const before=feeBalanceForStudent(s);
   const now=Date.now(),receiptNo="VCR-"+now.toString().slice(-10);
   const data={
     receiptNo,studentId:s.id,admissionNo:s.admissionNo||"",studentName:s.name||"",
@@ -267,26 +336,34 @@ $("feeForm").addEventListener("submit",async ev=>{
     mode:$("feeMode").value,note:$("feeNote").value.trim(),
     createdAt:serverTimestamp(),createdBy:currentUser.uid
   };
+  if(before.total>0 && amount>before.balance){
+    if(!confirm("इस विद्यार्थी की बाकी फीस "+money(before.balance)+" है। जमा राशि इससे अधिक है। क्या फिर भी सेव करें?"))return;
+  }
   $("saveFee").disabled=true;
   try{
-    const ref=await addDoc(feesCollection(),data);
+    await addDoc(feesCollection(),data);
+    feeRows.unshift({...data,id:"local-"+receiptNo});
+    const saved={...data};
     feeMsg("फीस सफलतापूर्वक सेव हुई। रसीद संख्या: "+receiptNo);
-    $("feeReceipt").innerHTML='<div style="max-width:680px;margin:auto;border:2px solid #183d72;padding:24px;font-family:Arial,sans-serif"><h2 style="text-align:center;margin:0">🏫 Vidya Core ERP</h2><h3 style="text-align:center;margin:8px 0">फीस जमा रसीद</h3><hr><p><b>रसीद संख्या:</b> '+safeText(receiptNo)+'</p><p><b>तारीख:</b> '+safeText(data.date)+'</p><p><b>विद्यार्थी:</b> '+safeText(data.studentName)+'</p><p><b>प्रवेश संख्या:</b> '+safeText(data.admissionNo)+'</p><p><b>कक्षा:</b> '+safeText(data.className)+'</p><p><b>फीस विवरण:</b> '+safeText(data.description)+'</p><p><b>भुगतान तरीका:</b> '+safeText(data.mode)+'</p><h2 style="text-align:right">जमा राशि: '+money(data.amount)+'</h2><p><b>टिप्पणी:</b> '+safeText(data.note||"—")+'</p><hr><p style="text-align:right;margin-top:45px">अधिकृत हस्ताक्षर</p></div>';
+    await loadFees();
+    $("feeReceipt").innerHTML=receiptMarkup(saved);
     window.setTimeout(()=>window.print(),100);
-    $("feeForm").reset();$("feeDate").value=localDateValue();await loadFees();
+    $("feeForm").reset();$("feeDate").value=localDateValue();updateSelectedFeeBalance();
   }catch(e){feeMsg("फीस सेव नहीं हुई: "+(e.code||e.message)+"। Firestore Rules और नेटवर्क जाँचें।",true)}
   finally{$("saveFee").disabled=false}
 });
+$("feeStudent").addEventListener("change",updateSelectedFeeBalance);
+$("feeReportSearch").addEventListener("input",renderFeeReport);
 $("reloadFees").addEventListener("click",loadFees);
 $("feeList").addEventListener("click",ev=>{
-  const b=ev.target.closest("[data-fee-print]");if(!b)return;
-  const f=feeRows.find(x=>x.id===b.dataset.feePrint);if(!f)return;
-  $("feeReceipt").innerHTML='<div style="max-width:680px;margin:auto;border:2px solid #183d72;padding:24px;font-family:Arial,sans-serif"><h2 style="text-align:center;margin:0">🏫 Vidya Core ERP</h2><h3 style="text-align:center;margin:8px 0">फीस जमा रसीद</h3><hr><p><b>रसीद संख्या:</b> '+safeText(f.receiptNo)+'</p><p><b>तारीख:</b> '+safeText(f.date)+'</p><p><b>विद्यार्थी:</b> '+safeText(f.studentName)+'</p><p><b>प्रवेश संख्या:</b> '+safeText(f.admissionNo)+'</p><p><b>कक्षा:</b> '+safeText(f.className)+'</p><p><b>फीस विवरण:</b> '+safeText(f.description)+'</p><p><b>भुगतान तरीका:</b> '+safeText(f.mode)+'</p><h2 style="text-align:right">जमा राशि: '+money(f.amount)+'</h2><p><b>टिप्पणी:</b> '+safeText(f.note||"—")+'</p><hr><p style="text-align:right;margin-top:45px">अधिकृत हस्ताक्षर</p></div>';
-  window.print();
+  const print=ev.target.closest("[data-fee-print]"),wa=ev.target.closest("[data-fee-wa]");
+  const id=(print||wa)?.dataset.feePrint||(wa?.dataset.feeWa);
+  if(wa){const f=feeRows.find(x=>x.id===wa.dataset.feeWa);if(f)shareReceiptWhatsApp(f);return}
+  if(print){const f=feeRows.find(x=>x.id===print.dataset.feePrint);if(!f)return;$("feeReceipt").innerHTML=receiptMarkup(f);window.print()}
 });
 
 function resetStudentForm(){
-  $("studentForm").reset();$("studentSession").value="2026-27";editingStudentId=null;
+  $("studentForm").reset();$("studentSession").value="2026-27";$("studentTotalFee").value="0";editingStudentId=null;
   $("studentFormTitle").textContent="नया विद्यार्थी जोड़ें";$("saveStudent").textContent="विद्यार्थी सेव करें";$("cancelEdit").classList.add("hidden");studentMsg("");
 }
 function renderStudents(){
@@ -322,7 +399,7 @@ $("studentForm").addEventListener("submit",async ev=>{
     fatherName:$("fatherName").value.trim(),className:$("studentClass").value,
     mobile:$("studentMobile").value.trim(),dob:$("studentDob").value,
     gender:$("studentGender").value,session:$("studentSession").value.trim(),
-    address:$("studentAddress").value.trim(),updatedAt:serverTimestamp()
+    address:$("studentAddress").value.trim(),totalFee:Math.max(0,Number($("studentTotalFee").value||0)),updatedAt:serverTimestamp()
   };
   if(!data.admissionNo||!data.name||!data.className)return studentMsg("प्रवेश संख्या, विद्यार्थी का नाम और कक्षा भरना जरूरी है।",true);
   $("saveStudent").disabled=true;
@@ -340,7 +417,7 @@ $("studentList").addEventListener("click",async ev=>{
     editingStudentId=s.id;$("admNo").value=s.admissionNo||"";$("studentName").value=s.name||"";
     $("fatherName").value=s.fatherName||"";$("studentClass").value=s.className||"";
     $("studentMobile").value=s.mobile||"";$("studentDob").value=s.dob||"";
-    $("studentGender").value=s.gender||"";$("studentSession").value=s.session||"2026-27";$("studentAddress").value=s.address||"";
+    $("studentGender").value=s.gender||"";$("studentSession").value=s.session||"2026-27";$("studentAddress").value=s.address||"";$("studentTotalFee").value=Number(s.totalFee||0);
     $("studentFormTitle").textContent="विद्यार्थी रिकॉर्ड बदलें";$("saveStudent").textContent="बदलाव सेव करें";$("cancelEdit").classList.remove("hidden");
     $("studentFormTitle").scrollIntoView({behavior:"smooth",block:"start"});
   }else if(del){
@@ -355,7 +432,7 @@ $("studentSearch").addEventListener("input",renderStudents);
 $("reloadStudents").onclick=loadStudents;
 document.querySelectorAll("[data-nav]").forEach(el=>el.addEventListener("click",()=>{
   document.querySelectorAll("[data-nav]").forEach(x=>x.classList.remove("active"));el.classList.add("active");
-  if(el.dataset.nav==="students"){openStudentModule();$("attendanceView").classList.add("hidden");return}
+  if(el.dataset.nav==="students"){openStudentModule();$("attendanceView").classList.add("hidden");$("feesView").classList.add("hidden");return}
   if(el.dataset.nav==="attendance"){openAttendanceModule();return}
   if(el.dataset.nav==="fees"){openFeesModule();return}
   $("studentView").classList.add("hidden");$("attendanceView").classList.add("hidden");$("feesView").classList.add("hidden");$("homeView").classList.remove("hidden");
