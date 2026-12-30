@@ -3812,41 +3812,13 @@ img { max-width: 100%; height: auto; }
       const input = document.getElementById("captchaInput");
       if (input) input.value = "";
     };
+    // Master Admin का पुराना PIN/ID लॉगिन अस्थायी रूप से बंद है।
+    // स्कूल का OTP आवेदन और स्वीकृत School Email/Password Login अलग से चालू रहते हैं।
     async function submitPin() {
-      const captchaInput = (document.getElementById("captchaInput")?.value || "").trim().toUpperCase();
       const err = document.getElementById("lockErr");
-      err.textContent = "";
-      if (!currentLoginCaptcha) window.generateLoginCaptcha();
-      if (!captchaInput || captchaInput !== currentLoginCaptcha) {
-        err.textContent = "Captcha गलत है। नया Captcha देखकर सही कोड लिखें।";
-        window.generateLoginCaptcha();
-        return;
-      }
-      window.generateLoginCaptcha();
-      const instituteId = document.getElementById("instituteIdInput").value.trim();
-      const userName = document.getElementById("userNameInput").value.trim();
-      const password = document.getElementById("pinInput").value;
-
-      try {
-        if (typeof window.firebaseSignIn !== "function") throw new Error("Firebase तैयार नहीं है। ERP को HTTPS लिंक से खोलें।");
-        // पुराने मालिक लॉगिन को यथावत रखें: स्क्रीन पर मोबाइल ID, Firebase में मालिक का
-        // पहले से बना Email/Password account इस्तेमाल होगा। कोई password source में नहीं रखा गया है।
-        const isExistingMaster = instituteId === "Yaksh123" && userName === "8104924116";
-        if (isExistingMaster) {
-          await window.firebaseSignIn("sushil7891@gmail.com", password);
-        } else {
-          throw new Error("यह लॉगिन केवल Master Admin के लिए है। स्कूल नीचे दिए गए School Login से प्रवेश करें।");
-        }
-        document.getElementById("lockOverlay").classList.remove("show");
-        document.getElementById("pinInput").value = "";
-        err.textContent = "";
-        if (window.__pendingTeacherExit) {
-          window.__pendingTeacherExit = false;
-          if (typeof applyStudentExamMode === "function") applyStudentExamMode(false);
-        }
-      } catch (e) {
-        err.textContent = e?.message || "Institute ID, User Name या Password गलत है।";
-      }
+      if (err) err.textContent = "पुराना Master Admin Login अस्थायी रूप से बंद है। कृपया School Login का उपयोग करें।";
+      const passwordBox = document.getElementById("pinInput");
+      if (passwordBox) passwordBox.value = "";
     }
 
     window.schoolAccountLogin = async function() {
