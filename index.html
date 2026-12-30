@@ -1,43 +1,40 @@
 <!doctype html>
-<html lang="hi">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vidya Core ERP</title>
 <style>
-:root{--navy:#142b55;--blue:#2457c5;--bg:#f3f6fc;--ink:#17233b;--muted:#63718a}
-*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--ink)}
-header{background:linear-gradient(120deg,#142b55,#2862c9);color:white;padding:22px 6vw}
-.brand{font-size:25px;font-weight:800;letter-spacing:.2px}.tag{margin-top:7px;color:#dbe7ff;font-size:14px}
-main{max-width:980px;margin:38px auto;padding:0 18px}.hero{background:white;border-radius:18px;padding:30px;box-shadow:0 8px 28px #1b376412}
-h1{margin:0 0 10px;font-size:27px}.sub{color:var(--muted);line-height:1.6}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:24px}
-.card{background:#f8faff;border:1px solid #e0e8f7;border-radius:14px;padding:20px}
-.card h2{font-size:18px;margin:0 0 8px}.card p{font-size:14px;color:var(--muted);line-height:1.5;min-height:42px}
-button{border:0;border-radius:9px;background:var(--blue);color:white;padding:11px 16px;font-size:14px;font-weight:700;cursor:pointer}
-button.secondary{background:#e8efff;color:#204ca8}.note{margin-top:22px;padding:14px 16px;background:#fff8e8;border:1px solid #f0dfad;border-radius:10px;color:#72541b;font-size:13px;line-height:1.5}
-footer{text-align:center;color:#7b879b;font-size:12px;padding:28px}
-</style>
-</head>
-<body>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fc;color:#17233b;font-family:Arial,"Noto Sans Devanagari",sans-serif}
+header{padding:22px 6%;background:linear-gradient(120deg,#142b55,#2862c9);color:white}.brand{font-size:24px;font-weight:800}.tag{font-size:13px;margin-top:5px;color:#dce8ff}
+main{max-width:900px;margin:28px auto;padding:0 16px}.panel{background:white;border:1px solid #dce5f3;border-radius:16px;padding:22px}
+h1{font-size:24px;margin:0 0 8px}.muted{color:#63718a;line-height:1.55;font-size:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:20px}
+.box{background:#f8faff;border:1px solid #dce5f3;border-radius:12px;padding:16px}label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
+input{width:100%;padding:12px;border:1px solid #cbd6e7;border-radius:9px;font-size:16px}button{border:0;border-radius:9px;background:#2457c5;color:white;padding:12px 16px;font-weight:bold;margin-top:12px}
+button:disabled{opacity:.55}.secondary{background:#e8efff;color:#204ca8}.status{padding:12px;border-radius:9px;background:#f0f5ff;color:#24477f;font-size:13px;line-height:1.5;margin-top:14px;white-space:pre-wrap}.warn{background:#fff8e8;color:#72541b;border:1px solid #f0dfad}.hidden{display:none}
+footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
+</style></head><body>
 <header><div class="brand">🏫 Vidya Core ERP</div><div class="tag">एक मंच • अनेक स्कूल • प्रत्येक स्कूल का अलग डेटा</div></header>
-<main>
-<section class="hero">
-<h1>स्कूल प्रबंधन अब एक ही जगह</h1>
-<p class="sub">Vidya Core ERP में स्कूल अपने अलग खाते से प्रवेश करेंगे। प्रत्येक स्कूल का रिकॉर्ड अलग और सुरक्षित रखा जाएगा।</p>
-<div class="cards">
-<article class="card"><h2>स्कूल लॉगिन</h2><p>पहले से पंजीकृत स्कूल अपने खाते से प्रवेश करें।</p><button onclick="showInfo('स्कूल लॉगिन')">लॉगिन शुरू करें</button></article>
-<article class="card"><h2>नया स्कूल पंजीकरण</h2><p>नया स्कूल अपना खाता बनाने के लिए आवेदन करे।</p><button class="secondary" onclick="showInfo('नया स्कूल पंजीकरण')">स्कूल जोड़ें</button></article>
-<article class="card"><h2>मास्टर एडमिन</h2><p>स्कूल आवेदनों और सक्रिय खातों का प्रबंधन।</p><button class="secondary" onclick="showInfo('मास्टर एडमिन')">एडमिन क्षेत्र</button></article>
-</div>
-<div class="note"><b>महत्वपूर्ण:</b> यह पहला डिजाइन चरण है। असली OTP लॉगिन, स्कूल पंजीकरण और डेटा सुरक्षा Firebase Authentication तथा Firestore Security Rules जोड़ने के बाद ही सक्रिय होंगे। अभी कोई वास्तविक लॉगिन या डेटा सेव नहीं होता।</div>
-</section>
-</main>
-<footer>Vidya Core ERP • प्रारंभिक संस्करण</footer>
-<script>
-function showInfo(section){
- alert(section + " सुविधा अगले चरण में Firebase से जोड़ी जाएगी। अभी यह केवल प्रारंभिक स्क्रीन है।");
-}
-</script>
-</body>
-</html>
+<main><section class="panel"><h1>स्कूल लॉगिन</h1>
+<p class="muted">पंजीकृत स्कूल के अधिकृत मोबाइल नंबर से OTP लेकर प्रवेश करें। केवल सक्रिय यूजर प्रोफाइल वाले खाते प्रवेश कर सकेंगे।</p>
+<div class="grid"><div class="box">
+<label for="phone">मोबाइल नंबर (देश कोड सहित)</label><input id="phone" type="tel" placeholder="+919876543210" autocomplete="tel">
+<button id="sendOtp">OTP भेजें</button><div id="recaptcha-container"></div>
+<label for="otp">OTP दर्ज करें</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="6 अंकों का OTP">
+<button id="verifyOtp">लॉगिन करें</button><div id="message" class="status">Firebase OTP लॉगिन तैयार है।</div>
+</div><div class="box"><h2 style="font-size:18px;margin:0 0 8px">नया स्कूल पंजीकरण</h2>
+<p class="muted">नया स्कूल आवेदन करेगा। Master Admin की मंजूरी के बाद ही उसका खाता सक्रिय होगा।</p>
+<div class="status warn">स्कूल आवेदन और Admin approval अगले चरण में जोड़े जाएँगे।</div></div></div>
+<div id="dashboard" class="box hidden" style="margin-top:18px"><h2 style="font-size:18px">लॉगिन विवरण</h2><div id="profileText" class="muted"></div><button id="logout" class="secondary">लॉगआउट</button></div>
+</section></main><footer>Vidya Core ERP • प्रारंभिक सुरक्षित लॉगिन ढाँचा</footer>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const firebaseConfig={apiKey:"AIzaSyB5Xu1r_Wn7YMJPi8D-RQNhLCR8OOGVNag",authDomain:"vidya-core-erp-bb045.firebaseapp.com",projectId:"vidya-core-erp-bb045",storageBucket:"vidya-core-erp-bb045.firebasestorage.app",messagingSenderId:"626841678188",appId:"1:626841678188:web:69139c19a160c205ae4349"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);let confirmation=null,verifier=null;
+function show(t,w=false){$("message").textContent=t;$("message").className="status"+(w?" warn":"")}
+function recaptcha(){if(!verifier)verifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});return verifier}
+$("sendOtp").onclick=async()=>{const phone=$("phone").value.trim();if(!/^\+[1-9]\d{7,14}$/.test(phone))return show("मोबाइल नंबर +91XXXXXXXXXX जैसे देश कोड सहित लिखें।",true);$("sendOtp").disabled=true;try{confirmation=await signInWithPhoneNumber(auth,phone,recaptcha());show("OTP भेज दिया गया है। SMS में आया OTP दर्ज करें।")}catch(e){show("OTP नहीं भेजा जा सका: "+(e.message||e.code),true);if(verifier){try{await verifier.clear()}catch(_){}verifier=null}}finally{$("sendOtp").disabled=false}};
+$("verifyOtp").onclick=async()=>{const code=$("otp").value.trim();if(!confirmation)return show("पहले OTP भेजें।",true);if(!/^\d{6}$/.test(code))return show("6 अंकों का OTP दर्ज करें।",true);$("verifyOtp").disabled=true;try{await confirmation.confirm(code);show("OTP सत्यापित। खाते की अनुमति जाँची जा रही है…")}catch(e){show("OTP सत्यापन नहीं हुआ: "+(e.message||e.code),true)}finally{$("verifyOtp").disabled=false}};
+onAuthStateChanged(auth,async user=>{ $("dashboard").classList.add("hidden");if(!user)return;try{const s=await getDoc(doc(db,"users",user.uid));if(!s.exists()){show("यह मोबाइल नंबर किसी सक्रिय स्कूल खाते से जुड़ा नहीं है। Master Admin से खाता सक्रिय करवाएँ।",true);await signOut(auth);return}const p=s.data();if(p.active!==true||!p.schoolId||!p.role){show("स्कूल खाता सक्रिय नहीं है या प्रोफाइल अधूरी है।",true);await signOut(auth);return}$("profileText").textContent="स्कूल ID: "+p.schoolId+"\nभूमिका: "+p.role+"\nमोबाइल: "+(user.phoneNumber||"");$("dashboard").classList.remove("hidden");show("सफलतापूर्वक लॉगिन हुआ।")}catch(e){show("खाते की अनुमति जाँची नहीं जा सकी: "+(e.message||e.code),true);await signOut(auth)}});
+$("logout").onclick=async()=>{await signOut(auth);show("आप लॉगआउट हो गए हैं।")};
+</script></body></html>
