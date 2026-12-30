@@ -199,7 +199,26 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
     </div>
   </section>
 
-  <section id="feesView" class="student-view hidden">
+  <section id="examView" class="student-view hidden">
+<div class="student-toolbar"><div><h2>📝 परीक्षा प्रबंधन / ऑनलाइन परीक्षा</h2><div class="muted">परीक्षा बनाएँ और विद्यार्थी को सुरक्षित लिंक भेजें।</div></div><div class="school-chip" id="examSchoolChip"></div></div>
+<div class="box"><h3>नई ऑनलाइन परीक्षा</h3><div class="student-form">
+<div class="field"><label>परीक्षा का नाम</label><input id="examName" placeholder="अर्धवार्षिक परीक्षा"></div>
+<div class="field"><label>सत्र</label><input id="examSession" placeholder="2026-27"></div>
+<div class="field"><label>कक्षा</label><input id="examClass" placeholder="8"></div>
+<div class="field"><label>विषय</label><input id="examSubject" placeholder="हिंदी"></div>
+<div class="field"><label>समय (मिनट)</label><input id="examMinutes" type="number" min="1" value="30"></div>
+<div class="field"><label>प्रति प्रश्न अंक</label><input id="examEachMark" type="number" min="1" value="1"></div>
+<div class="field"><label>पास प्रतिशत</label><input id="examPass" type="number" min="1" max="100" value="33"></div></div>
+<label>कक्षा-वार विषय और समय-सारणी (वैकल्पिक)</label>
+<textarea id="examSchedule" rows="3" style="width:100%;padding:10px;border:1px solid #cbd6e7;border-radius:9px" placeholder="कक्षा 8 | हिंदी | 05-01-2027 | 10:00 से 11:00"></textarea>
+<label>प्रश्न (हर लाइन: प्रश्न | विकल्प A | विकल्प B | विकल्प C | विकल्प D | सही विकल्प A/B/C/D)</label>
+<textarea id="examQuestions" rows="7" style="width:100%;padding:11px;border:1px solid #cbd6e7;border-radius:9px" placeholder="भारत की राजधानी? | जयपुर | दिल्ली | मुंबई | भोपाल | B"></textarea>
+<button id="createOnlineExam">परीक्षा बनाएँ और लिंक कॉपी करें</button><div id="examMessage" class="status">परीक्षा की जानकारी भरें।</div></div>
+<div class="section-title"><h2>बनाई गई परीक्षाएँ</h2><button id="reloadExams" class="secondary">रीफ्रेश</button></div><div id="examList" class="student-empty">सूची लोड हो रही है।</div></section>
+<section id="studentExamView" class="student-view hidden"><h2 id="takeExamTitle">ऑनलाइन परीक्षा</h2><div class="status warn" id="takeExamNotice">परीक्षा के दौरान दूसरी टैब/ऐप पर जाने से प्रयास लॉक हो सकता है।</div>
+<div class="student-form"><div class="field"><label>विद्यार्थी का नाम</label><input id="takeStudentName"></div><div class="field"><label>पिता का नाम</label><input id="takeFatherName"></div><div class="field"><label>कक्षा</label><input id="takeClassName"></div><div class="field"><label>मोबाइल नंबर</label><input id="takeMobile"></div></div>
+<button id="startOnlineExam">परीक्षा शुरू करें</button><div id="takeExamArea" class="hidden"></div><div id="takeExamStatus" class="status">पहले जानकारी भरें।</div></section>
+<section id="feesView" class="student-view hidden">
     <div class="student-toolbar"><div><h2 style="margin:0 0 5px">💳 फीस कलेक्शन</h2><div class="muted">विद्यार्थी की फीस जमा करें, रसीद बनाएँ और जमा रिकॉर्ड देखें।</div></div><div class="school-chip" id="feesSchoolChip">स्कूल</div></div>
     <div class="box" style="margin-top:14px">
       <h3 style="margin:0">नई फीस जमा करें</h3>
@@ -240,6 +259,20 @@ function studentMsg(t,isError=false){$("studentMessage").textContent=t;$("studen
 function safeText(v){return String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
 const attendanceCollection=()=>collection(db,"Schools",currentSchoolId,"Attendance");
 const feesCollection=()=>collection(db,"Schools",currentSchoolId,"Fees");
+const examsCollection=()=>collection(db,"Schools",currentSchoolId,"Exams");
+let pubExam=null,pubStarted=false,pubLocked=false,pubDone=false,pubTimer=null;
+function examMsg(t,b=false){$('examMessage').textContent=t;$('examMessage').className='status'+(b?' warn':'')}
+function openExamModule(){['homeView','studentView','scholarView','attendanceView','feesView','studentExamView'].forEach(x=>$(x).classList.add('hidden'));$('examView').classList.remove('hidden');$('examSchoolChip').textContent='स्कूल ID: '+currentSchoolId;loadExams();refreshMarksExamOptions()}
+function parseQuestions(v){const a=v.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!a.length)throw Error('कम से कम एक प्रश्न लिखें।');return a.map((x,i)=>{let p=x.split('|').map(y=>y.trim());if(p.length!==6||p.some(y=>!y))throw Error('प्रश्न '+(i+1)+' में 6 भाग रखें।');p[5]=p[5].toUpperCase();if(!'ABCD'.includes(p[5])||p[5].length!==1)throw Error('सही विकल्प A/B/C/D लिखें।');return {q:p[0],options:p.slice(1,5),answer:p[5]}})}
+async function loadExams(){try{let ss=await getDocs(examsCollection()),a=ss.docs.map(d=>({id:d.id,...d.data()}));$('examList').className='student-table-wrap';$('examList').innerHTML=a.length?'<table class="attendance-table"><tr><th>परीक्षा / सत्र</th><th>कक्षा</th><th>विषय</th><th>समय</th><th>लिंक</th></tr>'+a.map(e=>'<tr><td>'+safeText(e.name)+'</td><td>'+safeText(e.className)+'</td><td>'+safeText(e.subject)+'</td><td>'+e.minutes+' मिनट</td><td><button class="secondary" data-exam-link="'+e.id+'">लिंक कॉपी</button></td></tr>').join('')+'</table>':'अभी कोई परीक्षा नहीं बनी।';$('examList').querySelectorAll('[data-exam-link]').forEach(b=>b.onclick=()=>{let e=a.find(x=>x.id===b.dataset.examLink),u=location.origin+location.pathname+'?takeExam='+e.id+'&token='+e.publicToken;navigator.clipboard?.writeText(u).then(()=>examMsg('लिंक कॉपी हो गया।')).catch(()=>prompt('लिंक कॉपी करें',u))})}catch(e){$('examList').textContent='परीक्षा सूची नहीं खुली: '+(e.code||e.message)+'. Firestore Rules में Exams अनुमति जोड़ें।'}}
+$('createOnlineExam').onclick=async()=>{try{let name=$('examName').value.trim(),cls=$('examClass').value.trim(),subject=$('examSubject').value.trim(),minutes=+$('examMinutes').value,each=+$('examEachMark').value,pass=+$('examPass').value,questions=parseQuestions($('examQuestions').value);if(!name||!cls||!subject||minutes<1||each<1||pass<1||pass>100)throw Error('सभी जानकारी सही भरें।');$('createOnlineExam').disabled=true;let token=Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('');let session=$('examSession').value.trim(),schedule=$('examSchedule').value.trim();let payload={name,session,schedule,className:cls,subject,minutes,eachMark:each,passPercent:pass,questions,publicToken:token,active:true,createdAt:serverTimestamp()};let r=await addDoc(examsCollection(),payload);await setDoc(doc(db,"PublicExams",r.id),{name,session,schedule,className:cls,subject,minutes,eachMark:each,passPercent:pass,questions:questions.map(q=>({q:q.q,options:q.options})),publicToken:token,schoolId:currentSchoolId,active:true});let url=location.origin+location.pathname+'?takeExam='+r.id+'&token='+token;examMsg('परीक्षा बन गई। लिंक: '+url);try{await navigator.clipboard.writeText(url);examMsg('परीक्षा बन गई और लिंक कॉपी हो गया। WhatsApp पर भेजें।')}catch(_){}await loadExams()}catch(e){examMsg(e.message||'परीक्षा नहीं बनी।',true)}finally{$('createOnlineExam').disabled=false}};
+$('reloadExams').onclick=loadExams;
+async function publicExamMode(){let z=new URLSearchParams(location.search),id=z.get('takeExam'),token=z.get('token');if(!id||!token)return false;$('loginPanel').classList.add('hidden');$('dashboard').classList.add('hidden');$('studentExamView').classList.remove('hidden');try{let d=await getDoc(doc(db,'PublicExams',id));if(!d.exists())throw Error('परीक्षा नहीं मिली। Firebase PublicExams नियम जाँचें।');let x=d.data();if(x.publicToken!==token||!x.active)throw Error('लिंक अमान्य या बंद है।');pubExam={id,...x};$('takeExamTitle').textContent=x.name+' — '+x.subject;$('takeClassName').value=x.className;$('takeExamNotice').textContent='कक्षा '+x.className+' | समय '+x.minutes+' मिनट | टैब/ऐप बदलने या विंडो minimize करने पर प्रयास लॉक होगा।'}catch(e){$('takeExamStatus').textContent=e.message;$('startOnlineExam').disabled=true}return true}
+function lockPublicExam(reason){if(!pubStarted||pubDone||pubLocked)return;pubLocked=true;clearInterval(pubTimer);$('takeExamArea').classList.add('hidden');$('takeExamStatus').textContent='परीक्षा लॉक हुई: '+reason+'। शिक्षक से संपर्क करें।'}
+async function finishPublicExam(status){if(!pubStarted||pubDone||pubLocked)return;pubDone=true;clearInterval(pubTimer);let ans=pubExam.questions.map((q,i)=>document.querySelector('input[name="q'+i+'"]:checked')?.value||'');try{await addDoc(collection(db,'PublicExams',pubExam.id,'Submissions'),{publicToken:pubExam.publicToken,studentName:$('takeStudentName').value.trim(),fatherName:$('takeFatherName').value.trim(),className:$('takeClassName').value.trim(),mobile:$('takeMobile').value.trim(),answers:ans,score,total,status,submittedAt:serverTimestamp()});$('takeExamArea').classList.add('hidden');$('takeExamStatus').textContent='परीक्षा जमा हो गई। परिणाम शिक्षक द्वारा जाँचा जाएगा।'}catch(e){pubDone=false;$('takeExamStatus').textContent='जवाब सेव नहीं हुए: '+(e.code||e.message)}}
+$('startOnlineExam').onclick=()=>{if(!pubExam)return;if(!$('takeStudentName').value.trim()||!$('takeFatherName').value.trim()||!$('takeMobile').value.trim())return $('takeExamStatus').textContent='नाम, पिता का नाम और मोबाइल भरें।';pubStarted=true;$('takeExamArea').classList.remove('hidden');$('takeExamArea').innerHTML=pubExam.questions.map((q,i)=>'<div class="box"><b>'+(i+1)+'. '+safeText(q.q)+'</b>'+q.options.map((o,j)=>'<label style="font-weight:normal"><input type="radio" style="width:auto" name="q'+i+'" value="'+String.fromCharCode(65+j)+'"> '+String.fromCharCode(65+j)+'. '+safeText(o)+'</label>').join('')+'</div>').join('')+'<button id="submitPub">परीक्षा जमा करें</button>';$('submitPub').onclick=()=>finishPublicExam('submitted');let sec=Number(pubExam.minutes)*60;pubTimer=setInterval(()=>{sec--;$('takeExamStatus').textContent='शेष समय: '+Math.ceil(sec/60)+' मिनट';if(sec<=0)finishPublicExam('time_up')},1000)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)lockPublicExam('टैब/ऐप से बाहर जाने पर')});window.addEventListener('blur',()=>lockPublicExam('विंडो minimize/focus छोड़ने पर'));window.addEventListener('pagehide',()=>lockPublicExam('परीक्षा पेज छोड़ने पर'));
+
 function attendanceMsg(t,isError=false){$("attendanceMessage").textContent=t;$("attendanceMessage").style.background=isError?"#fff0f0":"#f0f5ff";$("attendanceMessage").style.color=isError?"#a33":"#24477f"}
 function localDateValue(){const d=new Date(),offset=d.getTimezoneOffset()*60000;return new Date(d-offset).toISOString().slice(0,10)}
 function attendanceCounts(){const c={present:0,absent:0,leave:0};document.querySelectorAll("[data-attendance-status]").forEach(s=>{if(c[s.value]!==undefined)c[s.value]++});$("attendanceSummary").innerHTML='<span>कुल विद्यार्थी: '+document.querySelectorAll("[data-attendance-status]").length+'</span><span>उपस्थित: '+c.present+'</span><span>अनुपस्थित: '+c.absent+'</span><span>अवकाश: '+c.leave+'</span>'}
@@ -646,6 +679,7 @@ document.querySelectorAll("[data-nav]").forEach(el=>el.addEventListener("click",
   if(el.dataset.nav==="scholar"){openScholarRegister();return}
   if(el.dataset.nav==="attendance"){openAttendanceModule();return}
   if(el.dataset.nav==="fees"){openFeesModule();return}
+  if(el.dataset.nav==="exam"){openExamModule();return}
   $("studentView").classList.add("hidden");$("scholarView").classList.add("hidden");$("attendanceView").classList.add("hidden");$("feesView").classList.add("hidden");$("homeView").classList.remove("hidden");
   if(el.dataset.nav!=="home")alert("यह मॉड्यूल अगले चरण में जोड़ा जाएगा।");
 }));
@@ -654,6 +688,7 @@ document.querySelectorAll(".module").forEach(el=>el.addEventListener("click",()=
   if(name.includes("विद्यार्थी")){document.querySelector('[data-nav="students"]').click()}
   else if(name.includes("Scholar")){document.querySelector('[data-nav="scholar"]').click()}
   else if(name.includes("उपस्थिति")){document.querySelector('[data-nav="attendance"]').click()}
+  else if(name.includes("परीक्षा")){document.querySelector('[data-nav="exam"]').click()}
   else if(name.includes("फीस")){document.querySelector('[data-nav="fees"]').click()}
   else alert("यह मॉड्यूल अगले चरण में जोड़ा जाएगा।");
 }));
@@ -685,7 +720,40 @@ $("verifyOtp").onclick=async()=>{
   catch(e){show("OTP सत्यापन नहीं हुआ: "+(e.code||e.message||"अज्ञात त्रुटि"),true)}
   finally{$("verifyOtp").disabled=false}
 };
-onAuthStateChanged(auth,async user=>{
+
+let marksStudentRows=[], lastClassResults=[];
+async function refreshMarksExamOptions(){
+ try{let q=await getDocs(examsCollection());$('marksExamSelect').innerHTML='<option value="">परीक्षा चुनें</option>'+q.docs.map(d=>({id:d.id,...d.data()})).map(e=>'<option value="'+e.id+'">'+safeText(e.name)+' | '+safeText(e.session||'')+'</option>').join('')}
+ catch(e){$('marksExamSelect').innerHTML='<option value="">परीक्षा लोड नहीं हुई</option>'}
+}
+$('marksExamSelect').addEventListener('focus',refreshMarksExamOptions);
+$('loadExamMarks').onclick=async()=>{
+ const cls=$('marksClass').value.trim(),subject=$('marksSubject').value.trim();
+ if(!cls||!subject)return alert('कक्षा और विषय भरें।');
+ try{let snap=await getDocs(studentCollection());marksStudentRows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>String(x.className||x.class||x.Class||'').trim()===cls);
+ $('examMarksGrid').innerHTML=marksStudentRows.length?'<table class="attendance-table"><tr><th>विद्यार्थी</th><th>प्राप्तांक</th></tr>'+marksStudentRows.map(x=>'<tr><td>'+safeText(x.name||x.studentName||x.Name||'')+'</td><td><input type="number" min="0" max="'+Number($('marksMax').value)+'" data-mark-student="'+x.id+'" style="width:100px"></td></tr>').join('')+'</table>':'इस कक्षा के विद्यार्थी नहीं मिले। कक्षा का नाम रिकॉर्ड से मिलाएँ।';
+ }catch(e){$('examMarksGrid').textContent='विद्यार्थी सूची नहीं खुली: '+(e.code||e.message)}
+};
+$('saveExamMarks').onclick=async()=>{
+ const examId=$('marksExamSelect').value,cls=$('marksClass').value.trim(),subject=$('marksSubject').value.trim(),max=Number($('marksMax').value);
+ if(!examId||!cls||!subject||max<1)return alert('परीक्षा, कक्षा, विषय और पूर्णांक भरें।');
+ try{for(const inp of document.querySelectorAll('[data-mark-student]')){const score=Number(inp.value);if(inp.value===''||score<0||score>max)continue;const st=marksStudentRows.find(x=>x.id===inp.dataset.markStudent);await setDoc(doc(db,'Schools',currentSchoolId,'ExamMarks',examId+'_'+st.id+'_'+subject.replace(/\W/g,'_')),{examId,studentId:st.id,studentName:st.name||st.studentName||st.Name||'',className:cls,subject,marks:score,maxMarks:max,updatedAt:serverTimestamp()})}alert('विषयवार अंक सेव हो गए।')}
+ catch(e){alert('अंक सेव नहीं हुए: '+(e.code||e.message)+'. Firestore Rules में ExamMarks अनुमति जोड़ें।')}
+};
+$('showClassResult').onclick=async()=>{
+ const examId=$('marksExamSelect').value,cls=$('marksClass').value.trim();if(!examId||!cls)return alert('परीक्षा और कक्षा चुनें।');
+ try{const snap=await getDocs(query(collection(db,'Schools',currentSchoolId,'ExamMarks'),where('examId','==',examId),where('className','==',cls)));const grouped={};snap.docs.forEach(d=>{let x=d.data();(grouped[x.studentId]??={name:x.studentName,subjects:[],sum:0,max:0}).subjects.push(x);grouped[x.studentId].sum+=Number(x.marks||0);grouped[x.studentId].max+=Number(x.maxMarks||0)});
+ lastClassResults=Object.values(grouped).map(x=>({...x,percent:x.max?x.sum/x.max*100:0,pass:x.max&&x.sum/x.max*100>=33?'पास':'अनुत्तीर्ण'}));
+ $('classResultArea').innerHTML=lastClassResults.length?'<table class="attendance-table"><tr><th>विद्यार्थी</th><th>विषयवार अंक</th><th>कुल</th><th>प्रतिशत</th><th>परिणाम</th></tr>'+lastClassResults.map(x=>'<tr><td>'+safeText(x.name)+'</td><td>'+x.subjects.map(y=>safeText(y.subject)+': '+y.marks+'/'+y.maxMarks).join('<br>')+'</td><td>'+x.sum+'/'+x.max+'</td><td>'+x.percent.toFixed(2)+'%</td><td>'+x.pass+'</td></tr>').join('')+'</table>':'इस कक्षा के अंक अभी दर्ज नहीं हैं।';
+ }catch(e){$('classResultArea').textContent='रिजल्ट नहीं खुला: '+(e.code||e.message)}
+};
+$('printClassResult').onclick=()=>{
+ const area=$('classResultArea');if(!area.innerHTML)return alert('पहले कक्षा-वार रिजल्ट देखें।');
+ const w=window.open('','_blank');if(!w)return alert('पॉपअप की अनुमति दें।');
+ w.document.write('<html><head><title>कक्षा-वार परीक्षा परिणाम</title><style>body{font-family:Arial;padding:20px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #555;padding:7px}</style></head><body><h2>Vidya Core ERP</h2><h3>कक्षा-वार परीक्षा परिणाम</h3>'+area.innerHTML+'<script>window.onload=()=>window.print();<\\/script></body></html>');w.document.close();
+};
+const isPublicExam=await publicExamMode();
+if(!isPublicExam)onAuthStateChanged(auth,async user=>{
   currentUser=user;currentSchoolId=null;$("dashboard").classList.add("hidden");if(!user)return;
   try{
     const s=await getDoc(doc(db,"Students","ADM-2026","UserSchools",user.uid));
