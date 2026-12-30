@@ -1228,7 +1228,7 @@ img { max-width: 100%; height: auto; }
         <label style="display:flex;gap:9px;align-items:flex-start;margin:8px 0"><input type="radio" name="institutionMode" value="coaching" onchange="setInstitutionMode(this.value)"><span><b>केवल Coaching</b><br><small>जहाँ अकेली कोचिंग है, वहाँ School Management नहीं दिखेगा।</small></span></label>
       </div>
       <label class="welcome-agree"><input type="checkbox" id="welcomeRulesAgree" onchange="document.getElementById('welcomeStartBtn').disabled=!this.checked"><span>मैंने ऊपर दिए गए नियम पढ़ लिए हैं और ERP का उपयोग स्कूल द्वारा दिए गए अधिकारों के अनुसार करूँगा/करूँगी।</span></label>
-      <button type="button" id="welcomeStartBtn" class="welcome-start" onclick="enterVidyaERP()" disabled>नियम स्वीकार करें और शुरू करें&nbsp; →</button>
+      <button type="button" id="welcomeStartBtn" class="welcome-start" onclick="window.handleWelcomeContinue ? window.handleWelcomeContinue() : window.enterVidyaERP()">नियम स्वीकार करें और शुरू करें&nbsp; →</button>
       <div class="welcome-owner">Secure • Smart • Integrated Institution ERP</div>
     </div>
   </section>
@@ -4015,19 +4015,25 @@ img { max-width: 100%; height: auto; }
 
 
 <script>
-/* Fix welcome consent button on mobile browsers with restored checkbox state */
+/* Reliable mobile consent flow: require checkbox, then open the login screen. */
 (function () {
   function bindWelcomeStart() {
     const check = document.getElementById('welcomeRulesAgree');
     const button = document.getElementById('welcomeStartBtn');
     if (!check || !button) return;
-    const sync = () => { button.disabled = !check.checked; };
-    check.addEventListener('change', sync);
-    check.addEventListener('input', sync);
-    sync();
-    // Some mobile browsers restore a checked checkbox after DOMContentLoaded.
-    setTimeout(sync, 250);
-    setTimeout(sync, 900);
+    button.disabled = false;
+    window.handleWelcomeContinue = function () {
+      if (!check.checked) {
+        alert('आगे बढ़ने के लिए पहले नियम स्वीकार करें पर टिक करें।');
+        return;
+      }
+      if (typeof window.enterVidyaERP === 'function') {
+        window.enterVidyaERP();
+      } else {
+        alert('लॉगिन स्क्रीन अभी लोड नहीं हुई। पेज दोबारा खोलें।');
+      }
+    };
+    check.addEventListener('change', function () { button.disabled = false; });
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', bindWelcomeStart);
