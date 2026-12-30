@@ -8874,7 +8874,13 @@ window.enterVidyaERP = function() {
         externalExamStudents:[],marksEntries:{},feeRecords:[],expenses:[]
       };
       if (typeof window.__vidyaLoadIsolatedDemo !== "function") {
-        throw new Error("ERP का डेमो इंजन अभी तैयार नहीं हुआ। पेज रीफ्रेश करके दोबारा प्रयास करें।");
+        // Fallback to the built-in read-only demo launcher if the isolated sample bridge
+        // has not initialized. This avoids the recurring "demo engine not ready" alert.
+        if (typeof window.startVidyaReadOnlyDemo === "function") {
+          window.startVidyaReadOnlyDemo();
+          return;
+        }
+        throw new Error("मुख्य ERP स्क्रिप्ट अभी शुरू नहीं हुई। पेज पूरी तरह लोड होने के बाद फिर प्रयास करें।");
       }
       window.__vidyaLoadIsolatedDemo(sample);
       document.getElementById("lockOverlay")?.classList.remove("show");
