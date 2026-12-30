@@ -112,7 +112,8 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 </section>
 <section id="dashboard" class="dash-shell hidden">
  <aside class="sidebar"><div class="side-brand">🏫 Vidya Core ERP</div>
-  <div class="side-link active" data-nav="home">▦ Dashboard</div><div class="side-link" data-nav="students">👨‍🎓 विद्यार्थी</div><div class="side-link" data-nav="attendance">🕘 उपस्थिति</div><div class="side-link" data-nav="exam">📝 परीक्षा एवं रिजल्ट</div><div class="side-link" data-nav="fees">💳 फीस कलेक्शन</div><div class="side-link" data-nav="timetable">📅 टाइम टेबल</div><div class="side-link" data-nav="staff">👩‍🏫 शिक्षक एवं स्टाफ</div><div class="side-link" data-nav="library">📚 लाइब्रेरी</div><div class="side-link" data-nav="transport">🚌 ट्रांसपोर्ट</div><div class="side-link" data-nav="reports">📊 रिपोर्ट</div><div class="side-link" data-nav="settings">⚙️ सेटिंग</div>
+  <div class="side-link active" data-nav="home">▦ Dashboard</div><div class="side-link" data-nav="students">👨‍🎓 विद्यार्थी</div>
+      <div class="side-link" data-nav="scholar">📒 Scholar Register</div><div class="side-link" data-nav="attendance">🕘 उपस्थिति</div><div class="side-link" data-nav="exam">📝 परीक्षा एवं रिजल्ट</div><div class="side-link" data-nav="fees">💳 फीस कलेक्शन</div><div class="side-link" data-nav="timetable">📅 टाइम टेबल</div><div class="side-link" data-nav="staff">👩‍🏫 शिक्षक एवं स्टाफ</div><div class="side-link" data-nav="library">📚 लाइब्रेरी</div><div class="side-link" data-nav="transport">🚌 ट्रांसपोर्ट</div><div class="side-link" data-nav="reports">📊 रिपोर्ट</div><div class="side-link" data-nav="settings">⚙️ सेटिंग</div>
  </aside>
  <div class="dash-main">
   <section id="homeView">
@@ -139,6 +140,7 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
           <div class="field"><label for="studentSrNo">ऑटो SR नंबर</label><input id="studentSrNo" readonly placeholder="सेव करते ही बनेगा"></div>
           <div class="field"><label for="studentName">विद्यार्थी का नाम *</label><input id="studentName" required maxlength="100" placeholder="पूरा नाम"></div>
           <div class="field"><label for="fatherName">पिता का नाम</label><input id="fatherName" maxlength="100" placeholder="पिता का नाम"></div>
+          <div class="field"><label for="motherName">माता का नाम</label><input id="motherName" maxlength="100" placeholder="माता का नाम"></div>
           <div class="field"><label for="studentClass">कक्षा *</label><select id="studentClass" required><option value="">कक्षा चुनें</option><option>नर्सरी</option><option>एलकेजी</option><option>यूकेजी</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></div>
           <div class="field"><label for="studentMobile">मोबाइल नंबर</label><input id="studentMobile" type="tel" maxlength="15" placeholder="मोबाइल नंबर"></div>
           <div class="field"><label for="studentDob">जन्म तिथि</label><input id="studentDob" type="date"></div>
@@ -157,6 +159,23 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
     </div>
     <div class="student-toolbar" style="margin-top:18px"><strong id="studentCount">कुल विद्यार्थी: 0</strong><button type="button" id="reloadStudents" class="secondary">↻ सूची रीफ्रेश करें</button></div>
     <div id="studentList" class="student-empty">विद्यार्थी रिकॉर्ड लोड किए जा रहे हैं…</div>
+  </section>
+
+
+  <section id="scholarView" class="student-view hidden">
+    <div class="student-toolbar">
+      <div><h2 style="margin:0 0 5px">📒 Scholar Register / प्रवेश रजिस्टर</h2>
+      <div class="muted">सभी विद्यार्थियों का प्रवेश रिकॉर्ड, फोटो और फीस विवरण एक जगह।</div></div>
+      <div class="school-chip" id="scholarSchoolChip">स्कूल</div>
+    </div>
+    <div class="attendance-toolbar">
+      <div class="field" style="flex:1;min-width:190px"><label for="scholarSearch">विद्यार्थी खोजें</label><input id="scholarSearch" type="search" placeholder="SR नंबर, नाम, प्रवेश संख्या या कक्षा"></div>
+      <button type="button" id="scholarReload" class="secondary">↻ रिफ्रेश</button>
+      <button type="button" id="scholarExport">Excel डाउनलोड</button>
+      <button type="button" id="scholarPrint" class="secondary">प्रिंट रजिस्टर</button>
+    </div>
+    <div id="scholarSummary" class="attendance-summary"></div>
+    <div id="scholarTable" class="student-empty">रजिस्टर लोड हो रहा है…</div>
   </section>
 
   <section id="attendanceView" class="student-view hidden">
@@ -218,7 +237,7 @@ async function loadAttendance(){
  attendanceRows=studentRows;document.querySelectorAll("[data-attendance-status]").forEach(s=>s.addEventListener("change",attendanceCounts));attendanceCounts();attendanceMsg("विद्यार्थी सूची तैयार है। बदलाव करके ‘उपस्थिति सेव करें’ दबाएँ।");
  }catch(e){$("attendanceList").className="student-empty";$("attendanceList").textContent="उपस्थिति सूची नहीं खुली: "+(e.code||e.message)+"। Firestore Rules में Attendance की अनुमति जोड़ें।";attendanceMsg("डेटा लोड नहीं हुआ। Firestore Rules जाँचें।",true)}
 }
-function openAttendanceModule(){$("homeView").classList.add("hidden");$("studentView").classList.add("hidden");$("feesView").classList.add("hidden");$("attendanceView").classList.remove("hidden");$("attendanceSchoolChip").textContent="स्कूल ID: "+currentSchoolId;if(!$("attendanceDate").value)$("attendanceDate").value=localDateValue();loadAttendance()}
+function openAttendanceModule(){$("homeView").classList.add("hidden");$("studentView").classList.add("hidden");$("scholarView").classList.add("hidden");$("feesView").classList.add("hidden");$("attendanceView").classList.remove("hidden");$("attendanceSchoolChip").textContent="स्कूल ID: "+currentSchoolId;if(!$("attendanceDate").value)$("attendanceDate").value=localDateValue();loadAttendance()}
 $("loadAttendance").addEventListener("click",loadAttendance);
 $("markAllPresent").addEventListener("click",()=>{document.querySelectorAll("[data-attendance-status]").forEach(s=>s.value="present");attendanceCounts()});
 $("saveAttendance").addEventListener("click",async()=>{if(!currentSchoolId)return attendanceMsg("स्कूल प्रोफाइल उपलब्ध नहीं है।",true);const date=$("attendanceDate").value;const selects=[...document.querySelectorAll("[data-attendance-status]")];if(!date||!selects.length)return attendanceMsg("पहले तारीख की विद्यार्थी सूची लोड करें।",true);$("saveAttendance").disabled=true;try{for(const sel of selects){const s=attendanceRows.find(x=>x.id===sel.dataset.studentId);if(!s)continue;await setDoc(doc(attendanceCollection(),date+"_"+s.id),{date,studentId:s.id,admissionNo:s.admissionNo||"",name:s.name||"",fatherName:s.fatherName||"",className:s.className||"",status:sel.value,updatedAt:serverTimestamp(),markedBy:currentUser.uid},{merge:true})}attendanceMsg("उपस्थिति सफलतापूर्वक सेव हो गई।");attendanceCounts()}catch(e){attendanceMsg("उपस्थिति सेव नहीं हुई: "+(e.code||e.message)+"। Firestore Rules में Attendance की अनुमति जाँचें।",true)}finally{$("saveAttendance").disabled=false}});
@@ -287,7 +306,7 @@ async function loadFees(){
   }
 }
 function openFeesModule(){
-  $("homeView").classList.add("hidden");$("studentView").classList.add("hidden");$("attendanceView").classList.add("hidden");$("feesView").classList.remove("hidden");
+  $("homeView").classList.add("hidden");$("studentView").classList.add("hidden");$("scholarView").classList.add("hidden");$("attendanceView").classList.add("hidden");$("feesView").classList.remove("hidden");
   $("feesSchoolChip").textContent="स्कूल ID: "+currentSchoolId;
   if(!$("feeDate").value)$("feeDate").value=localDateValue();
   loadFees();
@@ -417,7 +436,7 @@ async function loadStudents(){
   }
 }
 function openStudentModule(){
-  $("homeView").classList.add("hidden");$("attendanceView").classList.add("hidden");$("feesView").classList.add("hidden");$("studentView").classList.remove("hidden");
+  $("homeView").classList.add("hidden");$("scholarView").classList.add("hidden");$("attendanceView").classList.add("hidden");$("feesView").classList.add("hidden");$("studentView").classList.remove("hidden");
   $("studentSchoolChip").textContent="स्कूल ID: "+currentSchoolId;
   loadStudents();
 }
@@ -425,7 +444,7 @@ $("studentForm").addEventListener("submit",async ev=>{
   ev.preventDefault();if(!currentSchoolId)return studentMsg("स्कूल प्रोफाइल उपलब्ध नहीं है।",true);
   const data={
     admissionNo:$("admNo").value.trim(),name:$("studentName").value.trim(),
-    fatherName:$("fatherName").value.trim(),className:$("studentClass").value,
+    fatherName:$("fatherName").value.trim(),motherName:$("motherName").value.trim(),className:$("studentClass").value,
     mobile:$("studentMobile").value.trim(),dob:$("studentDob").value,
     gender:$("studentGender").value,session:$("studentSession").value.trim(),
     address:$("studentAddress").value.trim(),totalFee:Math.max(0,Number($("studentTotalFee").value||0)),srNo:editingStudentId?(studentRows.find(x=>x.id===editingStudentId)?.srNo||$("studentSrNo").value||nextStudentSrNo()):nextStudentSrNo(),updatedAt:serverTimestamp()
@@ -451,7 +470,7 @@ $("studentList").addEventListener("click",async ev=>{
   if(edit){
     const s=studentRows.find(x=>x.id===edit.dataset.edit);if(!s)return;
     editingStudentId=s.id;$("admNo").value=s.admissionNo||"";$("studentName").value=s.name||"";
-    $("fatherName").value=s.fatherName||"";$("studentClass").value=s.className||"";
+    $("fatherName").value=s.fatherName||"";$("motherName").value=s.motherName||"";$("studentClass").value=s.className||"";
     $("studentMobile").value=s.mobile||"";$("studentDob").value=s.dob||"";
     $("studentGender").value=s.gender||"";$("studentSession").value=s.session||"2026-27";$("studentAddress").value=s.address||"";$("studentTotalFee").value=Number(s.totalFee||0);$("studentSrNo").value=s.srNo||"";$("studentPhoto").value="";$("studentPhotoPreview").src=s.photoDataUrl||"";$("studentPhotoPreview").classList.toggle("hidden",!s.photoDataUrl);
     $("studentFormTitle").textContent="विद्यार्थी रिकॉर्ड बदलें";$("saveStudent").textContent="बदलाव सेव करें";$("cancelEdit").classList.remove("hidden");
@@ -466,17 +485,57 @@ $("studentList").addEventListener("click",async ev=>{
 $("cancelEdit").onclick=resetStudentForm;
 $("studentSearch").addEventListener("input",renderStudents);
 $("reloadStudents").onclick=loadStudents;
+
+function scholarFilteredRows(){
+  const q=$("scholarSearch").value.trim().toLocaleLowerCase("hi");
+  return studentRows.filter(s=>[s.srNo,s.admissionNo,s.name,s.fatherName,s.motherName,s.className,s.mobile,s.session].some(v=>String(v||"").toLocaleLowerCase("hi").includes(q)));
+}
+function renderScholarRegister(){
+  const rows=scholarFilteredRows();
+  const totalFee=rows.reduce((a,s)=>a+Number(s.totalFee||0),0);
+  $("scholarSummary").innerHTML='<span>कुल विद्यार्थी: '+studentRows.length+'</span><span>दिख रहे: '+rows.length+'</span><span>निर्धारित फीस: ₹'+totalFee.toLocaleString("en-IN")+'</span>';
+  if(!rows.length){$("scholarTable").className="student-empty";$("scholarTable").textContent="कोई विद्यार्थी रिकॉर्ड नहीं मिला।";return}
+  $("scholarTable").className="student-table-wrap";
+  $("scholarTable").innerHTML='<table class="student-table" style="min-width:1100px"><thead><tr><th>SR नंबर</th><th>फोटो</th><th>प्रवेश संख्या</th><th>विद्यार्थी</th><th>पिता</th><th>माता</th><th>कक्षा</th><th>मोबाइल</th><th>जन्मतिथि</th><th>लिंग</th><th>सत्र</th><th>पता</th><th>निर्धारित फीस</th></tr></thead><tbody>'+
+    rows.map(s=>'<tr><td>'+safeText(s.srNo||"—")+'</td><td>'+(s.photoDataUrl?'<img src="'+s.photoDataUrl+'" alt="फोटो" style="width:42px;height:42px;object-fit:cover;border-radius:6px">':"—")+'</td><td>'+safeText(s.admissionNo)+'</td><td>'+safeText(s.name)+'</td><td>'+safeText(s.fatherName)+'</td><td>'+safeText(s.motherName)+'</td><td>'+safeText(s.className)+'</td><td>'+safeText(s.mobile)+'</td><td>'+safeText(s.dob)+'</td><td>'+safeText(s.gender)+'</td><td>'+safeText(s.session)+'</td><td>'+safeText(s.address)+'</td><td>₹'+Number(s.totalFee||0).toLocaleString("en-IN")+'</td></tr>').join("")+
+    '</tbody></table>';
+}
+async function openScholarRegister(){
+  $("homeView").classList.add("hidden");$("studentView").classList.add("hidden");$("attendanceView").classList.add("hidden");$("feesView").classList.add("hidden");$("scholarView").classList.remove("hidden");
+  $("scholarSchoolChip").textContent="स्कूल ID: "+currentSchoolId;
+  $("scholarTable").textContent="रजिस्टर लोड हो रहा है…";
+  try{const snap=await getDocs(query(studentCollection(),orderBy("name")));studentRows=snap.docs.map(d=>({id:d.id,...d.data()}));renderScholarRegister()}
+  catch(e){$("scholarTable").textContent="रजिस्टर लोड नहीं हुआ: "+(e.code||e.message)+"। Firestore Rules जाँचें।"}
+}
+$("scholarSearch").addEventListener("input",renderScholarRegister);
+$("scholarReload").addEventListener("click",openScholarRegister);
+$("scholarPrint").addEventListener("click",()=>{
+  const table=$("scholarTable").innerHTML;
+  const w=window.open("","_blank");
+  if(!w)return alert("प्रिंट विंडो नहीं खुली। ब्राउज़र में pop-up अनुमति दें।");
+  w.document.write('<html><head><title>Scholar Register</title><style>body{font-family:Arial,sans-serif;padding:18px}h2{text-align:center}table{border-collapse:collapse;width:100%;font-size:11px}th,td{border:1px solid #555;padding:5px;text-align:left}img{width:38px;height:38px;object-fit:cover}</style></head><body><h2>विद्यार्थी प्रवेश रजिस्टर</h2>'+table+'</body></html>');
+  w.document.close();w.focus();w.print();
+});
+$("scholarExport").addEventListener("click",()=>{
+  const rows=scholarFilteredRows();
+  const cols=[["SR नंबर","srNo"],["प्रवेश संख्या","admissionNo"],["विद्यार्थी का नाम","name"],["पिता का नाम","fatherName"],["माता का नाम","motherName"],["कक्षा","className"],["मोबाइल","mobile"],["जन्मतिथि","dob"],["लिंग","gender"],["सत्र","session"],["पता","address"],["निर्धारित फीस","totalFee"]];
+  const csv="\uFEFF"+[cols.map(x=>x[0]).join(","),...rows.map(s=>cols.map(x=>'"'+String(s[x[1]]??"").replace(/"/g,'""')+'"').join(","))].join("\r\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="VidyaCoreERP_Scholar_Register.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
 document.querySelectorAll("[data-nav]").forEach(el=>el.addEventListener("click",()=>{
   document.querySelectorAll("[data-nav]").forEach(x=>x.classList.remove("active"));el.classList.add("active");
-  if(el.dataset.nav==="students"){openStudentModule();$("attendanceView").classList.add("hidden");$("feesView").classList.add("hidden");return}
+  if(el.dataset.nav==="students"){openStudentModule();$("scholarView").classList.add("hidden");$("attendanceView").classList.add("hidden");$("feesView").classList.add("hidden");return}
+  if(el.dataset.nav==="scholar"){openScholarRegister();return}
   if(el.dataset.nav==="attendance"){openAttendanceModule();return}
   if(el.dataset.nav==="fees"){openFeesModule();return}
-  $("studentView").classList.add("hidden");$("attendanceView").classList.add("hidden");$("feesView").classList.add("hidden");$("homeView").classList.remove("hidden");
+  $("studentView").classList.add("hidden");$("scholarView").classList.add("hidden");$("attendanceView").classList.add("hidden");$("feesView").classList.add("hidden");$("homeView").classList.remove("hidden");
   if(el.dataset.nav!=="home")alert("यह मॉड्यूल अगले चरण में जोड़ा जाएगा।");
 }));
 document.querySelectorAll(".module").forEach(el=>el.addEventListener("click",()=>{
   const name=el.querySelector("strong")?.textContent||"";
   if(name.includes("विद्यार्थी")){document.querySelector('[data-nav="students"]').click()}
+  else if(name.includes("Scholar")){document.querySelector('[data-nav="scholar"]').click()}
   else if(name.includes("उपस्थिति")){document.querySelector('[data-nav="attendance"]').click()}
   else if(name.includes("फीस")){document.querySelector('[data-nav="fees"]').click()}
   else alert("यह मॉड्यूल अगले चरण में जोड़ा जाएगा।");
