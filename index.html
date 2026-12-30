@@ -294,11 +294,11 @@ function openFeesModule(){
 function receiptMarkup(f){
   const s=studentRows.find(x=>x.id===f.studentId)||{};
   const b=feeBalanceForStudent(s);
-  return '<div style="max-width:680px;margin:auto;border:2px solid #183d72;padding:24px;font-family:Arial,sans-serif;background:#fff;color:#111"><h2 style="text-align:center;margin:0">🏫 Vidya Core ERP</h2><h3 style="text-align:center;margin:8px 0">फीस जमा रसीद</h3><hr><p><b>रसीद संख्या:</b> '+safeText(f.receiptNo)+'</p><p><b>तारीख:</b> '+safeText(f.date)+'</p><p><b>विद्यार्थी:</b> '+safeText(f.studentName)+'</p><p><b>प्रवेश संख्या:</b> '+safeText(f.admissionNo)+'</p><p><b>कक्षा:</b> '+safeText(f.className)+'</p><p><b>फीस विवरण / किस्त:</b> '+safeText(f.description)+'</p><p><b>भुगतान तरीका:</b> '+safeText(f.mode)+'</p><h2 style="text-align:right">जमा राशि: '+money(f.amount)+'</h2><p><b>कुल निर्धारित फीस:</b> '+money(b.total)+'</p><p><b>अब तक कुल जमा:</b> '+money(b.paid)+'</p><p><b>बाकी फीस:</b> '+money(b.balance)+'</p><p><b>टिप्पणी:</b> '+safeText(f.note||"—")+'</p><hr><p style="text-align:right;margin-top:45px">अधिकृत हस्ताक्षर</p></div>';
+  return '<div style="max-width:680px;margin:auto;border:2px solid #183d72;padding:24px;font-family:Arial,sans-serif;background:#fff;color:#111"><h2 style="text-align:center;margin:0">🏫 Vidya Core ERP</h2><h3 style="text-align:center;margin:8px 0">फीस जमा रसीद</h3><hr><p><b>रसीद संख्या:</b> '+safeText(f.receiptNo)+'</p><p><b>तारीख:</b> '+safeText(f.date)+'</p><p><b>विद्यार्थी:</b> '+safeText(f.studentName)+'</p><p><b>प्रवेश संख्या:</b> '+safeText(f.admissionNo)+'</p><p><b>मोबाइल नंबर:</b> '+safeText(f.studentMobile||s.mobile||"—")+'</p><p><b>कक्षा:</b> '+safeText(f.className)+'</p><p><b>फीस विवरण / किस्त:</b> '+safeText(f.description)+'</p><p><b>भुगतान तरीका:</b> '+safeText(f.mode)+'</p><h2 style="text-align:right">जमा राशि: '+money(f.amount)+'</h2><p><b>कुल निर्धारित फीस:</b> '+money(b.total)+'</p><p><b>अब तक कुल जमा:</b> '+money(b.paid)+'</p><p><b>बाकी फीस:</b> '+money(b.balance)+'</p><p><b>टिप्पणी:</b> '+safeText(f.note||"—")+'</p><hr><p style="text-align:right;margin-top:45px">अधिकृत हस्ताक्षर</p></div>';
 }
 function shareReceiptWhatsApp(f){
   const s=studentRows.find(x=>x.id===f.studentId)||{};
-  let phone=String(s.mobile||"").replace(/\D/g,"");
+  let phone=String(f.studentMobile||s.mobile||"").replace(/\D/g,"");
   if(phone.length===10)phone="91"+phone;
   if(phone.startsWith("0")&&phone.length===11)phone="91"+phone.slice(1);
   if(!phone||phone.length<11){feeMsg("इस विद्यार्थी का सही मोबाइल नंबर दर्ज नहीं है। विद्यार्थी रिकॉर्ड में मोबाइल नंबर अपडेट करें।",true);return}
@@ -308,6 +308,7 @@ function shareReceiptWhatsApp(f){
     "रसीद संख्या: "+f.receiptNo,
     "विद्यार्थी: "+f.studentName,
     "प्रवेश संख्या: "+f.admissionNo,
+    "मोबाइल नंबर: "+(f.studentMobile||s.mobile||"—"),
     "कक्षा: "+f.className,
     "फीस विवरण: "+f.description,
     "जमा राशि: "+money(f.amount),
@@ -330,7 +331,7 @@ $("feeForm").addEventListener("submit",async ev=>{
   const before=feeBalanceForStudent(s);
   const now=Date.now(),receiptNo="VCR-"+now.toString().slice(-10);
   const data={
-    receiptNo,studentId:s.id,admissionNo:s.admissionNo||"",studentName:s.name||"",
+    receiptNo,studentId:s.id,admissionNo:s.admissionNo||"",studentName:s.name||"",studentMobile:s.mobile||"",
     fatherName:s.fatherName||"",className:s.className||"",
     amount,description:$("feeMonth").value.trim(),date:$("feeDate").value,
     mode:$("feeMode").value,note:$("feeNote").value.trim(),
