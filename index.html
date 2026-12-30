@@ -186,6 +186,17 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
     <div class="student-toolbar"><div><h2 style="margin:0 0 5px">🕘 विद्यार्थी उपस्थिति</h2><div class="muted">तारीख के अनुसार उपस्थिति दर्ज करें और Firebase में सेव करें।</div></div><div class="school-chip" id="attendanceSchoolChip">स्कूल</div></div>
     <div class="attendance-toolbar"><div class="field"><label for="attendanceDate">उपस्थिति की तारीख</label><input type="date" id="attendanceDate"></div><button type="button" id="loadAttendance" class="secondary">सूची लोड करें</button><button type="button" id="markAllPresent" class="secondary">सभी उपस्थित</button><button type="button" id="saveAttendance">उपस्थिति सेव करें</button></div>
     <div id="attendanceMessage" class="status">तारीख चुनकर सूची लोड करें।</div><div id="attendanceSummary" class="attendance-summary"></div><div id="attendanceList" class="student-empty">विद्यार्थी सूची लोड की जानी बाकी है।</div>
+    <div class="box" style="margin-top:18px">
+      <h3 style="margin:0 0 8px">📊 मासिक उपस्थिति रिपोर्ट</h3>
+      <div class="attendance-toolbar">
+        <div class="field"><label for="attendanceReportMonth">महीना</label><input type="month" id="attendanceReportMonth"></div>
+        <div class="field"><label for="attendanceReportClass">कक्षा</label><select id="attendanceReportClass"><option value="">सभी कक्षाएँ</option><option>नर्सरी</option><option>एलकेजी</option><option>यूकेजी</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></div>
+        <button type="button" id="loadMonthlyAttendance" class="secondary">रिपोर्ट देखें</button>
+        <button type="button" id="printMonthlyAttendance" class="secondary">रिपोर्ट प्रिंट</button>
+      </div>
+      <div id="monthlyAttendanceSummary" class="attendance-summary"></div>
+      <div id="monthlyAttendanceReport" class="student-empty">महीना चुनकर रिपोर्ट देखें।</div>
+    </div>
   </section>
 
   <section id="feesView" class="student-view hidden">
@@ -241,7 +252,40 @@ async function loadAttendance(){
  attendanceRows=studentRows;document.querySelectorAll("[data-attendance-status]").forEach(s=>s.addEventListener("change",attendanceCounts));attendanceCounts();attendanceMsg("विद्यार्थी सूची तैयार है। बदलाव करके ‘उपस्थिति सेव करें’ दबाएँ।");
  }catch(e){$("attendanceList").className="student-empty";$("attendanceList").textContent="उपस्थिति सूची नहीं खुली: "+(e.code||e.message)+"। Firestore Rules में Attendance की अनुमति जोड़ें।";attendanceMsg("डेटा लोड नहीं हुआ। Firestore Rules जाँचें।",true)}
 }
-function openAttendanceModule(){$("homeView").classList.add("hidden");$("studentView").classList.add("hidden");$("scholarView").classList.add("hidden");$("feesView").classList.add("hidden");$("attendanceView").classList.remove("hidden");$("attendanceSchoolChip").textContent="स्कूल ID: "+currentSchoolId;if(!$("attendanceDate").value)$("attendanceDate").value=localDateValue();loadAttendance()}
+function openAttendanceModule(){$("homeView").classList.add("hidden");$("studentView").classList.add("hidden");$("scholarView").classList.add("hidden");$("feesView").classList.add("hidden");$("attendanceView").classList.remove("hidden");$("attendanceSchoolChip").textContent="स्कूल ID: "+currentSchoolId;if(!$("attendanceDate").value)$("attendanceDate").value=localDateValue();$("attendanceReportMonth").value=localDateValue().slice(0,7);loadAttendance()}
+
+async function loadMonthlyAttendanceReport(){
+  const month=$("attendanceReportMonth").value;
+  if(!month)return alert("पहले महीना चुनें।");
+  const cls=$("attendanceReportClass").value;
+  $("monthlyAttendanceReport").className="student-empty";
+  $("monthlyAttendanceReport").textContent="मासिक रिपोर्ट लोड हो रही है…";
+  try{
+    const [ss,as]=await Promise.all([
+      getDocs(query(studentCollection(),orderBy("name"))),
+      getDocs(attendanceCollection())
+    ]);
+    const students=ss.docs.map(d=>({id:d.id,...d.data()})).filter(s=>!cls||String(s.className||"")===cls);
+    const records=as.docs.map(d=>d.data()).filter(a=>String(a.date||"").startsWith(month));
+    const counts={};
+    students.forEach(s=>counts[s.id]={present:0,absent:0,leave:0});
+    records.forEach(a=>{if(counts[a.studentId]&&counts[a.studentId][a.status]!==undefined)counts[a.studentId][a.status]++});
+    const total=students.length;
+    const sums=Object.values(counts).reduce((t,c)=>({present:t.present+c.present,absent:t.absent+c.absent,leave:t.leave+c.leave}),{present:0,absent:0,leave:0});
+    $("monthlyAttendanceSummary").innerHTML='<span>विद्यार्थी: '+total+'</span><span>उपस्थित: '+sums.present+'</span><span>अनुपस्थित: '+sums.absent+'</span><span>अवकाश: '+sums.leave+'</span>';
+    if(!students.length){$("monthlyAttendanceReport").textContent="इस कक्षा में विद्यार्थी नहीं मिले।";return}
+    $("monthlyAttendanceReport").className="student-table-wrap";
+    $("monthlyAttendanceReport").innerHTML='<table class="attendance-table"><thead><tr><th>क्रम</th><th>SR नंबर</th><th>प्रवेश संख्या</th><th>विद्यार्थी</th><th>कक्षा</th><th>उपस्थित</th><th>अनुपस्थित</th><th>अवकाश</th><th>कुल दर्ज दिन</th></tr></thead><tbody>'+students.map((s,i)=>{const c=counts[s.id];return '<tr><td>'+(i+1)+'</td><td>'+safeText(s.srNo||"—")+'</td><td>'+safeText(s.admissionNo||"—")+'</td><td>'+safeText(s.name||"—")+'</td><td>'+safeText(s.className||"—")+'</td><td>'+c.present+'</td><td>'+c.absent+'</td><td>'+c.leave+'</td><td>'+(c.present+c.absent+c.leave)+'</td></tr>'}).join("")+'</tbody></table>';
+  }catch(e){$("monthlyAttendanceReport").className="student-empty";$("monthlyAttendanceReport").textContent="रिपोर्ट लोड नहीं हुई: "+(e.code||e.message)}
+}
+$("loadMonthlyAttendance").addEventListener("click",loadMonthlyAttendanceReport);
+$("printMonthlyAttendance").addEventListener("click",()=>{
+  const table=$("monthlyAttendanceReport").querySelector("table");
+  if(!table)return alert("पहले रिपोर्ट देखें।");
+  const w=window.open("","_blank");if(!w)return alert("प्रिंट विंडो नहीं खुली। Pop-up अनुमति दें।");
+  w.document.write('<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>मासिक उपस्थिति रिपोर्ट</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:Arial,sans-serif;color:#17233b}h2,h3{text-align:center}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #555;padding:7px;font-size:11px;text-align:left}th{background:#edf2f8}</style></head><body><h2>Vidya Core ERP</h2><h3>मासिक उपस्थिति रिपोर्ट</h3><p>महीना: '+safeText($("attendanceReportMonth").value)+' | कक्षा: '+safeText($("attendanceReportClass").value||"सभी")+' | स्कूल ID: '+safeText(currentSchoolId||"—")+'</p>'+table.outerHTML+'<script>window.onload=()=>window.print();<\\/script></body></html>');
+  w.document.close();
+});
 $("loadAttendance").addEventListener("click",loadAttendance);
 $("markAllPresent").addEventListener("click",()=>{document.querySelectorAll("[data-attendance-status]").forEach(s=>s.value="present");attendanceCounts()});
 $("saveAttendance").addEventListener("click",async()=>{if(!currentSchoolId)return attendanceMsg("स्कूल प्रोफाइल उपलब्ध नहीं है।",true);const date=$("attendanceDate").value;const selects=[...document.querySelectorAll("[data-attendance-status]")];if(!date||!selects.length)return attendanceMsg("पहले तारीख की विद्यार्थी सूची लोड करें।",true);$("saveAttendance").disabled=true;try{for(const sel of selects){const s=attendanceRows.find(x=>x.id===sel.dataset.studentId);if(!s)continue;await setDoc(doc(attendanceCollection(),date+"_"+s.id),{date,studentId:s.id,admissionNo:s.admissionNo||"",name:s.name||"",fatherName:s.fatherName||"",className:s.className||"",status:sel.value,updatedAt:serverTimestamp(),markedBy:currentUser.uid},{merge:true})}attendanceMsg("उपस्थिति सफलतापूर्वक सेव हो गई।");attendanceCounts()}catch(e){attendanceMsg("उपस्थिति सेव नहीं हुई: "+(e.code||e.message)+"। Firestore Rules में Attendance की अनुमति जाँचें।",true)}finally{$("saveAttendance").disabled=false}});
