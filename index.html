@@ -4,17 +4,47 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6fc;color:#17233b;font-family:Arial,"Noto Sans Devanagari",sans-serif}
 header{padding:22px 6%;background:linear-gradient(120deg,#142b55,#2862c9);color:white}.brand{font-size:24px;font-weight:800}.tag{font-size:13px;margin-top:5px;color:#dce8ff}
-main{max-width:900px;margin:28px auto;padding:0 16px}.panel{background:white;border:1px solid #dce5f3;border-radius:16px;padding:22px}
+main{max-width:1440px;margin:28px auto;padding:0 16px}.panel{background:white;border:1px solid #dce5f3;border-radius:16px;padding:22px}
 h1{font-size:24px;margin:0 0 8px}.muted{color:#63718a;line-height:1.55;font-size:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:20px}
 .box{background:#f8faff;border:1px solid #dce5f3;border-radius:12px;padding:16px}label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
 input{width:100%;padding:12px;border:1px solid #cbd6e7;border-radius:9px;font-size:16px}button{border:0;border-radius:9px;background:#2457c5;color:white;padding:12px 16px;font-weight:bold;margin-top:12px}
 button:disabled{opacity:.55}.secondary{background:#e8efff;color:#204ca8}.status{padding:12px;border-radius:9px;background:#f0f5ff;color:#24477f;font-size:13px;line-height:1.5;margin-top:14px;white-space:pre-wrap}.warn{background:#fff8e8;color:#72541b;border:1px solid #f0dfad}.hidden{display:none}
 footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
+
+/* Professional ERP dashboard */
+.login-wrap{max-width:900px;margin:28px auto;padding:0 16px}
+.dash-shell{display:grid;grid-template-columns:235px minmax(0,1fr);gap:18px;margin:22px auto;max-width:1400px}
+.sidebar{background:#102b55;color:#fff;border-radius:16px;padding:20px 14px;min-height:650px}
+.side-brand{font-size:19px;font-weight:800;padding:4px 10px 22px;border-bottom:1px solid #34517b}
+.side-link{display:flex;align-items:center;gap:10px;padding:11px 12px;margin:6px 0;border-radius:9px;color:#e5edff;font-size:14px}
+.side-link.active{background:#2863c7;color:white;font-weight:700}
+.dash-main{min-width:0}
+.dash-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.dash-top h1{font-size:26px;margin:0}.school-chip{background:#e8f0ff;color:#214d9c;padding:9px 13px;border-radius:20px;font-size:12px;font-weight:700}
+.welcome{background:linear-gradient(115deg,#17447f,#2e73d3);color:white;border-radius:16px;padding:20px 22px;margin-bottom:16px}
+.welcome h2{margin:0 0 6px;font-size:21px}.welcome p{margin:0;color:#e3edff;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.kpi{padding:17px;border-radius:13px;color:white;min-height:102px;box-shadow:0 5px 15px #1c355015}
+.kpi b{display:block;font-size:25px;margin-top:9px}.kpi span{font-size:13px;opacity:.95}
+.kpi.blue{background:#2681d4}.kpi.green{background:#20a36b}.kpi.orange{background:#ee9a20}.kpi.purple{background:#7652c7}
+.dash-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:14px;margin:14px 0}
+.dash-card{background:white;border:1px solid #dce5f3;border-radius:14px;padding:18px;min-width:0}
+.dash-card h3{font-size:16px;margin:0 0 14px}
+.chart-placeholder{height:155px;border-radius:10px;background:linear-gradient(180deg,#f4f8ff,#fff);display:flex;align-items:end;justify-content:space-around;padding:15px 10px;border-bottom:1px solid #dce5f3}
+.chart-placeholder i{display:block;width:9%;border-radius:7px 7px 0 0;background:linear-gradient(#4f9de7,#2560c4)}
+.notice{padding:11px 0;border-bottom:1px solid #edf1f7;color:#59677e;font-size:13px}.notice:last-child{border:0}
+.modules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.module{background:white;border:1px solid #dce5f3;border-radius:13px;padding:17px 12px;text-align:center;min-height:115px}
+.module .ico{font-size:27px;margin-bottom:8px}.module strong{display:block;font-size:13px}.module small{display:block;color:#8190a5;font-size:11px;margin-top:5px}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:22px 0 12px}.section-title h2{font-size:19px;margin:0}
+.dash-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px}
+@media(max-width:850px){.dash-shell{grid-template-columns:1fr}.sidebar{min-height:0;display:flex;overflow:auto;gap:5px;padding:10px}.side-brand{display:none}.side-link{white-space:nowrap;margin:0}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.modules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.dash-grid{grid-template-columns:1fr}.dash-top{align-items:flex-start;flex-direction:column}.welcome{padding:17px}.kpi{min-height:88px;padding:13px}.kpi b{font-size:21px}}
 </style></head><body>
 <header><div class="brand">🏫 Vidya Core ERP</div><div class="tag">एक मंच • अनेक स्कूल • प्रत्येक स्कूल का अलग डेटा</div></header>
-<main><section class="panel"><h1>स्कूल लॉगिन</h1>
+<main><section class="panel login-wrap" id="loginPanel"><h1>स्कूल लॉगिन</h1>
 <p class="muted">पंजीकृत स्कूल के अधिकृत मोबाइल नंबर से OTP लेकर प्रवेश करें। केवल सक्रिय यूजर प्रोफाइल वाले खाते प्रवेश कर सकेंगे।</p>
-<div class="grid"><div class="box">
+<div class="grid" id="loginArea"><div class="box">
 <label for="phone">मोबाइल नंबर (देश कोड सहित)</label><input id="phone" type="tel" placeholder="+919876543210" autocomplete="tel">
 <button id="sendOtp">OTP भेजें</button><div id="recaptcha-container"></div>
 <label for="otp">OTP दर्ज करें</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="6 अंकों का OTP">
@@ -22,8 +52,22 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 </div><div class="box"><h2 style="font-size:18px;margin:0 0 8px">नया स्कूल पंजीकरण</h2>
 <p class="muted">नया स्कूल आवेदन करेगा। Master Admin की मंजूरी के बाद ही उसका खाता सक्रिय होगा।</p>
 <div class="status warn">स्कूल आवेदन और Admin approval अगले चरण में जोड़े जाएँगे।</div></div></div>
-<div id="dashboard" class="box hidden" style="margin-top:18px"><h2 style="font-size:18px">लॉगिन विवरण</h2><div id="profileText" class="muted"></div><button id="logout" class="secondary">लॉगआउट</button></div>
-</section></main><footer>Vidya Core ERP • प्रारंभिक सुरक्षित लॉगिन ढाँचा</footer>
+</section>
+<section id="dashboard" class="dash-shell hidden">
+ <aside class="sidebar"><div class="side-brand">🏫 Vidya Core ERP</div>
+  <div class="side-link active">▦ Dashboard</div><div class="side-link">👨‍🎓 विद्यार्थी</div><div class="side-link">🕘 उपस्थिति</div><div class="side-link">📝 परीक्षा एवं रिजल्ट</div><div class="side-link">💳 फीस कलेक्शन</div><div class="side-link">📅 टाइम टेबल</div><div class="side-link">👩‍🏫 शिक्षक एवं स्टाफ</div><div class="side-link">📚 लाइब्रेरी</div><div class="side-link">🚌 ट्रांसपोर्ट</div><div class="side-link">📊 रिपोर्ट</div><div class="side-link">⚙️ सेटिंग</div>
+ </aside>
+ <div class="dash-main">
+  <div class="dash-top"><div><h1>Dashboard</h1><div class="muted">आपके स्कूल का प्रबंधन एक ही जगह</div></div><div class="school-chip" id="profileText">स्कूल प्रोफाइल लोड हो रही है…</div></div>
+  <div class="welcome"><h2>नमस्कार! Vidya Core ERP में आपका स्वागत है 👋</h2><p>स्कूल के शैक्षणिक और प्रशासनिक कार्यों का स्मार्ट प्रबंधन</p></div>
+  <div class="kpis"><div class="kpi blue"><span>कुल विद्यार्थी</span><b>—</b></div><div class="kpi green"><span>आज की उपस्थिति</span><b>—</b></div><div class="kpi orange"><span>परीक्षा / रिजल्ट</span><b>—</b></div><div class="kpi purple"><span>फीस संग्रह</span><b>—</b></div></div>
+  <div class="dash-grid"><div class="dash-card"><h3>📈 स्कूल गतिविधि</h3><div class="chart-placeholder"><i style="height:35%"></i><i style="height:48%"></i><i style="height:42%"></i><i style="height:67%"></i><i style="height:58%"></i><i style="height:82%"></i><i style="height:72%"></i></div><div class="muted" style="margin-top:9px">डेटा जोड़ने के बाद यहाँ वास्तविक रिपोर्ट दिखाई जाएगी।</div></div>
+   <div class="dash-card"><h3>🔔 जरूरी सूचना</h3><div class="notice">स्कूल प्रोफाइल सफलतापूर्वक लॉगिन हुई।</div><div class="notice">विद्यार्थी, फीस और परीक्षा मॉड्यूल का डेटा कनेक्ट करना बाकी है।</div><div class="notice">हर स्कूल का डेटा अलग school ID से सुरक्षित रखा जाएगा।</div></div></div>
+  <div class="section-title"><h2>मुख्य सुविधाएँ</h2><span class="muted">School Management Modules</span></div>
+  <div class="modules"><div class="module"><div class="ico">🎓</div><strong>विद्यार्थी प्रवेश</strong><small>Student Admission</small></div><div class="module"><div class="ico">🕘</div><strong>उपस्थिति प्रबंधन</strong><small>Attendance</small></div><div class="module"><div class="ico">📝</div><strong>परीक्षा एवं रिजल्ट</strong><small>Examination</small></div><div class="module"><div class="ico">💰</div><strong>फीस कलेक्शन</strong><small>Fee Management</small></div><div class="module"><div class="ico">📅</div><strong>टाइम टेबल</strong><small>Time Table</small></div><div class="module"><div class="ico">👩‍🏫</div><strong>स्टाफ प्रबंधन</strong><small>Staff Management</small></div><div class="module"><div class="ico">📚</div><strong>लाइब्रेरी</strong><small>Library</small></div><div class="module"><div class="ico">🚌</div><strong>ट्रांसपोर्ट</strong><small>Transport</small></div><div class="module"><div class="ico">📊</div><strong>रिपोर्ट एवं एनालिटिक्स</strong><small>Reports</small></div><div class="module"><div class="ico">📨</div><strong>SMS / WhatsApp</strong><small>Notifications</small></div><div class="module"><div class="ico">🏫</div><strong>स्कूल सेटिंग</strong><small>School Settings</small></div><div class="module"><div class="ico">🛡️</div><strong>सुरक्षा एवं बैकअप</strong><small>Data Security</small></div></div>
+  <div class="dash-bottom"><span class="muted">Vidya Core ERP • एक मंच, अनेक स्कूल</span><button id="logout" class="secondary">लॉगआउट</button></div>
+ </div>
+</section></main><footer>Vidya Core ERP • Smart School Management</footer>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -66,9 +110,10 @@ onAuthStateChanged(auth,async user=>{
     if(!s.exists()){show("OTP सही है, लेकिन इस UID की स्कूल प्रोफाइल नहीं मिली। Master Admin से UserSchools में UID की प्रोफाइल बनवाएँ।",true);await signOut(auth);return}
     const p=s.data();
     if(p.active!==true||!p.schoolId||!p.role){show("स्कूल खाता सक्रिय नहीं है या प्रोफाइल में schoolId/role अधूरा है।",true);await signOut(auth);return}
-    $("profileText").textContent="स्कूल ID: "+p.schoolId+"\nभूमिका: "+p.role+"\nमोबाइल: "+(user.phoneNumber||"");
+    $("profileText").textContent="स्कूल ID: "+p.schoolId+"  •  भूमिका: "+p.role;
+    $("loginPanel").classList.add("hidden");
     $("dashboard").classList.remove("hidden");show("सफलतापूर्वक लॉगिन हुआ।")
   }catch(e){show("खाते की अनुमति जाँची नहीं जा सकी: "+(e.code||e.message||"अज्ञात त्रुटि"),true);await signOut(auth)}
 });
-$("logout").onclick=async()=>{await signOut(auth);show("आप लॉगआउट हो गए हैं।")};
+$("logout").onclick=async()=>{await signOut(auth);$("loginPanel").classList.remove("hidden");$("dashboard").classList.add("hidden");show("आप लॉगआउट हो गए हैं।")};
 </script></body></html>
