@@ -40,6 +40,27 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 .dash-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px}
 @media(max-width:850px){.dash-shell{grid-template-columns:1fr}.sidebar{min-height:0;display:flex;overflow:auto;gap:5px;padding:10px}.side-brand{display:none}.side-link{white-space:nowrap;margin:0}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.modules{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.dash-grid{grid-template-columns:1fr}.dash-top{align-items:flex-start;flex-direction:column}.welcome{padding:17px}.kpi{min-height:88px;padding:13px}.kpi b{font-size:21px}}
+
+/* Student management module */
+.side-link{cursor:pointer;user-select:none}
+.module{cursor:pointer}
+.student-view{background:#fff;border:1px solid #dce5f3;border-radius:14px;padding:18px;margin-top:14px}
+.student-toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.student-toolbar input{max-width:330px}
+.student-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;margin-top:12px}
+.student-form .field{min-width:0}
+.student-form input,.student-form select,.student-form textarea{width:100%;padding:11px;border:1px solid #cbd6e7;border-radius:9px;font-size:15px;background:#fff;color:#17233b}
+.student-form textarea{min-height:42px;resize:vertical}
+.student-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.student-table-wrap{overflow:auto;margin-top:16px}
+.student-table{border-collapse:collapse;width:100%;min-width:720px;font-size:13px}
+.student-table th,.student-table td{padding:10px;border-bottom:1px solid #e8edf5;text-align:left;white-space:nowrap}
+.student-table th{background:#f3f7ff;color:#27436f}
+.student-table td button{margin:0;padding:7px 10px;font-size:12px}
+.student-empty{padding:20px;text-align:center;color:#6b7890;background:#f8faff;border-radius:10px;margin-top:12px}
+@media(max-width:760px){.student-form{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.student-form{grid-template-columns:1fr}.student-view{padding:13px}}
+
 </style></head><body>
 <header><div class="brand">🏫 Vidya Core ERP</div><div class="tag">एक मंच • अनेक स्कूल • प्रत्येक स्कूल का अलग डेटा</div></header>
 <main><section class="panel login-wrap" id="loginPanel"><h1>स्कूल लॉगिन</h1>
@@ -55,9 +76,10 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 </section>
 <section id="dashboard" class="dash-shell hidden">
  <aside class="sidebar"><div class="side-brand">🏫 Vidya Core ERP</div>
-  <div class="side-link active">▦ Dashboard</div><div class="side-link">👨‍🎓 विद्यार्थी</div><div class="side-link">🕘 उपस्थिति</div><div class="side-link">📝 परीक्षा एवं रिजल्ट</div><div class="side-link">💳 फीस कलेक्शन</div><div class="side-link">📅 टाइम टेबल</div><div class="side-link">👩‍🏫 शिक्षक एवं स्टाफ</div><div class="side-link">📚 लाइब्रेरी</div><div class="side-link">🚌 ट्रांसपोर्ट</div><div class="side-link">📊 रिपोर्ट</div><div class="side-link">⚙️ सेटिंग</div>
+  <div class="side-link active" data-nav="home">▦ Dashboard</div><div class="side-link" data-nav="students">👨‍🎓 विद्यार्थी</div><div class="side-link" data-nav="attendance">🕘 उपस्थिति</div><div class="side-link" data-nav="exam">📝 परीक्षा एवं रिजल्ट</div><div class="side-link" data-nav="fees">💳 फीस कलेक्शन</div><div class="side-link" data-nav="timetable">📅 टाइम टेबल</div><div class="side-link" data-nav="staff">👩‍🏫 शिक्षक एवं स्टाफ</div><div class="side-link" data-nav="library">📚 लाइब्रेरी</div><div class="side-link" data-nav="transport">🚌 ट्रांसपोर्ट</div><div class="side-link" data-nav="reports">📊 रिपोर्ट</div><div class="side-link" data-nav="settings">⚙️ सेटिंग</div>
  </aside>
  <div class="dash-main">
+  <section id="homeView">
   <div class="dash-top"><div><h1>Dashboard</h1><div class="muted">आपके स्कूल का प्रबंधन एक ही जगह</div></div><div class="school-chip" id="profileText">स्कूल प्रोफाइल लोड हो रही है…</div></div>
   <div class="welcome"><h2>नमस्कार! Vidya Core ERP में आपका स्वागत है 👋</h2><p>स्कूल के शैक्षणिक और प्रशासनिक कार्यों का स्मार्ट प्रबंधन</p></div>
   <div class="kpis"><div class="kpi blue"><span>कुल विद्यार्थी</span><b>—</b></div><div class="kpi green"><span>आज की उपस्थिति</span><b>—</b></div><div class="kpi orange"><span>परीक्षा / रिजल्ट</span><b>—</b></div><div class="kpi purple"><span>फीस संग्रह</span><b>—</b></div></div>
@@ -66,15 +88,129 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
   <div class="section-title"><h2>मुख्य सुविधाएँ</h2><span class="muted">School Management Modules</span></div>
   <div class="modules"><div class="module"><div class="ico">🎓</div><strong>विद्यार्थी प्रवेश</strong><small>Student Admission</small></div><div class="module"><div class="ico">🕘</div><strong>उपस्थिति प्रबंधन</strong><small>Attendance</small></div><div class="module"><div class="ico">📝</div><strong>परीक्षा एवं रिजल्ट</strong><small>Examination</small></div><div class="module"><div class="ico">💰</div><strong>फीस कलेक्शन</strong><small>Fee Management</small></div><div class="module"><div class="ico">📅</div><strong>टाइम टेबल</strong><small>Time Table</small></div><div class="module"><div class="ico">👩‍🏫</div><strong>स्टाफ प्रबंधन</strong><small>Staff Management</small></div><div class="module"><div class="ico">📚</div><strong>लाइब्रेरी</strong><small>Library</small></div><div class="module"><div class="ico">🚌</div><strong>ट्रांसपोर्ट</strong><small>Transport</small></div><div class="module"><div class="ico">📊</div><strong>रिपोर्ट एवं एनालिटिक्स</strong><small>Reports</small></div><div class="module"><div class="ico">📨</div><strong>SMS / WhatsApp</strong><small>Notifications</small></div><div class="module"><div class="ico">🏫</div><strong>स्कूल सेटिंग</strong><small>School Settings</small></div><div class="module"><div class="ico">🛡️</div><strong>सुरक्षा एवं बैकअप</strong><small>Data Security</small></div></div>
   <div class="dash-bottom"><span class="muted">Vidya Core ERP • एक मंच, अनेक स्कूल</span><button id="logout" class="secondary">लॉगआउट</button></div>
+  </section>
+  <section id="studentView" class="student-view hidden">
+    <div class="dash-top"><div><h1>👨‍🎓 विद्यार्थी प्रबंधन</h1><div class="muted">अपने स्कूल के विद्यार्थियों का प्रवेश, खोज, संशोधन और रिकॉर्ड</div></div><div class="school-chip" id="studentSchoolChip">स्कूल</div></div>
+    <div class="student-toolbar">
+      <h3 style="margin:0">विद्यार्थी सूची</h3>
+      <input id="studentSearch" type="search" placeholder="नाम, प्रवेश संख्या या कक्षा खोजें">
+    </div>
+    <div class="box" style="margin-top:14px">
+      <h3 id="studentFormTitle" style="margin:0">नया विद्यार्थी जोड़ें</h3>
+      <form id="studentForm">
+        <div class="student-form">
+          <div class="field"><label for="admNo">प्रवेश संख्या *</label><input id="admNo" required maxlength="40" placeholder="जैसे 2026-001"></div>
+          <div class="field"><label for="studentName">विद्यार्थी का नाम *</label><input id="studentName" required maxlength="100" placeholder="पूरा नाम"></div>
+          <div class="field"><label for="fatherName">पिता का नाम</label><input id="fatherName" maxlength="100" placeholder="पिता का नाम"></div>
+          <div class="field"><label for="studentClass">कक्षा *</label><select id="studentClass" required><option value="">कक्षा चुनें</option><option>नर्सरी</option><option>एलकेजी</option><option>यूकेजी</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></div>
+          <div class="field"><label for="studentMobile">मोबाइल नंबर</label><input id="studentMobile" type="tel" maxlength="15" placeholder="मोबाइल नंबर"></div>
+          <div class="field"><label for="studentDob">जन्म तिथि</label><input id="studentDob" type="date"></div>
+          <div class="field"><label for="studentGender">लिंग</label><select id="studentGender"><option value="">चुनें</option><option>बालक</option><option>बालिका</option><option>अन्य</option></select></div>
+          <div class="field"><label for="studentSession">सत्र</label><input id="studentSession" value="2026-27" maxlength="20"></div>
+          <div class="field"><label for="studentAddress">पता</label><input id="studentAddress" maxlength="250" placeholder="गाँव / शहर"></div>
+        </div>
+        <div class="student-actions">
+          <button type="submit" id="saveStudent">विद्यार्थी सेव करें</button>
+          <button type="button" id="cancelEdit" class="secondary hidden">रद्द करें</button>
+          <span id="studentMessage" class="muted" aria-live="polite"></span>
+        </div>
+      </form>
+    </div>
+    <div class="student-toolbar" style="margin-top:18px"><strong id="studentCount">कुल विद्यार्थी: 0</strong><button type="button" id="reloadStudents" class="secondary">↻ सूची रीफ्रेश करें</button></div>
+    <div id="studentList" class="student-empty">विद्यार्थी रिकॉर्ड लोड किए जा रहे हैं…</div>
+  </section>
  </div>
 </section></main><footer>Vidya Core ERP • Smart School Management</footer>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, collection, addDoc, getDocs, query, orderBy, serverTimestamp, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyB5Xu1r_Wn7YMJPi8D-RQNhLCR8OOGVNag",authDomain:"vidya-core-erp-bb045.firebaseapp.com",projectId:"vidya-core-erp-bb045",storageBucket:"vidya-core-erp-bb045.firebasestorage.app",messagingSenderId:"626841678188",appId:"1:626841678188:web:69139c19a160c205ae4349"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);let confirmation=null,verifier=null;
+let currentSchoolId=null, studentRows=[], editingStudentId=null, currentUser=null;
+const studentCollection=()=>collection(db,"Schools",currentSchoolId,"Students");
+function studentMsg(t,isError=false){$("studentMessage").textContent=t;$("studentMessage").style.color=isError?"#a33":"#26704d"}
+function safeText(v){return String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+function resetStudentForm(){
+  $("studentForm").reset();$("studentSession").value="2026-27";editingStudentId=null;
+  $("studentFormTitle").textContent="नया विद्यार्थी जोड़ें";$("saveStudent").textContent="विद्यार्थी सेव करें";$("cancelEdit").classList.add("hidden");studentMsg("");
+}
+function renderStudents(){
+  const term=$("studentSearch").value.trim().toLocaleLowerCase("hi");
+  const rows=studentRows.filter(s=>[s.admissionNo,s.name,s.className,s.fatherName,s.mobile].some(v=>String(v||"").toLocaleLowerCase("hi").includes(term)));
+  $("studentCount").textContent="कुल विद्यार्थी: "+studentRows.length+"  •  दिख रहे हैं: "+rows.length;
+  if(!rows.length){$("studentList").className="student-empty";$("studentList").textContent=studentRows.length?"खोज के अनुसार कोई रिकॉर्ड नहीं मिला।":"अभी कोई विद्यार्थी दर्ज नहीं है। ऊपर फॉर्म से पहला विद्यार्थी जोड़ें।";return}
+  $("studentList").className="student-table-wrap";
+  $("studentList").innerHTML='<table class="student-table"><thead><tr><th>प्रवेश संख्या</th><th>विद्यार्थी का नाम</th><th>पिता का नाम</th><th>कक्षा</th><th>मोबाइल</th><th>कार्यवाही</th></tr></thead><tbody>'+
+    rows.map(s=>'<tr><td>'+safeText(s.admissionNo)+'</td><td>'+safeText(s.name)+'</td><td>'+safeText(s.fatherName)+'</td><td>'+safeText(s.className)+'</td><td>'+safeText(s.mobile)+'</td><td><button type="button" class="secondary" data-edit="'+safeText(s.id)+'">बदलें</button> <button type="button" data-delete="'+safeText(s.id)+'" style="background:#b83b45">हटाएँ</button></td></tr>').join("")+
+    '</tbody></table>';
+}
+async function loadStudents(){
+  if(!currentSchoolId)return;
+  $("studentList").className="student-empty";$("studentList").textContent="विद्यार्थी रिकॉर्ड लोड किए जा रहे हैं…";
+  try{
+    const snap=await getDocs(query(studentCollection(),orderBy("name")));
+    studentRows=snap.docs.map(d=>({id:d.id,...d.data()}));renderStudents();
+  }catch(e){
+    $("studentList").className="student-empty";
+    $("studentList").textContent="विद्यार्थी सूची नहीं खुली: "+(e.code||e.message)+"। Firestore Rules में Schools/{schoolId}/Students के लिए अपने स्कूल की अनुमति जोड़ें।";
+  }
+}
+function openStudentModule(){
+  $("homeView").classList.add("hidden");$("studentView").classList.remove("hidden");
+  $("studentSchoolChip").textContent="स्कूल ID: "+currentSchoolId;
+  loadStudents();
+}
+$("studentForm").addEventListener("submit",async ev=>{
+  ev.preventDefault();if(!currentSchoolId)return studentMsg("स्कूल प्रोफाइल उपलब्ध नहीं है।",true);
+  const data={
+    admissionNo:$("admNo").value.trim(),name:$("studentName").value.trim(),
+    fatherName:$("fatherName").value.trim(),className:$("studentClass").value,
+    mobile:$("studentMobile").value.trim(),dob:$("studentDob").value,
+    gender:$("studentGender").value,session:$("studentSession").value.trim(),
+    address:$("studentAddress").value.trim(),updatedAt:serverTimestamp()
+  };
+  if(!data.admissionNo||!data.name||!data.className)return studentMsg("प्रवेश संख्या, विद्यार्थी का नाम और कक्षा भरना जरूरी है।",true);
+  $("saveStudent").disabled=true;
+  try{
+    if(editingStudentId){await updateDoc(doc(db,"Schools",currentSchoolId,"Students",editingStudentId),data);studentMsg("विद्यार्थी रिकॉर्ड अपडेट हो गया।")}
+    else{data.createdAt=serverTimestamp();data.createdBy=currentUser.uid;await addDoc(studentCollection(),data);studentMsg("विद्यार्थी सफलतापूर्वक सेव हो गया।")}
+    resetStudentForm();await loadStudents();
+  }catch(e){studentMsg("सेव नहीं हुआ: "+(e.code||e.message)+". Firestore Rules और नेटवर्क जाँचें।",true)}
+  finally{$("saveStudent").disabled=false}
+});
+$("studentList").addEventListener("click",async ev=>{
+  const edit=ev.target.closest("[data-edit]"),del=ev.target.closest("[data-delete]");
+  if(edit){
+    const s=studentRows.find(x=>x.id===edit.dataset.edit);if(!s)return;
+    editingStudentId=s.id;$("admNo").value=s.admissionNo||"";$("studentName").value=s.name||"";
+    $("fatherName").value=s.fatherName||"";$("studentClass").value=s.className||"";
+    $("studentMobile").value=s.mobile||"";$("studentDob").value=s.dob||"";
+    $("studentGender").value=s.gender||"";$("studentSession").value=s.session||"2026-27";$("studentAddress").value=s.address||"";
+    $("studentFormTitle").textContent="विद्यार्थी रिकॉर्ड बदलें";$("saveStudent").textContent="बदलाव सेव करें";$("cancelEdit").classList.remove("hidden");
+    $("studentFormTitle").scrollIntoView({behavior:"smooth",block:"start"});
+  }else if(del){
+    const s=studentRows.find(x=>x.id===del.dataset.delete);if(!s)return;
+    if(!confirm("क्या "+(s.name||"इस विद्यार्थी")+" का रिकॉर्ड हटाना चाहते हैं?"))return;
+    try{await deleteDoc(doc(db,"Schools",currentSchoolId,"Students",s.id));studentMsg("विद्यार्थी रिकॉर्ड हटा दिया गया।");await loadStudents()}
+    catch(e){studentMsg("रिकॉर्ड नहीं हटा: "+(e.code||e.message),true)}
+  }
+});
+$("cancelEdit").onclick=resetStudentForm;
+$("studentSearch").addEventListener("input",renderStudents);
+$("reloadStudents").onclick=loadStudents;
+document.querySelectorAll("[data-nav]").forEach(el=>el.addEventListener("click",()=>{
+  document.querySelectorAll("[data-nav]").forEach(x=>x.classList.remove("active"));el.classList.add("active");
+  if(el.dataset.nav==="students"){openStudentModule();return}
+  $("studentView").classList.add("hidden");$("homeView").classList.remove("hidden");
+  if(el.dataset.nav!=="home")alert("यह मॉड्यूल अगले चरण में जोड़ा जाएगा।");
+}));
+document.querySelectorAll(".module").forEach(el=>el.addEventListener("click",()=>{
+  const name=el.querySelector("strong")?.textContent||"";
+  if(name.includes("विद्यार्थी")){document.querySelector('[data-nav="students"]').click()}
+  else alert("यह मॉड्यूल अगले चरण में जोड़ा जाएगा।");
+}));
 function show(t,w=false){$("message").textContent=t;$("message").className="status"+(w?" warn":"")}
 async function getVerifier(){
   if(!verifier){verifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});await verifier.render();}
@@ -104,16 +240,17 @@ $("verifyOtp").onclick=async()=>{
   finally{$("verifyOtp").disabled=false}
 };
 onAuthStateChanged(auth,async user=>{
-  $("dashboard").classList.add("hidden");if(!user)return;
+  currentUser=user;currentSchoolId=null;$("dashboard").classList.add("hidden");if(!user)return;
   try{
     const s=await getDoc(doc(db,"Students","ADM-2026","UserSchools",user.uid));
     if(!s.exists()){show("OTP सही है, लेकिन इस UID की स्कूल प्रोफाइल नहीं मिली। Master Admin से UserSchools में UID की प्रोफाइल बनवाएँ।",true);await signOut(auth);return}
     const p=s.data();
     if(p.active!==true||!p.schoolId||!p.role){show("स्कूल खाता सक्रिय नहीं है या प्रोफाइल में schoolId/role अधूरा है।",true);await signOut(auth);return}
-    $("profileText").textContent="स्कूल ID: "+p.schoolId+"  •  भूमिका: "+p.role;
+    currentSchoolId=String(p.schoolId).trim();
+    $("profileText").textContent="स्कूल ID: "+currentSchoolId+"  •  भूमिका: "+p.role;
     $("loginPanel").classList.add("hidden");
-    $("dashboard").classList.remove("hidden");show("सफलतापूर्वक लॉगिन हुआ।")
+    $("dashboard").classList.remove("hidden");$("studentView").classList.add("hidden");$("homeView").classList.remove("hidden");show("सफलतापूर्वक लॉगिन हुआ।")
   }catch(e){show("खाते की अनुमति जाँची नहीं जा सकी: "+(e.code||e.message||"अज्ञात त्रुटि"),true);await signOut(auth)}
 });
-$("logout").onclick=async()=>{await signOut(auth);$("loginPanel").classList.remove("hidden");$("dashboard").classList.add("hidden");show("आप लॉगआउट हो गए हैं।")};
+$("logout").onclick=async()=>{currentSchoolId=null;studentRows=[];await signOut(auth);$("loginPanel").classList.remove("hidden");$("dashboard").classList.add("hidden");show("आप लॉगआउट हो गए हैं।")};
 </script></body></html>
