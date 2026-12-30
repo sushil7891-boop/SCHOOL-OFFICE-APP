@@ -174,6 +174,7 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
       <button type="button" id="scholarExport">Excel डाउनलोड</button>
       <button type="button" id="scholarPrint" class="secondary">प्रिंट रजिस्टर</button>
       <button type="button" id="scholarPrintAllCards" class="secondary">सभी ID कार्ड प्रिंट</button>
+      <button type="button" id="scholarPrintAllForms" class="secondary">सभी प्रवेश फॉर्म प्रिंट</button>
     </div>
     <div id="scholarSummary" class="attendance-summary"></div>
     <div id="scholarTable" class="student-empty">रजिस्टर लोड हो रहा है…</div>
@@ -510,6 +511,21 @@ async function openScholarRegister(){
 }
 
 
+
+$("scholarPrintAllForms").addEventListener("click",()=>{
+  const rows=studentRows.slice();
+  if(!rows.length)return alert("प्रिंट करने के लिए विद्यार्थी रिकॉर्ड नहीं है।");
+  const w=window.open("","_blank");
+  if(!w)return alert("प्रिंट विंडो नहीं खुली। ब्राउज़र में pop-up अनुमति दें।");
+  const pages=rows.map(s=>{
+    const photo=s.photoDataUrl?'<img src="'+s.photoDataUrl+'" style="width:115px;height:135px;object-fit:cover;border:1px solid #777" alt="विद्यार्थी फोटो">':'<div style="width:115px;height:135px;border:1px solid #777;display:flex;align-items:center;justify-content:center">फोटो</div>';
+    const fields=[["SR नंबर",s.srNo],["प्रवेश संख्या",s.admissionNo],["विद्यार्थी का नाम",s.name],["पिता का नाम",s.fatherName],["माता का नाम",s.motherName],["कक्षा",s.className],["मोबाइल नंबर",s.mobile],["जन्मतिथि",s.dob],["लिंग",s.gender],["शैक्षणिक सत्र",s.session],["पता",s.address],["कुल निर्धारित फीस","₹"+Number(s.totalFee||0).toLocaleString("en-IN")]];
+    const tableRows=fields.map(([k,v])=>'<tr><th>'+safeText(k)+'</th><td>'+safeText(v||"—")+'</td></tr>').join("");
+    return '<section class="page"><h2>Vidya Core ERP</h2><h3>विद्यार्थी प्रवेश फॉर्म</h3><div class="muted">स्कूल ID: '+safeText(currentSchoolId||"—")+'</div><div class="top"><div><b>प्रवेश विवरण</b><p>कृपया नीचे विद्यार्थी का विवरण जाँचें।</p></div><div>'+photo+'</div></div><table>'+tableRows+'</table><div class="sign"><span>अभिभावक के हस्ताक्षर</span><span>प्रवेश प्रभारी के हस्ताक्षर</span></div></section>';
+  }).join("");
+  w.document.write('<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>सभी विद्यार्थी प्रवेश फॉर्म</title><style>@page{size:A4;margin:12mm}body{font-family:Arial,sans-serif;color:#17233b}.page{page-break-after:always;break-after:page;padding:5mm 2mm}.page:last-child{page-break-after:auto;break-after:auto}h2,h3{text-align:center;margin:5px}.top{display:flex;justify-content:space-between;align-items:flex-start;margin:18px 0}.muted{text-align:center;font-size:12px;margin-top:8px}table{border-collapse:collapse;width:100%;margin-top:12px}th,td{border:1px solid #444;padding:9px;text-align:left;font-size:13px}th{width:28%;background:#f1f4f8}.sign{display:flex;justify-content:space-between;margin-top:55px}</style></head><body>'+pages+'<script>window.onload=()=>window.print();<\\/script></body></html>');
+  w.document.close();
+});
 $("scholarTable").addEventListener("click",ev=>{
   const btn=ev.target.closest("[data-idcard-print]");
   if(!btn)return;
