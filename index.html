@@ -97,18 +97,6 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
   #feeReceipt{display:block!important;position:absolute;left:0;top:0;width:100%;padding:28px;color:#111;background:#fff}
 }
 
-
-/* Examination menu inspired by the supplied Scholars ERP screenshots */
-.exam-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start;margin-top:14px}
-.exam-menu{background:#f7f9fc;border:1px solid #dce5f3;border-radius:12px;padding:10px;position:sticky;top:10px}
-.exam-menu-title{font-weight:800;padding:10px 12px;color:#1d4e87;border-bottom:1px solid #e2e9f3;margin-bottom:6px}
-.exam-menu button{display:block;width:100%;text-align:left;margin:3px 0;padding:11px 12px;background:transparent;color:#33445e;border-radius:8px;font-weight:600}
-.exam-menu button.active,.exam-menu button:hover{background:#e5efff;color:#1f56ad}
-.exam-menu-content{min-width:0}
-.exam-menu-note{background:#f3f7ff;border:1px solid #dce7fb;border-radius:10px;padding:12px;color:#536781;font-size:13px;line-height:1.55;margin:0 0 14px}
-.exam-tool-panel{display:none}
-.exam-tool-panel.active{display:block}
-@media(max-width:760px){.exam-layout{grid-template-columns:1fr}.exam-menu{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.exam-menu-title{grid-column:1/-1}.exam-menu button{font-size:12px;padding:9px}}
 </style></head><body>
 <header><div class="brand">🏫 Vidya Core ERP</div><div class="tag">एक मंच • अनेक स्कूल • प्रत्येक स्कूल का अलग डेटा</div></header>
 <main><section class="panel login-wrap" id="loginPanel"><h1>स्कूल लॉगिन</h1>
@@ -213,24 +201,6 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 
   <section id="examView" class="student-view hidden">
 <div class="student-toolbar"><div><h2>📝 परीक्षा प्रबंधन / ऑनलाइन परीक्षा</h2><div class="muted">परीक्षा बनाएँ और विद्यार्थी को सुरक्षित लिंक भेजें।</div></div><div class="school-chip" id="examSchoolChip"></div></div>
-<div class="exam-layout">
-  <nav class="exam-menu" aria-label="परीक्षा मेन्यू">
-    <div class="exam-menu-title">🎓 Examination</div>
-    <button type="button" class="active" data-exam-tab="exam-create">📄 Examination</button>
-    <button type="button" data-exam-tab="admit-setting">📄 Admit Card Setting</button>
-    <button type="button" data-exam-tab="admit-print">📄 Print Admit Card</button>
-    <button type="button" data-exam-tab="timetable-setting">📄 Exam Time Table Setting</button>
-    <button type="button" data-exam-tab="class-test">📄 Class Test</button>
-    <button type="button" data-exam-tab="ptm">📄 PTM Format</button>
-    <button type="button" data-exam-tab="blank-marks">📄 Subject Marks List (Blank Format)</button>
-    <button type="button" data-exam-tab="roll-number">📄 Roll Number</button>
-    <button type="button" data-exam-tab="publish-result">📄 Publish Exam Result</button>
-    <button type="button" data-exam-tab="white-sheet">📄 White Sheet</button>
-    <button type="button" data-exam-tab="publish-marksheet">📄 Publish Marksheet</button>
-  </nav>
-  <div class="exam-menu-content">
-    <div class="exam-tool-panel active" id="exam-create">
-      <div class="exam-menu-note">परीक्षा बनाएँ, ऑनलाइन लिंक भेजें और नीचे विषयवार अंक दर्ज करें।</div>
 <div class="box"><h3>नई ऑनलाइन परीक्षा</h3><div class="student-form">
 <div class="field"><label>परीक्षा का नाम</label><input id="examName" placeholder="अर्धवार्षिक परीक्षा"></div>
 <div class="field"><label>सत्र</label><input id="examSession" placeholder="2026-27"></div>
@@ -258,31 +228,7 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 <div class="field"><label for="marksSubject">विषय</label><input id="marksSubject" placeholder="हिंदी"></div>
 <div class="field"><label for="marksMax">पूर्णांक</label><input id="marksMax" type="number" min="1" value="100"></div></div>
 <button type="button" id="loadExamMarks" class="secondary">विद्यार्थी सूची लोड करें</button><div id="examMarksGrid" class="student-empty">परीक्षा, कक्षा और विषय चुनें।</div>
-<button type="button" id="saveExamMarks">अंक सेव करें</button><button type="button" id="showClassResult" class="secondary">कक्षा-वार रिजल्ट देखें</button><button type="button" id="printClassResult" class="secondary">रिजल्ट प्रिंट</button><div id="classResultArea" class="student-empty">रिजल्ट देखने के लिए परीक्षा और कक्षा चुनें।</div></div>
-    </div>
-    <div class="exam-tool-panel" id="admit-setting"><div class="box"><h3>Admit Card Setting</h3><p class="muted">प्रवेश पत्र पर छपने वाली स्कूल और परीक्षा की जानकारी सेट करें।</p>
-<div class="student-form">
-<div class="field"><label>स्कूल का नाम</label><input id="admitSchoolName" placeholder="स्कूल का नाम"></div>
-<div class="field"><label>परीक्षा का नाम</label><input id="admitExamName" placeholder="वार्षिक परीक्षा"></div>
-<div class="field"><label>सत्र</label><input id="admitSession" placeholder="2026-27"></div>
-<div class="field"><label>परीक्षा केंद्र</label><input id="admitCenter" placeholder="स्कूल परिसर"></div>
-<div class="field"><label>प्रधानाचार्य / हस्ताक्षर नाम</label><input id="admitPrincipal" placeholder="प्रधानाचार्य"></div>
-<div class="field"><label>निर्देश</label><input id="admitInstructions" placeholder="प्रवेश पत्र परीक्षा में साथ लाएँ"></div>
-</div>
-<button type="button" id="saveAdmitSettings">सेटिंग सेव करें</button><div id="admitSettingStatus" class="status">सेटिंग इसी ब्राउज़र में इस स्कूल के लिए सेव होगी।</div></div></div>
-<div class="exam-tool-panel" id="admit-print"><div class="box"><h3>Print Admit Card</h3><p class="muted">कक्षा चुनें और उस कक्षा के सभी विद्यार्थियों के प्रवेश पत्र प्रिंट करें।</p>
-<div class="student-form"><div class="field"><label>कक्षा</label><input id="admitPrintClass" placeholder="जैसे 8"></div><div class="field"><label>परीक्षा का नाम (खाली छोड़ें तो सेटिंग से)</label><input id="admitPrintExam" placeholder="वार्षिक परीक्षा"></div></div>
-<button type="button" id="previewAdmitCards" class="secondary">प्रवेश पत्र सूची देखें</button><button type="button" id="printAdmitCards">सभी प्रवेश पत्र प्रिंट / PDF</button><div id="admitPreview" class="student-empty">कक्षा चुनकर सूची देखें।</div></div></div>
-    <div class="exam-tool-panel" id="timetable-setting"><div class="box"><h3>Exam Time Table Setting</h3><p class="muted">कक्षा, विषय, परीक्षा तारीख, शुरू और समाप्त होने का समय दर्ज करने की सुविधा। वर्तमान परीक्षा फॉर्म में समय-सारणी का टेक्स्ट बॉक्स उपलब्ध है।</p><div class="status">वर्तमान समय-सारणी: परीक्षा बनाने वाले फॉर्म में उपलब्ध।</div></div></div>
-    <div class="exam-tool-panel" id="class-test"><div class="box"><h3>Class Test</h3><p class="muted">कक्षा-वार छोटे टेस्ट और उनके अंक दर्ज करने के लिए अलग मॉड्यूल।</p><div class="status warn">अलग Class Test रिकॉर्ड और रिपोर्ट अभी जोड़ना बाकी है।</div></div></div>
-    <div class="exam-tool-panel" id="ptm"><div class="box"><h3>PTM Format</h3><p class="muted">अभिभावक-शिक्षक बैठक के लिए विद्यार्थी प्रगति और टिप्पणी वाला प्रारूप।</p><div class="status warn">PTM फॉर्मेट का प्रिंट/डेटा अभी जोड़ना बाकी है।</div></div></div>
-    <div class="exam-tool-panel" id="blank-marks"><div class="box"><h3>Subject Marks List (Blank Format)</h3><p class="muted">विषयवार खाली अंक-पत्रक प्रिंट करने का विकल्प।</p><div class="status warn">खाली अंक-पत्रक का डाउनलोड/प्रिंट अभी जोड़ना बाकी है।</div></div></div>
-    <div class="exam-tool-panel" id="roll-number"><div class="box"><h3>Roll Number</h3><p class="muted">कक्षा के विद्यार्थियों को रोल नंबर आवंटित करने का पैनल।</p><div class="status warn">रोल नंबर आवंटन और सेविंग अभी जोड़ना बाकी है।</div></div></div>
-    <div class="exam-tool-panel" id="publish-result"><div class="box"><h3>Publish Exam Result</h3><p class="muted">मौजूदा कक्षा-वार रिजल्ट क्षेत्र से परिणाम देखा और प्रिंट किया जा सकता है।</p><button type="button" class="secondary" onclick="document.querySelector('[data-exam-tab=\\'exam-create\\']').click();document.getElementById('classResultArea').scrollIntoView({behavior:'smooth'})">रिजल्ट क्षेत्र खोलें</button></div></div>
-    <div class="exam-tool-panel" id="white-sheet"><div class="box"><h3>White Sheet</h3><p class="muted">सादा परीक्षा परिणाम/अंक विवरण प्रिंट प्रारूप।</p><div class="status warn">White Sheet का अलग प्रिंट प्रारूप अभी जोड़ना बाकी है।</div></div></div>
-    <div class="exam-tool-panel" id="publish-marksheet"><div class="box"><h3>Publish Marksheet</h3><p class="muted">विद्यार्थीवार मार्कशीट प्रकाशित करने का पैनल।</p><div class="status warn">विद्यार्थीवार मार्कशीट प्रकाशन और डाउनलोड की जाँच अगले चरण में करनी होगी।</div></div></div>
-  </div>
-</div></section>
+<button type="button" id="saveExamMarks">अंक सेव करें</button><button type="button" id="showClassResult" class="secondary">कक्षा-वार रिजल्ट देखें</button><button type="button" id="printClassResult" class="secondary">रिजल्ट प्रिंट</button><div id="classResultArea" class="student-empty">रिजल्ट देखने के लिए परीक्षा और कक्षा चुनें।</div></div></section>
 <section id="studentExamView" class="student-view hidden"><h2 id="takeExamTitle">ऑनलाइन परीक्षा</h2><div class="status warn" id="takeExamNotice">परीक्षा के दौरान दूसरी टैब/ऐप पर जाने से प्रयास लॉक हो सकता है।</div>
 <div class="student-form"><div class="field"><label>विद्यार्थी का नाम</label><input id="takeStudentName"></div><div class="field"><label>पिता का नाम</label><input id="takeFatherName"></div><div class="field"><label>कक्षा</label><input id="takeClassName"></div><div class="field"><label>मोबाइल नंबर</label><input id="takeMobile"></div></div>
 <button id="startOnlineExam">परीक्षा शुरू करें</button><div id="takeExamArea" class="hidden"></div><div id="takeExamStatus" class="status">पहले जानकारी भरें।</div></section>
@@ -331,7 +277,6 @@ const examsCollection=()=>collection(db,"Schools",currentSchoolId,"Exams");
 let pubExam=null,pubStarted=false,pubLocked=false,pubDone=false,pubTimer=null;
 function examMsg(t,b=false){$('examMessage').textContent=t;$('examMessage').className='status'+(b?' warn':'')}
 function openExamModule(){
-  loadAdmitSettings();
  ['homeView','studentView','scholarView','attendanceView','feesView','studentExamView'].forEach(x=>$(x).classList.add('hidden'));
  $('examView').classList.remove('hidden');
  const sid=String(currentSchoolId||'').trim();
@@ -399,15 +344,7 @@ $("printMonthlyAttendance").addEventListener("click",()=>{
   const table=$("monthlyAttendanceReport").querySelector("table");
   if(!table)return alert("पहले रिपोर्ट देखें।");
   const w=window.open("","_blank");if(!w)return alert("प्रिंट विंडो नहीं खुली। Pop-up अनुमति दें।");
-  w.document.write('<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>मासिक उपस्थिति रिपोर्ट</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:Arial,sans-serif;color:#17233b}h2,h3{text-align:center}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #555;padding:7px;font-size:11px;text-align:left}th{background:#edf2f8}</style></head><body><h2>Vidya Core ERP</h2><h3>मासिक उपस्थिति रिपोर्ट</h3><p>महीना: '+safeText($("attendanceReportMonth").value)+' | कक्षा: '+safeText($("attendanceReportClass").value||"सभी")+' | स्कूल ID: '+safeText(currentSchoolId||"—")+'</p>'+table.outerHTML+'<script>window.onload=()=>window.print();<\\/script><script>
-document.querySelectorAll('[data-exam-tab]').forEach(btn=>{
-  btn.addEventListener('click',()=>{
-    document.querySelectorAll('[data-exam-tab]').forEach(b=>b.classList.toggle('active',b===btn));
-    document.querySelectorAll('.exam-tool-panel').forEach(p=>p.classList.toggle('active',p.id===btn.dataset.examTab));
-  });
-});
-</script>
-</body></html>');
+  w.document.write('<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>मासिक उपस्थिति रिपोर्ट</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:Arial,sans-serif;color:#17233b}h2,h3{text-align:center}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #555;padding:7px;font-size:11px;text-align:left}th{background:#edf2f8}</style></head><body><h2>Vidya Core ERP</h2><h3>मासिक उपस्थिति रिपोर्ट</h3><p>महीना: '+safeText($("attendanceReportMonth").value)+' | कक्षा: '+safeText($("attendanceReportClass").value||"सभी")+' | स्कूल ID: '+safeText(currentSchoolId||"—")+'</p>'+table.outerHTML+'<script>window.onload=()=>window.print();<\\/script></body></html>');
   w.document.close();
 });
 $("loadAttendance").addEventListener("click",loadAttendance);
@@ -902,14 +839,4 @@ $("logout").onclick=async()=>{
  ["studentView","scholarView","attendanceView","feesView","examView","studentExamView"].forEach(id=>$(id)?.classList.add("hidden"));
  show("आप लॉगआउट हो गए हैं।");
 };
-
-// Admit card settings and printing (school-scoped in this browser)
-function admitSettingsKey(){return "vidya_admit_settings_"+(currentSchoolId||"unknown")}
-function readAdmitSettings(){try{return JSON.parse(localStorage.getItem(admitSettingsKey())||"{}")}catch(_){return {}}}
-function loadAdmitSettings(){const s=readAdmitSettings();["SchoolName","ExamName","Session","Center","Principal","Instructions"].forEach(k=>{const el=$("admit"+k);if(el)el.value=s[k.toLowerCase()]||""})}
-$("saveAdmitSettings").onclick=()=>{const s={schoolname:$("admitSchoolName").value.trim(),examname:$("admitExamName").value.trim(),session:$("admitSession").value.trim(),center:$("admitCenter").value.trim(),principal:$("admitPrincipal").value.trim(),instructions:$("admitInstructions").value.trim()};localStorage.setItem(admitSettingsKey(),JSON.stringify(s));$("admitSettingStatus").textContent="प्रवेश पत्र की सेटिंग सेव हो गई।";};
-function admitStudents(){const c=$("admitPrintClass").value.trim();return studentRows.filter(s=>String(s.className||"").trim()===c).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||"")))}
-function admitCardMarkup(s,settings,exam){return `<article class="admit-card"><header><h2>${safeText(settings.schoolname||"विद्यालय का नाम")}</h2><h3>प्रवेश पत्र / ADMIT CARD</h3></header><p><b>परीक्षा:</b> ${safeText(exam||settings.examname||"परीक्षा")}　 <b>सत्र:</b> ${safeText(settings.session||s.session||"")}</p><div class="admit-body">${s.photoDataUrl?`<img src="${s.photoDataUrl}" class="admit-photo">`:""}<div><p><b>विद्यार्थी का नाम:</b> ${safeText(s.name||"")}</p><p><b>पिता का नाम:</b> ${safeText(s.fatherName||"")}</p><p><b>कक्षा:</b> ${safeText(s.className||"")}</p><p><b>प्रवेश संख्या:</b> ${safeText(s.admissionNo||"")}</p><p><b>रोल नंबर:</b> ${safeText(s.rollNo||s.rollNumber||"—")}</p><p><b>जन्म तिथि:</b> ${safeText(s.dob||"")}</p></div></div><p><b>परीक्षा केंद्र:</b> ${safeText(settings.center||"")}</p><p>${safeText(settings.instructions||"प्रवेश पत्र परीक्षा में साथ लाएँ।")}</p><footer><span>विद्यार्थी के हस्ताक्षर</span><span>${safeText(settings.principal||"प्रधानाचार्य")}<br>प्रधानाचार्य</span></footer></article>`}
-$("previewAdmitCards").onclick=()=>{const c=$("admitPrintClass").value.trim();if(!c)return $("admitPreview").textContent="पहले कक्षा भरें।";const rows=admitStudents();$("admitPreview").innerHTML=rows.length?`कक्षा ${safeText(c)} के ${rows.length} विद्यार्थी मिले।<ol>${rows.map(s=>`<li>${safeText(s.name)} — ${safeText(s.admissionNo||"")}</li>`).join("")}</ol>`:"इस कक्षा में विद्यार्थी नहीं मिले।";};
-$("printAdmitCards").onclick=()=>{const c=$("admitPrintClass").value.trim(),rows=admitStudents();if(!c)return alert("कक्षा भरें।");if(!rows.length)return alert("इस कक्षा में विद्यार्थी नहीं मिले।");const settings=readAdmitSettings(),exam=$("admitPrintExam").value.trim();const w=window.open("","_blank");if(!w)return alert("पॉप-अप अनुमति दें, फिर दोबारा दबाएँ।");w.document.write(`<!doctype html><html lang="hi"><meta charset="utf-8"><title>Admit Cards</title><style>body{font-family:Arial,sans-serif;margin:10mm}.admit-card{border:2px solid #333;padding:14px;margin:0 auto 12mm;max-width:180mm;min-height:105mm;page-break-after:always}.admit-card header{text-align:center;border-bottom:1px solid #555}.admit-card h2{margin:4px}.admit-card h3{margin:5px}.admit-body{display:flex;gap:20px;align-items:flex-start}.admit-photo{width:85px;height:105px;object-fit:cover;border:1px solid #888}.admit-card footer{display:flex;justify-content:space-between;margin-top:35px;text-align:center}@media print{.admit-card{break-after:page}}</style><body>${rows.map(s=>admitCardMarkup(s,settings,exam)).join("")}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();};
 </script></body></html>
