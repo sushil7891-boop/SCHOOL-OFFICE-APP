@@ -8,7 +8,7 @@ main{max-width:1440px;margin:28px auto;padding:0 16px}.panel{background:white;bo
 h1{font-size:24px;margin:0 0 8px}.muted{color:#63718a;line-height:1.55;font-size:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:20px}
 .box{background:#f8faff;border:1px solid #dce5f3;border-radius:12px;padding:16px}label{display:block;font-size:13px;font-weight:bold;margin:12px 0 6px}
 input{width:100%;padding:12px;border:1px solid #cbd6e7;border-radius:9px;font-size:16px}button{border:0;border-radius:9px;background:#2457c5;color:white;padding:12px 16px;font-weight:bold;margin-top:12px}
-button:disabled{opacity:.55}.secondary{background:#e8efff;color:#204ca8}.status{padding:12px;border-radius:9px;background:#f0f5ff;color:#24477f;font-size:13px;line-height:1.5;margin-top:14px;white-space:pre-wrap}.warn{background:#fff8e8;color:#72541b;border:1px solid #f0dfad}.hidden{display:none}
+button:disabled{opacity:.55}.secondary{background:#e8efff;color:#204ca8}.status{padding:12px;border-radius:9px;background:#f0f5ff;color:#24477f;font-size:13px;line-height:1.5;margin-top:14px;white-space:pre-wrap}.warn{background:#fff8e8;color:#72541b;border:1px solid #f0dfad}.hidden{display:none!important}
 footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 
 /* Professional ERP dashboard */
@@ -768,7 +768,10 @@ $('printClassResult').onclick=()=>{
 };
 const isPublicExam=await publicExamMode();
 if(!isPublicExam)onAuthStateChanged(auth,async user=>{
-  currentUser=user;currentSchoolId=null;$("dashboard").classList.add("hidden");if(!user)return;
+  currentUser=user;currentSchoolId=null;
+  $("dashboard").classList.add("hidden");
+  $("loginPanel").classList.remove("hidden");
+  if(!user){["studentView","scholarView","attendanceView","feesView","examView","studentExamView"].forEach(id=>$(id)?.classList.add("hidden"));return;}
   try{
     const s=await getDoc(doc(db,"Students","ADM-2026","UserSchools",user.uid));
     if(!s.exists()){show("OTP सही है, लेकिन इस UID की स्कूल प्रोफाइल नहीं मिली। Master Admin से UserSchools में UID की प्रोफाइल बनवाएँ।",true);await signOut(auth);return}
@@ -778,7 +781,20 @@ if(!isPublicExam)onAuthStateChanged(auth,async user=>{
     $("profileText").textContent="स्कूल ID: "+currentSchoolId+"  •  भूमिका: "+p.role;
     $("loginPanel").classList.add("hidden");
     $("dashboard").classList.remove("hidden");$("studentView").classList.add("hidden");$("attendanceView").classList.add("hidden");$("homeView").classList.remove("hidden");show("सफलतापूर्वक लॉगिन हुआ।")
-  }catch(e){show("खाते की अनुमति जाँची नहीं जा सकी: "+(e.code||e.message||"अज्ञात त्रुटि"),true);await signOut(auth)}
+   }catch(e){
+    currentSchoolId=null;
+    $("dashboard").classList.add("hidden");
+    $("loginPanel").classList.remove("hidden");
+    ["studentView","scholarView","attendanceView","feesView","examView","studentExamView"].forEach(id=>$(id)?.classList.add("hidden"));
+    show("खाते की अनुमति जाँची नहीं जा सकी: "+(e.code||e.message||"अज्ञात त्रुटि"),true);
+    await signOut(auth);
+  }
 });
-$("logout").onclick=async()=>{currentSchoolId=null;studentRows=[];await signOut(auth);$("loginPanel").classList.remove("hidden");$("dashboard").classList.add("hidden");$("feesView").classList.add("hidden");show("आप लॉगआउट हो गए हैं।")};
+$("logout").onclick=async()=>{
+ currentSchoolId=null;studentRows=[];currentUser=null;
+ await signOut(auth);
+ $("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");
+ ["studentView","scholarView","attendanceView","feesView","examView","studentExamView"].forEach(id=>$(id)?.classList.add("hidden"));
+ show("आप लॉगआउट हो गए हैं।");
+};
 </script></body></html>
