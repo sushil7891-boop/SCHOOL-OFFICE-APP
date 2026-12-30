@@ -332,6 +332,8 @@ let pubExam=null,pubStarted=false,pubLocked=false,pubDone=false,pubTimer=null;
 function examMsg(t,b=false){$('examMessage').textContent=t;$('examMessage').className='status'+(b?' warn':'')}
 function openExamModule(){
   loadAdmitSettings();
+  // Admit-card preview/printing uses the school's current student records.
+  if(currentSchoolId) loadStudents();
  ['homeView','studentView','scholarView','attendanceView','feesView','studentExamView'].forEach(x=>$(x).classList.add('hidden'));
  $('examView').classList.remove('hidden');
  const sid=String(currentSchoolId||'').trim();
@@ -903,6 +905,16 @@ $("logout").onclick=async()=>{
  ["studentView","scholarView","attendanceView","feesView","examView","studentExamView"].forEach(id=>$(id)?.classList.add("hidden"));
  show("आप लॉगआउट हो गए हैं।");
 };
+
+// Examination submenu navigation: keep this handler on the main ERP page.
+document.querySelectorAll('[data-exam-tab]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('[data-exam-tab]').forEach(b=>b.classList.toggle('active',b===btn));
+    document.querySelectorAll('.exam-tool-panel').forEach(panel=>{
+      panel.classList.toggle('active',panel.id===btn.dataset.examTab);
+    });
+  });
+});
 
 // Admit card settings and printing (school-scoped in this browser)
 function admitSettingsKey(){return "vidya_admit_settings_"+(currentSchoolId||"unknown")}
