@@ -136,6 +136,7 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
       <form id="studentForm">
         <div class="student-form">
           <div class="field"><label for="admNo">प्रवेश संख्या *</label><input id="admNo" required maxlength="40" placeholder="जैसे 2026-001"></div>
+          <div class="field"><label for="studentSrNo">ऑटो SR नंबर</label><input id="studentSrNo" readonly placeholder="सेव करते ही बनेगा"></div>
           <div class="field"><label for="studentName">विद्यार्थी का नाम *</label><input id="studentName" required maxlength="100" placeholder="पूरा नाम"></div>
           <div class="field"><label for="fatherName">पिता का नाम</label><input id="fatherName" maxlength="100" placeholder="पिता का नाम"></div>
           <div class="field"><label for="studentClass">कक्षा *</label><select id="studentClass" required><option value="">कक्षा चुनें</option><option>नर्सरी</option><option>एलकेजी</option><option>यूकेजी</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></div>
@@ -145,6 +146,7 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
           <div class="field"><label for="studentSession">सत्र</label><input id="studentSession" value="2026-27" maxlength="20"></div>
           <div class="field"><label for="studentAddress">पता</label><input id="studentAddress" maxlength="250" placeholder="गाँव / शहर"></div>
           <div class="field"><label for="studentTotalFee">सत्र की कुल निर्धारित फीस (₹)</label><input id="studentTotalFee" type="number" min="0" step="0.01" value="0" placeholder="जैसे 12000"></div>
+          <div class="field"><label for="studentPhoto">विद्यार्थी का फोटो</label><input id="studentPhoto" type="file" accept="image/*"><img id="studentPhotoPreview" alt="विद्यार्थी फोटो प्रीव्यू" class="hidden" style="width:86px;height:86px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid #ccd6e5"></div>
         </div>
         <div class="student-actions">
           <button type="submit" id="saveStudent">विद्यार्थी सेव करें</button>
@@ -212,7 +214,7 @@ async function loadAttendance(){
  $("attendanceList").className="student-empty";$("attendanceList").textContent="उपस्थिति सूची लोड हो रही है…";
  try{const ss=await getDocs(query(studentCollection(),orderBy("name")));studentRows=ss.docs.map(d=>({id:d.id,...d.data()}));const as=await getDocs(query(attendanceCollection(),where("date","==",date)));const saved={};as.docs.forEach(d=>saved[d.data().studentId]=d.data());
  if(!studentRows.length){$("attendanceList").className="student-empty";$("attendanceList").textContent="पहले विद्यार्थी मॉड्यूल में विद्यार्थी जोड़ें।";$("attendanceSummary").innerHTML="";return}
- $("attendanceList").className="student-table-wrap";$("attendanceList").innerHTML='<table class="attendance-table"><thead><tr><th>प्रवेश संख्या</th><th>विद्यार्थी का नाम</th><th>पिता का नाम</th><th>कक्षा</th><th>उपस्थिति</th></tr></thead><tbody>'+studentRows.map(s=>{const a=saved[s.id]||{};const st=a.status||"present";return '<tr><td>'+safeText(s.admissionNo)+'</td><td>'+safeText(s.name)+'</td><td>'+safeText(s.fatherName)+'</td><td>'+safeText(s.className)+'</td><td><select data-attendance-status data-student-id="'+safeText(s.id)+'"><option value="present" '+(st==="present"?"selected":"")+'>उपस्थित</option><option value="absent" '+(st==="absent"?"selected":"")+'>अनुपस्थित</option><option value="leave" '+(st==="leave"?"selected":"")+'>अवकाश</option></select></td></tr>'}).join("")+'</tbody></table>';
+ $("attendanceList").className="student-table-wrap";$("attendanceList").innerHTML='<table class="attendance-table"><thead><tr><th>SR नंबर</th><th>फोटो</th><th>प्रवेश संख्या</th><th>विद्यार्थी का नाम</th><th>पिता का नाम</th><th>कक्षा</th><th>उपस्थिति</th></tr></thead><tbody>'+studentRows.map(s=>{const a=saved[s.id]||{};const st=a.status||"present";return '<tr><td>'+safeText(s.admissionNo)+'</td><td>'+safeText(s.name)+'</td><td>'+safeText(s.fatherName)+'</td><td>'+safeText(s.className)+'</td><td><select data-attendance-status data-student-id="'+safeText(s.id)+'"><option value="present" '+(st==="present"?"selected":"")+'>उपस्थित</option><option value="absent" '+(st==="absent"?"selected":"")+'>अनुपस्थित</option><option value="leave" '+(st==="leave"?"selected":"")+'>अवकाश</option></select></td></tr>'}).join("")+'</tbody></table>';
  attendanceRows=studentRows;document.querySelectorAll("[data-attendance-status]").forEach(s=>s.addEventListener("change",attendanceCounts));attendanceCounts();attendanceMsg("विद्यार्थी सूची तैयार है। बदलाव करके ‘उपस्थिति सेव करें’ दबाएँ।");
  }catch(e){$("attendanceList").className="student-empty";$("attendanceList").textContent="उपस्थिति सूची नहीं खुली: "+(e.code||e.message)+"। Firestore Rules में Attendance की अनुमति जोड़ें।";attendanceMsg("डेटा लोड नहीं हुआ। Firestore Rules जाँचें।",true)}
 }
@@ -363,18 +365,44 @@ $("feeList").addEventListener("click",ev=>{
   if(print){const f=feeRows.find(x=>x.id===print.dataset.feePrint);if(!f)return;$("feeReceipt").innerHTML=receiptMarkup(f);window.print()}
 });
 
+
+function nextStudentSrNo(){
+  const nums=studentRows.map(s=>Number(String(s.srNo||"").replace(/^SR-/i,""))).filter(n=>Number.isFinite(n)&&n>0);
+  const next=(nums.length?Math.max(...nums):0)+1;
+  return "SR-"+String(next).padStart(4,"0");
+}
+async function compressStudentPhoto(file){
+  if(!file)return "";
+  if(!file.type.startsWith("image/"))throw new Error("कृपया फोटो फ़ाइल चुनें।");
+  const dataUrl=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("फोटो पढ़ा नहीं जा सका।"));reader.readAsDataURL(file);
+  });
+  const img=await new Promise((resolve,reject)=>{
+    const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error("फोटो खुल नहीं सका।"));image.src=dataUrl;
+  });
+  const max=720,scale=Math.min(1,max/Math.max(img.width,img.height));
+  const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+  canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+  return canvas.toDataURL("image/jpeg",0.72);
+}
+$("studentPhoto").addEventListener("change",async()=>{
+  const file=$("studentPhoto").files?.[0],preview=$("studentPhotoPreview");
+  if(!file){preview.src="";preview.classList.add("hidden");return}
+  try{preview.src=await compressStudentPhoto(file);preview.classList.remove("hidden")}
+  catch(e){studentMsg(e.message,true);$("studentPhoto").value="";}
+});
 function resetStudentForm(){
-  $("studentForm").reset();$("studentSession").value="2026-27";$("studentTotalFee").value="0";editingStudentId=null;
+  $("studentForm").reset();$("studentSession").value="2026-27";$("studentTotalFee").value="0";$("studentSrNo").value="";$("studentPhotoPreview").src="";$("studentPhotoPreview").classList.add("hidden");editingStudentId=null;
   $("studentFormTitle").textContent="नया विद्यार्थी जोड़ें";$("saveStudent").textContent="विद्यार्थी सेव करें";$("cancelEdit").classList.add("hidden");studentMsg("");
 }
 function renderStudents(){
   const term=$("studentSearch").value.trim().toLocaleLowerCase("hi");
-  const rows=studentRows.filter(s=>[s.admissionNo,s.name,s.className,s.fatherName,s.mobile].some(v=>String(v||"").toLocaleLowerCase("hi").includes(term)));
+  const rows=studentRows.filter(s=>[s.srNo,s.admissionNo,s.name,s.className,s.fatherName,s.mobile].some(v=>String(v||"").toLocaleLowerCase("hi").includes(term)));
   $("studentCount").textContent="कुल विद्यार्थी: "+studentRows.length+"  •  दिख रहे हैं: "+rows.length;
   if(!rows.length){$("studentList").className="student-empty";$("studentList").textContent=studentRows.length?"खोज के अनुसार कोई रिकॉर्ड नहीं मिला।":"अभी कोई विद्यार्थी दर्ज नहीं है। ऊपर फॉर्म से पहला विद्यार्थी जोड़ें।";return}
   $("studentList").className="student-table-wrap";
   $("studentList").innerHTML='<table class="student-table"><thead><tr><th>प्रवेश संख्या</th><th>विद्यार्थी का नाम</th><th>पिता का नाम</th><th>कक्षा</th><th>मोबाइल</th><th>कार्यवाही</th></tr></thead><tbody>'+
-    rows.map(s=>'<tr><td>'+safeText(s.admissionNo)+'</td><td>'+safeText(s.name)+'</td><td>'+safeText(s.fatherName)+'</td><td>'+safeText(s.className)+'</td><td>'+safeText(s.mobile)+'</td><td><button type="button" class="secondary" data-edit="'+safeText(s.id)+'">बदलें</button> <button type="button" data-delete="'+safeText(s.id)+'" style="background:#b83b45">हटाएँ</button></td></tr>').join("")+
+    rows.map(s=>'<tr><td>'+safeText(s.srNo||"—")+'</td><td>'+(s.photoDataUrl?'<img src="'+s.photoDataUrl+'" alt="फोटो" style="width:38px;height:38px;object-fit:cover;border-radius:6px">' :"—")+'</td><td>'+safeText(s.admissionNo)+'</td><td>'+safeText(s.name)+'</td><td>'+safeText(s.fatherName)+'</td><td>'+safeText(s.className)+'</td><td>'+safeText(s.mobile)+'</td><td><button type="button" class="secondary" data-edit="'+safeText(s.id)+'">बदलें</button> <button type="button" data-delete="'+safeText(s.id)+'" style="background:#b83b45">हटाएँ</button></td></tr>').join("")+
     '</tbody></table>';
 }
 async function loadStudents(){
@@ -400,9 +428,16 @@ $("studentForm").addEventListener("submit",async ev=>{
     fatherName:$("fatherName").value.trim(),className:$("studentClass").value,
     mobile:$("studentMobile").value.trim(),dob:$("studentDob").value,
     gender:$("studentGender").value,session:$("studentSession").value.trim(),
-    address:$("studentAddress").value.trim(),totalFee:Math.max(0,Number($("studentTotalFee").value||0)),updatedAt:serverTimestamp()
+    address:$("studentAddress").value.trim(),totalFee:Math.max(0,Number($("studentTotalFee").value||0)),srNo:editingStudentId?(studentRows.find(x=>x.id===editingStudentId)?.srNo||$("studentSrNo").value||nextStudentSrNo()):nextStudentSrNo(),updatedAt:serverTimestamp()
   };
   if(!data.admissionNo||!data.name||!data.className)return studentMsg("प्रवेश संख्या, विद्यार्थी का नाम और कक्षा भरना जरूरी है।",true);
+  try{
+    const photoFile=$("studentPhoto").files?.[0];
+    if(photoFile)data.photoDataUrl=await compressStudentPhoto(photoFile);
+    else if(editingStudentId)data.photoDataUrl=studentRows.find(x=>x.id===editingStudentId)?.photoDataUrl||"";
+    else data.photoDataUrl="";
+  }catch(photoError){return studentMsg(photoError.message||"फोटो तैयार नहीं हुआ।",true)}
+  $("studentSrNo").value=data.srNo;
   $("saveStudent").disabled=true;
   try{
     if(editingStudentId){await updateDoc(doc(db,"Schools",currentSchoolId,"Students",editingStudentId),data);studentMsg("विद्यार्थी रिकॉर्ड अपडेट हो गया।")}
@@ -418,7 +453,7 @@ $("studentList").addEventListener("click",async ev=>{
     editingStudentId=s.id;$("admNo").value=s.admissionNo||"";$("studentName").value=s.name||"";
     $("fatherName").value=s.fatherName||"";$("studentClass").value=s.className||"";
     $("studentMobile").value=s.mobile||"";$("studentDob").value=s.dob||"";
-    $("studentGender").value=s.gender||"";$("studentSession").value=s.session||"2026-27";$("studentAddress").value=s.address||"";$("studentTotalFee").value=Number(s.totalFee||0);
+    $("studentGender").value=s.gender||"";$("studentSession").value=s.session||"2026-27";$("studentAddress").value=s.address||"";$("studentTotalFee").value=Number(s.totalFee||0);$("studentSrNo").value=s.srNo||"";$("studentPhoto").value="";$("studentPhotoPreview").src=s.photoDataUrl||"";$("studentPhotoPreview").classList.toggle("hidden",!s.photoDataUrl);
     $("studentFormTitle").textContent="विद्यार्थी रिकॉर्ड बदलें";$("saveStudent").textContent="बदलाव सेव करें";$("cancelEdit").classList.remove("hidden");
     $("studentFormTitle").scrollIntoView({behavior:"smooth",block:"start"});
   }else if(del){
