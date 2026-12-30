@@ -61,6 +61,18 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 @media(max-width:760px){.student-form{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){.student-form{grid-template-columns:1fr}.student-view{padding:13px}}
 
+
+/* Attendance module */
+.attendance-toolbar{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:14px 0}
+.attendance-toolbar .field{min-width:180px;flex:1}
+.attendance-toolbar input{max-width:240px}
+.attendance-table{border-collapse:collapse;width:100%;min-width:650px;font-size:13px}
+.attendance-table th,.attendance-table td{padding:10px;border-bottom:1px solid #e8edf5;text-align:left;white-space:nowrap}
+.attendance-table th{background:#f3f7ff;color:#27436f}
+.attendance-table select{padding:8px;border:1px solid #cbd6e7;border-radius:8px;background:#fff}
+.attendance-summary{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.attendance-summary span{background:#f0f5ff;color:#24477f;border-radius:9px;padding:9px 12px;font-size:13px}
+
 </style></head><body>
 <header><div class="brand">🏫 Vidya Core ERP</div><div class="tag">एक मंच • अनेक स्कूल • प्रत्येक स्कूल का अलग डेटा</div></header>
 <main><section class="panel login-wrap" id="loginPanel"><h1>स्कूल लॉगिन</h1>
@@ -119,19 +131,43 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
     <div class="student-toolbar" style="margin-top:18px"><strong id="studentCount">कुल विद्यार्थी: 0</strong><button type="button" id="reloadStudents" class="secondary">↻ सूची रीफ्रेश करें</button></div>
     <div id="studentList" class="student-empty">विद्यार्थी रिकॉर्ड लोड किए जा रहे हैं…</div>
   </section>
+
+  <section id="attendanceView" class="student-view hidden">
+    <div class="student-toolbar"><div><h2 style="margin:0 0 5px">🕘 विद्यार्थी उपस्थिति</h2><div class="muted">तारीख के अनुसार उपस्थिति दर्ज करें और Firebase में सेव करें।</div></div><div class="school-chip" id="attendanceSchoolChip">स्कूल</div></div>
+    <div class="attendance-toolbar"><div class="field"><label for="attendanceDate">उपस्थिति की तारीख</label><input type="date" id="attendanceDate"></div><button type="button" id="loadAttendance" class="secondary">सूची लोड करें</button><button type="button" id="markAllPresent" class="secondary">सभी उपस्थित</button><button type="button" id="saveAttendance">उपस्थिति सेव करें</button></div>
+    <div id="attendanceMessage" class="status">तारीख चुनकर सूची लोड करें।</div><div id="attendanceSummary" class="attendance-summary"></div><div id="attendanceList" class="student-empty">विद्यार्थी सूची लोड की जानी बाकी है।</div>
+  </section>
  </div>
 </section></main><footer>Vidya Core ERP • Smart School Management</footer>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, collection, addDoc, getDocs, query, orderBy, serverTimestamp, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, collection, addDoc, getDocs, query, orderBy, where, setDoc, serverTimestamp, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyB5Xu1r_Wn7YMJPi8D-RQNhLCR8OOGVNag",authDomain:"vidya-core-erp-bb045.firebaseapp.com",projectId:"vidya-core-erp-bb045",storageBucket:"vidya-core-erp-bb045.firebasestorage.app",messagingSenderId:"626841678188",appId:"1:626841678188:web:69139c19a160c205ae4349"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);let confirmation=null,verifier=null;
-let currentSchoolId=null, studentRows=[], editingStudentId=null, currentUser=null;
+let currentSchoolId=null, studentRows=[], editingStudentId=null, currentUser=null, attendanceRows=[];
 const studentCollection=()=>collection(db,"Schools",currentSchoolId,"Students");
 function studentMsg(t,isError=false){$("studentMessage").textContent=t;$("studentMessage").style.color=isError?"#a33":"#26704d"}
 function safeText(v){return String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+const attendanceCollection=()=>collection(db,"Schools",currentSchoolId,"Attendance");
+function attendanceMsg(t,isError=false){$("attendanceMessage").textContent=t;$("attendanceMessage").style.background=isError?"#fff0f0":"#f0f5ff";$("attendanceMessage").style.color=isError?"#a33":"#24477f"}
+function localDateValue(){const d=new Date(),offset=d.getTimezoneOffset()*60000;return new Date(d-offset).toISOString().slice(0,10)}
+function attendanceCounts(){const c={present:0,absent:0,leave:0};document.querySelectorAll("[data-attendance-status]").forEach(s=>{if(c[s.value]!==undefined)c[s.value]++});$("attendanceSummary").innerHTML='<span>कुल विद्यार्थी: '+document.querySelectorAll("[data-attendance-status]").length+'</span><span>उपस्थित: '+c.present+'</span><span>अनुपस्थित: '+c.absent+'</span><span>अवकाश: '+c.leave+'</span>'}
+async function loadAttendance(){
+ if(!currentSchoolId)return attendanceMsg("स्कूल प्रोफाइल उपलब्ध नहीं है।",true);const date=$("attendanceDate").value;if(!date)return attendanceMsg("पहले तारीख चुनें।",true);
+ $("attendanceList").className="student-empty";$("attendanceList").textContent="उपस्थिति सूची लोड हो रही है…";
+ try{const ss=await getDocs(query(studentCollection(),orderBy("name")));studentRows=ss.docs.map(d=>({id:d.id,...d.data()}));const as=await getDocs(query(attendanceCollection(),where("date","==",date)));const saved={};as.docs.forEach(d=>saved[d.data().studentId]=d.data());
+ if(!studentRows.length){$("attendanceList").className="student-empty";$("attendanceList").textContent="पहले विद्यार्थी मॉड्यूल में विद्यार्थी जोड़ें।";$("attendanceSummary").innerHTML="";return}
+ $("attendanceList").className="student-table-wrap";$("attendanceList").innerHTML='<table class="attendance-table"><thead><tr><th>प्रवेश संख्या</th><th>विद्यार्थी का नाम</th><th>पिता का नाम</th><th>कक्षा</th><th>उपस्थिति</th></tr></thead><tbody>'+studentRows.map(s=>{const a=saved[s.id]||{};const st=a.status||"present";return '<tr><td>'+safeText(s.admissionNo)+'</td><td>'+safeText(s.name)+'</td><td>'+safeText(s.fatherName)+'</td><td>'+safeText(s.className)+'</td><td><select data-attendance-status data-student-id="'+safeText(s.id)+'"><option value="present" '+(st==="present"?"selected":"")+'>उपस्थित</option><option value="absent" '+(st==="absent"?"selected":"")+'>अनुपस्थित</option><option value="leave" '+(st==="leave"?"selected":"")+'>अवकाश</option></select></td></tr>'}).join("")+'</tbody></table>';
+ attendanceRows=studentRows;document.querySelectorAll("[data-attendance-status]").forEach(s=>s.addEventListener("change",attendanceCounts));attendanceCounts();attendanceMsg("विद्यार्थी सूची तैयार है। बदलाव करके ‘उपस्थिति सेव करें’ दबाएँ।");
+ }catch(e){$("attendanceList").className="student-empty";$("attendanceList").textContent="उपस्थिति सूची नहीं खुली: "+(e.code||e.message)+"। Firestore Rules में Attendance की अनुमति जोड़ें।";attendanceMsg("डेटा लोड नहीं हुआ। Firestore Rules जाँचें।",true)}
+}
+function openAttendanceModule(){$("homeView").classList.add("hidden");$("studentView").classList.add("hidden");$("attendanceView").classList.remove("hidden");$("attendanceSchoolChip").textContent="स्कूल ID: "+currentSchoolId;if(!$("attendanceDate").value)$("attendanceDate").value=localDateValue();loadAttendance()}
+$("loadAttendance").addEventListener("click",loadAttendance);
+$("markAllPresent").addEventListener("click",()=>{document.querySelectorAll("[data-attendance-status]").forEach(s=>s.value="present");attendanceCounts()});
+$("saveAttendance").addEventListener("click",async()=>{if(!currentSchoolId)return attendanceMsg("स्कूल प्रोफाइल उपलब्ध नहीं है।",true);const date=$("attendanceDate").value;const selects=[...document.querySelectorAll("[data-attendance-status]")];if(!date||!selects.length)return attendanceMsg("पहले तारीख की विद्यार्थी सूची लोड करें।",true);$("saveAttendance").disabled=true;try{for(const sel of selects){const s=attendanceRows.find(x=>x.id===sel.dataset.studentId);if(!s)continue;await setDoc(doc(attendanceCollection(),date+"_"+s.id),{date,studentId:s.id,admissionNo:s.admissionNo||"",name:s.name||"",fatherName:s.fatherName||"",className:s.className||"",status:sel.value,updatedAt:serverTimestamp(),markedBy:currentUser.uid},{merge:true})}attendanceMsg("उपस्थिति सफलतापूर्वक सेव हो गई।");attendanceCounts()}catch(e){attendanceMsg("उपस्थिति सेव नहीं हुई: "+(e.code||e.message)+"। Firestore Rules में Attendance की अनुमति जाँचें।",true)}finally{$("saveAttendance").disabled=false}});
+
 function resetStudentForm(){
   $("studentForm").reset();$("studentSession").value="2026-27";editingStudentId=null;
   $("studentFormTitle").textContent="नया विद्यार्थी जोड़ें";$("saveStudent").textContent="विद्यार्थी सेव करें";$("cancelEdit").classList.add("hidden");studentMsg("");
@@ -202,13 +238,15 @@ $("studentSearch").addEventListener("input",renderStudents);
 $("reloadStudents").onclick=loadStudents;
 document.querySelectorAll("[data-nav]").forEach(el=>el.addEventListener("click",()=>{
   document.querySelectorAll("[data-nav]").forEach(x=>x.classList.remove("active"));el.classList.add("active");
-  if(el.dataset.nav==="students"){openStudentModule();return}
-  $("studentView").classList.add("hidden");$("homeView").classList.remove("hidden");
+  if(el.dataset.nav==="students"){openStudentModule();$("attendanceView").classList.add("hidden");return}
+  if(el.dataset.nav==="attendance"){openAttendanceModule();return}
+  $("studentView").classList.add("hidden");$("attendanceView").classList.add("hidden");$("homeView").classList.remove("hidden");
   if(el.dataset.nav!=="home")alert("यह मॉड्यूल अगले चरण में जोड़ा जाएगा।");
 }));
 document.querySelectorAll(".module").forEach(el=>el.addEventListener("click",()=>{
   const name=el.querySelector("strong")?.textContent||"";
   if(name.includes("विद्यार्थी")){document.querySelector('[data-nav="students"]').click()}
+  else if(name.includes("उपस्थिति")){document.querySelector('[data-nav="attendance"]').click()}
   else alert("यह मॉड्यूल अगले चरण में जोड़ा जाएगा।");
 }));
 function show(t,w=false){$("message").textContent=t;$("message").className="status"+(w?" warn":"")}
@@ -249,7 +287,7 @@ onAuthStateChanged(auth,async user=>{
     currentSchoolId=String(p.schoolId).trim();
     $("profileText").textContent="स्कूल ID: "+currentSchoolId+"  •  भूमिका: "+p.role;
     $("loginPanel").classList.add("hidden");
-    $("dashboard").classList.remove("hidden");$("studentView").classList.add("hidden");$("homeView").classList.remove("hidden");show("सफलतापूर्वक लॉगिन हुआ।")
+    $("dashboard").classList.remove("hidden");$("studentView").classList.add("hidden");$("attendanceView").classList.add("hidden");$("homeView").classList.remove("hidden");show("सफलतापूर्वक लॉगिन हुआ।")
   }catch(e){show("खाते की अनुमति जाँची नहीं जा सकी: "+(e.code||e.message||"अज्ञात त्रुटि"),true);await signOut(auth)}
 });
 $("logout").onclick=async()=>{currentSchoolId=null;studentRows=[];await signOut(auth);$("loginPanel").classList.remove("hidden");$("dashboard").classList.add("hidden");show("आप लॉगआउट हो गए हैं।")};
