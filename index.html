@@ -173,6 +173,7 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
       <button type="button" id="scholarReload" class="secondary">↻ रिफ्रेश</button>
       <button type="button" id="scholarExport">Excel डाउनलोड</button>
       <button type="button" id="scholarPrint" class="secondary">प्रिंट रजिस्टर</button>
+      <button type="button" id="scholarPrintAllCards" class="secondary">सभी ID कार्ड प्रिंट</button>
     </div>
     <div id="scholarSummary" class="attendance-summary"></div>
     <div id="scholarTable" class="student-empty">रजिस्टर लोड हो रहा है…</div>
@@ -536,6 +537,20 @@ $("scholarTable").addEventListener("click",ev=>{
 });
 $("scholarSearch").addEventListener("input",renderScholarRegister);
 $("scholarReload").addEventListener("click",openScholarRegister);
+
+$("scholarPrintAllCards").addEventListener("click",()=>{
+  const rows=scholarFilteredRows();
+  if(!rows.length)return alert("प्रिंट करने के लिए विद्यार्थी रिकॉर्ड नहीं है।");
+  const w=window.open("","_blank");
+  if(!w)return alert("प्रिंट विंडो नहीं खुली। ब्राउज़र में pop-up अनुमति दें।");
+  const cards=rows.map(s=>{
+    const photo=s.photoDataUrl?'<img src="'+s.photoDataUrl+'" alt="विद्यार्थी फोटो">':'<div class="photo-empty">PHOTO</div>';
+    const esc=v=>safeText(v||"—");
+    return '<div class="pair"><section class="card"><div class="head">Vidya Core ERP<div class="sub">STUDENT IDENTITY CARD</div></div><div class="body"><div class="photo">'+photo+'</div><div class="details"><div class="name">'+esc(s.name)+'</div><div>SR No.: '+esc(s.srNo)+'</div><div>Admission No.: '+esc(s.admissionNo)+'</div><div>Father: '+esc(s.fatherName)+'</div><div>Class: '+esc(s.className)+'</div><div>Session: '+esc(s.session)+'</div><div>Mobile: '+esc(s.mobile)+'</div></div></div><div class="foot">School ID: '+esc(currentSchoolId)+'</div></section><section class="card back"><div class="head">महत्वपूर्ण जानकारी</div><div class="backbody"><h3>STUDENT ID CARD</h3><p>• यह पहचान पत्र विद्यालय की संपत्ति है।</p><p>• मिलने पर विद्यालय में जमा करें।</p><p>• आपात स्थिति में विद्यालय से संपर्क करें।</p><div class="sign"><span>अभिभावक</span><span>प्रधानाचार्य</span></div></div><div class="foot">Vidya Core ERP • Smart School Management</div></section></div>';
+  }).join("");
+  w.document.write('<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>सभी विद्यार्थी ID कार्ड</title><style>@page{size:A4;margin:12mm}body{font-family:Arial,sans-serif;color:#142c50}.pair{display:flex;gap:14px;margin:0 0 18px;page-break-inside:avoid;break-inside:avoid}.card{width:48%;height:205px;border:1.5px solid #244a7b;border-radius:12px;overflow:hidden;box-sizing:border-box;position:relative;background:#fff}.head{background:#173b6b;color:white;padding:9px;text-align:center;font-size:15px;font-weight:bold}.sub{font-size:9px;font-weight:normal;margin-top:2px}.body{display:flex;gap:9px;padding:10px}.photo img,.photo-empty{width:75px;height:92px;object-fit:cover;border:1px solid #aab7c8;border-radius:4px}.photo-empty{display:flex;align-items:center;justify-content:center;font-size:10px}.details{font-size:9px;line-height:1.6;flex:1}.name{font-size:13px;font-weight:bold;color:#173b6b}.foot{position:absolute;bottom:0;left:0;right:0;background:#edf3fb;padding:4px;text-align:center;font-size:8px}.backbody{padding:9px;font-size:9px;line-height:1.35}.backbody h3{text-align:center;margin:0 0 5px}.backbody p{margin:4px 0}.sign{display:flex;justify-content:space-between;margin-top:20px;font-size:9px}@media print{.pair{break-inside:avoid}}</style></head><body>'+cards+'<script>window.onload=()=>window.print();<\\/script></body></html>');
+  w.document.close();
+});
 $("scholarPrint").addEventListener("click",()=>{
   const table=$("scholarTable").innerHTML;
   const w=window.open("","_blank");
