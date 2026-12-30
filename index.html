@@ -32,9 +32,43 @@ const firebaseConfig={apiKey:"AIzaSyB5Xu1r_Wn7YMJPi8D-RQNhLCR8OOGVNag",authDomai
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);let confirmation=null,verifier=null;
 function show(t,w=false){$("message").textContent=t;$("message").className="status"+(w?" warn":"")}
-function recaptcha(){if(!verifier)verifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});return verifier}
-$("sendOtp").onclick=async()=>{const phone=$("phone").value.trim();if(!/^\+[1-9]\d{7,14}$/.test(phone))return show("मोबाइल नंबर +91XXXXXXXXXX जैसे देश कोड सहित लिखें।",true);$("sendOtp").disabled=true;try{confirmation=await signInWithPhoneNumber(auth,phone,recaptcha());show("OTP भेज दिया गया है। SMS में आया OTP दर्ज करें।")}catch(e){show("OTP नहीं भेजा जा सका: "+(e.message||e.code),true);if(verifier){try{await verifier.clear()}catch(_){}verifier=null}}finally{$("sendOtp").disabled=false}};
-$("verifyOtp").onclick=async()=>{const code=$("otp").value.trim();if(!confirmation)return show("पहले OTP भेजें।",true);if(!/^\d{6}$/.test(code))return show("6 अंकों का OTP दर्ज करें।",true);$("verifyOtp").disabled=true;try{await confirmation.confirm(code);show("OTP सत्यापित। खाते की अनुमति जाँची जा रही है…")}catch(e){show("OTP सत्यापन नहीं हुआ: "+(e.message||e.code),true)}finally{$("verifyOtp").disabled=false}};
-onAuthStateChanged(auth,async user=>{ $("dashboard").classList.add("hidden");if(!user)return;try{const s=await getDoc(doc(db,"users",user.uid));if(!s.exists()){show("यह मोबाइल नंबर किसी सक्रिय स्कूल खाते से जुड़ा नहीं है। Master Admin से खाता सक्रिय करवाएँ।",true);await signOut(auth);return}const p=s.data();if(p.active!==true||!p.schoolId||!p.role){show("स्कूल खाता सक्रिय नहीं है या प्रोफाइल अधूरी है।",true);await signOut(auth);return}$("profileText").textContent="स्कूल ID: "+p.schoolId+"\nभूमिका: "+p.role+"\nमोबाइल: "+(user.phoneNumber||"");$("dashboard").classList.remove("hidden");show("सफलतापूर्वक लॉगिन हुआ।")}catch(e){show("खाते की अनुमति जाँची नहीं जा सकी: "+(e.message||e.code),true);await signOut(auth)}});
+async function getVerifier(){
+  if(!verifier){verifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});await verifier.render();}
+  return verifier;
+}
+$("sendOtp").onclick=async()=>{
+  const phone=$("phone").value.trim();
+  if(!/^\+[1-9]\d{7,14}$/.test(phone))return show("मोबाइल नंबर +91XXXXXXXXXX जैसे देश कोड सहित लिखें।",true);
+  $("sendOtp").disabled=true;confirmation=null;
+  try{
+    const captcha=await getVerifier();
+    confirmation=await signInWithPhoneNumber(auth,phone,captcha);
+    show("OTP भेज दिया गया है। अब SMS में आया OTP दर्ज करके लॉगिन करें।");
+  }catch(e){
+    confirmation=null;
+    show("OTP नहीं भेजा जा सका। कारण: "+(e.code||e.message||"अज्ञात त्रुटि")+"\nFirebase में Phone provider चालू और यह वेबसाइट Authorized domains में होना जरूरी है।",true);
+    if(verifier){try{await verifier.clear()}catch(_){}verifier=null;$("recaptcha-container").innerHTML="";}
+  }finally{$("sendOtp").disabled=false}
+};
+$("verifyOtp").onclick=async()=>{
+  const code=$("otp").value.trim();
+  if(!confirmation)return show("पहले OTP भेजें बटन दबाएँ। OTP भेजने का सफल संदेश आने के बाद ही 6 अंकों का कोड डालें।",true);
+  if(!/^\d{6}$/.test(code))return show("6 अंकों का OTP दर्ज करें।",true);
+  $("verifyOtp").disabled=true;
+  try{await confirmation.confirm(code);show("OTP सत्यापित। खाते की अनुमति जाँची जा रही है…")}
+  catch(e){show("OTP सत्यापन नहीं हुआ: "+(e.code||e.message||"अज्ञात त्रुटि"),true)}
+  finally{$("verifyOtp").disabled=false}
+};
+onAuthStateChanged(auth,async user=>{
+  $("dashboard").classList.add("hidden");if(!user)return;
+  try{
+    const s=await getDoc(doc(db,"Students","ADM-2026","UserSchools",user.uid));
+    if(!s.exists()){show("OTP सही है, लेकिन इस UID की स्कूल प्रोफाइल नहीं मिली। Master Admin से UserSchools में UID की प्रोफाइल बनवाएँ।",true);await signOut(auth);return}
+    const p=s.data();
+    if(p.active!==true||!p.schoolId||!p.role){show("स्कूल खाता सक्रिय नहीं है या प्रोफाइल में schoolId/role अधूरा है।",true);await signOut(auth);return}
+    $("profileText").textContent="स्कूल ID: "+p.schoolId+"\nभूमिका: "+p.role+"\nमोबाइल: "+(user.phoneNumber||"");
+    $("dashboard").classList.remove("hidden");show("सफलतापूर्वक लॉगिन हुआ।")
+  }catch(e){show("खाते की अनुमति जाँची नहीं जा सकी: "+(e.code||e.message||"अज्ञात त्रुटि"),true);await signOut(auth)}
+});
 $("logout").onclick=async()=>{await signOut(auth);show("आप लॉगआउट हो गए हैं।")};
 </script></body></html>
