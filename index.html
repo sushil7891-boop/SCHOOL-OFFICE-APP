@@ -539,7 +539,7 @@ $("scholarSearch").addEventListener("input",renderScholarRegister);
 $("scholarReload").addEventListener("click",openScholarRegister);
 
 $("scholarPrintAllCards").addEventListener("click",()=>{
-  const rows=scholarFilteredRows();
+  const rows=studentRows.slice();
   if(!rows.length)return alert("प्रिंट करने के लिए विद्यार्थी रिकॉर्ड नहीं है।");
   const w=window.open("","_blank");
   if(!w)return alert("प्रिंट विंडो नहीं खुली। ब्राउज़र में pop-up अनुमति दें।");
