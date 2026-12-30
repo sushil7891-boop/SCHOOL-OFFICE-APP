@@ -3582,12 +3582,21 @@
         window.getActiveSchoolProfile = () => activeSchoolProfile;
         window.firebaseSignIn = async (email, password, instituteId) => {
           const credential = await signInWithEmailAndPassword(auth, email, password);
+
+          // Master Admin is an owner account, not a school tenant. Keep school tenant
+          // validation unchanged for every other account.
           if (String(credential.user.email || "").trim().toLowerCase() === "sushil7891@gmail.com") {
-            activeSchoolProfile = { active:true, role:"master_admin", name:"SUSHIL FAGERIYA", email:credential.user.email, uid:credential.user.uid };
+            activeSchoolProfile = {
+              active: true,
+              role: "master_admin",
+              name: "SUSHIL FAGERIYA",
+              email: credential.user.email,
+              uid: credential.user.uid
+            };
             activeSchoolKey = null;
-            if (typeof window.onFirebaseUserReady === "function") await window.onFirebaseUserReady(credential.user);
             return credential;
           }
+
           try {
             const profileSnap = await getDoc(profileRefFor(credential.user.uid));
             if (!profileSnap.exists()) throw new Error("इस यूजर का स्कूल रिकॉर्ड UserSchools में नहीं मिला।");
@@ -3666,7 +3675,13 @@
           if (user) {
             try {
               if (String(user.email || "").trim().toLowerCase() === "sushil7891@gmail.com") {
-                activeSchoolProfile = { active:true, role:"master_admin", name:"SUSHIL FAGERIYA", email:user.email, uid:user.uid };
+                activeSchoolProfile = {
+                  active: true,
+                  role: "master_admin",
+                  name: "SUSHIL FAGERIYA",
+                  email: user.email,
+                  uid: user.uid
+                };
                 activeSchoolKey = null;
               } else if (!activeSchoolProfile) {
                 const ps = await getDoc(profileRefFor(user.uid));
@@ -3876,7 +3891,11 @@
           if (typeof applyStudentExamMode === "function") applyStudentExamMode(false);
         }
       } catch (e) {
-        err.textContent = e?.message || "Institute ID, User Name या Password गलत है।";
+        const code = String(e?.code || "");
+        err.textContent = code === "auth/network-request-failed"
+          ? "Firebase से कनेक्शन नहीं हो पाया। इंटरनेट/मोबाइल नेटवर्क बदलकर फिर प्रयास करें।"
+          : (e?.message || "Institute ID, User Name या Password गलत है।");
+        console.error("Master Admin sign-in failed:", e);
       }
     }
 
@@ -3918,10 +3937,13 @@
 
     window.onFirebaseUserReady = async function (user) {
       if (user && typeof window.setTenantLocalCacheKey === "function") window.setTenantLocalCacheKey(user.uid);
+
+      // Master Admin manages school approvals/settings; it is not a school data tenant.
       if (String(user?.email || "").trim().toLowerCase() === "sushil7891@gmail.com") {
         setStatus("🔐 Master Admin Login सफल।");
         return;
       }
+
       if (typeof window.loadDbFromFirestore === "function") {
         try {
           const cloudData = await window.loadDbFromFirestore(KEY);
@@ -6639,14 +6661,14 @@
     }
   },true);
   // No banner is injected on the public landing page.\n})();
-<\/script>
+</script>
 
 <style id="vidya-demo-readonly-style">
 #vidyaDemoReadonlyNotice{position:sticky;top:0;z-index:99999;background:#102b55;color:#fff;padding:9px 14px;text-align:center;font-weight:700;font-size:14px;box-shadow:0 2px 8px #0002}
 #vidyaDemoReadonlyNotice span{font-weight:400;display:block;font-size:12px;margin-top:2px}
 .vidya-demo-locked{opacity:.72!important;cursor:not-allowed!important}
 </style>
-<script id="vidya-demo-readonly-guard">/* Landing page is public; demo actions are protected by the isolated demo guard. */<\/script>
+<script id="vidya-demo-readonly-guard">/* Landing page is public; demo actions are protected by the isolated demo guard. */</script>
 
 <script id="vidya-demo-network-isolation">
 (()=>{
@@ -6664,7 +6686,7 @@
     if(/^(https?:|sms:|mailto:|tel:|intent:)/i.test(href)){e.preventDefault();e.stopImmediatePropagation();alert('यह केवल सुरक्षित Demo है। बाहरी लिंक और संदेश भेजना बंद है।');}
   },true);
 })();
-<\/script>
+</script>
 
 <style id="vidya-demo-banner-cleanup">
   #vidyaDemoLanding ~ #vidyaDemoReadonlyNotice,
@@ -6723,7 +6745,7 @@
     refreshCaptcha();
   }
 })();
-<\/script>
+</script>
 
 </body></html>`;
       const a = document.createElement('a');
