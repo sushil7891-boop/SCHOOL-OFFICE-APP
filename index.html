@@ -399,15 +399,7 @@ $("printMonthlyAttendance").addEventListener("click",()=>{
   const table=$("monthlyAttendanceReport").querySelector("table");
   if(!table)return alert("पहले रिपोर्ट देखें।");
   const w=window.open("","_blank");if(!w)return alert("प्रिंट विंडो नहीं खुली। Pop-up अनुमति दें।");
-  w.document.write('<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>मासिक उपस्थिति रिपोर्ट</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:Arial,sans-serif;color:#17233b}h2,h3{text-align:center}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #555;padding:7px;font-size:11px;text-align:left}th{background:#edf2f8}</style></head><body><h2>Vidya Core ERP</h2><h3>मासिक उपस्थिति रिपोर्ट</h3><p>महीना: '+safeText($("attendanceReportMonth").value)+' | कक्षा: '+safeText($("attendanceReportClass").value||"सभी")+' | स्कूल ID: '+safeText(currentSchoolId||"—")+'</p>'+table.outerHTML+'<script>window.onload=()=>window.print();<\\/script><script>
-document.querySelectorAll('[data-exam-tab]').forEach(btn=>{
-  btn.addEventListener('click',()=>{
-    document.querySelectorAll('[data-exam-tab]').forEach(b=>b.classList.toggle('active',b===btn));
-    document.querySelectorAll('.exam-tool-panel').forEach(p=>p.classList.toggle('active',p.id===btn.dataset.examTab));
-  });
-});
-</script>
-</body></html>');
+  w.document.write('<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>मासिक उपस्थिति रिपोर्ट</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:Arial,sans-serif;color:#17233b}h2,h3{text-align:center}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #555;padding:7px;font-size:11px;text-align:left}th{background:#edf2f8}</style></head><body><h2>Vidya Core ERP</h2><h3>मासिक उपस्थिति रिपोर्ट</h3><p>महीना: '+safeText($("attendanceReportMonth").value)+' | कक्षा: '+safeText($("attendanceReportClass").value||"सभी")+' | स्कूल ID: '+safeText(currentSchoolId||"—")+'</p>'+table.outerHTML+'<script>window.onload=()=>window.print();<\\/script></body></html>');
   w.document.close();
 });
 $("loadAttendance").addEventListener("click",loadAttendance);
