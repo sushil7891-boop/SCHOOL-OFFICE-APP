@@ -219,9 +219,19 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 <textarea id="examQuestions" rows="7" style="width:100%;padding:11px;border:1px solid #cbd6e7;border-radius:9px" placeholder="भारत की राजधानी? | जयपुर | दिल्ली | मुंबई | भोपाल"></textarea>
 <label>उत्तर कुंजी (उदाहरण: 1=B, 2=A, 3=D)</label>
 <input id="examAnswerKey" placeholder="1=B, 2=A, 3=D">
+<label>Excel उत्तर-कुंजी अपलोड करें (.xlsx / .xls / .csv)</label>
+<input id="examAnswerFile" type="file" accept=".xlsx,.xls,.csv">
+<button type="button" class="secondary" id="importAnswerKey">Excel से उत्तर कुंजी भरें</button>
+<div id="answerImportStatus" class="status">Excel में कॉलम A में प्रश्न नंबर और कॉलम B में सही उत्तर (A/B/C/D) रखें।</div>
 <div class="muted">उत्तर कुंजी अलग से भरें। परीक्षा बनाने से पहले प्रश्न और उत्तर जाँच लें।</div>
 <button id="createOnlineExam">परीक्षा बनाएँ और लिंक कॉपी करें</button><div id="examMessage" class="status">परीक्षा की जानकारी भरें।</div></div>
 <div class="section-title"><h2>बनाई गई परीक्षाएँ</h2><button id="reloadExams" class="secondary">रीफ्रेश</button></div><div id="examList" class="student-empty">सूची लोड हो रही है।</div>
+<div class="box" style="margin-top:18px">
+<h3>📋 ऑनलाइन परीक्षा के विद्यार्थी और परिणाम</h3>
+<button type="button" class="secondary" id="loadOnlineSubmissions">सबमिशन / परिणाम लोड करें</button>
+<button type="button" class="secondary" id="exportOnlineSubmissions">विद्यार्थी फॉर्म Excel (CSV) डाउनलोड</button>
+<div id="onlineSubmissionList" class="student-empty">परीक्षा चुनकर सबमिशन लोड करें।</div>
+</div>
 <div class="box" style="margin-top:18px"><h3>📊 विषयवार अंक दर्ज करें</h3><div class="student-form">
 <div class="field"><label for="marksExamSelect">परीक्षा</label><select id="marksExamSelect"><option value="">परीक्षा चुनें</option></select></div>
 <div class="field"><label for="marksClass">कक्षा</label><input id="marksClass" placeholder="8"></div>
@@ -289,6 +299,41 @@ function openExamModule(){
  }
  loadExams();refreshMarksExamOptions();
 }
+let lastOnlineSubmissions=[];
+async function importAnswerKeyExcel(){
+ const f=$('examAnswerFile').files?.[0]; if(!f){$('answerImportStatus').textContent='पहले Excel/CSV फाइल चुनें।';return}
+ try{
+  let rows=[];
+  if(/\.csv$/i.test(f.name)){
+   const txt=await f.text(); rows=txt.replace(/^\uFEFF/,'').split(/\r?\n/).map(x=>x.split(/[,\t;]/).map(y=>y.trim().replace(/^"|"$/g,'')));
+  }else{
+   const XLSX=await import('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm');
+   const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false});
+  }
+  const pairs=[];
+  rows.forEach((r,i)=>{if(!r||r.length<2)return;let n=String(r[0]??'').trim(),a=String(r[1]??'').trim().toUpperCase();if(i===0&&/प्रश्न|question|no|क्रम/i.test(n))return;if(/^\\d+$/.test(n)&&/^[ABCD]$/.test(a))pairs.push(n+'='+a)});
+  if(!pairs.length)throw Error('दो कॉलम चाहिए: प्रश्न नंबर और सही उत्तर A/B/C/D।');
+  $('examAnswerKey').value=pairs.join(', ');$('answerImportStatus').textContent=pairs.length+' उत्तर Excel से भर दिए गए।';
+ }catch(e){$('answerImportStatus').textContent='फाइल पढ़ने में समस्या: '+e.message}
+}
+$('importAnswerKey').onclick=importAnswerKeyExcel;
+function csvDownload(filename,rows){
+ const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+async function loadOnlineSubmissions(){
+ const examId=$('marksExamSelect')?.value || '';
+ if(!examId){$('onlineSubmissionList').textContent='पहले परीक्षा चुनें।';return}
+ try{
+  const snap=await getDocs(collection(db,'PublicExams',examId,'Submissions'));
+  lastOnlineSubmissions=snap.docs.map(d=>({id:d.id,...d.data()}));
+  $('onlineSubmissionList').innerHTML=lastOnlineSubmissions.length?'<div class="muted">कुल रिकॉर्ड: '+lastOnlineSubmissions.length+'</div><div class="student-table-wrap"><table class="attendance-table"><tr><th>विद्यार्थी</th><th>पिता</th><th>मोबाइल</th><th>स्थिति</th><th>अंक</th><th>रिजल्ट भेजें</th></tr>'+lastOnlineSubmissions.map((x,i)=>'<tr><td>'+safeText(x.studentName)+'</td><td>'+safeText(x.fatherName)+'</td><td>'+safeText(x.mobile)+'</td><td>'+safeText(x.status)+'</td><td>'+((x.score??'-')+'/'+(x.total??'-'))+'</td><td><button class="secondary" data-send-result="'+i+'">WhatsApp</button></td></tr>').join('')+'</table></div>':'अभी कोई सबमिशन नहीं आया।';
+  $('onlineSubmissionList').querySelectorAll('[data-send-result]').forEach(b=>b.onclick=()=>{let x=lastOnlineSubmissions[+b.dataset.sendResult];if(!x.mobile)return alert('मोबाइल नंबर उपलब्ध नहीं है।');let pct=x.total?Math.round(x.score/x.total*100):0,msg='Vidya Core ERP परीक्षा परिणाम\\nविद्यार्थी: '+x.studentName+'\\nपरीक्षा: '+($('marksExamSelect').selectedOptions[0]?.textContent||'')+'\\nअंक: '+x.score+'/'+x.total+'\\nप्रतिशत: '+pct+'%\\nस्थिति: '+(x.status==='auto_cancelled'?'रद्द':'पूर्ण');window.open('https://wa.me/91'+String(x.mobile).replace(/\D/g,'').replace(/^91/, '')+'?text='+encodeURIComponent(msg),'_blank')});
+ }catch(e){$('onlineSubmissionList').textContent='रिकॉर्ड नहीं खुले: '+(e.code||e.message)+'। Firestore नियम में Submissions read अनुमति चाहिए।'}
+}
+$('loadOnlineSubmissions').onclick=loadOnlineSubmissions;
+$('exportOnlineSubmissions').onclick=()=>{if(!lastOnlineSubmissions.length)return alert('पहले सबमिशन लोड करें।');let rows=[['विद्यार्थी नाम','पिता का नाम','कक्षा','मोबाइल','स्थिति','अंक','पूर्णांक','उत्तर','रद्द कारण'],...lastOnlineSubmissions.map(x=>[x.studentName,x.fatherName,x.className,x.mobile,x.status,x.score,x.total,(x.answers||[]).join(';'),x.cancelReason])];csvDownload('VidyaCoreERP_OnlineExam_StudentForms.csv',rows)};
 function parseQuestions(v,keyText=''){const a=v.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!a.length)throw Error('कम से कम एक प्रश्न लिखें।');const keys={};String(keyText||'').split(/[,;\n]+/).forEach(t=>{const m=t.trim().match(/^(\d+)\s*[:=\-]\s*([ABCD])$/i);if(m)keys[Number(m[1])-1]=m[2].toUpperCase()});return a.map((x,i)=>{let p=x.split('|').map(y=>y.trim());let answer='';if(p.length===6){answer=p.pop().toUpperCase()}else answer=keys[i]||'';if(p.length!==5||p.some(y=>!y))throw Error('प्रश्न '+(i+1)+' में प्रश्न और चार विकल्प | से अलग करें।');if(!'ABCD'.includes(answer)||answer.length!==1)throw Error('उत्तर कुंजी में प्रश्न '+(i+1)+' का सही उत्तर A/B/C/D भरें।');return {q:p[0],options:p.slice(1),answer}})}
 async function extractExamPdf(){const f=$('examPdfFile').files?.[0];if(!f)return $('examPdfStatus').textContent='पहले PDF फाइल चुनें।';if(f.type!=='application/pdf')return $('examPdfStatus').textContent='केवल PDF फाइल चुनें।';$('extractExamPdf').disabled=true;$('examPdfStatus').textContent='PDF पढ़ी जा रही है…';try{const pdfjs=await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';const bytes=await f.arrayBuffer(),pdf=await pdfjs.getDocument({data:bytes}).promise;let pages=[];for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n),content=await page.getTextContent();pages.push(content.items.map(i=>i.str).join(' '))}$('examQuestions').value=pages.join('\n');$('examPdfStatus').textContent='PDF से टेक्स्ट निकाला गया ('+pdf.numPages+' पेज)। अब प्रश्नों को ऊपर बताए गए | प्रारूप में व्यवस्थित करें और उत्तर कुंजी अलग भरें। स्कैन PDF से टेक्स्ट न निकले तो प्रश्न हाथ से टाइप करें।'}catch(e){$('examPdfStatus').textContent='PDF नहीं पढ़ी जा सकी: '+(e.message||e)}finally{$('extractExamPdf').disabled=false}}
 $('extractExamPdf').onclick=extractExamPdf;
@@ -297,7 +342,7 @@ $('createOnlineExam').onclick=async()=>{try{if(!String(currentSchoolId||'').trim
 $('reloadExams').onclick=loadExams;
 async function publicExamMode(){let z=new URLSearchParams(location.search),id=z.get('takeExam'),token=z.get('token');if(!id||!token)return false;$('loginPanel').classList.add('hidden');$('dashboard').classList.add('hidden');$('studentExamView').classList.remove('hidden');document.body.appendChild($('studentExamView'));try{let d=await getDoc(doc(db,'PublicExams',id));if(!d.exists())throw Error('परीक्षा नहीं मिली। Firebase PublicExams नियम जाँचें।');let x=d.data();if(x.publicToken!==token||!x.active)throw Error('लिंक अमान्य या बंद है।');pubExam={id,...x};$('takeExamTitle').textContent=x.name+' — '+x.subject;$('takeClassName').value=x.className;$('takeExamNotice').textContent='कक्षा '+x.className+' | समय '+x.minutes+' मिनट | टैब/ऐप बदलने या विंडो minimize करने पर प्रयास लॉक होगा।'}catch(e){$('takeExamStatus').textContent=e.message;$('startOnlineExam').disabled=true}return true}
 async function lockPublicExam(reason){if(!pubStarted||pubDone||pubLocked)return;pubLocked=true;pubDone=true;clearInterval(pubTimer);const ans=pubExam.questions.map((q,i)=>document.querySelector('input[name=\"q'+i+'\"]:checked')?.value||'');$('takeExamArea').classList.add('hidden');$('takeExamStatus').textContent='परीक्षा रद्द हुई: '+reason+'। प्रयास रद्द के रूप में दर्ज किया जा रहा है…';try{await addDoc(collection(db,'PublicExams',pubExam.id,'Submissions'),{publicToken:pubExam.publicToken,studentName:$('takeStudentName').value.trim(),fatherName:$('takeFatherName').value.trim(),className:$('takeClassName').value.trim(),mobile:$('takeMobile').value.trim(),answers:ans,status:'auto_cancelled',cancelReason:reason,submittedAt:serverTimestamp()});$('takeExamStatus').textContent='परीक्षा रद्द कर दी गई है। शिक्षक से संपर्क करें।'}catch(e){$('takeExamStatus').textContent='परीक्षा रद्द हुई, लेकिन रिकॉर्ड सेव नहीं हुआ: '+(e.code||e.message)}}
-async function finishPublicExam(status){if(!pubStarted||pubDone||pubLocked)return;pubDone=true;clearInterval(pubTimer);let ans=pubExam.questions.map((q,i)=>document.querySelector('input[name="q'+i+'"]:checked')?.value||'');let total=pubExam.questions.length*Number(pubExam.eachMark||1);let score=pubExam.questions.reduce((sum,q,i)=>sum+(ans[i]===q.answer?Number(pubExam.eachMark||1):0),0);try{await addDoc(collection(db,'PublicExams',pubExam.id,'Submissions'),{publicToken:pubExam.publicToken,studentName:$('takeStudentName').value.trim(),fatherName:$('takeFatherName').value.trim(),className:$('takeClassName').value.trim(),mobile:$('takeMobile').value.trim(),answers:ans,score,total,status,submittedAt:serverTimestamp()});$('takeExamArea').classList.add('hidden');$('takeExamStatus').textContent='परीक्षा जमा हो गई। परिणाम शिक्षक द्वारा जाँचा जाएगा।'}catch(e){pubDone=false;$('takeExamStatus').textContent='जवाब सेव नहीं हुए: '+(e.code||e.message)}}
+async function finishPublicExam(status){if(!pubStarted||pubDone||pubLocked)return;pubDone=true;clearInterval(pubTimer);let ans=pubExam.questions.map((q,i)=>document.querySelector('input[name="q'+i+'"]:checked')?.value||'');let total=pubExam.questions.length*Number(pubExam.eachMark||1);let score=pubExam.questions.reduce((sum,q,i)=>sum+(ans[i]===q.answer?Number(pubExam.eachMark||1):0),0);try{await addDoc(collection(db,'PublicExams',pubExam.id,'Submissions'),{publicToken:pubExam.publicToken,studentName:$('takeStudentName').value.trim(),fatherName:$('takeFatherName').value.trim(),className:$('takeClassName').value.trim(),mobile:$('takeMobile').value.trim(),answers:ans,score,total,status,submittedAt:serverTimestamp()});$('takeExamArea').classList.add('hidden');let pct=total?Math.round(score/total*100):0,passed=pct>=Number(pubExam.passPercent||33);$('takeExamStatus').textContent='परीक्षा जमा हो गई। आपका परिणाम: '+score+'/'+total+' ('+pct+'%) — '+(passed?'उत्तीर्ण':'अनुत्तीर्ण')+'. स्कूल भी परिणाम WhatsApp से भेज सकता है।'}catch(e){pubDone=false;$('takeExamStatus').textContent='जवाब सेव नहीं हुए: '+(e.code||e.message)}}
 $('startOnlineExam').onclick=()=>{if(!pubExam)return;if(!$('takeStudentName').value.trim()||!$('takeFatherName').value.trim()||!$('takeMobile').value.trim())return $('takeExamStatus').textContent='नाम, पिता का नाम और मोबाइल भरें।';pubStarted=true;$('takeExamArea').classList.remove('hidden');$('takeExamArea').innerHTML=pubExam.questions.map((q,i)=>'<div class="box"><b>'+(i+1)+'. '+safeText(q.q)+'</b>'+q.options.map((o,j)=>'<label style="font-weight:normal"><input type="radio" style="width:auto" name="q'+i+'" value="'+String.fromCharCode(65+j)+'"> '+String.fromCharCode(65+j)+'. '+safeText(o)+'</label>').join('')+'</div>').join('')+'<button id="submitPub">परीक्षा जमा करें</button>';$('submitPub').onclick=()=>finishPublicExam('submitted');let sec=Number(pubExam.minutes)*60;pubTimer=setInterval(()=>{sec--;$('takeExamStatus').textContent='शेष समय: '+Math.ceil(sec/60)+' मिनट';if(sec<=0)finishPublicExam('time_up')},1000)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)lockPublicExam('टैब/ऐप से बाहर जाने पर')});window.addEventListener('blur',()=>lockPublicExam('विंडो minimize/focus छोड़ने पर'));window.addEventListener('pagehide',()=>lockPublicExam('परीक्षा पेज छोड़ने पर'));
 
