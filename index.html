@@ -401,7 +401,7 @@ function renderStudents(){
   $("studentCount").textContent="कुल विद्यार्थी: "+studentRows.length+"  •  दिख रहे हैं: "+rows.length;
   if(!rows.length){$("studentList").className="student-empty";$("studentList").textContent=studentRows.length?"खोज के अनुसार कोई रिकॉर्ड नहीं मिला।":"अभी कोई विद्यार्थी दर्ज नहीं है। ऊपर फॉर्म से पहला विद्यार्थी जोड़ें।";return}
   $("studentList").className="student-table-wrap";
-  $("studentList").innerHTML='<table class="student-table"><thead><tr><th>प्रवेश संख्या</th><th>विद्यार्थी का नाम</th><th>पिता का नाम</th><th>कक्षा</th><th>मोबाइल</th><th>कार्यवाही</th></tr></thead><tbody>'+
+  $("studentList").innerHTML='<table class="student-table"><thead><tr><th>ऑटो SR नंबर</th><th>फोटो</th><th>प्रवेश संख्या</th><th>विद्यार्थी का नाम</th><th>पिता का नाम</th><th>कक्षा</th><th>मोबाइल</th><th>कार्यवाही</th></tr></thead><tbody>'+
     rows.map(s=>'<tr><td>'+safeText(s.srNo||"—")+'</td><td>'+(s.photoDataUrl?'<img src="'+s.photoDataUrl+'" alt="फोटो" style="width:38px;height:38px;object-fit:cover;border-radius:6px">' :"—")+'</td><td>'+safeText(s.admissionNo)+'</td><td>'+safeText(s.name)+'</td><td>'+safeText(s.fatherName)+'</td><td>'+safeText(s.className)+'</td><td>'+safeText(s.mobile)+'</td><td><button type="button" class="secondary" data-edit="'+safeText(s.id)+'">बदलें</button> <button type="button" data-delete="'+safeText(s.id)+'" style="background:#b83b45">हटाएँ</button></td></tr>').join("")+
     '</tbody></table>';
 }
