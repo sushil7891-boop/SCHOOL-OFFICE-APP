@@ -148,7 +148,7 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 <section id="dashboard" class="dash-shell hidden">
  <aside class="sidebar"><div class="side-brand">🏫 Vidya Core ERP</div>
   <div class="side-link active" data-nav="home">▦ Dashboard</div><div class="side-link" data-nav="students">👨‍🎓 विद्यार्थी</div>
-      <div class="side-link" data-nav="scholar">📒 Scholar Register</div><div class="side-link" data-nav="attendance">🕘 उपस्थिति</div><div class="side-link" data-nav="exam">📝 परीक्षा एवं रिजल्ट</div><div class="side-link" data-nav="fees">💳 फीस कलेक्शन</div><div class="side-link" data-nav="timetable">📅 टाइम टेबल</div><div class="side-link" data-nav="staff">👩‍🏫 शिक्षक एवं स्टाफ</div><div class="side-link" data-nav="library">📚 लाइब्रेरी</div><div class="side-link" data-nav="transport">🚌 ट्रांसपोर्ट</div><div class="side-link" data-nav="reports">📊 रिपोर्ट</div><div class="side-link" data-nav="schoolportal">🏫 School Portal</div><div class="side-link" data-nav="papermaker">📝 Paper Maker</div><div class="side-link" data-nav="settings">⚙️ सेटिंग</div>
+      <div class="side-link" data-nav="scholar">📒 Scholar Register</div><div class="side-link" data-nav="attendance">🕘 उपस्थिति</div><div class="side-link" data-nav="exam">📝 परीक्षा एवं रिजल्ट</div><div class="side-link" data-nav="fees">💳 फीस कलेक्शन</div><div class="side-link" data-nav="timetable">📅 टाइम टेबल</div><div class="side-link" data-nav="staff">👩‍🏫 शिक्षक एवं स्टाफ</div><div class="side-link" data-nav="library">📚 लाइब्रेरी</div><div class="side-link" data-nav="transport">🚌 ट्रांसपोर्ट</div><div class="side-link" data-nav="reports">📊 रिपोर्ट</div><div class="side-link" data-nav="schoolportal">🏫 School Portal</div><div class="side-link" data-nav="papermaker">📝 Paper Maker</div><div class="side-link" data-nav="gatepass">🚪 Gate Pass</div><div class="side-link" data-nav="settings">⚙️ सेटिंग</div>
  </aside>
  <div class="dash-main">
   <section id="homeView">
@@ -183,6 +183,27 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
       <a class="box portal-card" target="_blank" rel="noopener noreferrer" href="https://educationsector.rajasthan.gov.in/content/raj/education/en/school-sec-education/rajasthanstateopenschooljaipur/home.html"><h3>📙 Rajasthan State Open School</h3><p class="muted">राजस्थान राज्य मुक्त विद्यालय</p><b>पोर्टल खोलें ↗</b></a>
     </div>
     <div class="status warn">ध्यान दें: ये आधिकारिक बाहरी वेबसाइटों के लिंक हैं। लॉगिन, पासवर्ड, OTP और स्कूल का डेटा संबंधित पोर्टल पर ही रहेगा; Vidya Core ERP इन्हें अपने आप साझा या नियंत्रित नहीं करता।</div>
+  </section>
+  <section id="gatePassView" class="student-view hidden">
+    <div class="dash-top"><div><h1>🚪 Gate Pass / विद्यार्थी बाहर जाने की अनुमति</h1><div class="muted">विद्यार्थी की छुट्टी/बाहर जाने का रिकॉर्ड और OTP सत्यापन।</div></div><div class="school-chip" id="gatePassSchoolChip">स्कूल</div></div>
+    <div class="grid two">
+      <div class="box">
+        <h3>नया Gate Pass</h3>
+        <label>विद्यार्थी चुनें</label><select id="gpStudent"><option value="">विद्यार्थी चुनें</option></select>
+        <label>विद्यार्थी / अभिभावक WhatsApp नंबर</label><input id="gpMobile" type="tel" placeholder="91XXXXXXXXXX" />
+        <label>बाहर जाने का कारण</label><input id="gpReason" placeholder="जैसे: स्वास्थ्य / आवश्यक कार्य" />
+        <label>बाहर जाने का समय</label><input id="gpOutTime" type="datetime-local" />
+        <label>वापसी का अनुमानित समय</label><input id="gpReturnTime" type="datetime-local" />
+        <label>अनुमति देने वाले का नाम</label><input id="gpApprovedBy" placeholder="शिक्षक / प्रधानाचार्य" />
+        <button id="gpGenerateOtp" type="button">OTP बनाएँ और WhatsApp खोलें</button>
+        <div class="status" id="gpStatus">पहले विद्यार्थी और मोबाइल नंबर चुनें।</div>
+        <label>WhatsApp पर भेजा गया OTP दर्ज करें</label><input id="gpOtpInput" inputmode="numeric" maxlength="6" placeholder="6 अंकों का OTP" />
+        <button id="gpVerifySave" type="button">OTP सत्यापित करके Gate Pass सेव करें</button>
+        <div class="status" id="gpVerifyStatus"></div>
+      </div>
+      <div class="box"><h3>आज के Gate Pass</h3><button class="secondary" id="gpReload" type="button">↻ सूची रीफ्रेश करें</button><div id="gpList" class="muted">रिकॉर्ड लोड हो रहे हैं…</div></div>
+    </div>
+    <div class="status warn">महत्वपूर्ण: यह संस्करण WhatsApp में OTP संदेश तैयार करके चैट खोलता है; संदेश भेजने के लिए ऑपरेटर को WhatsApp में Send दबाना होगा। वास्तविक स्वचालित OTP डिलीवरी के लिए WhatsApp Business Cloud API और सुरक्षित सर्वर/वेबहुक जोड़ना आवश्यक है। OTP की पुष्टि के बाद ही पास सेव करें।</div>
   </section>
   <section id="paperMakerView" class="student-view hidden">
     <div class="dash-top"><div><h1>📝 Paper Maker / पेपर मेकर</h1><div class="muted">PageMaker, Word और PDF फाइल चुनें, टेक्स्ट संपादित करें और प्रश्नपत्र प्रिंट करें।</div></div><div class="school-chip">Paper Tools</div></div>
@@ -940,7 +961,7 @@ document.querySelectorAll("[data-nav]").forEach(el=>el.addEventListener("click",
   if(el.dataset.nav==="library"){openLibraryModule();return}
   if(el.dataset.nav==="transport"){openTransportModule();return}
   if(el.dataset.nav==="home"){showModuleView('homeView');return}
-  if(el.dataset.nav==="reports"){openReportsModule();return} if(el.dataset.nav==="schoolportal"){showModuleView("schoolPortalView");return} if(el.dataset.nav==="papermaker"){showModuleView("paperMakerView");return} if(el.dataset.nav==="settings"){showModuleView("homeView");alert("सेटिंग मॉड्यूल अगले चरण में बनाया जाएगा।");return}
+  if(el.dataset.nav==="reports"){openReportsModule();return} if(el.dataset.nav==="schoolportal"){showModuleView("schoolPortalView");return} if(el.dataset.nav==="papermaker"){showModuleView("paperMakerView");return} if(el.dataset.nav==="gatepass"){openGatePassModule();return} if(el.dataset.nav==="settings"){showModuleView("homeView");alert("सेटिंग मॉड्यूल अगले चरण में बनाया जाएगा।");return}
 }));
 document.querySelectorAll(".module").forEach(el=>el.addEventListener("click",()=>{
   const name=el.querySelector("strong")?.textContent||"";
@@ -1040,7 +1061,7 @@ $('transportView').addEventListener('click',async e=>{
 });
 $('trReload').onclick=loadTransport;
 
-function showModuleView(id){['homeView','studentView','scholarView','attendanceView','feesView','examView','studentExamView','timetableView','staffView','libraryView','transportView','reportsView','schoolPortalView'].forEach(x=>$(x)?.classList.add('hidden'));$(id).classList.remove('hidden')}
+function showModuleView(id){['homeView','studentView','scholarView','attendanceView','feesView','examView','studentExamView','timetableView','staffView','libraryView','transportView','reportsView','schoolPortalView','paperMakerView','gatePassView'].forEach(x=>$(x)?.classList.add('hidden'));$(id).classList.remove('hidden')}
 function show(t,w=false){$("message").textContent=t;$("message").className="status"+(w?" warn":"")}
 async function getVerifier(){
   if(!verifier){verifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});await verifier.render();}
@@ -1323,6 +1344,17 @@ $("reportMonth").onchange=loadSchoolReport;
 $("exportSchoolReport").onclick=exportSchoolReport;
 $("printSchoolReport").onclick=printSchoolReport;
 
+
+// Gate Pass: student selection, WhatsApp OTP handoff, verification and Firestore record.
+let gatePassOtp=null, gatePassOtpExpires=0;
+function gatePassCollection(){return collection(db,"Schools",currentSchoolId,"GatePass");}
+function gatePassSafe(v){return String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
+function openGatePassModule(){showModuleView('gatePassView');$('gatePassSchoolChip').textContent='स्कूल ID: '+currentSchoolId;const sel=$('gpStudent');sel.innerHTML='<option value="">विद्यार्थी चुनें</option>';(studentRows||[]).forEach(st=>{const o=document.createElement('option');o.value=st.id;o.textContent=[st.name,st.fatherName,st.className].filter(Boolean).join(' • ');o.dataset.mobile=st.mobile||st.mobileNumber||'';sel.appendChild(o)});$('gpOutTime').value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);loadGatePasses();}
+$('gpStudent').addEventListener('change',()=>{const o=$('gpStudent').selectedOptions[0];if(o?.dataset.mobile)$('gpMobile').value=o.dataset.mobile;});
+$('gpGenerateOtp').addEventListener('click',()=>{const st=$('gpStudent').selectedOptions[0],mobile=$('gpMobile').value.replace(/\D/g,'');if(!st?.value||mobile.length<10){$('gpStatus').textContent='विद्यार्थी चुनें और सही मोबाइल नंबर भरें।';return;}gatePassOtp=String(Math.floor(100000+Math.random()*900000));gatePassOtpExpires=Date.now()+5*60*1000;const msg='Vidya Core ERP Gate Pass OTP: '+gatePassOtp+'. यह OTP 5 मिनट तक मान्य है। यदि आपने अनुरोध नहीं किया है तो स्कूल से संपर्क करें।';const wa='https://wa.me/'+(mobile.startsWith('91')?mobile:'91'+mobile)+'?text='+encodeURIComponent(msg);window.open(wa,'_blank','noopener');$('gpStatus').textContent='WhatsApp चैट खुल गई है। संदेश जाँचकर Send दबाएँ। OTP 5 मिनट में समाप्त होगा।';});
+$('gpVerifySave').addEventListener('click',async()=>{const typed=$('gpOtpInput').value.trim(),st=studentRows.find(x=>x.id===$('gpStudent').value);if(!st){$('gpVerifyStatus').textContent='पहले विद्यार्थी चुनें।';return;}if(!gatePassOtp||Date.now()>gatePassOtpExpires||typed!==gatePassOtp){$('gpVerifyStatus').textContent='OTP गलत है या समय समाप्त हो गया है। नया OTP बनाएँ।';return;}try{const record={studentId:st.id,studentName:st.name||'',fatherName:st.fatherName||'',className:st.className||'',mobile:$('gpMobile').value.trim(),reason:$('gpReason').value.trim(),outTime:$('gpOutTime').value,returnTime:$('gpReturnTime').value,approvedBy:$('gpApprovedBy').value.trim(),status:' बाहर गया',otpVerified:true,createdAt:serverTimestamp()};await addDoc(gatePassCollection(),record);gatePassOtp=null;$('gpVerifyStatus').textContent='OTP सत्यापित। Gate Pass Firebase में सेव हो गया।';$('gpOtpInput').value='';await loadGatePasses();}catch(e){$('gpVerifyStatus').textContent='सेव नहीं हुआ: '+(e.code||e.message);}});
+async function loadGatePasses(){try{const snap=await getDocs(gatePassCollection());const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));$('gpList').innerHTML=rows.length?'<table class="data-table"><thead><tr><th>विद्यार्थी</th><th>कक्षा</th><th>कारण</th><th>समय</th><th>स्थिति</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+gatePassSafe(x.studentName||'')+'</td><td>'+gatePassSafe(x.className||'')+'</td><td>'+gatePassSafe(x.reason||'')+'</td><td>'+gatePassSafe(x.outTime||'')+'</td><td>OTP सत्यापित</td></tr>').join('')+'</tbody></table>':'अभी कोई Gate Pass रिकॉर्ड नहीं है।';}catch(e){$('gpList').textContent='Gate Pass रिकॉर्ड लोड नहीं हुआ: '+(e.code||e.message)+'। Firestore Rules में GatePass अनुमति जाँचें।';}}
+$('gpReload').addEventListener('click',loadGatePasses);
 
 // Paper Maker: local file picker, text editor, font preview and print/export.
 (()=>{
