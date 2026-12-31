@@ -11,6 +11,8 @@ input{width:100%;padding:12px;border:1px solid #cbd6e7;border-radius:9px;font-si
 button:disabled{opacity:.55}.secondary{background:#e8efff;color:#204ca8}.status{padding:12px;border-radius:9px;background:#f0f5ff;color:#24477f;font-size:13px;line-height:1.5;margin-top:14px;white-space:pre-wrap}.warn{background:#fff8e8;color:#72541b;border:1px solid #f0dfad}.hidden{display:none!important}
 footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 
+/* Functional timetable and staff modules */
+.erp-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;margin:14px 0}.erp-form input,.erp-form select{width:100%;padding:11px;border:1px solid #cbd6e7;border-radius:9px;background:#fff;font-size:15px}.erp-table{border-collapse:collapse;width:100%;min-width:700px;font-size:13px}.erp-table th,.erp-table td{padding:10px;border-bottom:1px solid #e8edf5;text-align:left;white-space:nowrap}.erp-table th{background:#f3f7ff;color:#27436f}.erp-table td button{margin:0;padding:7px 10px}.erp-table-wrap{overflow:auto;margin-top:14px}@media(max-width:760px){.erp-form{grid-template-columns:1fr 1fr}}@media(max-width:480px){.erp-form{grid-template-columns:1fr}}
 /* Professional ERP dashboard */
 .login-wrap{max-width:900px;margin:28px auto;padding:0 16px}
 .dash-shell{display:grid;grid-template-columns:235px minmax(0,1fr);gap:18px;margin:22px auto;max-width:1400px}
@@ -324,6 +326,20 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
     <div id="feeList" class="student-empty">फीस रिकॉर्ड लोड किए जा रहे हैं…</div>
     <div id="feeReceipt" aria-live="polite"></div>
   </section>
+  <section id="timetableView" class="student-view hidden">
+   <div class="dash-top"><div><h1>📅 कक्षा टाइम टेबल</h1><div class="muted">कक्षा और दिन के अनुसार पीरियड का समय-सारणी रिकॉर्ड करें।</div></div><div class="school-chip" id="timetableSchoolChip">स्कूल</div></div>
+   <div class="box"><h3>नया पीरियड जोड़ें</h3><form id="timetableForm"><div class="erp-form">
+    <div><label>कक्षा *</label><select id="ttClass" required><option value="">कक्षा चुनें</option><option>नर्सरी</option><option>एलकेजी</option><option>यूकेजी</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></div>
+    <div><label>दिन *</label><select id="ttDay" required><option value="">दिन चुनें</option><option>सोमवार</option><option>मंगलवार</option><option>बुधवार</option><option>गुरुवार</option><option>शुक्रवार</option><option>शनिवार</option></select></div>
+    <div><label>पीरियड *</label><input id="ttPeriod" required placeholder="जैसे 1"></div><div><label>विषय *</label><input id="ttSubject" required placeholder="हिंदी"></div><div><label>शुरू समय *</label><input id="ttStart" type="time" required></div><div><label>समाप्त समय *</label><input id="ttEnd" type="time" required></div><div><label>शिक्षक</label><input id="ttTeacher" placeholder="शिक्षक का नाम"></div><div><label>कक्ष</label><input id="ttRoom" placeholder="कक्ष संख्या"></div>
+   </div><button type="submit" id="saveTimetable">टाइम टेबल सेव करें</button><button type="button" class="secondary" id="printTimetable">प्रिंट करें</button><span id="ttMessage" class="muted"></span></form></div>
+   <div class="attendance-toolbar"><div class="field"><label>कक्षा की सूची देखें</label><select id="ttFilter"><option value="">सभी कक्षाएँ</option><option>नर्सरी</option><option>एलकेजी</option><option>यूकेजी</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></div><button type="button" class="secondary" id="reloadTimetable">↻ सूची रीफ्रेश करें</button></div><div id="timetableList" class="student-empty">टाइम टेबल लोड हो रहा है…</div>
+  </section>
+  <section id="staffView" class="student-view hidden">
+   <div class="dash-top"><div><h1>👩‍🏫 शिक्षक एवं स्टाफ</h1><div class="muted">शिक्षक और कर्मचारियों का रिकॉर्ड रखें।</div></div><div class="school-chip" id="staffSchoolChip">स्कूल</div></div>
+   <div class="box"><h3>नया शिक्षक / स्टाफ जोड़ें</h3><form id="staffForm"><div class="erp-form"><div><label>पूरा नाम *</label><input id="staffName" required placeholder="नाम"></div><div><label>पद *</label><select id="staffRole" required><option value="">पद चुनें</option><option>प्रधानाचार्य</option><option>शिक्षक</option><option>क्लर्क</option><option>चपरासी</option><option>ड्राइवर</option><option>अन्य</option></select></div><div><label>मोबाइल नंबर</label><input id="staffMobile" type="tel" placeholder="मोबाइल"></div><div><label>विषय / विभाग</label><input id="staffSubject" placeholder="गणित / कार्यालय"></div><div><label>जॉइनिंग तारीख</label><input id="staffJoining" type="date"></div><div><label>मासिक वेतन (₹)</label><input id="staffSalary" type="number" min="0" placeholder="0"></div><div><label>स्थिति</label><select id="staffStatus"><option>कार्यरत</option><option>अवकाश</option><option>सेवा समाप्त</option></select></div></div><button type="submit" id="saveStaff">स्टाफ सेव करें</button><span id="staffMessage" class="muted"></span></form></div>
+   <div class="student-toolbar" style="margin-top:18px"><strong>शिक्षक एवं स्टाफ सूची</strong><button type="button" class="secondary" id="reloadStaff">↻ सूची रीफ्रेश करें</button></div><div id="staffList" class="student-empty">स्टाफ रिकॉर्ड लोड हो रहा है…</div>
+  </section>
  </div>
 </section></main><footer class="managed-footer">
   <div class="managed-card">
@@ -351,6 +367,8 @@ function safeText(v){return String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","
 const attendanceCollection=()=>collection(db,"Schools",currentSchoolId,"Attendance");
 const feesCollection=()=>collection(db,"Schools",currentSchoolId,"Fees");
 const examsCollection=()=>collection(db,"Schools",currentSchoolId,"Exams");
+const timetableCollection=()=>collection(db,"Schools",currentSchoolId,"TimeTables");
+const staffCollection=()=>collection(db,"Schools",currentSchoolId,"Staff");
 let pubExam=null,pubStarted=false,pubLocked=false,pubDone=false,pubTimer=null;
 function examMsg(t,b=false){$('examMessage').textContent=t;$('examMessage').className='status'+(b?' warn':'')}
 function openExamModule(){
@@ -788,8 +806,10 @@ document.querySelectorAll("[data-nav]").forEach(el=>el.addEventListener("click",
   if(el.dataset.nav==="attendance"){openAttendanceModule();return}
   if(el.dataset.nav==="fees"){openFeesModule();return}
   if(el.dataset.nav==="exam"){openExamModule();return}
-  $("studentView").classList.add("hidden");$("scholarView").classList.add("hidden");$("attendanceView").classList.add("hidden");$("feesView").classList.add("hidden");$("homeView").classList.remove("hidden");
-  if(el.dataset.nav!=="home")alert("यह मॉड्यूल अगले चरण में जोड़ा जाएगा।");
+  if(el.dataset.nav==="timetable"){showModuleView('timetableView');$('timetableSchoolChip').textContent='स्कूल ID: '+currentSchoolId;loadTimetable();return}
+  if(el.dataset.nav==="staff"){showModuleView('staffView');$('staffSchoolChip').textContent='स्कूल ID: '+currentSchoolId;loadStaff();return}
+  if(el.dataset.nav==="home"){showModuleView('homeView');return}
+  if(['library','transport','reports','settings'].includes(el.dataset.nav)){showModuleView('homeView');alert('यह मॉड्यूल अगले चरण में बनाया जाएगा।');return}
 }));
 document.querySelectorAll(".module").forEach(el=>el.addEventListener("click",()=>{
   const name=el.querySelector("strong")?.textContent||"";
@@ -800,6 +820,18 @@ document.querySelectorAll(".module").forEach(el=>el.addEventListener("click",()=
   else if(name.includes("फीस")){document.querySelector('[data-nav="fees"]').click()}
   else alert("यह मॉड्यूल अगले चरण में जोड़ा जाएगा।");
 }));
+// Timetable and staff records are isolated under each authenticated school ID.
+let timetableRows=[], staffRows=[];
+async function loadTimetable(){if(!currentSchoolId)return;const box=$('timetableList');box.textContent='टाइम टेबल लोड हो रहा है…';try{const snap=await getDocs(timetableCollection());timetableRows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.day).localeCompare(String(b.day),'hi')||String(a.start).localeCompare(String(b.start)));renderTimetable()}catch(e){box.textContent='टाइम टेबल लोड नहीं हुआ: '+(e.code||e.message)+'। Firestore Rules में TimeTables की अनुमति जोड़ें।'}}
+function renderTimetable(){const f=$('ttFilter').value;const rows=timetableRows.filter(x=>!f||x.className===f);$('timetableList').className='erp-table-wrap';$('timetableList').innerHTML=rows.length?'<table class="erp-table"><thead><tr><th>कक्षा</th><th>दिन</th><th>पीरियड</th><th>विषय</th><th>समय</th><th>शिक्षक</th><th>कक्ष</th><th>कार्य</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+safeText(x.className)+'</td><td>'+safeText(x.day)+'</td><td>'+safeText(x.period)+'</td><td>'+safeText(x.subject)+'</td><td>'+safeText(x.start)+' - '+safeText(x.end)+'</td><td>'+safeText(x.teacher||'—')+'</td><td>'+safeText(x.room||'—')+'</td><td><button class="secondary" data-tt-delete="'+x.id+'">हटाएँ</button></td></tr>').join('')+'</tbody></table>':'<div class="student-empty">इस कक्षा का टाइम टेबल अभी नहीं बना है।</div>';}
+$('timetableForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentSchoolId)return alert('पहले स्कूल लॉगिन करें।');const data={className:$('ttClass').value,day:$('ttDay').value,period:$('ttPeriod').value.trim(),subject:$('ttSubject').value.trim(),start:$('ttStart').value,end:$('ttEnd').value,teacher:$('ttTeacher').value.trim(),room:$('ttRoom').value.trim(),createdAt:serverTimestamp()};if(data.end<=data.start)return alert('समाप्त समय शुरू समय से बाद का होना चाहिए।');$('saveTimetable').disabled=true;try{await addDoc(timetableCollection(),data);$('ttMessage').textContent='टाइम टेबल सेव हो गया।';$('timetableForm').reset();await loadTimetable()}catch(err){$('ttMessage').textContent='सेव नहीं हुआ: '+(err.code||err.message)+'। Firestore Rules में TimeTables जोड़ें।'}finally{$('saveTimetable').disabled=false}});
+$('timetableList').addEventListener('click',async e=>{const b=e.target.closest('[data-tt-delete]');if(!b)return;if(!confirm('यह टाइम टेबल रिकॉर्ड हटाएँ?'))return;try{await deleteDoc(doc(db,'Schools',currentSchoolId,'TimeTables',b.dataset.ttDelete));await loadTimetable()}catch(err){alert('रिकॉर्ड नहीं हटाया: '+(err.code||err.message))}});
+$('ttFilter').onchange=renderTimetable;$('reloadTimetable').onclick=loadTimetable;
+$('printTimetable').onclick=()=>{const rows=timetableRows.filter(x=>!$('ttFilter').value||x.className===$('ttFilter').value);if(!rows.length)return alert('प्रिंट करने के लिए रिकॉर्ड नहीं हैं।');const w=window.open('','_blank');if(!w)return alert('पॉपअप अनुमति दें।');w.document.write('<html lang="hi"><meta charset="utf-8"><title>कक्षा टाइम टेबल</title><style>body{font-family:Arial;padding:20px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #555;padding:8px}th{background:#eee}</style><h2>Vidya Core ERP - टाइम टेबल</h2><p>स्कूल ID: '+safeText(currentSchoolId)+'</p><table><tr><th>कक्षा</th><th>दिन</th><th>पीरियड</th><th>विषय</th><th>समय</th><th>शिक्षक</th><th>कक्ष</th></tr>'+rows.map(x=>'<tr><td>'+safeText(x.className)+'</td><td>'+safeText(x.day)+'</td><td>'+safeText(x.period)+'</td><td>'+safeText(x.subject)+'</td><td>'+safeText(x.start)+'-'+safeText(x.end)+'</td><td>'+safeText(x.teacher)+'</td><td>'+safeText(x.room)+'</td></tr>').join('')+'</table><script>window.onload=()=>window.print()<\/script></html>');w.document.close()};
+async function loadStaff(){if(!currentSchoolId)return;$('staffList').textContent='स्टाफ रिकॉर्ड लोड हो रहा है…';try{const snap=await getDocs(staffCollection());staffRows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.name).localeCompare(String(b.name)));$('staffList').className='erp-table-wrap';$('staffList').innerHTML=staffRows.length?'<table class="erp-table"><thead><tr><th>नाम</th><th>पद</th><th>मोबाइल</th><th>विषय / विभाग</th><th>जॉइनिंग</th><th>वेतन</th><th>स्थिति</th><th>कार्य</th></tr></thead><tbody>'+staffRows.map(x=>'<tr><td>'+safeText(x.name)+'</td><td>'+safeText(x.role)+'</td><td>'+safeText(x.mobile||'—')+'</td><td>'+safeText(x.subject||'—')+'</td><td>'+safeText(x.joining||'—')+'</td><td>₹'+safeText(x.salary||0)+'</td><td>'+safeText(x.status)+'</td><td><button class="secondary" data-staff-delete="'+x.id+'">हटाएँ</button></td></tr>').join('')+'</tbody></table>':'<div class="student-empty">अभी कोई शिक्षक / स्टाफ नहीं जोड़ा गया।</div>'}catch(e){$('staffList').textContent='स्टाफ सूची नहीं खुली: '+(e.code||e.message)+'। Firestore Rules में Staff की अनुमति जोड़ें।'}}
+$('staffForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentSchoolId)return alert('पहले स्कूल लॉगिन करें।');const data={name:$('staffName').value.trim(),role:$('staffRole').value,mobile:$('staffMobile').value.trim(),subject:$('staffSubject').value.trim(),joining:$('staffJoining').value,salary:Number($('staffSalary').value||0),status:$('staffStatus').value,createdAt:serverTimestamp()};$('saveStaff').disabled=true;try{await addDoc(staffCollection(),data);$('staffMessage').textContent='स्टाफ रिकॉर्ड सेव हो गया।';$('staffForm').reset();await loadStaff()}catch(err){$('staffMessage').textContent='सेव नहीं हुआ: '+(err.code||err.message)+'। Firestore Rules में Staff जोड़ें।'}finally{$('saveStaff').disabled=false}});
+$('staffList').addEventListener('click',async e=>{const b=e.target.closest('[data-staff-delete]');if(!b)return;if(!confirm('यह स्टाफ रिकॉर्ड हटाएँ?'))return;try{await deleteDoc(doc(db,'Schools',currentSchoolId,'Staff',b.dataset.staffDelete));await loadStaff()}catch(err){alert('रिकॉर्ड नहीं हटाया: '+(err.code||err.message))}});$('reloadStaff').onclick=loadStaff;
+function showModuleView(id){['homeView','studentView','scholarView','attendanceView','feesView','examView','studentExamView','timetableView','staffView'].forEach(x=>$(x)?.classList.add('hidden'));$(id).classList.remove('hidden')}
 function show(t,w=false){$("message").textContent=t;$("message").className="status"+(w?" warn":"")}
 async function getVerifier(){
   if(!verifier){verifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});await verifier.render();}
@@ -888,7 +920,7 @@ if(!isPublicExam)onAuthStateChanged(auth,async user=>{
   currentUser=user;currentSchoolId=null;
   $("dashboard").classList.add("hidden");
   $("loginPanel").classList.remove("hidden");
-  if(!user){["studentView","scholarView","attendanceView","feesView","examView","studentExamView"].forEach(id=>$(id)?.classList.add("hidden"));return;}
+  if(!user){["studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView"].forEach(id=>$(id)?.classList.add("hidden"));return;}
   try{
     show("OTP सत्यापित। UID मिल गया; स्कूल प्रोफाइल पढ़ी जा रही है…");
     const profileRef=doc(db,"Students","ADM-2026","UserSchools",user.uid);
@@ -910,14 +942,14 @@ if(!isPublicExam)onAuthStateChanged(auth,async user=>{
     $("profileText").textContent="स्कूल ID: "+currentSchoolId+"  •  भूमिका: "+p.role;
     $("loginPanel").classList.add("hidden");
     $("dashboard").classList.remove("hidden");
-    ["studentView","scholarView","attendanceView","feesView","examView","studentExamView"].forEach(id=>$(id)?.classList.add("hidden"));
+    ["studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView"].forEach(id=>$(id)?.classList.add("hidden"));
     $("homeView").classList.remove("hidden");
     show("सफलतापूर्वक लॉगिन हुआ।");
    }catch(e){
     currentSchoolId=null;
     $("dashboard").classList.add("hidden");
     $("loginPanel").classList.remove("hidden");
-    ["studentView","scholarView","attendanceView","feesView","examView","studentExamView"].forEach(id=>$(id)?.classList.add("hidden"));
+    ["studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView"].forEach(id=>$(id)?.classList.add("hidden"));
     show("स्कूल प्रोफाइल जाँच में त्रुटि: "+(e.code||e.message||"अज्ञात त्रुटि"),true);
   }
 });
@@ -925,7 +957,7 @@ $("logout").onclick=async()=>{
  currentSchoolId=null;studentRows=[];currentUser=null;
  await signOut(auth);
  $("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");
- ["studentView","scholarView","attendanceView","feesView","examView","studentExamView"].forEach(id=>$(id)?.classList.add("hidden"));
+ ["studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView"].forEach(id=>$(id)?.classList.add("hidden"));
  show("आप लॉगआउट हो गए हैं।");
 };
 
