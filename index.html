@@ -288,12 +288,15 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 <div class="student-form"><div class="field"><label>कक्षा</label><input id="admitPrintClass" placeholder="जैसे 8"></div><div class="field"><label>परीक्षा का नाम (खाली छोड़ें तो सेटिंग से)</label><input id="admitPrintExam" placeholder="वार्षिक परीक्षा"></div></div>
 <button type="button" id="previewAdmitCards" class="secondary">प्रवेश पत्र सूची देखें</button><button type="button" id="printAdmitCards">सभी प्रवेश पत्र प्रिंट / PDF</button><div id="admitPreview" class="student-empty">कक्षा चुनकर सूची देखें।</div></div></div>
     <div class="exam-tool-panel" id="timetable-setting"><div class="box"><h3>Exam Time Table Setting</h3><p class="muted">कक्षा, विषय, परीक्षा तारीख, शुरू और समाप्त होने का समय दर्ज करने की सुविधा। वर्तमान परीक्षा फॉर्म में समय-सारणी का टेक्स्ट बॉक्स उपलब्ध है।</p><div class="status">वर्तमान समय-सारणी: परीक्षा बनाने वाले फॉर्म में उपलब्ध।</div></div></div>
-    <div class="exam-tool-panel" id="class-test"><div class="box"><h3>Class Test</h3><p class="muted">कक्षा-वार छोटे टेस्ट और उनके अंक दर्ज करने के लिए अलग मॉड्यूल।</p><div class="status warn">अलग Class Test रिकॉर्ड और रिपोर्ट अभी जोड़ना बाकी है।</div></div></div>
-    <div class="exam-tool-panel" id="ptm"><div class="box"><h3>PTM Format</h3><p class="muted">अभिभावक-शिक्षक बैठक के लिए विद्यार्थी प्रगति और टिप्पणी वाला प्रारूप।</p><div class="status warn">PTM फॉर्मेट का प्रिंट/डेटा अभी जोड़ना बाकी है।</div></div></div>
-    <div class="exam-tool-panel" id="blank-marks"><div class="box"><h3>Subject Marks List (Blank Format)</h3><p class="muted">विषयवार खाली अंक-पत्रक प्रिंट करने का विकल्प।</p><div class="status warn">खाली अंक-पत्रक का डाउनलोड/प्रिंट अभी जोड़ना बाकी है।</div></div></div>
-    <div class="exam-tool-panel" id="roll-number"><div class="box"><h3>Roll Number</h3><p class="muted">कक्षा के विद्यार्थियों को रोल नंबर आवंटित करने का पैनल।</p><div class="status warn">रोल नंबर आवंटन और सेविंग अभी जोड़ना बाकी है।</div></div></div>
+    <div class="exam-tool-panel" id="class-test"><div class="box"><h3>Class Test / कक्षा टेस्ट</h3><p class="muted">टेस्ट बनाएँ और विद्यार्थियों के अंक दर्ज करें।</p>
+<div class="student-form"><div class="field"><label>टेस्ट का नाम *</label><input id="ctName" placeholder="साप्ताहिक टेस्ट"></div><div class="field"><label>कक्षा *</label><input id="ctClass" placeholder="8"></div><div class="field"><label>विषय *</label><input id="ctSubject" placeholder="हिंदी"></div><div class="field"><label>तारीख *</label><input id="ctDate" type="date"></div><div class="field"><label>पूर्णांक *</label><input id="ctMax" type="number" min="1" value="20"></div></div>
+<button type="button" id="ctLoadStudents" class="secondary">विद्यार्थी सूची लोड करें</button><div id="ctStudentGrid" class="student-empty">कक्षा भरकर विद्यार्थी सूची लोड करें।</div><button type="button" id="ctSaveMarks">टेस्ट और अंक सेव करें</button><div id="ctStatus" class="status">टेस्ट की जानकारी भरें।</div><div class="section-title"><h3>पहले से बने टेस्ट</h3><button type="button" id="ctReload" class="secondary">रीफ्रेश</button></div><div id="ctList" class="student-empty">टेस्ट सूची लोड करें।</div></div></div>
+    <div class="exam-tool-panel" id="ptm"><div class="box"><h3>PTM Format / अभिभावक-शिक्षक बैठक</h3><p class="muted">विद्यार्थी की जानकारी और बैठक की टिप्पणी भरकर प्रिंट करें।</p>
+<div class="student-form"><div class="field"><label>विद्यार्थी *</label><select id="ptmStudent"><option value="">विद्यार्थी चुनें</option></select></div><div class="field"><label>बैठक तारीख</label><input id="ptmDate" type="date"></div><div class="field"><label>कक्षा अध्यापक</label><input id="ptmTeacher" placeholder="अध्यापक का नाम"></div><div class="field"><label>शैक्षणिक प्रगति</label><textarea id="ptmProgress" rows="2"></textarea></div><div class="field"><label>व्यवहार / उपस्थिति</label><textarea id="ptmBehaviour" rows="2"></textarea></div><div class="field"><label>अभिभावक की टिप्पणी</label><textarea id="ptmParentNote" rows="2"></textarea></div><div class="field"><label>अगली बैठक / सुझाव</label><textarea id="ptmNext" rows="2"></textarea></div></div><button type="button" id="ptmPrint">PTM फॉर्म प्रिंट करें</button><div id="ptmStatus" class="status">प्रिंट से पहले विद्यार्थी चुनें।</div></div></div>
+    <div class="exam-tool-panel" id="blank-marks"><div class="box"><h3>Subject Marks List (Blank Format)</h3><p class="muted">कक्षा और विषयों के अनुसार खाली अंक-पत्रक तैयार करें।</p><div class="student-form"><div class="field"><label>कक्षा *</label><input id="blankClass" placeholder="8"></div><div class="field"><label>परीक्षा</label><input id="blankExam" placeholder="अर्धवार्षिक परीक्षा"></div><div class="field"><label>सत्र</label><input id="blankSession" value="2026-27"></div><div class="field"><label>विषय (हर लाइन में एक विषय) *</label><textarea id="blankSubjects" rows="5" placeholder="हिंदी&#10;अंग्रेजी&#10;गणित"></textarea></div><div class="field"><label>पूर्णांक</label><input id="blankMax" type="number" value="100" min="1"></div></div><button type="button" id="blankPrint">खाली अंक-पत्रक प्रिंट करें</button></div></div>
+    <div class="exam-tool-panel" id="roll-number"><div class="box"><h3>Roll Number / रोल नंबर आवंटन</h3><p class="muted">कक्षा के विद्यार्थियों को क्रम से रोल नंबर दें और विद्यार्थी रिकॉर्ड में सेव करें।</p><div class="student-form"><div class="field"><label>कक्षा *</label><input id="rollClass" placeholder="8"></div><div class="field"><label>पहला रोल नंबर</label><input id="rollStart" type="number" min="1" value="1"></div></div><button type="button" id="rollLoad" class="secondary">विद्यार्थी लोड करें</button><div id="rollGrid" class="student-empty">कक्षा भरकर विद्यार्थी लोड करें।</div><button type="button" id="rollSave">रोल नंबर Firebase में सेव करें</button><div id="rollStatus" class="status">रोल नंबर आवंटन शुरू करें।</div></div></div>
     <div class="exam-tool-panel" id="publish-result"><div class="box"><h3>Publish Exam Result</h3><p class="muted">मौजूदा कक्षा-वार रिजल्ट क्षेत्र से परिणाम देखा और प्रिंट किया जा सकता है।</p><button type="button" class="secondary" onclick="document.querySelector('[data-exam-tab=\\'exam-create\\']').click();document.getElementById('classResultArea').scrollIntoView({behavior:'smooth'})">रिजल्ट क्षेत्र खोलें</button></div></div>
-    <div class="exam-tool-panel" id="white-sheet"><div class="box"><h3>White Sheet</h3><p class="muted">सादा परीक्षा परिणाम/अंक विवरण प्रिंट प्रारूप।</p><div class="status warn">White Sheet का अलग प्रिंट प्रारूप अभी जोड़ना बाकी है।</div></div></div>
+    <div class="exam-tool-panel" id="white-sheet"><div class="box"><h3>White Sheet / सादा परिणाम पत्रक</h3><p class="muted">पहले परीक्षा और कक्षा चुनकर कक्षा-वार रिजल्ट तैयार करें। फिर यहाँ सादा परिणाम प्रिंट करें।</p><button type="button" id="whiteLoad" class="secondary">वर्तमान रिजल्ट लोड करें</button><button type="button" id="whitePrint">White Sheet प्रिंट करें</button><div id="whiteStatus" class="status">रिजल्ट लोड करने के लिए परीक्षा और कक्षा चुनें।</div></div></div>
     <div class="exam-tool-panel" id="publish-marksheet"><div class="box"><h3>Publish Marksheet / विद्यार्थीवार मार्कशीट</h3><p class="muted">पहले विषयवार अंक दर्ज करें। फिर परीक्षा और कक्षा चुनकर प्रत्येक विद्यार्थी की अलग मार्कशीट, PDF प्रिंट और WhatsApp संदेश तैयार करें।</p><div class="status">मार्कशीट में विद्यार्थी का नाम, पिता का नाम, कक्षा, प्रवेश संख्या, सभी दर्ज विषयों के अंक, कुल, प्रतिशत और परीक्षा के पास प्रतिशत के अनुसार परिणाम आएगा।</div><button type="button" id="openMarksheetResults">मार्कशीट सूची तैयार करें</button><button type="button" class="secondary" id="printAllMarksheets">सभी विद्यार्थियों की मार्कशीट प्रिंट / PDF</button><div id="publishMarksheetStatus" class="status">परीक्षा और कक्षा चुनने के बाद “मार्कशीट सूची तैयार करें” दबाएँ।</div><div id="publishMarksheetList" class="student-empty">अभी मार्कशीट सूची तैयार नहीं हुई है।</div></div></div>
   </div>
 </div></section>
@@ -382,30 +385,6 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
  <div class="box" style="margin-top:14px"><strong>विद्यार्थी आवंटन सूची</strong><div id="trAssignList" class="student-empty">आवंटन लोड हो रहे हैं…</div></div>
 </section>
 
-
-<section id="settingsView" class="student-view hidden">
- <div class="dash-top"><div><h1>⚙️ स्कूल सेटिंग</h1><div class="muted">अपने स्कूल की मूल जानकारी और शैक्षणिक नियम सुरक्षित करें।</div></div><div class="school-chip" id="settingsSchoolChip"></div></div>
- <div class="box">
-  <h3>🏫 स्कूल प्रोफाइल</h3>
-  <div class="erp-form">
-   <div><label>स्कूल का नाम *</label><input id="setSchoolName" placeholder="स्कूल का पूरा नाम"></div>
-   <div><label>स्कूल बोर्ड</label><select id="setBoard"><option value="RBSE">RBSE</option><option value="CBSE">CBSE</option><option value="ICSE">ICSE</option><option value="Other">अन्य</option></select></div>
-   <div><label>शैक्षणिक सत्र</label><input id="setSession" placeholder="2026-27"></div>
-   <div><label>पास प्रतिशत (%)</label><input id="setPassPercent" type="number" min="1" max="100" value="33"></div>
-   <div><label>प्रधानाचार्य / व्यवस्थापक</label><input id="setPrincipal" placeholder="नाम"></div>
-   <div><label>संपर्क मोबाइल</label><input id="setPhone" inputmode="tel" placeholder="मोबाइल नंबर"></div>
-   <div><label>ईमेल</label><input id="setEmail" type="email" placeholder="स्कूल ईमेल"></div>
-   <div><label>स्कूल का पता</label><input id="setAddress" placeholder="पूरा पता"></div>
-  </div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
-   <button type="button" id="saveSchoolSettings">सेटिंग सेव करें</button>
-   <button type="button" id="reloadSchoolSettings">रीफ्रेश करें</button>
-  </div>
-  <div id="schoolSettingsMsg" class="status">सेटिंग स्कूल के Firebase रिकॉर्ड में सेव होंगी।</div>
- </div>
- <div class="box"><h3>📌 जरूरी जानकारी</h3><p class="muted">पास प्रतिशत का उपयोग परीक्षा परिणाम में किया जा सकता है। बोर्ड और सत्र स्कूल के रिकॉर्ड के लिए हैं।</p></div>
-</section>
-
 <section id="reportsView" class="student-view hidden">
  <div class="dash-top"><div><h1>📊 स्कूल रिपोर्ट एवं एनालिटिक्स</h1><div class="muted">अपने स्कूल के विद्यार्थी, फीस, उपस्थिति, परीक्षा और अन्य मॉड्यूल की रिपोर्ट देखें।</div></div><div class="school-chip" id="reportsSchoolChip"></div></div>
  <div class="box">
@@ -461,6 +440,8 @@ let pubExam=null,pubStarted=false,pubLocked=false,pubDone=false,pubTimer=null;
 function examMsg(t,b=false){$('examMessage').textContent=t;$('examMessage').className='status'+(b?' warn':'')}
 function openExamModule(){
   loadAdmitSettings();
+  if(typeof refreshPtmStudents==='function')refreshPtmStudents();
+  if(typeof loadClassTests==='function')loadClassTests();
   // Admit-card preview/printing uses the school's current student records.
   if(currentSchoolId) loadStudents();
  ['homeView','studentView','scholarView','attendanceView','feesView','studentExamView'].forEach(x=>$(x).classList.add('hidden'));
@@ -899,7 +880,7 @@ document.querySelectorAll("[data-nav]").forEach(el=>el.addEventListener("click",
   if(el.dataset.nav==="library"){openLibraryModule();return}
   if(el.dataset.nav==="transport"){openTransportModule();return}
   if(el.dataset.nav==="home"){showModuleView('homeView');return}
-  if(el.dataset.nav==="reports"){openReportsModule();return} if(el.dataset.nav==="settings"){openSchoolSettings();return}
+  if(el.dataset.nav==="reports"){openReportsModule();return} if(el.dataset.nav==="settings"){showModuleView("homeView");alert("सेटिंग मॉड्यूल अगले चरण में बनाया जाएगा।");return}
 }));
 document.querySelectorAll(".module").forEach(el=>el.addEventListener("click",()=>{
   const name=el.querySelector("strong")?.textContent||"";
@@ -996,7 +977,7 @@ $('transportView').addEventListener('click',async e=>{
 });
 $('trReload').onclick=loadTransport;
 
-function showModuleView(id){['homeView','studentView','scholarView','attendanceView','feesView','examView','studentExamView','timetableView','staffView','libraryView','transportView','reportsView','settingsView'].forEach(x=>$(x)?.classList.add('hidden'));$(id).classList.remove('hidden')}
+function showModuleView(id){['homeView','studentView','scholarView','attendanceView','feesView','examView','studentExamView','timetableView','staffView','libraryView','transportView','reportsView'].forEach(x=>$(x)?.classList.add('hidden'));$(id).classList.remove('hidden')}
 function show(t,w=false){$("message").textContent=t;$("message").className="status"+(w?" warn":"")}
 async function getVerifier(){
   if(!verifier){verifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});await verifier.render();}
@@ -1063,6 +1044,52 @@ $('showClassResult').onclick=async()=>{
   $('classResultArea').innerHTML=lastClassResults.length?'<div class="student-table-wrap"><table class="attendance-table"><tr><th>विद्यार्थी</th><th>विषयवार अंक</th><th>कुल</th><th>प्रतिशत</th><th>परिणाम</th><th>मार्कशीट</th></tr>'+lastClassResults.map((x,i)=>'<tr><td>'+safeText(x.name)+'</td><td>'+x.subjects.map(y=>safeText(y.subject)+': '+y.marks+'/'+y.maxMarks).join('<br>')+'</td><td>'+x.sum+'/'+x.max+'</td><td>'+x.percent.toFixed(2)+'%</td><td>'+x.pass+'</td><td><button type="button" class="secondary" data-marksheet-print="'+i+'">PDF / प्रिंट</button> <button type="button" class="secondary" data-marksheet-wa="'+i+'">WhatsApp</button></td></tr>').join('')+'</table></div>':'इस कक्षा के अंक अभी दर्ज नहीं हैं।';
  }catch(e){$('classResultArea').textContent='रिजल्ट नहीं खुला: '+(e.code||e.message)}
 };
+// Functional examination tools: Roll Number, Class Test, PTM, blank marks list and White Sheet.
+let rollRows=[], ctRows=[];
+function refreshPtmStudents(){
+ const el=$('ptmStudent'); if(!el)return;
+ el.innerHTML='<option value="">विद्यार्थी चुनें</option>'+studentRows.map(st=>'<option value="'+safeText(st.id)+'">'+safeText(st.name||st.studentName||'')+' | कक्षा '+safeText(st.className||'')+'</option>').join('');
+}
+$('rollLoad').onclick=async()=>{
+ const cls=$('rollClass').value.trim(), start=Math.max(1,Number($('rollStart').value||1));
+ if(!cls)return alert('कक्षा भरें।');
+ if(!studentRows.length)await loadStudents();
+ rollRows=studentRows.filter(st=>String(st.className||st.class||st.Class||'').trim()===cls).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'hi'));
+ $('rollGrid').className=rollRows.length?'student-table-wrap':'student-empty';
+ $('rollGrid').innerHTML=rollRows.length?'<table class="attendance-table"><tr><th>विद्यार्थी</th><th>प्रवेश संख्या</th><th>रोल नंबर</th></tr>'+rollRows.map((st,i)=>'<tr><td>'+safeText(st.name||st.studentName||'')+'</td><td>'+safeText(st.admissionNo||'—')+'</td><td><input type="number" min="1" data-roll-student="'+safeText(st.id)+'" value="'+safeText(st.rollNo||st.rollNumber||start+i)+'" style="width:100px"></td></tr>').join('')+'</table>':'इस कक्षा में विद्यार्थी नहीं मिले।';
+ $('rollStatus').textContent=rollRows.length+' विद्यार्थी मिले। रोल नंबर जाँचकर सेव करें।';
+};
+$('rollSave').onclick=async()=>{
+ const inputs=[...document.querySelectorAll('[data-roll-student]')]; if(!inputs.length)return alert('पहले विद्यार्थी सूची लोड करें।');
+ try{for(const input of inputs){const n=Number(input.value);if(!Number.isInteger(n)||n<1)throw new Error('हर रोल नंबर 1 या उससे अधिक पूर्ण संख्या होना चाहिए।');await updateDoc(doc(db,'Schools',currentSchoolId,'Students',input.dataset.rollStudent),{rollNo:String(n),rollNumber:String(n),updatedAt:serverTimestamp()});}
+ await loadStudents();$('rollStatus').textContent='रोल नंबर Firebase में सेव हो गए।';alert('रोल नंबर सफलतापूर्वक सेव हो गए।');
+ }catch(e){$('rollStatus').textContent='सेव नहीं हुए: '+(e.code||e.message);}
+};
+$('ctLoadStudents').onclick=async()=>{
+ const cls=$('ctClass').value.trim();if(!cls)return alert('कक्षा भरें।');if(!studentRows.length)await loadStudents();
+ ctRows=studentRows.filter(st=>String(st.className||st.class||st.Class||'').trim()===cls);
+ $('ctStudentGrid').className=ctRows.length?'student-table-wrap':'student-empty';
+ $('ctStudentGrid').innerHTML=ctRows.length?'<table class="attendance-table"><tr><th>विद्यार्थी</th><th>प्राप्तांक</th></tr>'+ctRows.map(st=>'<tr><td>'+safeText(st.name||st.studentName||'')+'</td><td><input type="number" min="0" max="'+Number($('ctMax').value||20)+'" data-ct-student="'+safeText(st.id)+'" style="width:110px"></td></tr>').join('')+'</table>':'इस कक्षा में विद्यार्थी नहीं मिले।';
+};
+$('ctSaveMarks').onclick=async()=>{
+ const name=$('ctName').value.trim(),cls=$('ctClass').value.trim(),subject=$('ctSubject').value.trim(),date=$('ctDate').value,max=Number($('ctMax').value);
+ const inputs=[...document.querySelectorAll('[data-ct-student]')];if(!name||!cls||!subject||!date||max<1||!inputs.length)return alert('टेस्ट की सभी जानकारी भरें और विद्यार्थी सूची लोड करें।');
+ try{const examRef=await addDoc(examsCollection(),{name,session:'',className:cls,subject,type:'classTest',testDate:date,maxMarks:max,passPercent:33,createdAt:serverTimestamp()});
+  for(const inp of inputs){if(inp.value==='')continue;const score=Number(inp.value);if(score<0||score>max)throw new Error('प्राप्तांक पूर्णांक की सीमा में रखें।');const st=ctRows.find(x=>x.id===inp.dataset.ctStudent);await setDoc(doc(db,'Schools',currentSchoolId,'ExamMarks',examRef.id+'_'+st.id+'_'+subject.replace(/\W/g,'_')),{examId:examRef.id,studentId:st.id,studentName:st.name||'',className:cls,subject,marks:score,maxMarks:max,type:'classTest',testDate:date,updatedAt:serverTimestamp()});}
+  $('ctStatus').textContent='Class Test और दर्ज अंक Firebase में सेव हो गए।';await loadClassTests();
+ }catch(e){$('ctStatus').textContent='सेव नहीं हुआ: '+(e.code||e.message);}
+};
+async function loadClassTests(){try{const snap=await getDocs(query(examsCollection(),where('type','==','classTest')));const rows=snap.docs.map(d=>({id:d.id,...d.data()}));$('ctList').className=rows.length?'student-table-wrap':'student-empty';$('ctList').innerHTML=rows.length?'<table class="attendance-table"><tr><th>टेस्ट</th><th>कक्षा</th><th>विषय</th><th>तारीख</th><th>पूर्णांक</th></tr>'+rows.map(x=>'<tr><td>'+safeText(x.name)+'</td><td>'+safeText(x.className)+'</td><td>'+safeText(x.subject)+'</td><td>'+safeText(x.testDate)+'</td><td>'+safeText(x.maxMarks)+'</td></tr>').join('')+'</table>':'अभी कोई Class Test नहीं है।'}catch(e){$('ctList').textContent='टेस्ट सूची नहीं खुली: '+(e.code||e.message)}}
+$('ctReload').onclick=loadClassTests;
+$('ptmPrint').onclick=()=>{
+ const st=studentRows.find(x=>x.id===$('ptmStudent').value);if(!st)return alert('विद्यार्थी चुनें।');
+ const fields=[['विद्यार्थी',st.name||st.studentName],['पिता का नाम',st.fatherName],['कक्षा',st.className],['प्रवेश संख्या',st.admissionNo],['मोबाइल',st.mobile],['बैठक तारीख',$('ptmDate').value],['कक्षा अध्यापक',$('ptmTeacher').value],['शैक्षणिक प्रगति',$('ptmProgress').value],['व्यवहार / उपस्थिति',$('ptmBehaviour').value],['अभिभावक टिप्पणी',$('ptmParentNote').value],['अगली बैठक / सुझाव',$('ptmNext').value]];
+ const rows=fields.map(([k,v])=>'<tr><th>'+safeText(k)+'</th><td>'+safeText(v||'—')+'</td></tr>').join('');const w=window.open('','_blank');if(!w)return alert('ब्राउज़र में पॉपअप अनुमति दें।');w.document.write('<!doctype html><html lang="hi"><meta charset="utf-8"><title>PTM Format</title><style>body{font-family:Arial;padding:22px;color:#17233b}h2,h3{text-align:center}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{border:1px solid #555;padding:10px;text-align:left}th{width:30%;background:#f1f4f8}.sign{display:flex;justify-content:space-between;margin-top:65px}@media print{@page{size:A4;margin:15mm}}</style><body><h2>Vidya Core ERP</h2><h3>अभिभावक-शिक्षक बैठक (PTM) फॉर्म</h3><table>'+rows+'</table><div class="sign"><span>अभिभावक हस्ताक्षर</span><span>कक्षा अध्यापक</span><span>प्रधानाचार्य</span></div><script>window.onload=()=>window.print();<\/script></body></html>');w.document.close();
+};
+$('blankPrint').onclick=()=>{const cls=$('blankClass').value.trim(),subjects=$('blankSubjects').value.split(/\n/).map(x=>x.trim()).filter(Boolean),max=Number($('blankMax').value);if(!cls||!subjects.length||max<1)return alert('कक्षा, विषय और पूर्णांक भरें।');const w=window.open('','_blank');if(!w)return alert('पॉपअप अनुमति दें।');const rows=Array.from({length:40},(_,i)=>'<tr><td>'+(i+1)+'</td><td></td><td></td></tr>').join('');w.document.write('<!doctype html><html lang="hi"><meta charset="utf-8"><title>खाली अंक पत्रक</title><style>body{font-family:Arial;padding:18px}h2,h3{text-align:center}table{width:100%;border-collapse:collapse;margin-top:12px}td,th{border:1px solid #444;padding:6px;text-align:center}.meta{margin:12px 0}@media print{@page{size:A4 landscape;margin:10mm}}</style><body><h2>Vidya Core ERP</h2><h3>विषयवार खाली अंक-पत्रक</h3><div class="meta">परीक्षा: '+safeText($('blankExam').value||'—')+' | सत्र: '+safeText($('blankSession').value||'—')+' | कक्षा: '+safeText(cls)+' | पूर्णांक: '+max+'</div><p>विषय: '+subjects.map(safeText).join(' / ')+'</p><table><tr><th>क्रम</th><th>विद्यार्थी का नाम</th><th>रोल नंबर</th>'+subjects.map(s=>'<th>'+safeText(s)+'</th>').join('')+'<th>कुल</th><th>हस्ताक्षर</th></tr>'+Array.from({length:40},(_,i)=>'<tr><td>'+(i+1)+'</td><td></td><td></td>'+subjects.map(()=>'<td style="height:25px"></td>').join('')+'<td></td><td></td></tr>').join('')+'</table><script>window.onload=()=>window.print();<\/script></body></html>');w.document.close();};
+$('whiteLoad').onclick=async()=>{if(!$('marksExamSelect').value||!$('marksClass').value.trim())return alert('पहले Examination में परीक्षा और कक्षा चुनें।');await $('showClassResult').onclick();$('whiteStatus').textContent=lastClassResults.length+' विद्यार्थियों का परिणाम तैयार है।';};
+$('whitePrint').onclick=()=>{if(!lastClassResults.length)return alert('पहले White Sheet के लिए रिजल्ट लोड करें।');const w=window.open('','_blank');if(!w)return alert('पॉपअप अनुमति दें।');const rows=lastClassResults.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+safeText(x.rollNo||'')+'</td><td>'+safeText(x.name)+'</td><td>'+safeText(x.fatherName||'')+'</td><td>'+x.subjects.map(y=>safeText(y.marks)+'/'+safeText(y.maxMarks)).join('<br>')+'</td><td>'+x.sum+'/'+x.max+'</td><td>'+x.percent.toFixed(2)+'%</td><td>'+x.pass+'</td></tr>').join('');w.document.write('<!doctype html><html lang="hi"><meta charset="utf-8"><title>White Sheet Result</title><style>body{font-family:Arial;padding:18px}h2,h3{text-align:center}table{width:100%;border-collapse:collapse;font-size:11px}td,th{border:1px solid #444;padding:7px;text-align:center}@media print{@page{size:A4 landscape;margin:10mm}}</style><body><h2>Vidya Core ERP</h2><h3>परीक्षा परिणाम पत्रक (White Sheet)</h3><p>परीक्षा: '+safeText(lastClassResults[0].examName)+' | कक्षा: '+safeText(lastClassResults[0].className)+' | सत्र: '+safeText(lastClassResults[0].session||'')+'</p><table><tr><th>क्रम</th><th>रोल नंबर</th><th>विद्यार्थी</th><th>पिता का नाम</th><th>विषयवार प्राप्तांक/पूर्णांक</th><th>कुल</th><th>%</th><th>परिणाम</th></tr>'+rows+'</table><script>window.onload=()=>window.print();<\/script></body></html>');w.document.close();};
+
 function marksheetHtml(x){return '<div class="sheet"><h2 style="text-align:center">Vidya Core ERP</h2><h3 style="text-align:center">परीक्षा अंकतालिका / MARKSHEET</h3><p><b>परीक्षा:</b> '+safeText(x.examName)+'　 <b>सत्र:</b> '+safeText(x.session)+'</p><p><b>विद्यार्थी:</b> '+safeText(x.name)+'　 <b>पिता का नाम:</b> '+safeText(x.fatherName||'—')+'</p><p><b>कक्षा:</b> '+safeText(x.className)+'　 <b>प्रवेश संख्या:</b> '+safeText(x.admissionNo||'—')+'　 <b>रोल नंबर:</b> '+safeText(x.rollNo||'—')+'</p><table><tr><th>विषय</th><th>प्राप्तांक</th><th>पूर्णांक</th></tr>'+x.subjects.map(y=>'<tr><td>'+safeText(y.subject)+'</td><td>'+Number(y.marks)+'</td><td>'+Number(y.maxMarks)+'</td></tr>').join('')+'<tr><th>कुल</th><th>'+x.sum+'</th><th>'+x.max+'</th></tr></table><h3>प्रतिशत: '+x.percent.toFixed(2)+'%　 |　 परिणाम: '+x.pass+'</h3><p style="margin-top:55px;text-align:right">प्रधानाचार्य हस्ताक्षर</p></div>'}
 function printIndividualMarksheet(x){const w=window.open('','_blank');if(!w)return alert('पॉपअप की अनुमति दें।');w.document.write('<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>विद्यार्थी मार्कशीट</title><style>body{font-family:Arial,sans-serif;padding:24px;color:#17233b}.sheet{max-width:800px;margin:auto;border:2px solid #244a7b;padding:24px}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{border:1px solid #555;padding:10px;text-align:center}@media print{@page{size:A4;margin:15mm}}</style></head><body>'+marksheetHtml(x)+'<script>window.onload=()=>window.print();<\/script></body></html>');w.document.close()}
 function renderPublishMarksheetList(){
@@ -1232,50 +1259,5 @@ $("reportClass").onchange=loadSchoolReport;
 $("reportMonth").onchange=loadSchoolReport;
 $("exportSchoolReport").onclick=exportSchoolReport;
 $("printSchoolReport").onclick=printSchoolReport;
-
-
-// School Settings: school-scoped Firestore document
-const schoolSettingsRef=()=>doc(db,"Schools",currentSchoolId,"Settings","profile");
-async function openSchoolSettings(){
- showModuleView("settingsView");
- $("settingsSchoolChip").textContent="स्कूल ID: "+currentSchoolId;
- await loadSchoolSettings();
-}
-async function loadSchoolSettings(){
- if(!currentSchoolId)return;
- $("schoolSettingsMsg").textContent="सेटिंग लोड हो रही हैं…";
- try{
-  const snap=await getDocs(collection(db,"Schools",currentSchoolId,"Settings"));
-  const d=snap.docs.find(x=>x.id==="profile")?.data()||{};
-  $("setSchoolName").value=d.schoolName||"";
-  $("setBoard").value=d.board||"RBSE";
-  $("setSession").value=d.session||"";
-  $("setPassPercent").value=d.passPercent??33;
-  $("setPrincipal").value=d.principal||"";
-  $("setPhone").value=d.phone||"";
-  $("setEmail").value=d.email||"";
-  $("setAddress").value=d.address||"";
-  $("schoolSettingsMsg").textContent=snap.empty?"अभी स्कूल सेटिंग दर्ज नहीं हैं।":"स्कूल सेटिंग लोड हो गई हैं।";
- }catch(e){$("schoolSettingsMsg").textContent="सेटिंग लोड नहीं हुई: "+(e.code||e.message);}
-}
-$("saveSchoolSettings").onclick=async()=>{
- if(!currentSchoolId)return $("schoolSettingsMsg").textContent="पहले स्कूल लॉगिन करें।";
- const schoolName=$("setSchoolName").value.trim();
- const passPercent=Number($("setPassPercent").value);
- if(!schoolName)return $("schoolSettingsMsg").textContent="स्कूल का नाम भरना जरूरी है।";
- if(!Number.isFinite(passPercent)||passPercent<1||passPercent>100)return $("schoolSettingsMsg").textContent="पास प्रतिशत 1 से 100 के बीच रखें।";
- const b=$("saveSchoolSettings");b.disabled=true;
- try{
-  await setDoc(schoolSettingsRef(),{
-   schoolName,board:$("setBoard").value,session:$("setSession").value.trim(),
-   passPercent,principal:$("setPrincipal").value.trim(),phone:$("setPhone").value.trim(),
-   email:$("setEmail").value.trim(),address:$("setAddress").value.trim(),
-   updatedAt:serverTimestamp()
-  },{merge:true});
-  $("schoolSettingsMsg").textContent="स्कूल सेटिंग Firebase में सफलतापूर्वक सेव हो गई।";
- }catch(e){$("schoolSettingsMsg").textContent="सेव नहीं हुआ: "+(e.code||e.message);}
- finally{b.disabled=false;}
-};
-$("reloadSchoolSettings").onclick=loadSchoolSettings;
 
 </script></body></html>
