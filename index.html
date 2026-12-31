@@ -46,7 +46,7 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 /* Student management module */
 .side-link{cursor:pointer;user-select:none}
 .module{cursor:pointer}
-.student-view{background:#fff;border:1px solid #dce5f3;border-radius:14px;padding:18px;margin-top:14px}
+.portal-card{display:block;text-decoration:none;color:#17233b;transition:transform .15s,border-color .15s}.portal-card:hover{transform:translateY(-2px);border-color:#2863c7}.portal-card h3{margin:0 0 8px;font-size:17px}.portal-card b{color:#2457c5;font-size:13px}.portal-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.student-view{background:#fff;border:1px solid #dce5f3;border-radius:14px;padding:18px;margin-top:14px}
 .student-toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .student-toolbar input{max-width:330px}
 .student-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;margin-top:12px}
@@ -139,7 +139,7 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 <section id="dashboard" class="dash-shell hidden">
  <aside class="sidebar"><div class="side-brand">🏫 Vidya Core ERP</div>
   <div class="side-link active" data-nav="home">▦ Dashboard</div><div class="side-link" data-nav="students">👨‍🎓 विद्यार्थी</div>
-      <div class="side-link" data-nav="scholar">📒 Scholar Register</div><div class="side-link" data-nav="attendance">🕘 उपस्थिति</div><div class="side-link" data-nav="exam">📝 परीक्षा एवं रिजल्ट</div><div class="side-link" data-nav="fees">💳 फीस कलेक्शन</div><div class="side-link" data-nav="timetable">📅 टाइम टेबल</div><div class="side-link" data-nav="staff">👩‍🏫 शिक्षक एवं स्टाफ</div><div class="side-link" data-nav="library">📚 लाइब्रेरी</div><div class="side-link" data-nav="transport">🚌 ट्रांसपोर्ट</div><div class="side-link" data-nav="reports">📊 रिपोर्ट</div><div class="side-link" data-nav="settings">⚙️ सेटिंग</div>
+      <div class="side-link" data-nav="scholar">📒 Scholar Register</div><div class="side-link" data-nav="attendance">🕘 उपस्थिति</div><div class="side-link" data-nav="exam">📝 परीक्षा एवं रिजल्ट</div><div class="side-link" data-nav="fees">💳 फीस कलेक्शन</div><div class="side-link" data-nav="timetable">📅 टाइम टेबल</div><div class="side-link" data-nav="staff">👩‍🏫 शिक्षक एवं स्टाफ</div><div class="side-link" data-nav="library">📚 लाइब्रेरी</div><div class="side-link" data-nav="transport">🚌 ट्रांसपोर्ट</div><div class="side-link" data-nav="reports">📊 रिपोर्ट</div><div class="side-link" data-nav="schoolportal">🏫 School Portal</div><div class="side-link" data-nav="settings">⚙️ सेटिंग</div>
  </aside>
  <div class="dash-main">
   <section id="homeView">
@@ -151,6 +151,29 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
   <div class="section-title"><h2>मुख्य सुविधाएँ</h2><span class="muted">School Management Modules</span></div>
   <div class="modules"><div class="module"><div class="ico">🎓</div><strong>विद्यार्थी प्रवेश</strong><small>Student Admission</small></div><div class="module"><div class="ico">🕘</div><strong>उपस्थिति प्रबंधन</strong><small>Attendance</small></div><div class="module"><div class="ico">📝</div><strong>परीक्षा एवं रिजल्ट</strong><small>Examination</small></div><div class="module"><div class="ico">💰</div><strong>फीस कलेक्शन</strong><small>Fee Management</small></div><div class="module"><div class="ico">📅</div><strong>टाइम टेबल</strong><small>Time Table</small></div><div class="module"><div class="ico">👩‍🏫</div><strong>स्टाफ प्रबंधन</strong><small>Staff Management</small></div><div class="module"><div class="ico">📚</div><strong>लाइब्रेरी</strong><small>Library</small></div><div class="module"><div class="ico">🚌</div><strong>ट्रांसपोर्ट</strong><small>Transport</small></div><div class="module"><div class="ico">📊</div><strong>रिपोर्ट एवं एनालिटिक्स</strong><small>Reports</small></div><div class="module"><div class="ico">📨</div><strong>SMS / WhatsApp</strong><small>Notifications</small></div><div class="module"><div class="ico">🏫</div><strong>स्कूल सेटिंग</strong><small>School Settings</small></div><div class="module"><div class="ico">🛡️</div><strong>सुरक्षा एवं बैकअप</strong><small>Data Security</small></div></div>
   <div class="dash-bottom"><span class="muted">Vidya Core ERP • एक मंच, अनेक स्कूल</span><button id="logout" class="secondary">लॉगआउट</button></div>
+  </section>
+  <section id="schoolPortalView" class="student-view hidden">
+    <div class="dash-top"><div><h1>🏫 School Portal / स्कूल पोर्टल</h1><div class="muted">सरकारी पोर्टल और शिक्षा बोर्ड की आधिकारिक वेबसाइटें यहाँ से खोलें।</div></div><div class="school-chip">Direct Official Links</div></div>
+    <div class="box" style="margin:14px 0"><label for="portalSearch">पोर्टल खोजें</label><input id="portalSearch" type="search" placeholder="जैसे UDISE, RBSE, CBSE, PSP…"><div class="muted" style="margin-top:8px">किसी पोर्टल के कार्ड पर टैप करें। वेबसाइट नए टैब में खुलेगी।</div></div>
+    <div class="section-title"><h2>राजस्थान स्कूल पोर्टल</h2></div>
+    <div class="grid portal-grid">
+      <a class="box portal-card" target="_blank" rel="noopener noreferrer" href="https://www.udiseplus.gov.in/"><h3>🇮🇳 UDISE+</h3><p class="muted">स्कूल प्रोफाइल, UDISE+ डेटा और रिपोर्ट</p><b>पोर्टल खोलें ↗</b></a>
+      <a class="box portal-card" target="_blank" rel="noopener noreferrer" href="https://rajshaladarpan.rajasthan.gov.in/sd4/Home/Public2/Default.aspx"><h3>🏫 Shala Darpan</h3><p class="muted">राजस्थान एकीकृत शाला दर्पण पोर्टल</p><b>पोर्टल खोलें ↗</b></a>
+      <a class="box portal-card" target="_blank" rel="noopener noreferrer" href="https://rajpsp.nic.in/"><h3>📋 PSP / Private School Portal</h3><p class="muted">राजस्थान निजी विद्यालय पोर्टल / RTE</p><b>पोर्टल खोलें ↗</b></a>
+      <a class="box portal-card" target="_blank" rel="noopener noreferrer" href="https://rajeduboard.rajasthan.gov.in/"><h3>📘 RBSE Board</h3><p class="muted">माध्यमिक शिक्षा बोर्ड, राजस्थान</p><b>पोर्टल खोलें ↗</b></a>
+    </div>
+    <div class="section-title"><h2>राष्ट्रीय शिक्षा बोर्ड</h2></div>
+    <div class="grid portal-grid">
+      <a class="box portal-card" target="_blank" rel="noopener noreferrer" href="https://www.cbse.gov.in/"><h3>📗 CBSE Board</h3><p class="muted">Central Board of Secondary Education</p><b>पोर्टल खोलें ↗</b></a>
+      <a class="box portal-card" target="_blank" rel="noopener noreferrer" href="https://www.cbseacademic.nic.in/"><h3>📚 CBSE Academic</h3><p class="muted">सिलेबस, सैंपल पेपर और अकादमिक सामग्री</p><b>पोर्टल खोलें ↗</b></a>
+      <a class="box portal-card" target="_blank" rel="noopener noreferrer" href="https://results.cbse.nic.in/"><h3>📊 CBSE Results</h3><p class="muted">CBSE परीक्षा परिणाम</p><b>पोर्टल खोलें ↗</b></a>
+      <a class="box portal-card" target="_blank" rel="noopener noreferrer" href="https://saras.cbse.gov.in/SARAS/"><h3>🏢 CBSE SARAS</h3><p class="muted">स्कूल एफिलिएशन पोर्टल</p><b>पोर्टल खोलें ↗</b></a>
+      <a class="box portal-card" target="_blank" rel="noopener noreferrer" href="https://parikshasangam.cbse.gov.in/ps/"><h3>📝 CBSE Pariksha Sangam</h3><p class="muted">परीक्षा संबंधी सेवाएँ</p><b>पोर्टल खोलें ↗</b></a>
+      <a class="box portal-card" target="_blank" rel="noopener noreferrer" href="https://cisce.org/"><h3>🎓 ICSE / ISC (CISCE)</h3><p class="muted">Council for the Indian School Certificate Examinations</p><b>पोर्टल खोलें ↗</b></a>
+      <a class="box portal-card" target="_blank" rel="noopener noreferrer" href="https://www.nios.ac.in/"><h3>📖 NIOS</h3><p class="muted">National Institute of Open Schooling</p><b>पोर्टल खोलें ↗</b></a>
+      <a class="box portal-card" target="_blank" rel="noopener noreferrer" href="https://educationsector.rajasthan.gov.in/content/raj/education/en/school-sec-education/rajasthanstateopenschooljaipur/home.html"><h3>📙 Rajasthan State Open School</h3><p class="muted">राजस्थान राज्य मुक्त विद्यालय</p><b>पोर्टल खोलें ↗</b></a>
+    </div>
+    <div class="status warn">ध्यान दें: ये आधिकारिक बाहरी वेबसाइटों के लिंक हैं। लॉगिन, पासवर्ड, OTP और स्कूल का डेटा संबंधित पोर्टल पर ही रहेगा; Vidya Core ERP इन्हें अपने आप साझा या नियंत्रित नहीं करता।</div>
   </section>
   <section id="studentView" class="student-view hidden">
     <div class="dash-top"><div><h1>👨‍🎓 विद्यार्थी प्रबंधन</h1><div class="muted">अपने स्कूल के विद्यार्थियों का प्रवेश, खोज, संशोधन और रिकॉर्ड</div></div><div class="school-chip" id="studentSchoolChip">स्कूल</div></div>
@@ -705,7 +728,7 @@ async function loadStudents(){
   $("studentList").className="student-empty";$("studentList").textContent="विद्यार्थी रिकॉर्ड लोड किए जा रहे हैं…";
   try{
     const snap=await getDocs(query(studentCollection(),orderBy("name")));
-    studentRows=snap.docs.map(d=>({id:d.id,...d.data()}));renderStudents();if(typeof refreshPtmStudents==="function")refreshPtmStudents();
+    studentRows=snap.docs.map(d=>({id:d.id,...d.data()}));renderStudents();
   }catch(e){
     $("studentList").className="student-empty";
     $("studentList").textContent="विद्यार्थी सूची नहीं खुली: "+(e.code||e.message)+"। Firestore Rules में Schools/{schoolId}/Students के लिए अपने स्कूल की अनुमति जोड़ें।";
@@ -880,7 +903,7 @@ document.querySelectorAll("[data-nav]").forEach(el=>el.addEventListener("click",
   if(el.dataset.nav==="library"){openLibraryModule();return}
   if(el.dataset.nav==="transport"){openTransportModule();return}
   if(el.dataset.nav==="home"){showModuleView('homeView');return}
-  if(el.dataset.nav==="reports"){openReportsModule();return} if(el.dataset.nav==="settings"){showModuleView("homeView");alert("सेटिंग मॉड्यूल अगले चरण में बनाया जाएगा।");return}
+  if(el.dataset.nav==="reports"){openReportsModule();return} if(el.dataset.nav==="schoolportal"){showModuleView("schoolPortalView");return} if(el.dataset.nav==="settings"){showModuleView("homeView");alert("सेटिंग मॉड्यूल अगले चरण में बनाया जाएगा।");return}
 }));
 document.querySelectorAll(".module").forEach(el=>el.addEventListener("click",()=>{
   const name=el.querySelector("strong")?.textContent||"";
@@ -891,6 +914,9 @@ document.querySelectorAll(".module").forEach(el=>el.addEventListener("click",()=
   else if(name.includes("फीस")){document.querySelector('[data-nav="fees"]').click()}
   else alert("यह मॉड्यूल अगले चरण में जोड़ा जाएगा।");
 }));
+
+const portalSearchInput=document.getElementById('portalSearch');
+if(portalSearchInput){portalSearchInput.addEventListener('input',()=>{const q=portalSearchInput.value.trim().toLocaleLowerCase();document.querySelectorAll('.portal-card').forEach(card=>{card.classList.toggle('hidden',!!q&&!card.textContent.toLocaleLowerCase().includes(q));});});}
 // Timetable and staff records are isolated under each authenticated school ID.
 let timetableRows=[], staffRows=[];
 async function loadTimetable(){if(!currentSchoolId)return;const box=$('timetableList');box.textContent='टाइम टेबल लोड हो रहा है…';try{const snap=await getDocs(timetableCollection());timetableRows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.day).localeCompare(String(b.day),'hi')||String(a.start).localeCompare(String(b.start)));renderTimetable()}catch(e){box.textContent='टाइम टेबल लोड नहीं हुआ: '+(e.code||e.message)+'। Firestore Rules में TimeTables की अनुमति जोड़ें।'}}
@@ -977,7 +1003,7 @@ $('transportView').addEventListener('click',async e=>{
 });
 $('trReload').onclick=loadTransport;
 
-function showModuleView(id){['homeView','studentView','scholarView','attendanceView','feesView','examView','studentExamView','timetableView','staffView','libraryView','transportView','reportsView'].forEach(x=>$(x)?.classList.add('hidden'));$(id).classList.remove('hidden')}
+function showModuleView(id){['homeView','studentView','scholarView','attendanceView','feesView','examView','studentExamView','timetableView','staffView','libraryView','transportView','reportsView','schoolPortalView'].forEach(x=>$(x)?.classList.add('hidden'));$(id).classList.remove('hidden')}
 function show(t,w=false){$("message").textContent=t;$("message").className="status"+(w?" warn":"")}
 async function getVerifier(){
   if(!verifier){verifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});await verifier.render();}
@@ -1048,12 +1074,7 @@ $('showClassResult').onclick=async()=>{
 let rollRows=[], ctRows=[];
 function refreshPtmStudents(){
  const el=$('ptmStudent'); if(!el)return;
- const previous=el.value;
- if(!currentSchoolId){el.innerHTML='<option value="">पहले स्कूल लॉगिन करें</option>';return;}
- if(!studentRows.length){el.innerHTML='<option value="">विद्यार्थी सूची लोड हो रही है…</option>';return;}
- const sorted=[...studentRows].sort((a,b)=>String(a.name||a.studentName||'').localeCompare(String(b.name||b.studentName||''),'hi'));
- el.innerHTML='<option value="">विद्यार्थी चुनें</option>'+sorted.map(st=>'<option value="'+safeText(st.id)+'">'+safeText(st.name||st.studentName||'नाम नहीं')+' | कक्षा '+safeText(st.className||st.class||'—')+' | प्रवेश संख्या '+safeText(st.admissionNo||st.admissionNumber||'—')+'</option>').join('');
- if(sorted.some(st=>String(st.id)===String(previous)))el.value=previous;
+ el.innerHTML='<option value="">विद्यार्थी चुनें</option>'+studentRows.map(st=>'<option value="'+safeText(st.id)+'">'+safeText(st.name||st.studentName||'')+' | कक्षा '+safeText(st.className||'')+'</option>').join('');
 }
 $('rollLoad').onclick=async()=>{
  const cls=$('rollClass').value.trim(), start=Math.max(1,Number($('rollStart').value||1));
