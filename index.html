@@ -382,6 +382,30 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
  <div class="box" style="margin-top:14px"><strong>विद्यार्थी आवंटन सूची</strong><div id="trAssignList" class="student-empty">आवंटन लोड हो रहे हैं…</div></div>
 </section>
 
+
+<section id="settingsView" class="student-view hidden">
+ <div class="dash-top"><div><h1>⚙️ स्कूल सेटिंग</h1><div class="muted">अपने स्कूल की मूल जानकारी और शैक्षणिक नियम सुरक्षित करें।</div></div><div class="school-chip" id="settingsSchoolChip"></div></div>
+ <div class="box">
+  <h3>🏫 स्कूल प्रोफाइल</h3>
+  <div class="erp-form">
+   <div><label>स्कूल का नाम *</label><input id="setSchoolName" placeholder="स्कूल का पूरा नाम"></div>
+   <div><label>स्कूल बोर्ड</label><select id="setBoard"><option value="RBSE">RBSE</option><option value="CBSE">CBSE</option><option value="ICSE">ICSE</option><option value="Other">अन्य</option></select></div>
+   <div><label>शैक्षणिक सत्र</label><input id="setSession" placeholder="2026-27"></div>
+   <div><label>पास प्रतिशत (%)</label><input id="setPassPercent" type="number" min="1" max="100" value="33"></div>
+   <div><label>प्रधानाचार्य / व्यवस्थापक</label><input id="setPrincipal" placeholder="नाम"></div>
+   <div><label>संपर्क मोबाइल</label><input id="setPhone" inputmode="tel" placeholder="मोबाइल नंबर"></div>
+   <div><label>ईमेल</label><input id="setEmail" type="email" placeholder="स्कूल ईमेल"></div>
+   <div><label>स्कूल का पता</label><input id="setAddress" placeholder="पूरा पता"></div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+   <button type="button" id="saveSchoolSettings">सेटिंग सेव करें</button>
+   <button type="button" id="reloadSchoolSettings">रीफ्रेश करें</button>
+  </div>
+  <div id="schoolSettingsMsg" class="status">सेटिंग स्कूल के Firebase रिकॉर्ड में सेव होंगी।</div>
+ </div>
+ <div class="box"><h3>📌 जरूरी जानकारी</h3><p class="muted">पास प्रतिशत का उपयोग परीक्षा परिणाम में किया जा सकता है। बोर्ड और सत्र स्कूल के रिकॉर्ड के लिए हैं।</p></div>
+</section>
+
 <section id="reportsView" class="student-view hidden">
  <div class="dash-top"><div><h1>📊 स्कूल रिपोर्ट एवं एनालिटिक्स</h1><div class="muted">अपने स्कूल के विद्यार्थी, फीस, उपस्थिति, परीक्षा और अन्य मॉड्यूल की रिपोर्ट देखें।</div></div><div class="school-chip" id="reportsSchoolChip"></div></div>
  <div class="box">
@@ -875,7 +899,7 @@ document.querySelectorAll("[data-nav]").forEach(el=>el.addEventListener("click",
   if(el.dataset.nav==="library"){openLibraryModule();return}
   if(el.dataset.nav==="transport"){openTransportModule();return}
   if(el.dataset.nav==="home"){showModuleView('homeView');return}
-  if(el.dataset.nav==="reports"){openReportsModule();return} if(el.dataset.nav==="settings"){showModuleView("homeView");alert("सेटिंग मॉड्यूल अगले चरण में बनाया जाएगा।");return}
+  if(el.dataset.nav==="reports"){openReportsModule();return} if(el.dataset.nav==="settings"){openSchoolSettings();return}
 }));
 document.querySelectorAll(".module").forEach(el=>el.addEventListener("click",()=>{
   const name=el.querySelector("strong")?.textContent||"";
@@ -972,7 +996,7 @@ $('transportView').addEventListener('click',async e=>{
 });
 $('trReload').onclick=loadTransport;
 
-function showModuleView(id){['homeView','studentView','scholarView','attendanceView','feesView','examView','studentExamView','timetableView','staffView','libraryView','transportView','reportsView'].forEach(x=>$(x)?.classList.add('hidden'));$(id).classList.remove('hidden')}
+function showModuleView(id){['homeView','studentView','scholarView','attendanceView','feesView','examView','studentExamView','timetableView','staffView','libraryView','transportView','reportsView','settingsView'].forEach(x=>$(x)?.classList.add('hidden'));$(id).classList.remove('hidden')}
 function show(t,w=false){$("message").textContent=t;$("message").className="status"+(w?" warn":"")}
 async function getVerifier(){
   if(!verifier){verifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});await verifier.render();}
@@ -1208,5 +1232,50 @@ $("reportClass").onchange=loadSchoolReport;
 $("reportMonth").onchange=loadSchoolReport;
 $("exportSchoolReport").onclick=exportSchoolReport;
 $("printSchoolReport").onclick=printSchoolReport;
+
+
+// School Settings: school-scoped Firestore document
+const schoolSettingsRef=()=>doc(db,"Schools",currentSchoolId,"Settings","profile");
+async function openSchoolSettings(){
+ showModuleView("settingsView");
+ $("settingsSchoolChip").textContent="स्कूल ID: "+currentSchoolId;
+ await loadSchoolSettings();
+}
+async function loadSchoolSettings(){
+ if(!currentSchoolId)return;
+ $("schoolSettingsMsg").textContent="सेटिंग लोड हो रही हैं…";
+ try{
+  const snap=await getDocs(collection(db,"Schools",currentSchoolId,"Settings"));
+  const d=snap.docs.find(x=>x.id==="profile")?.data()||{};
+  $("setSchoolName").value=d.schoolName||"";
+  $("setBoard").value=d.board||"RBSE";
+  $("setSession").value=d.session||"";
+  $("setPassPercent").value=d.passPercent??33;
+  $("setPrincipal").value=d.principal||"";
+  $("setPhone").value=d.phone||"";
+  $("setEmail").value=d.email||"";
+  $("setAddress").value=d.address||"";
+  $("schoolSettingsMsg").textContent=snap.empty?"अभी स्कूल सेटिंग दर्ज नहीं हैं।":"स्कूल सेटिंग लोड हो गई हैं।";
+ }catch(e){$("schoolSettingsMsg").textContent="सेटिंग लोड नहीं हुई: "+(e.code||e.message);}
+}
+$("saveSchoolSettings").onclick=async()=>{
+ if(!currentSchoolId)return $("schoolSettingsMsg").textContent="पहले स्कूल लॉगिन करें।";
+ const schoolName=$("setSchoolName").value.trim();
+ const passPercent=Number($("setPassPercent").value);
+ if(!schoolName)return $("schoolSettingsMsg").textContent="स्कूल का नाम भरना जरूरी है।";
+ if(!Number.isFinite(passPercent)||passPercent<1||passPercent>100)return $("schoolSettingsMsg").textContent="पास प्रतिशत 1 से 100 के बीच रखें।";
+ const b=$("saveSchoolSettings");b.disabled=true;
+ try{
+  await setDoc(schoolSettingsRef(),{
+   schoolName,board:$("setBoard").value,session:$("setSession").value.trim(),
+   passPercent,principal:$("setPrincipal").value.trim(),phone:$("setPhone").value.trim(),
+   email:$("setEmail").value.trim(),address:$("setAddress").value.trim(),
+   updatedAt:serverTimestamp()
+  },{merge:true});
+  $("schoolSettingsMsg").textContent="स्कूल सेटिंग Firebase में सफलतापूर्वक सेव हो गई।";
+ }catch(e){$("schoolSettingsMsg").textContent="सेव नहीं हुआ: "+(e.code||e.message);}
+ finally{b.disabled=false;}
+};
+$("reloadSchoolSettings").onclick=loadSchoolSettings;
 
 </script></body></html>
