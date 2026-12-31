@@ -705,7 +705,7 @@ async function loadStudents(){
   $("studentList").className="student-empty";$("studentList").textContent="विद्यार्थी रिकॉर्ड लोड किए जा रहे हैं…";
   try{
     const snap=await getDocs(query(studentCollection(),orderBy("name")));
-    studentRows=snap.docs.map(d=>({id:d.id,...d.data()}));renderStudents();
+    studentRows=snap.docs.map(d=>({id:d.id,...d.data()}));renderStudents();if(typeof refreshPtmStudents==="function")refreshPtmStudents();
   }catch(e){
     $("studentList").className="student-empty";
     $("studentList").textContent="विद्यार्थी सूची नहीं खुली: "+(e.code||e.message)+"। Firestore Rules में Schools/{schoolId}/Students के लिए अपने स्कूल की अनुमति जोड़ें।";
@@ -1048,7 +1048,12 @@ $('showClassResult').onclick=async()=>{
 let rollRows=[], ctRows=[];
 function refreshPtmStudents(){
  const el=$('ptmStudent'); if(!el)return;
- el.innerHTML='<option value="">विद्यार्थी चुनें</option>'+studentRows.map(st=>'<option value="'+safeText(st.id)+'">'+safeText(st.name||st.studentName||'')+' | कक्षा '+safeText(st.className||'')+'</option>').join('');
+ const previous=el.value;
+ if(!currentSchoolId){el.innerHTML='<option value="">पहले स्कूल लॉगिन करें</option>';return;}
+ if(!studentRows.length){el.innerHTML='<option value="">विद्यार्थी सूची लोड हो रही है…</option>';return;}
+ const sorted=[...studentRows].sort((a,b)=>String(a.name||a.studentName||'').localeCompare(String(b.name||b.studentName||''),'hi'));
+ el.innerHTML='<option value="">विद्यार्थी चुनें</option>'+sorted.map(st=>'<option value="'+safeText(st.id)+'">'+safeText(st.name||st.studentName||'नाम नहीं')+' | कक्षा '+safeText(st.className||st.class||'—')+' | प्रवेश संख्या '+safeText(st.admissionNo||st.admissionNumber||'—')+'</option>').join('');
+ if(sorted.some(st=>String(st.id)===String(previous)))el.value=previous;
 }
 $('rollLoad').onclick=async()=>{
  const cls=$('rollClass').value.trim(), start=Math.max(1,Number($('rollStart').value||1));
