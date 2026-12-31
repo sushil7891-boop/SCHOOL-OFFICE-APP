@@ -348,6 +348,40 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
    <div class="student-toolbar" style="margin-top:18px"><strong>पुस्तक सूची</strong><button type="button" class="secondary" id="reloadLibrary">↻ सूची रीफ्रेश करें</button></div><div id="libraryBookList" class="student-empty">पुस्तकें लोड हो रही हैं…</div>
    <div class="student-toolbar" style="margin-top:18px"><strong>जारी पुस्तकें / वापसी</strong></div><div id="libraryIssueList" class="student-empty">जारी रिकॉर्ड लोड हो रहे हैं…</div>
   </section>
+<section id="transportView" class="student-view hidden">
+ <div class="dash-top"><div><h1>🚌 स्कूल ट्रांसपोर्ट</h1><div class="muted">वाहन, रूट और विद्यार्थियों का परिवहन रिकॉर्ड प्रबंधित करें।</div></div><div class="school-chip" id="transportSchoolChip">स्कूल</div></div>
+ <div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+  <div class="kpi blue"><span>वाहन</span><b id="trVehicleCount">0</b></div>
+  <div class="kpi green"><span>रूट</span><b id="trRouteCount">0</b></div>
+  <div class="kpi orange"><span>आवंटित विद्यार्थी</span><b id="trAssignedCount">0</b></div>
+ </div>
+ <div class="box"><h3>🚐 नया वाहन जोड़ें</h3><form id="transportVehicleForm"><div class="erp-form">
+  <div><label>वाहन नंबर *</label><input id="trVehicleNo" required placeholder="RJ18 PA 1234"></div>
+  <div><label>वाहन का प्रकार</label><select id="trVehicleType"><option>बस</option><option>वैन</option><option>ऑटो</option><option>अन्य</option></select></div>
+  <div><label>क्षमता (विद्यार्थी)</label><input id="trCapacity" type="number" min="1" value="20"></div>
+  <div><label>ड्राइवर का नाम</label><input id="trDriver" placeholder="ड्राइवर का नाम"></div>
+  <div><label>ड्राइवर मोबाइल</label><input id="trDriverPhone" inputmode="tel" placeholder="मोबाइल नंबर"></div>
+ </div><button type="submit" id="trSaveVehicle">वाहन सेव करें</button> <span id="trVehicleMsg" class="muted"></span></form></div>
+ <div class="box" style="margin-top:14px"><h3>📍 नया रूट जोड़ें</h3><form id="transportRouteForm"><div class="erp-form">
+  <div><label>रूट का नाम *</label><input id="trRouteName" required placeholder="जैसे झुंझुनू शहर रूट"></div>
+  <div><label>वाहन चुनें</label><select id="trRouteVehicle"><option value="">वाहन चुनें</option></select></div>
+  <div><label>स्टॉप / मार्ग *</label><input id="trStops" required placeholder="स्टॉप 1, स्टॉप 2, स्कूल"></div>
+  <div><label>सुबह का समय</label><input id="trMorningTime" type="time"></div>
+  <div><label>वापसी का समय</label><input id="trReturnTime" type="time"></div>
+  <div><label>मासिक फीस (₹)</label><input id="trMonthlyFee" type="number" min="0" value="0"></div>
+ </div><button type="submit" id="trSaveRoute">रूट सेव करें</button> <span id="trRouteMsg" class="muted"></span></form></div>
+ <div class="box" style="margin-top:14px"><h3>🎒 विद्यार्थी को रूट आवंटित करें</h3><form id="transportAssignForm"><div class="erp-form">
+  <div><label>विद्यार्थी *</label><select id="trStudent" required><option value="">विद्यार्थी चुनें</option></select></div>
+  <div><label>रूट *</label><select id="trAssignRoute" required><option value="">रूट चुनें</option></select></div>
+  <div><label>स्टॉप</label><input id="trStudentStop" placeholder="विद्यार्थी का स्टॉप"></div>
+  <div><label>मासिक फीस (₹)</label><input id="trStudentFee" type="number" min="0" value="0"></div>
+  <div><label>प्रभावी तारीख</label><input id="trStartDate" type="date"></div>
+ </div><button type="submit" id="trSaveAssign">विद्यार्थी आवंटित करें</button> <span id="trAssignMsg" class="muted"></span></form></div>
+ <div class="box" style="margin-top:14px"><div class="student-toolbar"><strong>वाहन सूची</strong><button type="button" class="secondary" id="trReload">↻ सूची रीफ्रेश करें</button></div><div id="trVehicleList" class="student-empty">वाहन लोड हो रहे हैं…</div></div>
+ <div class="box" style="margin-top:14px"><strong>रूट सूची</strong><div id="trRouteList" class="student-empty">रूट लोड हो रहे हैं…</div></div>
+ <div class="box" style="margin-top:14px"><strong>विद्यार्थी आवंटन सूची</strong><div id="trAssignList" class="student-empty">आवंटन लोड हो रहे हैं…</div></div>
+</section>
+
  </div>
 </section></main><footer> class="managed-footer">
   <div class="managed-card">
@@ -379,6 +413,7 @@ const timetableCollection=()=>collection(db,"Schools",currentSchoolId,"TimeTable
 const staffCollection=()=>collection(db,"Schools",currentSchoolId,"Staff");
 const libraryBooksCollection=()=>collection(db,"Schools",currentSchoolId,"LibraryBooks");
 const libraryIssuesCollection=()=>collection(db,"Schools",currentSchoolId,"LibraryIssues");
+const transportCollection=()=>collection(db,"Schools",currentSchoolId,"Transport");
 let pubExam=null,pubStarted=false,pubLocked=false,pubDone=false,pubTimer=null;
 function examMsg(t,b=false){$('examMessage').textContent=t;$('examMessage').className='status'+(b?' warn':'')}
 function openExamModule(){
@@ -819,8 +854,9 @@ document.querySelectorAll("[data-nav]").forEach(el=>el.addEventListener("click",
   if(el.dataset.nav==="timetable"){showModuleView('timetableView');$('timetableSchoolChip').textContent='स्कूल ID: '+currentSchoolId;loadTimetable();return}
   if(el.dataset.nav==="staff"){showModuleView('staffView');$('staffSchoolChip').textContent='स्कूल ID: '+currentSchoolId;loadStaff();return}
   if(el.dataset.nav==="library"){openLibraryModule();return}
+  if(el.dataset.nav==="transport"){openTransportModule();return}
   if(el.dataset.nav==="home"){showModuleView('homeView');return}
-  if(['transport','reports','settings'].includes(el.dataset.nav)){showModuleView('homeView');alert('यह मॉड्यूल अगले चरण में बनाया जाएगा।');return}
+  if(['reports','settings'].includes(el.dataset.nav)){showModuleView('homeView');alert('यह मॉड्यूल अगले चरण में बनाया जाएगा।');return}
 }));
 document.querySelectorAll(".module").forEach(el=>el.addEventListener("click",()=>{
   const name=el.querySelector("strong")?.textContent||"";
@@ -857,7 +893,67 @@ $('libraryIssueForm').addEventListener('submit',async e=>{e.preventDefault();if(
 $('libraryBookList').addEventListener('click',async e=>{const b=e.target.closest('[data-lib-delete]');if(!b)return;if(libraryIssues.some(x=>x.bookId===b.dataset.libDelete&&x.status==='जारी'))return alert('इस पुस्तक की प्रति जारी है। पहले वापसी दर्ज करें।');if(!confirm('यह पुस्तक रिकॉर्ड हटाएँ?'))return;try{await deleteDoc(doc(db,'Schools',currentSchoolId,'LibraryBooks',b.dataset.libDelete));await loadLibrary()}catch(err){alert('हटाया नहीं गया: '+(err.code||err.message))}});
 $('libraryIssueList').addEventListener('click',async e=>{const b=e.target.closest('[data-lib-return]');if(!b)return;if(!confirm('पुस्तक वापस जमा हुई है?'))return;try{await updateDoc(doc(db,'Schools',currentSchoolId,'LibraryIssues',b.dataset.libReturn),{status:'वापस',returnDate:new Date().toISOString().slice(0,10)});await loadLibrary()}catch(err){alert('वापसी सेव नहीं हुई: '+(err.code||err.message))}});$('reloadLibrary').onclick=loadLibrary;
 
-function showModuleView(id){['homeView','studentView','scholarView','attendanceView','feesView','examView','studentExamView','timetableView','staffView','libraryView'].forEach(x=>$(x)?.classList.add('hidden'));$(id).classList.remove('hidden')}
+let transportRows=[];
+async function openTransportModule(){
+ showModuleView('transportView');
+ $('transportSchoolChip').textContent='स्कूल ID: '+currentSchoolId;
+ $('trStartDate').value=new Date().toISOString().slice(0,10);
+ await loadStudents();
+ await loadTransport();
+}
+function transportStudentLabel(st){
+ return [st.name||st.studentName||'', st.fatherName||'', st.className||st.class||'', st.admissionNo||st.admissionNumber||''].filter(Boolean).join(' • ') || st.id;
+}
+async function loadTransport(){
+ if(!currentSchoolId)return;
+ try{
+  const snap=await getDocs(transportCollection());
+  transportRows=snap.docs.map(d=>({id:d.id,...d.data()}));
+  renderTransport();
+ }catch(e){
+  $('trVehicleList').textContent='ट्रांसपोर्ट डेटा लोड नहीं हुआ: '+(e.code||e.message)+'। Firestore Rules में Transport की अनुमति जाँचें।';
+ }
+}
+function renderTransport(){
+ const vehicles=transportRows.filter(x=>x.type==='vehicle'), routes=transportRows.filter(x=>x.type==='route'), assigns=transportRows.filter(x=>x.type==='assignment'&&x.active!==false);
+ $('trVehicleCount').textContent=vehicles.length;
+ $('trRouteCount').textContent=routes.length;
+ $('trAssignedCount').textContent=assigns.length;
+ $('trRouteVehicle').innerHTML='<option value="">वाहन चुनें</option>'+vehicles.map(v=>'<option value="'+v.id+'">'+safeText(v.vehicleNo)+' — '+safeText(v.vehicleType||'वाहन')+'</option>').join('');
+ $('trAssignRoute').innerHTML='<option value="">रूट चुनें</option>'+routes.map(r=>'<option value="'+r.id+'">'+safeText(r.routeName)+'</option>').join('');
+ $('trStudent').innerHTML='<option value="">विद्यार्थी चुनें</option>'+studentRows.map(st=>'<option value="'+st.id+'">'+safeText(transportStudentLabel(st))+'</option>').join('');
+ const table=(heads,rows,empty)=>rows.length?'<div class="erp-table-wrap"><table class="erp-table"><thead><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'<th>कार्य</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div>': '<div class="student-empty">'+empty+'</div>';
+ $('trVehicleList').innerHTML=table(['वाहन नंबर','प्रकार','क्षमता','ड्राइवर','मोबाइल'],vehicles.map(v=>'<tr><td>'+safeText(v.vehicleNo)+'</td><td>'+safeText(v.vehicleType)+'</td><td>'+Number(v.capacity||0)+'</td><td>'+safeText(v.driver||'—')+'</td><td>'+safeText(v.driverPhone||'—')+'</td><td><button class="secondary" data-tr-delete="'+v.id+'">हटाएँ</button></td></tr>'),'अभी कोई वाहन नहीं जोड़ा गया।');
+ $('trRouteList').innerHTML=table(['रूट','वाहन','स्टॉप / मार्ग','सुबह','वापसी','मासिक फीस'],routes.map(r=>{const v=vehicles.find(x=>x.id===r.vehicleId);return '<tr><td>'+safeText(r.routeName)+'</td><td>'+safeText(v?.vehicleNo||'—')+'</td><td>'+safeText(r.stops)+'</td><td>'+safeText(r.morningTime||'—')+'</td><td>'+safeText(r.returnTime||'—')+'</td><td>₹'+Number(r.monthlyFee||0)+'</td><td><button class="secondary" data-tr-delete="'+r.id+'">हटाएँ</button></td></tr>'}),'अभी कोई रूट नहीं जोड़ा गया।');
+ $('trAssignList').innerHTML=table(['विद्यार्थी','रूट','स्टॉप','मासिक फीस','तारीख'],assigns.map(a=>{const r=routes.find(x=>x.id===a.routeId),st=studentRows.find(x=>x.id===a.studentId);return '<tr><td>'+safeText(st?transportStudentLabel(st):a.studentName||'—')+'</td><td>'+safeText(r?.routeName||'—')+'</td><td>'+safeText(a.stop||'—')+'</td><td>₹'+Number(a.monthlyFee||0)+'</td><td>'+safeText(a.startDate||'—')+'</td><td><button class="secondary" data-tr-delete="'+a.id+'">हटाएँ</button></td></tr>'}),'अभी कोई विद्यार्थी आवंटित नहीं है。');
+}
+$('transportVehicleForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('trSaveVehicle').disabled=true;
+ try{await addDoc(transportCollection(),{type:'vehicle',vehicleNo:$('trVehicleNo').value.trim(),vehicleType:$('trVehicleType').value,capacity:Number($('trCapacity').value||0),driver:$('trDriver').value.trim(),driverPhone:$('trDriverPhone').value.trim(),createdAt:serverTimestamp()});$('transportVehicleForm').reset();$('trCapacity').value=20;$('trVehicleMsg').textContent='वाहन सेव हो गया।';await loadTransport();}
+ catch(err){$('trVehicleMsg').textContent='सेव नहीं हुआ: '+(err.code||err.message)}
+ finally{$('trSaveVehicle').disabled=false}
+});
+$('transportRouteForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('trSaveRoute').disabled=true;
+ try{await addDoc(transportCollection(),{type:'route',routeName:$('trRouteName').value.trim(),vehicleId:$('trRouteVehicle').value,stops:$('trStops').value.trim(),morningTime:$('trMorningTime').value,returnTime:$('trReturnTime').value,monthlyFee:Number($('trMonthlyFee').value||0),createdAt:serverTimestamp()});$('transportRouteForm').reset();$('trMonthlyFee').value=0;$('trRouteMsg').textContent='रूट सेव हो गया।';await loadTransport();}
+ catch(err){$('trRouteMsg').textContent='सेव नहीं हुआ: '+(err.code||err.message)}
+ finally{$('trSaveRoute').disabled=false}
+});
+$('transportAssignForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('trSaveAssign').disabled=true;
+ try{const st=studentRows.find(x=>x.id===$('trStudent').value);await addDoc(transportCollection(),{type:'assignment',studentId:$('trStudent').value,studentName:st?transportStudentLabel(st):'',routeId:$('trAssignRoute').value,stop:$('trStudentStop').value.trim(),monthlyFee:Number($('trStudentFee').value||0),startDate:$('trStartDate').value,active:true,createdAt:serverTimestamp()});$('transportAssignForm').reset();$('trStartDate').value=new Date().toISOString().slice(0,10);$('trStudentFee').value=0;$('trAssignMsg').textContent='विद्यार्थी का रूट आवंटन सेव हो गया।';await loadTransport();}
+ catch(err){$('trAssignMsg').textContent='सेव नहीं हुआ: '+(err.code||err.message)}
+ finally{$('trSaveAssign').disabled=false}
+});
+$('transportView').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-tr-delete]');if(!b)return;
+ if(!confirm('क्या यह ट्रांसपोर्ट रिकॉर्ड हटाना चाहते हैं?'))return;
+ try{await deleteDoc(doc(db,'Schools',currentSchoolId,'Transport',b.dataset.trDelete));await loadTransport();}
+ catch(err){alert('रिकॉर्ड हटाया नहीं गया: '+(err.code||err.message))}
+});
+$('trReload').onclick=loadTransport;
+
+function showModuleView(id){['homeView','studentView','scholarView','attendanceView','feesView','examView','studentExamView','timetableView','staffView','libraryView','transportView'].forEach(x=>$(x)?.classList.add('hidden'));$(id).classList.remove('hidden')}
 function show(t,w=false){$("message").textContent=t;$("message").className="status"+(w?" warn":"")}
 async function getVerifier(){
   if(!verifier){verifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});await verifier.render();}
