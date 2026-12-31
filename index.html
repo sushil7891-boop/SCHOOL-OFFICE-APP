@@ -199,6 +199,8 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
     <button id="sendOtp">OTP भेजें</button><div id="recaptcha-container"></div>
     <label for="otp">OTP दर्ज करें</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="6 अंकों का OTP">
     <button id="verifyOtp">सुरक्षित लॉगिन करें</button><div id="message" class="status">Firebase OTP लॉगिन तैयार है।</div>
+    <div class="registration-hint" style="margin-top:12px"><b>👑 Master Admin प्रवेश</b><br>अधिकृत Master Admin अपने पंजीकृत मोबाइल नंबर <b>+918104924116</b> से OTP भेजें। OTP सत्यापित होने पर UID की जाँच करके Master Admin Panel अपने-आप खुलेगा।</div>
+    <button type="button" id="masterAdminLoginBtn" class="secondary" style="margin-top:10px">👑 Master Admin लॉगिन करें</button>
     <div class="registration-hint"><b>नया स्कूल?</b> नीचे आवेदन करें। Master Admin की मंजूरी के बाद ही खाता सक्रिय होगा।</div>
     <button type="button" id="openSchoolApply" class="secondary" style="margin-top:10px">➕ नया स्कूल आवेदन करें</button>
     <div id="schoolApplyBox" class="box hidden" style="margin-top:12px;text-align:left">
@@ -1165,6 +1167,13 @@ async function getVerifier(){
   if(!verifier){verifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});await verifier.render();}
   return verifier;
 }
+// Master Admin भी Firebase Phone OTP से ही प्रवेश करेगा; UID की अनुमति Firestore में जाँची जाती है।
+$("masterAdminLoginBtn")?.addEventListener("click",()=>{
+  $("phone").value="+918104924116";
+  $("otp").value="";
+  show("Master Admin मोबाइल नंबर भर दिया गया है। अब OTP भेजें, SMS का OTP दर्ज करें और सुरक्षित लॉगिन करें।");
+  $("phone").focus();
+});
 $("sendOtp").onclick=async()=>{
   const phone=$("phone").value.trim();
   if(!/^\+[1-9]\d{7,14}$/.test(phone))return show("मोबाइल नंबर +91XXXXXXXXXX जैसे देश कोड सहित लिखें।",true);
