@@ -382,6 +382,25 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
  <div class="box" style="margin-top:14px"><strong>विद्यार्थी आवंटन सूची</strong><div id="trAssignList" class="student-empty">आवंटन लोड हो रहे हैं…</div></div>
 </section>
 
+<section id="reportsView" class="student-view hidden">
+ <div class="dash-top"><div><h1>📊 स्कूल रिपोर्ट एवं एनालिटिक्स</h1><div class="muted">अपने स्कूल के विद्यार्थी, फीस, उपस्थिति, परीक्षा और अन्य मॉड्यूल की रिपोर्ट देखें।</div></div><div class="school-chip" id="reportsSchoolChip"></div></div>
+ <div class="box">
+  <div class="erp-form">
+   <div><label>रिपोर्ट चुनें</label><select id="reportType"><option value="Students">विद्यार्थी रिपोर्ट</option><option value="Fees">फीस जमा रिपोर्ट</option><option value="Attendance">उपस्थिति रिपोर्ट</option><option value="Exams">परीक्षा रिपोर्ट</option><option value="ExamMarks">परीक्षा अंक रिपोर्ट</option><option value="Staff">शिक्षक एवं स्टाफ रिपोर्ट</option><option value="LibraryBooks">लाइब्रेरी पुस्तक रिपोर्ट</option><option value="LibraryIssues">जारी पुस्तकें रिपोर्ट</option><option value="Transport">ट्रांसपोर्ट रिपोर्ट</option></select></div>
+   <div><label>कक्षा (जहाँ लागू हो)</label><select id="reportClass"><option value="">सभी कक्षाएँ</option><option>नर्सरी</option><option>एलकेजी</option><option>यूकेजी</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></div>
+   <div><label>महीना (उपस्थिति / फीस)</label><input type="month" id="reportMonth"></div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+   <button type="button" id="loadSchoolReport">रिपोर्ट देखें</button>
+   <button type="button" class="secondary" id="exportSchoolReport">Excel / CSV डाउनलोड</button>
+   <button type="button" class="secondary" id="printSchoolReport">रिपोर्ट प्रिंट / PDF</button>
+   <button type="button" class="secondary" id="refreshSchoolReports">↻ रीफ्रेश</button>
+  </div>
+  <div id="reportSummary" class="attendance-summary" style="margin-top:16px"></div>
+  <div id="schoolReportOutput" class="student-empty">रिपोर्ट चुनकर “रिपोर्ट देखें” दबाएँ।</div>
+ </div>
+</section>
+
  </div>
 </section></main><footer> class="managed-footer">
   <div class="managed-card">
@@ -856,7 +875,7 @@ document.querySelectorAll("[data-nav]").forEach(el=>el.addEventListener("click",
   if(el.dataset.nav==="library"){openLibraryModule();return}
   if(el.dataset.nav==="transport"){openTransportModule();return}
   if(el.dataset.nav==="home"){showModuleView('homeView');return}
-  if(['reports','settings'].includes(el.dataset.nav)){showModuleView('homeView');alert('यह मॉड्यूल अगले चरण में बनाया जाएगा।');return}
+  if(el.dataset.nav==="reports"){openReportsModule();return} if(el.dataset.nav==="settings"){showModuleView("homeView");alert("सेटिंग मॉड्यूल अगले चरण में बनाया जाएगा।");return}
 }));
 document.querySelectorAll(".module").forEach(el=>el.addEventListener("click",()=>{
   const name=el.querySelector("strong")?.textContent||"";
@@ -953,7 +972,7 @@ $('transportView').addEventListener('click',async e=>{
 });
 $('trReload').onclick=loadTransport;
 
-function showModuleView(id){['homeView','studentView','scholarView','attendanceView','feesView','examView','studentExamView','timetableView','staffView','libraryView','transportView'].forEach(x=>$(x)?.classList.add('hidden'));$(id).classList.remove('hidden')}
+function showModuleView(id){['homeView','studentView','scholarView','attendanceView','feesView','examView','studentExamView','timetableView','staffView','libraryView','transportView','reportsView'].forEach(x=>$(x)?.classList.add('hidden'));$(id).classList.remove('hidden')}
 function show(t,w=false){$("message").textContent=t;$("message").className="status"+(w?" warn":"")}
 async function getVerifier(){
   if(!verifier){verifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});await verifier.render();}
@@ -1102,4 +1121,92 @@ function admitStudents(){const c=$("admitPrintClass").value.trim();return studen
 function admitCardMarkup(s,settings,exam){return `<article class="admit-card"><header><h2>${safeText(settings.schoolname||"विद्यालय का नाम")}</h2><h3>प्रवेश पत्र / ADMIT CARD</h3></header><p><b>परीक्षा:</b> ${safeText(exam||settings.examname||"परीक्षा")}　 <b>सत्र:</b> ${safeText(settings.session||s.session||"")}</p><div class="admit-body">${s.photoDataUrl?`<img src="${s.photoDataUrl}" class="admit-photo">`:""}<div><p><b>विद्यार्थी का नाम:</b> ${safeText(s.name||"")}</p><p><b>पिता का नाम:</b> ${safeText(s.fatherName||"")}</p><p><b>कक्षा:</b> ${safeText(s.className||"")}</p><p><b>प्रवेश संख्या:</b> ${safeText(s.admissionNo||"")}</p><p><b>रोल नंबर:</b> ${safeText(s.rollNo||s.rollNumber||"—")}</p><p><b>जन्म तिथि:</b> ${safeText(s.dob||"")}</p></div></div><p><b>परीक्षा केंद्र:</b> ${safeText(settings.center||"")}</p><p>${safeText(settings.instructions||"प्रवेश पत्र परीक्षा में साथ लाएँ।")}</p><footer><span>विद्यार्थी के हस्ताक्षर</span><span>${safeText(settings.principal||"प्रधानाचार्य")}<br>प्रधानाचार्य</span></footer></article>`}
 $("previewAdmitCards").onclick=()=>{const c=$("admitPrintClass").value.trim();if(!c)return $("admitPreview").textContent="पहले कक्षा भरें।";const rows=admitStudents();$("admitPreview").innerHTML=rows.length?`कक्षा ${safeText(c)} के ${rows.length} विद्यार्थी मिले।<ol>${rows.map(s=>`<li>${safeText(s.name)} — ${safeText(s.admissionNo||"")}</li>`).join("")}</ol>`:"इस कक्षा में विद्यार्थी नहीं मिले।";};
 $("printAdmitCards").onclick=()=>{const c=$("admitPrintClass").value.trim(),rows=admitStudents();if(!c)return alert("कक्षा भरें।");if(!rows.length)return alert("इस कक्षा में विद्यार्थी नहीं मिले।");const settings=readAdmitSettings(),exam=$("admitPrintExam").value.trim();const w=window.open("","_blank");if(!w)return alert("पॉप-अप अनुमति दें, फिर दोबारा दबाएँ।");w.document.write(`<!doctype html><html lang="hi"><meta charset="utf-8"><title>Admit Cards</title><style>body{font-family:Arial,sans-serif;margin:10mm}.admit-card{border:2px solid #333;padding:14px;margin:0 auto 12mm;max-width:180mm;min-height:105mm;page-break-after:always}.admit-card header{text-align:center;border-bottom:1px solid #555}.admit-card h2{margin:4px}.admit-card h3{margin:5px}.admit-body{display:flex;gap:20px;align-items:flex-start}.admit-photo{width:85px;height:105px;object-fit:cover;border:1px solid #888}.admit-card footer{display:flex;justify-content:space-between;margin-top:35px;text-align:center}@media print{.admit-card{break-after:page}}</style><body>${rows.map(s=>admitCardMarkup(s,settings,exam)).join("")}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();};
+
+// School reports: read only the current authenticated school's collections.
+const reportCollections = {
+ Students:()=>studentCollection(),
+ Fees:()=>feesCollection(),
+ Attendance:()=>attendanceCollection(),
+ Exams:()=>examsCollection(),
+ ExamMarks:()=>collection(db,"Schools",currentSchoolId,"ExamMarks"),
+ Staff:()=>staffCollection(),
+ LibraryBooks:()=>libraryBooksCollection(),
+ LibraryIssues:()=>libraryIssuesCollection(),
+ Transport:()=>transportCollection()
+};
+let schoolReportRows=[];
+let schoolReportType="Students";
+function openReportsModule(){
+ showModuleView("reportsView");
+ $("reportsSchoolChip").textContent="स्कूल ID: "+(currentSchoolId||"");
+ if(!$("reportMonth").value)$("reportMonth").value=localDateValue().slice(0,7);
+ loadSchoolReport();
+}
+function reportDateMatches(row,month){
+ if(!month)return true;
+ const d=String(row.date||row.paidDate||row.issueDate||row.issuedDate||row.createdAt||"");
+ return !d || d.startsWith(month);
+}
+function reportClassMatches(row,cls){
+ if(!cls)return true;
+ return String(row.className||row.class||row.studentClass||"")===cls;
+}
+function reportValue(row,keys){
+ for(const k of keys){if(row[k]!==undefined&&row[k]!==null&&row[k]!=="")return row[k]}
+ return "";
+}
+function reportColumns(type){
+ const common={
+ Students:[["प्रवेश संख्या",["admissionNo","admissionNumber","srNo"]],["विद्यार्थी नाम",["name","studentName"]],["पिता का नाम",["fatherName"]],["कक्षा",["className","class"]],["मोबाइल",["mobile","phone"]]],
+ Fees:[["विद्यार्थी",["studentName","name"]],["प्रवेश संख्या",["admissionNo"]],["राशि",["amount","paidAmount","feeAmount"]],["विवरण",["description","month","feeFor"]],["तारीख",["date","paidDate"]],["भुगतान",["paymentMode","mode"]]],
+ Attendance:[["तारीख",["date"]],["विद्यार्थी",["studentName","name"]],["कक्षा",["className","class"]],["स्थिति",["status"]]],
+ Exams:[["परीक्षा",["name","examName","title"]],["कक्षा",["className","class"]],["विषय",["subject"]],["सत्र",["session"]]],
+ ExamMarks:[["विद्यार्थी",["studentName","name"]],["कक्षा",["className","class"]],["विषय",["subject"]],["प्राप्तांक",["marks","obtainedMarks"]],["पूर्णांक",["maxMarks","fullMarks"]]],
+ Staff:[["नाम",["name","fullName"]],["पद",["designation","role","post"]],["मोबाइल",["mobile","phone"]],["विषय/विभाग",["subject","department"]],["वेतन",["salary"]],["स्थिति",["status"]]],
+ LibraryBooks:[["पुस्तक",["title","bookName","name"]],["लेखक",["author"]],["श्रेणी",["category","subject"]],["कोड",["code","isbn"]],["कुल प्रतियाँ",["totalCopies","quantity"]],["उपलब्ध",["availableCopies","available"]]],
+ LibraryIssues:[["पुस्तक",["bookName","title"]],["विद्यार्थी",["studentName"]],["जारी तारीख",["issueDate","issuedDate"]],["वापसी तारीख",["dueDate","returnDate"]],["स्थिति",["status"]]],
+ Transport:[["प्रकार",["type"]],["वाहन नंबर",["vehicleNo","number"]],["रूट",["routeName","name"]],["ड्राइवर",["driverName","driver"]],["विद्यार्थी",["studentName"]],["स्टॉप",["stop"]],["मासिक फीस",["monthlyFee","fee"]]]
+ };
+ return common[type]||[];
+}
+async function loadSchoolReport(){
+ if(!currentSchoolId){$("schoolReportOutput").textContent="स्कूल लॉगिन उपलब्ध नहीं है।";return}
+ const type=$("reportType").value,cls=$("reportClass").value,month=$("reportMonth").value;
+ schoolReportType=type;
+ $("schoolReportOutput").className="student-empty";$("schoolReportOutput").textContent="रिपोर्ट लोड हो रही है…";
+ try{
+  const snap=await getDocs(reportCollections[type]());
+  let rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+  if(type==="Students"||type==="Attendance"||type==="ExamMarks")rows=rows.filter(r=>reportClassMatches(r,cls));
+  if(type==="Fees"||type==="Attendance")rows=rows.filter(r=>reportDateMatches(r,month));
+  schoolReportRows=rows;
+  const sumAmount=rows.reduce((n,r)=>n+Number(reportValue(r,["amount","paidAmount","feeAmount"])||0),0);
+  $("reportSummary").innerHTML=`<span>कुल रिकॉर्ड: <b>${rows.length}</b></span>${type==="Fees"?`<span>कुल जमा राशि: <b>₹${sumAmount.toLocaleString("en-IN")}</b></span>`:""}<span>स्कूल ID: ${safeText(currentSchoolId)}</span>`;
+  const cols=reportColumns(type);
+  if(!rows.length){$("schoolReportOutput").className="student-empty";$("schoolReportOutput").textContent="इस चयन के लिए कोई रिकॉर्ड नहीं मिला।";return}
+  $("schoolReportOutput").className="student-table-wrap";
+  $("schoolReportOutput").innerHTML='<table class="fee-table"><thead><tr>'+cols.map(c=>`<th>${safeText(c[0])}</th>`).join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(c=>`<td>${safeText(reportValue(r,c[1]))}</td>`).join("")+'</tr>').join("")+'</tbody></table>';
+ }catch(e){$("schoolReportOutput").className="student-empty";$("schoolReportOutput").textContent="रिपोर्ट लोड नहीं हुई: "+(e.code||e.message)+"। संबंधित Firestore Rules और डेटा जाँचें।"}
+}
+function exportSchoolReport(){
+ const cols=reportColumns(schoolReportType);if(!schoolReportRows.length)return alert("पहले रिपोर्ट देखें।");
+ const csv="\uFEFF"+[cols.map(c=>c[0]).join(","),...schoolReportRows.map(r=>cols.map(c=>'"'+String(reportValue(r,c[1])).replace(/"/g,'""')+'"').join(","))].join("\r\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="VidyaCoreERP_"+schoolReportType+"_Report.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function printSchoolReport(){
+ if(!schoolReportRows.length)return alert("पहले रिपोर्ट देखें।");
+ const cols=reportColumns(schoolReportType),title=$("reportType").selectedOptions[0].textContent;
+ const w=window.open("","_blank");if(!w)return alert("पॉप-अप अनुमति दें और दोबारा दबाएँ।");
+ w.document.write(`<!doctype html><html lang="hi"><meta charset="utf-8"><title>${safeText(title)}</title><style>body{font-family:Arial,sans-serif;padding:20px}h2{text-align:center}table{width:100%;border-collapse:collapse}td,th{border:1px solid #777;padding:7px;text-align:left}th{background:#eee}</style><h2>Vidya Core ERP — ${safeText(title)}</h2><p>स्कूल ID: ${safeText(currentSchoolId)} | कुल रिकॉर्ड: ${schoolReportRows.length}</p><table><thead><tr>${cols.map(c=>`<th>${safeText(c[0])}</th>`).join("")}</tr></thead><tbody>${schoolReportRows.map(r=>`<tr>${cols.map(c=>`<td>${safeText(reportValue(r,c[1]))}</td>`).join("")}</tr>`).join("")}</tbody></table><script>window.onload=()=>window.print()<\/script></html>`);
+ w.document.close();
+}
+$("loadSchoolReport").onclick=loadSchoolReport;
+$("refreshSchoolReports").onclick=loadSchoolReport;
+$("reportType").onchange=loadSchoolReport;
+$("reportClass").onchange=loadSchoolReport;
+$("reportMonth").onchange=loadSchoolReport;
+$("exportSchoolReport").onclick=exportSchoolReport;
+$("printSchoolReport").onclick=printSchoolReport;
+
 </script></body></html>
