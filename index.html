@@ -112,6 +112,15 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 .exam-tool-panel.active{display:block}
 @media(max-width:760px){.exam-layout{grid-template-columns:1fr}.exam-menu{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.exam-menu-title{grid-column:1/-1}.exam-menu button{font-size:12px;padding:9px}}
 
+
+.paper-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}
+.paper-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.paper-editor{width:100%;min-height:360px;resize:vertical;font-family:inherit;line-height:1.7;white-space:pre-wrap}
+.paper-help{font-size:13px;color:#586a83;line-height:1.6}
+.paper-font-preview{padding:12px;border:1px dashed #aabbd4;border-radius:10px;min-height:54px;background:#fff;color:#17233b}
+.paper-actions button{margin:3px}
+@media(max-width:560px){.paper-editor{min-height:300px}}
+
 .managed-footer{margin:24px auto 30px;padding:0 16px 24px;max-width:900px;background:transparent;color:#17233b}
 .managed-card{background:#102653;color:#f7f9ff;border-radius:18px;padding:22px 24px;text-align:center;box-shadow:0 8px 24px rgba(20,43,85,.14)}
 .managed-logo{display:block;width:min(100%,330px);height:auto;max-height:145px;object-fit:contain;margin:0 auto 12px;border-radius:8px}
@@ -139,7 +148,7 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 <section id="dashboard" class="dash-shell hidden">
  <aside class="sidebar"><div class="side-brand">🏫 Vidya Core ERP</div>
   <div class="side-link active" data-nav="home">▦ Dashboard</div><div class="side-link" data-nav="students">👨‍🎓 विद्यार्थी</div>
-      <div class="side-link" data-nav="scholar">📒 Scholar Register</div><div class="side-link" data-nav="attendance">🕘 उपस्थिति</div><div class="side-link" data-nav="exam">📝 परीक्षा एवं रिजल्ट</div><div class="side-link" data-nav="fees">💳 फीस कलेक्शन</div><div class="side-link" data-nav="timetable">📅 टाइम टेबल</div><div class="side-link" data-nav="staff">👩‍🏫 शिक्षक एवं स्टाफ</div><div class="side-link" data-nav="library">📚 लाइब्रेरी</div><div class="side-link" data-nav="transport">🚌 ट्रांसपोर्ट</div><div class="side-link" data-nav="reports">📊 रिपोर्ट</div><div class="side-link" data-nav="schoolportal">🏫 School Portal</div><div class="side-link" data-nav="settings">⚙️ सेटिंग</div>
+      <div class="side-link" data-nav="scholar">📒 Scholar Register</div><div class="side-link" data-nav="attendance">🕘 उपस्थिति</div><div class="side-link" data-nav="exam">📝 परीक्षा एवं रिजल्ट</div><div class="side-link" data-nav="fees">💳 फीस कलेक्शन</div><div class="side-link" data-nav="timetable">📅 टाइम टेबल</div><div class="side-link" data-nav="staff">👩‍🏫 शिक्षक एवं स्टाफ</div><div class="side-link" data-nav="library">📚 लाइब्रेरी</div><div class="side-link" data-nav="transport">🚌 ट्रांसपोर्ट</div><div class="side-link" data-nav="reports">📊 रिपोर्ट</div><div class="side-link" data-nav="schoolportal">🏫 School Portal</div><div class="side-link" data-nav="papermaker">📝 Paper Maker</div><div class="side-link" data-nav="settings">⚙️ सेटिंग</div>
  </aside>
  <div class="dash-main">
   <section id="homeView">
@@ -174,6 +183,34 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
       <a class="box portal-card" target="_blank" rel="noopener noreferrer" href="https://educationsector.rajasthan.gov.in/content/raj/education/en/school-sec-education/rajasthanstateopenschooljaipur/home.html"><h3>📙 Rajasthan State Open School</h3><p class="muted">राजस्थान राज्य मुक्त विद्यालय</p><b>पोर्टल खोलें ↗</b></a>
     </div>
     <div class="status warn">ध्यान दें: ये आधिकारिक बाहरी वेबसाइटों के लिंक हैं। लॉगिन, पासवर्ड, OTP और स्कूल का डेटा संबंधित पोर्टल पर ही रहेगा; Vidya Core ERP इन्हें अपने आप साझा या नियंत्रित नहीं करता।</div>
+  </section>
+  <section id="paperMakerView" class="student-view hidden">
+    <div class="dash-top"><div><h1>📝 Paper Maker / पेपर मेकर</h1><div class="muted">PageMaker, Word और PDF फाइल चुनें, टेक्स्ट संपादित करें और प्रश्नपत्र प्रिंट करें।</div></div><div class="school-chip">Paper Tools</div></div>
+    <div class="paper-workspace">
+      <div class="box">
+        <h3>📂 कंप्यूटर से फाइल चुनें</h3>
+        <p class="paper-help">यहाँ से कंप्यूटर/मोबाइल की उपलब्ध ड्राइव और फोल्डर में जाकर फाइल चुनें। ब्राउज़र सुरक्षा के कारण पूरी ड्राइव अपने-आप नहीं खुलती।</p>
+        <input id="paperFile" type="file" accept=".txt,.html,.htm,.pdf,.doc,.docx,.pmd,.rtf" />
+        <div id="paperFileStatus" class="status">फाइल चुनने के बाद समर्थित टेक्स्ट यहाँ खुलेगा।</div>
+        <div class="paper-help">TXT और HTML सीधे पढ़े जा सकते हैं। PDF/DOCX के लिए इस पेज पर अतिरिक्त रीडर लाइब्रेरी/ब्राउज़र सपोर्ट जरूरी है। PMD फाइल PageMaker में खोलने के लिए कंप्यूटर में PageMaker और फाइल association होना चाहिए।</div>
+      </div>
+      <div class="box">
+        <h3>✍️ पेपर टेक्स्ट एडिटर</h3>
+        <div class="paper-toolbar">
+          <button type="button" class="secondary" id="paperClear">खाली करें</button>
+          <button type="button" class="secondary" id="paperSave">TXT सेव करें</button>
+          <button type="button" id="paperPrint">प्रिंट / PDF</button>
+        </div>
+        <textarea id="paperText" class="paper-editor" placeholder="यहाँ प्रश्नपत्र का टेक्स्ट लिखें या समर्थित फाइल से टेक्स्ट लोड करें…"></textarea>
+      </div>
+      <div class="box">
+        <h3>🔤 हिंदी फ़ॉन्ट चयन / Preview</h3>
+        <label for="paperFont">फ़ॉन्ट चुनें</label>
+        <select id="paperFont"><option value="Arial, sans-serif">Unicode हिंदी (डिफ़ॉल्ट)</option><option value="Kruti Dev 010, Kruti Dev, sans-serif">Kruti Dev 010</option><option value="Kundali, sans-serif">Kundali</option><option value="Narad, sans-serif">Narad</option><option value="Mangal, sans-serif">Mangal</option><option value="Nirmala UI, sans-serif">Nirmala UI</option><option value="Aparajita, sans-serif">Aparajita</option><option value="Kokila, sans-serif">Kokila</option><option value="Lohit Devanagari, sans-serif">Lohit Devanagari</option><option value="Sanskrit 2003, sans-serif">Sanskrit 2003</option></select>
+        <div class="paper-font-preview" id="paperFontPreview">यहाँ हिंदी फ़ॉन्ट का नमूना दिखाई देगा।</div>
+        <p class="paper-help">महत्वपूर्ण: यह फ़ॉन्ट preview है। Unicode हिंदी को Kruti Dev/Kundali/Narad के पुराने non-Unicode encoding में वास्तविक रूप से बदलने के लिए अलग font-mapping converter चाहिए। चुना हुआ फ़ॉन्ट कंप्यूटर में install न हो तो उसका preview सही नहीं दिखेगा।</p>
+      </div>
+    </div>
   </section>
   <section id="studentView" class="student-view hidden">
     <div class="dash-top"><div><h1>👨‍🎓 विद्यार्थी प्रबंधन</h1><div class="muted">अपने स्कूल के विद्यार्थियों का प्रवेश, खोज, संशोधन और रिकॉर्ड</div></div><div class="school-chip" id="studentSchoolChip">स्कूल</div></div>
@@ -903,7 +940,7 @@ document.querySelectorAll("[data-nav]").forEach(el=>el.addEventListener("click",
   if(el.dataset.nav==="library"){openLibraryModule();return}
   if(el.dataset.nav==="transport"){openTransportModule();return}
   if(el.dataset.nav==="home"){showModuleView('homeView');return}
-  if(el.dataset.nav==="reports"){openReportsModule();return} if(el.dataset.nav==="schoolportal"){showModuleView("schoolPortalView");return} if(el.dataset.nav==="settings"){showModuleView("homeView");alert("सेटिंग मॉड्यूल अगले चरण में बनाया जाएगा।");return}
+  if(el.dataset.nav==="reports"){openReportsModule();return} if(el.dataset.nav==="schoolportal"){showModuleView("schoolPortalView");return} if(el.dataset.nav==="papermaker"){showModuleView("paperMakerView");return} if(el.dataset.nav==="settings"){showModuleView("homeView");alert("सेटिंग मॉड्यूल अगले चरण में बनाया जाएगा।");return}
 }));
 document.querySelectorAll(".module").forEach(el=>el.addEventListener("click",()=>{
   const name=el.querySelector("strong")?.textContent||"";
@@ -1286,4 +1323,29 @@ $("reportMonth").onchange=loadSchoolReport;
 $("exportSchoolReport").onclick=exportSchoolReport;
 $("printSchoolReport").onclick=printSchoolReport;
 
+
+// Paper Maker: local file picker, text editor, font preview and print/export.
+(()=>{
+ const fileInput=document.getElementById('paperFile'), editor=document.getElementById('paperText'), status=document.getElementById('paperFileStatus'), font=document.getElementById('paperFont'), preview=document.getElementById('paperFontPreview');
+ if(!fileInput||!editor)return;
+ fileInput.addEventListener('change',async()=>{
+  const f=fileInput.files&&fileInput.files[0]; if(!f)return;
+  const ext=(f.name.split('.').pop()||'').toLowerCase();
+  if(ext==='pmd') {status.textContent='PMD फाइल चुनी गई: '+f.name+'. इसे PageMaker में खोलने के लिए डाउनलोड/फाइल मैनेजर से खोलें; ब्राउज़र PMD को टेक्स्ट में नहीं बदल सकता।'; return;}
+  if(['txt','html','htm','rtf'].includes(ext)){
+   const raw=await f.text();
+   editor.value=ext==='html'||ext==='htm'?raw.replace(/<script[\s\S]*?<\/script>/gi,' ').replace(/<style[\s\S]*?<\/style>/gi,' ').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim():raw;
+   status.textContent='टेक्स्ट लोड हुआ: '+f.name; return;
+  }
+  if(ext==='doc'||ext==='docx'||ext==='pdf'){
+   status.textContent=f.name+' चुनी गई है। इस standalone पेज में '+ext.toUpperCase()+' से टेक्स्ट निकालने की सुविधा अभी सक्रिय नहीं है। Word में Save As TXT या PDF में selectable text कॉपी करके यहाँ पेस्ट करें।'; return;
+  }
+  status.textContent='यह फाइल प्रकार अभी समर्थित नहीं है।';
+ });
+ document.getElementById('paperClear')?.addEventListener('click',()=>{editor.value='';status.textContent='एडिटर खाली कर दिया गया।'});
+ document.getElementById('paperSave')?.addEventListener('click',()=>{const blob=new Blob([editor.value],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='VidyaCoreERP_Paper.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+ document.getElementById('paperPrint')?.addEventListener('click',()=>{const w=window.open('','_blank');if(!w){alert('प्रिंट विंडो खोलने की अनुमति दें।');return;}const safe=editor.value.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Paper Maker</title><style>body{font-family:'+font.value+';white-space:pre-wrap;line-height:1.7;padding:24px}</style></head><body>'+safe+'</body></html>');w.document.close();w.focus();w.print()});
+ const updateFont=()=>{preview.style.fontFamily=font.value;preview.textContent=editor.value.slice(0,300)||'यहाँ हिंदी फ़ॉन्ट का नमूना दिखाई देगा।'};
+ font.addEventListener('change',updateFont);editor.addEventListener('input',updateFont);
+})();
 </script></body></html>
