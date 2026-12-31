@@ -234,6 +234,7 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
   <div class="modules"><div class="module"><div class="ico">🎓</div><strong>विद्यार्थी प्रवेश</strong><small>Student Admission</small></div><div class="module"><div class="ico">🕘</div><strong>उपस्थिति प्रबंधन</strong><small>Attendance</small></div><div class="module"><div class="ico">📝</div><strong>परीक्षा एवं रिजल्ट</strong><small>Examination</small></div><div class="module"><div class="ico">💰</div><strong>फीस कलेक्शन</strong><small>Fee Management</small></div><div class="module"><div class="ico">📅</div><strong>टाइम टेबल</strong><small>Time Table</small></div><div class="module"><div class="ico">👩‍🏫</div><strong>स्टाफ प्रबंधन</strong><small>Staff Management</small></div><div class="module"><div class="ico">📚</div><strong>लाइब्रेरी</strong><small>Library</small></div><div class="module"><div class="ico">🚌</div><strong>ट्रांसपोर्ट</strong><small>Transport</small></div><div class="module"><div class="ico">📊</div><strong>रिपोर्ट एवं एनालिटिक्स</strong><small>Reports</small></div><div class="module"><div class="ico">📨</div><strong>SMS / WhatsApp</strong><small>Notifications</small></div><div class="module"><div class="ico">🏫</div><strong>स्कूल सेटिंग</strong><small>School Settings</small></div><div class="module"><div class="ico">🛡️</div><strong>सुरक्षा एवं बैकअप</strong><small>Data Security</small></div></div>
   <div class="dash-bottom"><span class="muted">Vidya Core ERP • एक मंच, अनेक स्कूल</span><button id="logout" class="secondary">लॉगआउट</button></div>
   </section>
+  <section id="masterAdminView" class="student-view hidden"><div class="dash-top"><div><h1>👑 Master Admin Panel</h1><div class="muted">नए स्कूल आवेदन जाँचें और मंजूरी दें।</div></div><div class="school-chip">Master Admin</div></div><div class="box"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between"><h2>🏫 स्कूल पंजीकरण आवेदन</h2><button type="button" id="refreshApplications">↻ आवेदन रीफ्रेश करें</button></div><div id="masterAdminStatus" class="status">आवेदन लोड हो रहे हैं…</div><div id="applicationsList" class="student-empty">लोड हो रहा है…</div></div><div class="dash-bottom"><span class="muted">केवल अधिकृत Master Admin</span><button id="masterLogout" class="secondary" type="button">लॉगआउट</button></div></section>
   <section id="schoolPortalView" class="student-view hidden">
     <div class="dash-top"><div><h1>🏫 School Portal / स्कूल पोर्टल</h1><div class="muted">सरकारी पोर्टल और शिक्षा बोर्ड की आधिकारिक वेबसाइटें यहाँ से खोलें।</div></div><div class="school-chip">Direct Official Links</div></div>
     <div class="box" style="margin:14px 0"><label for="portalSearch">पोर्टल खोजें</label><input id="portalSearch" type="search" placeholder="जैसे UDISE, RBSE, CBSE, PSP…"><div class="muted" style="margin-top:8px">किसी पोर्टल के कार्ड पर टैप करें। वेबसाइट नए टैब में खुलेगी।</div></div>
@@ -1150,9 +1151,9 @@ $("submitSchoolApply").onclick=async()=>{
  $("submitSchoolApply").disabled=true;
  applyMsg("आवेदन जमा किया जा रहा है…");
  try{
-   await addDoc(collection(db,"PublicSchoolApplications"),{
-     schoolName,contactName,phone:phone.replace(/[\\s-]/g,""),address,
-     status:"pending",createdAt:serverTimestamp()
+   const normalizedPhone=phone.replace(/[\s-]/g,"");
+   await setDoc(doc(db,"PublicSchoolApplications",normalizedPhone),{
+     schoolName,contactName,phone:normalizedPhone,address,status:"pending",createdAt:serverTimestamp()
    });
    applyMsg("आवेदन सफलतापूर्वक जमा हो गया। Master Admin की मंजूरी के बाद स्कूल खाता सक्रिय होगा।");
    ["applySchoolName","applyContactName","applyPhone","applyAddress"].forEach(id=>$(id).value="");
@@ -1288,6 +1289,16 @@ $('printClassResult').onclick=()=>{
  const w=window.open('','_blank');if(!w)return alert('पॉपअप की अनुमति दें।');
  w.document.write('<html><head><title>कक्षा-वार परीक्षा परिणाम</title><style>body{font-family:Arial;padding:20px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #555;padding:7px}</style></head><body><h2>Vidya Core ERP</h2><h3>कक्षा-वार परीक्षा परिणाम</h3>'+area.innerHTML+'<script>window.onload=()=>window.print();<\\/script></body></html>');w.document.close();
 };
+async function loadMasterApplications(){
+ const host=$("applicationsList"),status=$("masterAdminStatus");host.innerHTML="आवेदन लोड हो रहे हैं…";
+ try{const snap=await getDocs(collection(db,"PublicSchoolApplications"));const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+ if(!rows.length){host.innerHTML='<div class="student-empty">अभी कोई आवेदन नहीं है।</div>';status.textContent="0 आवेदन";return;}
+ host.innerHTML=rows.map(a=>'<div class="dash-card" style="margin:10px 0"><h3>'+safeText(a.schoolName||"स्कूल नाम नहीं")+'</h3><p>संचालक: '+safeText(a.contactName||"—")+'<br>मोबाइल: '+safeText(a.phone||a.id)+'<br>पता: '+safeText(a.address||"—")+'<br>स्थिति: <b>'+safeText(a.status||"pending")+'</b>'+(a.schoolId?'<br>स्कूल ID: '+safeText(a.schoolId):'')+'</p>'+(a.status==="approved"?'<span class="muted">मंजूर किया जा चुका है।</span>':'<button type="button" data-approve-application="'+safeText(a.id)+'">मंजूर करें और स्कूल ID दें</button>')+'</div>').join('');status.textContent=rows.length+" आवेदन मिले।";
+ }catch(e){status.textContent="आवेदन लोड नहीं हुए: "+(e.code||e.message);host.innerHTML="Firestore Rules में Master Admin की अनुमति जाँचें।";}}
+$("refreshApplications")?.addEventListener("click",loadMasterApplications);
+$("applicationsList")?.addEventListener("click",async e=>{const b=e.target.closest("[data-approve-application]");if(!b)return;const applicationId=b.dataset.approveApplication;const schoolId=prompt("इस स्कूल के लिए अलग School ID लिखें (उदाहरण TEST-SCHOOL-04):");if(!schoolId||!schoolId.trim())return;if(!/^[A-Za-z0-9_-]{3,40}$/.test(schoolId.trim()))return alert("School ID में केवल अंग्रेजी अक्षर, अंक, _ और - रखें।");b.disabled=true;try{await updateDoc(doc(db,"PublicSchoolApplications",applicationId),{status:"approved",schoolId:schoolId.trim(),approvedAt:serverTimestamp(),approvedBy:auth.currentUser.uid});await loadMasterApplications();alert("आवेदन मंजूर हुआ। स्कूल अब अपने पंजीकृत मोबाइल से OTP लॉगिन कर सकता है।");}catch(err){alert("मंजूरी सेव नहीं हुई: "+(err.code||err.message));b.disabled=false;}});
+$("masterLogout")?.addEventListener("click",()=>signOut(auth));
+
 const isPublicExam=await publicExamMode();
 if(!isPublicExam)onAuthStateChanged(auth,async user=>{
   currentUser=user;currentSchoolId=null;
@@ -1303,8 +1314,15 @@ if(!isPublicExam)onAuthStateChanged(auth,async user=>{
       new Promise((_,reject)=>setTimeout(()=>reject(new Error("Firestore से 15 सेकंड में जवाब नहीं मिला। इंटरनेट, Firestore Rules और Firebase नेटवर्क जाँचें।")),15000))
     ]);
     if(!s.exists()){
-      show("OTP सही है, लेकिन इस UID की स्कूल प्रोफाइल नहीं मिली। Authentication UID और UserSchools Document ID का पूरा मिलान करें।",true);
-      return;
+      const adminSnap=await getDoc(doc(db,"MasterAdmins",user.uid));
+      if(adminSnap.exists() && adminSnap.data().active===true){
+        $("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");
+        ["homeView","schoolPortalView","paperMakerView","gatePassView","studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView","libraryView","transportView","reportsView"].forEach(id=>$(id)?.classList.add("hidden"));
+        $("masterAdminView").classList.remove("hidden");$("profileText").textContent="Master Admin • "+user.phoneNumber;await loadMasterApplications();show("Master Admin में लॉगिन सफल हुआ।");return;
+      }
+      const phone=user.phoneNumber||"";
+      if(phone){const applicationSnap=await getDoc(doc(db,"PublicSchoolApplications",phone));if(applicationSnap.exists() && applicationSnap.data().status==="approved" && applicationSnap.data().schoolId){const a=applicationSnap.data();await setDoc(profileRef,{schoolId:a.schoolId,active:true,role:"school",schoolName:a.schoolName,phone,createdAt:serverTimestamp()});const newProfile=await getDoc(profileRef);if(newProfile.exists()){currentSchoolId=String(newProfile.data().schoolId);$("profileText").textContent="स्कूल ID: "+currentSchoolId+" • भूमिका: school";$("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");$("masterAdminView").classList.add("hidden");$("homeView").classList.remove("hidden");show("स्कूल खाता सक्रिय हुआ और लॉगिन सफल रहा।");return;}}}
+      show("OTP सही है, लेकिन इस मोबाइल नंबर के लिए सक्रिय स्कूल प्रोफाइल नहीं मिली। पहले Master Admin से आवेदन मंजूर करवाएँ।",true);return;
     }
     const p=s.data();
     if(p.active!==true||!String(p.schoolId||"").trim()||String(p.role||"").trim()!=="school"){
@@ -1316,6 +1334,7 @@ if(!isPublicExam)onAuthStateChanged(auth,async user=>{
     $("loginPanel").classList.add("hidden");
     $("dashboard").classList.remove("hidden");
     ["studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView"].forEach(id=>$(id)?.classList.add("hidden"));
+    $("masterAdminView")?.classList.add("hidden");
     $("homeView").classList.remove("hidden");
     show("सफलतापूर्वक लॉगिन हुआ।");
    }catch(e){
