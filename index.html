@@ -1316,6 +1316,14 @@ if(!isPublicExam)onAuthStateChanged(auth,async user=>{
   if(!user){["studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView"].forEach(id=>$(id)?.classList.add("hidden"));return;}
   try{
     show("OTP सत्यापित। UID मिल गया; स्कूल प्रोफाइल पढ़ी जा रही है…");
+    // पहले Master Admin की पहचान करें; यदि UID MasterAdmins में सक्रिय है,
+    // तो UserSchools में पुरानी school profile होने पर भी Master Admin Panel खुलेगा।
+    const adminSnap=await getDoc(doc(db,"MasterAdmins",user.uid));
+    if(adminSnap.exists() && adminSnap.data().active===true){
+      $("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");
+      ["homeView","schoolPortalView","paperMakerView","gatePassView","studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView","libraryView","transportView","reportsView"].forEach(id=>$(id)?.classList.add("hidden"));
+      $("masterAdminView").classList.remove("hidden");$("profileText").textContent="Master Admin • "+user.phoneNumber;await loadMasterApplications();show("Master Admin में लॉगिन सफल हुआ।");return;
+    }
     const profileRef=doc(db,"Students","ADM-2026","UserSchools",user.uid);
     const profilePromise=getDoc(profileRef);
     const s=await Promise.race([
@@ -1323,12 +1331,6 @@ if(!isPublicExam)onAuthStateChanged(auth,async user=>{
       new Promise((_,reject)=>setTimeout(()=>reject(new Error("Firestore से 15 सेकंड में जवाब नहीं मिला। इंटरनेट, Firestore Rules और Firebase नेटवर्क जाँचें।")),15000))
     ]);
     if(!s.exists()){
-      const adminSnap=await getDoc(doc(db,"MasterAdmins",user.uid));
-      if(adminSnap.exists() && adminSnap.data().active===true){
-        $("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");
-        ["homeView","schoolPortalView","paperMakerView","gatePassView","studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView","libraryView","transportView","reportsView"].forEach(id=>$(id)?.classList.add("hidden"));
-        $("masterAdminView").classList.remove("hidden");$("profileText").textContent="Master Admin • "+user.phoneNumber;await loadMasterApplications();show("Master Admin में लॉगिन सफल हुआ।");return;
-      }
       const phone=user.phoneNumber||"";
       if(phone){const applicationSnap=await getDoc(doc(db,"PublicSchoolApplications",phone));if(applicationSnap.exists() && applicationSnap.data().status==="approved" && applicationSnap.data().schoolId){const a=applicationSnap.data();await setDoc(profileRef,{schoolId:a.schoolId,active:true,role:"school",schoolName:a.schoolName,phone,createdAt:serverTimestamp()});const newProfile=await getDoc(profileRef);if(newProfile.exists()){currentSchoolId=String(newProfile.data().schoolId);$("profileText").textContent="स्कूल ID: "+currentSchoolId+" • भूमिका: school";$("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");$("masterAdminView").classList.add("hidden");$("homeView").classList.remove("hidden");show("स्कूल खाता सक्रिय हुआ और लॉगिन सफल रहा।");return;}}}
       show("OTP सही है, लेकिन इस मोबाइल नंबर के लिए सक्रिय स्कूल प्रोफाइल नहीं मिली। पहले Master Admin से आवेदन मंजूर करवाएँ।",true);return;
