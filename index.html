@@ -172,7 +172,6 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 .poster-school-hotspot{flex:1 1 250px;background:linear-gradient(90deg,#078b35,#19b84c)}
 .poster-master-hotspot{flex:0 1 190px;background:linear-gradient(90deg,#b31322,#e52c3b)}
 .poster-school-hotspot:focus-visible,.poster-master-hotspot:focus-visible{outline:3px solid #174ea6;outline-offset:3px}
-.poster-school-hotspot:active,.poster-master-hotspot:active{transform:scale(.98)}
 @media(max-width:520px){.erp-poster-frame{margin:8px auto}.erp-poster-image{border-radius:5px}.erp-poster-actions{gap:8px}.poster-school-hotspot,.poster-master-hotspot{width:100%;flex-basis:100%}}
 </style></head><body>
 <header><div class="brand">🏫 Vidya Core ERP</div><div class="tag">एक मंच • अनेक स्कूल • प्रत्येक स्कूल का अलग डेटा</div></header>
@@ -2394,22 +2393,20 @@ function showSchoolLoginFromWelcome(){
   const welcome=document.getElementById("welcomeLanding"),panel=document.getElementById("loginPanel");
   if(welcome)welcome.classList.add("hidden");
   if(panel)panel.classList.remove("hidden");
-  if(location.hash)history.replaceState(null,"",location.pathname+location.search);
+  location.hash="";
   applySchoolOnlyLoginScreen();
   panel?.scrollIntoView({behavior:"smooth",block:"start"});
 }
-const schoolStartButton=document.getElementById("continueToSchoolLogin");
-const masterStartButton=document.getElementById("openMasterFromPoster");
-if(schoolStartButton)schoolStartButton.onclick=showSchoolLoginFromWelcome;
-if(masterStartButton)masterStartButton.onclick=()=>{
+document.getElementById("continueToSchoolLogin")?.addEventListener("click",showSchoolLoginFromWelcome);
+document.getElementById("openMasterFromPoster")?.addEventListener("click",()=>{
   window.__welcomeLoginRequested=true;
-  history.replaceState(null,"",location.pathname+location.search+"#master-admin");
+  location.hash="master-admin";
   const welcome=document.getElementById("welcomeLanding"),panel=document.getElementById("loginPanel");
   if(welcome)welcome.classList.add("hidden");
   if(panel)panel.classList.remove("hidden");
   applySchoolOnlyLoginScreen();
   panel?.scrollIntoView({behavior:"smooth",block:"start"});
-};
+});
 
 </script>
 <script>
@@ -2436,10 +2433,8 @@ if(masterStartButton)masterStartButton.onclick=()=>{
     var now=new Date();
     var key=String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
     var item=special[key];
-    var newYearGreeting=(now.getMonth()===0 && now.getDate()<=7);
-    if(!item && newYearGreeting)item=special["01-01"];
     var day=Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(now.getFullYear(),0,0))/86400000);
-    title.textContent=item?(item[0]+((key==="01-01"||newYearGreeting)?" "+now.getFullYear():"")):"🌞 Vidya Core ERP की ओर से शुभकामनाएँ";
+    title.textContent=item?(item[0]+(key==="01-01"?" "+now.getFullYear():"")):"🌞 Vidya Core ERP की ओर से शुभकामनाएँ";
     message.textContent=item?item[1]:daily[day%daily.length];
     date.textContent=now.toLocaleDateString("hi-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
     box.style.display="block";
@@ -2447,6 +2442,44 @@ if(masterStartButton)masterStartButton.onclick=()=>{
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",paint);else paint();
   document.addEventListener("visibilitychange",function(){if(!document.hidden)paint();});
   window.addEventListener("focus",paint);
+})();
+</script>
+<script>
+(function(){
+  function el(id){return document.getElementById(id);}
+  function showPanel(master){
+    var welcome=el("welcomeLanding"), panel=el("loginPanel"), area=el("loginArea");
+    if(welcome) welcome.classList.add("hidden");
+    if(panel) panel.classList.remove("hidden");
+    if(area){
+      var boxes=area.children;
+      if(boxes[0]) boxes[0].style.display=master?"none":"";
+      if(boxes[1]) boxes[1].style.display="none";
+      if(boxes[2]) boxes[2].style.display=master?"":"none";
+    }
+    if(panel){
+      var heading=panel.querySelector("h1");
+      var intro=panel.querySelector(":scope > .muted");
+      if(heading) heading.textContent=master?"🔐 Master Admin Login":"स्कूल लॉगिन";
+      if(intro) intro.textContent=master
+        ?"यह प्रवेश केवल पहले से अधिकृत Master Admin ईमेल खातों के लिए है।"
+        :"पंजीकृत स्कूल के अधिकृत मोबाइल नंबर से OTP लेकर प्रवेश करें।";
+      panel.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+  }
+  window.vidyaShowSchoolLogin=function(){
+    window.__welcomeLoginRequested=true;
+    history.replaceState(null,"",location.pathname+location.search);
+    showPanel(false);
+  };
+  window.vidyaShowMasterLogin=function(){
+    window.__welcomeLoginRequested=true;
+    history.replaceState(null,"",location.pathname+location.search+"#master-admin");
+    showPanel(true);
+  };
+  var school=el("continueToSchoolLogin"), master=el("openMasterFromPoster");
+  if(school) school.addEventListener("click",window.vidyaShowSchoolLogin);
+  if(master) master.addEventListener("click",window.vidyaShowMasterLogin);
 })();
 </script>
 </body></html>
