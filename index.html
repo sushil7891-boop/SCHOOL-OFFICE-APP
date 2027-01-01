@@ -161,7 +161,7 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 #masterSummary .box:nth-child(4){border-left-color:#c64c65}
 #masterSummary .box strong{display:block;color:#42536d;font-size:14px}
 #masterSummary .box div{font-size:26px;font-weight:900;color:#173b72;margin-top:7px}
-@media(max-width:620px){.role-choice-grid{grid-template-columns:1fr}.role-choice{min-height:190px;padding:20px}.role-choice strong{font-size:22px}#masterAdminPanel{padding:12px}#masterAdminPanel button{width:100%;margin:5px 0}}
+@media(max-width:850px){.role-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:620px){.role-choice-grid{grid-template-columns:1fr}.role-choice{min-height:190px;padding:20px}.role-choice strong{font-size:22px}#masterAdminPanel{padding:12px}#masterAdminPanel button{width:100%;margin:5px 0}}
 </style></head><body>
 <header><div class="brand">🏫 Vidya Core ERP</div><div class="tag">एक मंच • अनेक स्कूल • प्रत्येक स्कूल का अलग डेटा</div></header>
 <main>
@@ -181,6 +181,16 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
       <small>Master Admin के अधिकृत ईमेल और पासवर्ड से प्रवेश</small>
       <span class="role-choice-cta">Master लॉगिन पर जाएँ →</span>
     </button>
+    <button type="button" id="chooseDemoView" class="role-choice" style="background:linear-gradient(135deg,#087f8c,#16b8a6);color:#fff;border:0">
+      <span class="role-choice-icon">👀</span><strong>Demo देखें</strong>
+      <small>ERP का नमूना देखें</small>
+      <span class="role-choice-cta">डेमो खोलें →</span>
+    </button>
+    <button type="button" id="chooseDemoForm" class="role-choice" style="background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff;border:0">
+      <span class="role-choice-icon">📝</span><strong>Demo Form</strong>
+      <small>डेमो के लिए अनुरोध भेजें</small>
+      <span class="role-choice-cta">फॉर्म भरें →</span>
+    </button>
   </div>
 </section>
 <section class="panel login-wrap hidden" id="loginPanel"><h1>स्कूल लॉगिन</h1>
@@ -191,6 +201,13 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 <label for="otp">OTP दर्ज करें</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="6 अंकों का OTP">
 <button id="verifyOtp">लॉगिन करें</button><div id="message" class="status">Firebase OTP लॉगिन तैयार है।</div>
 </div>
+<div class="box hidden" id="masterLoginBox">
+  <h2 style="font-size:18px;margin:0 0 8px">🔐 Master Admin Login</h2>
+  <p class="muted">यह प्रवेश केवल पहले से अधिकृत Master Admin ईमेल खातों के लिए है।</p>
+  <label for="masterEmail">Admin ईमेल</label><input id="masterEmail" type="email" autocomplete="username" placeholder="admin@example.com">
+  <label for="masterPassword">पासवर्ड</label><input id="masterPassword" type="password" autocomplete="current-password" placeholder="Admin password">
+  <button type="button" id="masterLogin">Master Admin Login</button>
+  <div id="masterStatus" class="status">अनधिकृत ईमेल से प्रवेश नहीं मिलेगा।</div>
 <div class="box hidden" id="schoolRegistrationBox">
   <h2 style="font-size:18px;margin:0 0 8px">🏫 नया स्कूल पंजीकरण</h2>
   <p class="muted">आवेदन जमा करें। Master Admin की मंजूरी के बाद स्कूल OTP लॉगिन सक्रिय किया जाएगा।</p>
@@ -203,13 +220,6 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
   <button type="button" id="submitSchoolApplication">स्कूल पंजीकरण आवेदन भेजें</button>
   <div id="registrationStatus" class="status">सभी * वाले विवरण भरें।</div>
 </div>
-<div class="box hidden" id="masterLoginBox">
-  <h2 style="font-size:18px;margin:0 0 8px">🔐 Master Admin Login</h2>
-  <p class="muted">यह प्रवेश केवल पहले से अधिकृत Master Admin ईमेल खातों के लिए है।</p>
-  <label for="masterEmail">Admin ईमेल</label><input id="masterEmail" type="email" autocomplete="username" placeholder="admin@example.com">
-  <label for="masterPassword">पासवर्ड</label><input id="masterPassword" type="password" autocomplete="current-password" placeholder="Admin password">
-  <button type="button" id="masterLogin">Master Admin Login</button>
-  <div id="masterStatus" class="status">अनधिकृत ईमेल से प्रवेश नहीं मिलेगा।</div>
   <div id="masterAdminPanel" class="hidden">
     <h3>Master Admin Dashboard</h3>
     <div id="masterSummary" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:12px 0">
@@ -252,23 +262,24 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
   </div>
 </div></div>
 
-<div class="box" id="mainDemoBox" style="margin-top:18px;border:2px solid #d6a33a">
+<div class="box hidden" id="mainDemoBox" style="margin-top:18px;border:2px solid #16a6a0">
   <h2 style="font-size:19px;margin:0 0 8px">👀 Vidya Core ERP Demo</h2>
-  <p class="muted">यह केवल नमूना डेमो है। इसमें वास्तविक स्कूल का डेटा नहीं खुलेगा और मुख्य ERP के रिकॉर्ड में बदलाव नहीं किया जा सकेगा। डेमो फॉर्म भरकर अनुरोध भेज सकते हैं।</p>
-  <button type="button" id="showSafeDemo" aria-expanded="false">डेमो देखें / डेमो फॉर्म भरें</button>
-  <div id="safeDemoPanel" class="hidden" style="margin-top:14px">
-    <iframe
-      id="safeDemoFrame"
-      title="Vidya Core ERP सुरक्षित डेमो"
-      src="about:blank"
-      data-src="./demo.html"
-      sandbox="allow-scripts allow-forms allow-popups"
-      referrerpolicy="no-referrer"
-      loading="lazy"
-      style="display:block;width:100%;height:82vh;min-height:650px;border:1px solid #cbd5e1;border-radius:12px;background:#fff">
-    </iframe>
-    <p class="muted" style="margin-top:8px">सुरक्षा: डेमो अलग sandbox में खुलेगा। इसे मुख्य ERP की login session, cookies, local storage या पेज के डेटा तक पहुँच नहीं दी गई है।</p>
-  </div>
+  <p class="muted">यह केवल नमूना डेमो है। इसमें वास्तविक स्कूल का डेटा नहीं खुलेगा और मुख्य ERP के रिकॉर्ड में बदलाव नहीं किया जा सकेगा।</p>
+  <iframe id="safeDemoFrame" title="Vidya Core ERP सुरक्षित डेमो" src="about:blank" data-src="./demo.html"
+    sandbox="allow-scripts allow-forms allow-popups" referrerpolicy="no-referrer" loading="lazy"
+    style="display:block;width:100%;height:82vh;min-height:650px;border:1px solid #cbd5e1;border-radius:12px;background:#fff"></iframe>
+  <p class="muted" style="margin-top:8px">सुरक्षा: डेमो अलग sandbox में खुलेगा।</p>
+</div>
+<div class="box hidden" id="demoRequestFormBox" style="margin-top:18px;border:2px solid #e5a323">
+  <h2 style="font-size:19px;margin:0 0 8px">📝 Vidya Core ERP Demo Request Form</h2>
+  <p class="muted">जानकारी भरें और WhatsApp पर डेमो अनुरोध भेजें।</p>
+  <div class="field"><label>स्कूल का नाम *</label><input id="demoSchoolName" placeholder="विद्यालय का नाम"></div>
+  <div class="field"><label>संपर्क व्यक्ति *</label><input id="demoContactName" placeholder="नाम"></div>
+  <div class="field"><label>मोबाइल नंबर *</label><input id="demoMobile" inputmode="tel" placeholder="10 अंकों का मोबाइल नंबर"></div>
+  <div class="field"><label>जिला</label><input id="demoDistrict" placeholder="जिला"></div>
+  <div class="field"><label>डेमो का समय</label><input id="demoPreferredTime" placeholder="जैसे सुबह 11 बजे"></div>
+  <button type="button" id="sendDemoWhatsApp" style="background:#168447">WhatsApp पर डेमो अनुरोध भेजें</button>
+  <div id="demoFormStatus" class="status">* वाले विवरण भरना जरूरी है।</div>
 </div>
 
 </section>
@@ -1152,8 +1163,10 @@ function applyLoginViewMode(){
   $("roleLanding")?.classList.toggle("hidden",showLogin);
   $("loginPanel")?.classList.toggle("hidden",!showLogin);
   $("schoolOtpLoginBox")?.classList.toggle("hidden",!isSchoolRoute);
-  $("schoolRegistrationBox")?.classList.toggle("hidden",!isSchoolRoute);
+  $("schoolRegistrationBox")?.classList.toggle("hidden",!isMasterRoute);
   $("masterLoginBox")?.classList.toggle("hidden",!isMasterRoute);
+  $("mainDemoBox")?.classList.add("hidden");
+  $("demoRequestFormBox")?.classList.add("hidden");
   if(isMasterRoute){
     $("loginPanel")?.querySelector("h1") && ($("loginPanel").querySelector("h1").textContent="Master Admin Login");
   }else if(isSchoolRoute){
@@ -1170,6 +1183,39 @@ $("chooseMasterLogin")?.addEventListener("click",()=>{
 });
 applyLoginViewMode();
 window.addEventListener("hashchange",applyLoginViewMode);
+
+$("chooseDemoView")?.addEventListener("click",()=>{
+  $("roleLanding")?.classList.add("hidden");
+  $("loginPanel")?.classList.add("hidden");
+  $("demoRequestFormBox")?.classList.add("hidden");
+  $("mainDemoBox")?.classList.remove("hidden");
+  const frame=$("safeDemoFrame");
+  if(frame && frame.src==="about:blank") frame.src=frame.dataset.src;
+  $("mainDemoBox")?.scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("chooseDemoForm")?.addEventListener("click",()=>{
+  $("roleLanding")?.classList.add("hidden");
+  $("loginPanel")?.classList.add("hidden");
+  $("mainDemoBox")?.classList.add("hidden");
+  $("demoRequestFormBox")?.classList.remove("hidden");
+  $("demoRequestFormBox")?.scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("sendDemoWhatsApp")?.addEventListener("click",()=>{
+  const school=$("demoSchoolName").value.trim();
+  const person=$("demoContactName").value.trim();
+  const mobile=$("demoMobile").value.replace(/\\D/g,"");
+  const district=$("demoDistrict").value.trim();
+  const preferred=$("demoPreferredTime").value.trim();
+  if(!school||!person||mobile.length!==10){
+    $("demoFormStatus").textContent="स्कूल का नाम, संपर्क व्यक्ति और सही 10 अंकों का मोबाइल नंबर भरें।";
+    return;
+  }
+  const message=["Vidya Core ERP Demo Request","स्कूल: "+school,"संपर्क व्यक्ति: "+person,"मोबाइल: "+mobile,
+    "जिला: "+district,"डेमो का समय: "+preferred].join("\\n");
+  window.open("https://wa.me/918104924116?text="+encodeURIComponent(message),"_blank","noopener");
+  $("demoFormStatus").textContent="WhatsApp खुल रहा है। संदेश जाँचकर Send दबाएँ।";
+});
+
 
 $("submitSchoolApplication").onclick=async()=>{
   const schoolName=$("regSchoolName").value.trim(),contactName=$("regContactName").value.trim();
