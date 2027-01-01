@@ -1994,8 +1994,26 @@ if(!isPublicExam)onAuthStateChanged(auth,async user=>{
   currentUser=user;currentSchoolId=null;
   $("dashboard").classList.add("hidden");
   $("loginPanel").classList.remove("hidden");
-  if(!user){["studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView"].forEach(id=>$(id)?.classList.add("hidden"));return;}
+  if(!user){masterAdminUser=null;$("masterAdminPanel").classList.add("hidden");["studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView"].forEach(id=>$(id)?.classList.add("hidden"));return;}
   try{
+    // Master Admin को स्कूल UserSchools प्रोफाइल से अलग पहचानें।
+    // Email/Password से लॉगिन किए गए अधिकृत admin को school dashboard में न भेजें।
+    const adminSnap=await getDoc(masterAdminDoc(user.uid));
+    if(adminSnap.exists() && adminSnap.data().active===true){
+      masterAdminUser=user;
+      currentSchoolId=null;
+      $("dashboard").classList.add("hidden");
+      $("loginPanel").classList.remove("hidden");
+      $("masterAdminPanel").classList.remove("hidden");
+      $("masterStatus").textContent="Master Admin सत्यापित।";
+      $("globalUpdateAdminStatus").textContent="Master Admin सत्यापित। अब Update प्रकाशित कर सकते हैं।";
+      renderGlobalUpdates();
+      await loadMasterApplications();
+      show("Master Admin लॉगिन सफल। स्कूल डैशबोर्ड नहीं खोला गया।");
+      return;
+    }
+    masterAdminUser=null;
+    $("masterAdminPanel").classList.add("hidden");
     show("OTP सत्यापित। UID मिल गया; स्कूल प्रोफाइल पढ़ी जा रही है…");
     const profileRef=doc(db,"Students","ADM-2026","UserSchools",user.uid);
     const profilePromise=getDoc(profileRef);
