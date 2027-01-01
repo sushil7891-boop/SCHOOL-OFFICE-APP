@@ -135,6 +135,7 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 
 .birthday-list{display:grid;gap:9px}.birthday-item,.absent-contact-row{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid #e2e8f0;border-radius:10px;background:#fff}.birthday-item img,.birthday-avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#fff1cc;font-size:22px}.birthday-item small,.absent-contact-row small{display:block;color:#64748b;margin-top:3px}.absent-contact-row{flex-wrap:wrap;justify-content:space-between;margin:7px 0}.link-button{display:inline-block;padding:7px 10px;text-decoration:none;border-radius:7px;font-size:13px}.birthday-card{min-height:130px}
 .deviceIntegrationView .field{min-width:220px}.deviceIntegrationView input,.deviceIntegrationView select{width:100%}
+.birthday-item{align-items:flex-start}.birthday-info{min-width:0;flex:1}.birthday-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.birthday-actions button{font-size:12px;padding:7px 9px}.birthday-print-card{display:none}
 </style><style>.gp-print-btn{padding:7px 10px!important;background:#1762b5!important;color:#fff!important;border:0!important;border-radius:7px!important;white-space:nowrap}</style>
 </head><body>
 <header><div class="brand">🏫 Vidya Core ERP</div><div class="tag">एक मंच • अनेक स्कूल • प्रत्येक स्कूल का अलग डेटा</div></header>
@@ -627,15 +628,48 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)lockPublicE
 
 
 function dashboardToday(){return localDateValue()}
+function birthdayWhatsAppUrl(student){
+  const raw=String(student.mobile||"").replace(/[^\d+]/g,"");
+  const phone=raw.startsWith("+")?raw.slice(1):(raw.startsWith("91")?raw:"91"+raw.replace(/^0/,""));
+  if(phone.length<10)return "";
+  const msg="🎂 जन्मदिन की हार्दिक शुभकामनाएँ, "+(student.name||"प्रिय विद्यार्थी")+"! 🌟\n"+
+    "Vidya Core ERP परिवार की ओर से आपको खुशियों, अच्छे स्वास्थ्य और सफलता से भरा वर्ष मिले।\n"+
+    "आप खूब सीखें, आगे बढ़ें और अपने सपने पूरे करें।\n"+
+    "सादर,\n"+(window.schoolName||"आपका विद्यालय");
+  return "https://wa.me/"+phone+"?text="+encodeURIComponent(msg);
+}
+function birthdayCardMarkup(student){
+  const name=safeText(student.name||"प्रिय विद्यार्थी"),cls=safeText(student.className||"—");
+  const school=safeText(window.schoolName||"Vidya Core ERP");
+  const photo=student.photoDataUrl?'<img class="birthday-card-photo" src="'+safeText(student.photoDataUrl)+'" alt="विद्यार्थी फोटो">':'<div class="birthday-card-photo birthday-card-placeholder">🎓</div>';
+  return '<article class="birthday-print-card"><div class="birthday-card-confetti">✦ ✧ 🎈 ✧ ✦</div><div class="birthday-card-school">'+school+'</div>'+
+    '<div class="birthday-card-kicker">A SPECIAL DAY JUST FOR YOU</div><div class="birthday-card-title">🎂 जन्मदिन की<br>हार्दिक शुभकामनाएँ!</div>'+
+    photo+'<div class="birthday-card-name">'+name+'</div><div class="birthday-card-class">कक्षा: '+cls+'</div>'+
+    '<p class="birthday-card-message">तुम्हारा हर दिन नई खुशियाँ, नई सीख और नई सफलताएँ लेकर आए।<br>हमेशा मुस्कुराते रहो और अपने सपनों की ओर बढ़ते रहो।</p>'+
+    '<div class="birthday-card-footer">ढेर सारा स्नेह और शुभकामनाएँ<br><strong>'+school+'</strong></div></article>';
+}
+function printBirthdayCard(student){
+  const w=window.open("","_blank","width=900,height=700");
+  if(!w){alert("कार्ड प्रिंट करने के लिए browser में pop-up अनुमति दें।");return;}
+  w.document.write('<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Birthday Card</title><style>'+
+    '@page{size:A5 portrait;margin:10mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Devanagari",sans-serif;background:#fff}.birthday-print-card{height:185mm;border:5px double #d69b22;border-radius:22px;padding:16mm 10mm;text-align:center;background:radial-gradient(circle at top,#fff7d6,#fff 55%,#f1f6ff);color:#19345d;position:relative;overflow:hidden}.birthday-card-confetti{font-size:25px;color:#d49b24;letter-spacing:8px}.birthday-card-school{font-size:17px;font-weight:bold;color:#126a67;margin:8px}.birthday-card-kicker{font-size:10px;letter-spacing:3px;color:#9b6b14;margin-top:13px}.birthday-card-title{font-size:28px;line-height:1.5;font-weight:800;color:#b52e72;margin:12px 0}.birthday-card-photo{width:105px;height:105px;border-radius:50%;object-fit:cover;border:5px solid #f0c75e;margin:8px auto;display:block}.birthday-card-placeholder{display:grid;place-items:center;font-size:48px;background:#e8efff}.birthday-card-name{font-size:25px;font-weight:800;color:#19345d;margin:9px}.birthday-card-class{font-size:14px;color:#52627a}.birthday-card-message{font-size:16px;line-height:1.9;margin:14px auto;max-width:480px}.birthday-card-footer{border-top:1px solid #e4c56f;padding-top:12px;font-size:13px;line-height:1.8;color:#52627a}@media print{body{background:white}}</style></head><body>'+birthdayCardMarkup(student)+'<script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>');
+  w.document.close();
+}
 function renderDashboardBirthdays(rows){
   const today=dashboardToday(),md=today.slice(5,10);
   const list=rows.filter(s=>String(s.dob||"").length>=10 && String(s.dob).slice(5,10)===md)
     .sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"hi"));
   const host=$("dashBirthdays"); if(!host)return;
   if(!list.length){host.innerHTML='<div class="muted">आज किसी विद्यार्थी का जन्मदिन दर्ज नहीं है।</div>';return}
-  host.innerHTML=list.map(s=>'<div class="birthday-item">'+
-    (s.photoDataUrl?'<img src="'+safeText(s.photoDataUrl)+'" alt="विद्यार्थी फोटो">':'<span class="birthday-avatar">🎉</span>')+
-    '<div><strong>'+safeText(s.name||"नाम नहीं")+'</strong><small>कक्षा '+safeText(s.className||"—")+' · '+safeText(s.admissionNo||"")+'</small></div></div>').join("");
+  host.innerHTML=list.map((s,i)=>{
+    const wa=birthdayWhatsAppUrl(s);
+    return '<div class="birthday-item">'+
+      (s.photoDataUrl?'<img src="'+safeText(s.photoDataUrl)+'" alt="विद्यार्थी फोटो">':'<span class="birthday-avatar">🎉</span>')+
+      '<div class="birthday-info"><strong>'+safeText(s.name||"नाम नहीं")+'</strong><small>कक्षा '+safeText(s.className||"—")+' · '+safeText(s.admissionNo||"")+'</small>'+
+      '<div class="birthday-actions"><button type="button" class="secondary birthday-print-btn" data-birthday-index="'+i+'">🎨 कार्ड प्रिंट</button>'+
+      (wa?'<a class="secondary link-button" target="_blank" rel="noopener" href="'+wa+'">WhatsApp शुभकामना</a>':'<small>अभिभावक मोबाइल नंबर उपलब्ध नहीं</small>')+'</div></div></div>';
+  }).join("");
+  host.querySelectorAll("[data-birthday-index]").forEach(btn=>btn.addEventListener("click",()=>printBirthdayCard(list[Number(btn.dataset.birthdayIndex)])));
 }
 async function loadDashboardData(){
   if(!currentSchoolId)return;
