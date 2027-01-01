@@ -168,7 +168,7 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
   <label for="masterPassword">पासवर्ड</label><input id="masterPassword" type="password" autocomplete="current-password" placeholder="Admin password">
   <button type="button" id="masterLogin">Master Admin Login</button>
   <div id="masterStatus" class="status">अनधिकृत ईमेल से प्रवेश नहीं मिलेगा।</div>
-  <div id="masterAdminPanel" class="hidden"><h3>स्कूल आवेदन</h3><div id="masterApplications">आवेदन लोड हो रहे हैं…</div></div>
+  <div id="masterAdminPanel" class="hidden"><h3>स्कूल आवेदन एवं लॉगिन सक्रियकरण</h3><p class="muted">मंजूरी के बाद स्कूल अपने अधिकृत मोबाइल से OTP लॉगिन करे। प्रोफाइल न मिलने पर दिखा पूरा Firebase UID यहाँ भरकर लॉगिन सक्रिय करें।</p><div id="masterApplications">आवेदन लोड हो रहे हैं…</div></div>
 </div></div>
 </section>
 <section id="dashboard" class="dash-shell hidden">
@@ -1028,11 +1028,13 @@ async function loadMasterApplications(){
     const snap=await getDocs(query(schoolApplicationsCollection(),orderBy("createdAt","desc")));
     const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
     $("masterApplications").innerHTML=rows.length?rows.map(r=>
-      '<div class="nep-record"><div><strong>'+safeText(r.schoolName)+'</strong><br><small>'+safeText(r.contactName)+' · '+safeText(r.mobile)+' · '+safeText(r.board)+'</small><br><small>'+safeText(r.address)+'</small><br><small>स्थिति: '+safeText(r.status||"pending")+' · ID: '+safeText(r.id)+'</small></div>'+
-      (r.status==="pending"?'<button type="button" data-approve-school="'+safeText(r.id)+'">मंजूरी दें</button><button type="button" class="secondary" data-reject-school="'+safeText(r.id)+'">अस्वीकार</button>':'')+'</div>'
+      '<div class="nep-record"><div><strong>'+safeText(r.schoolName)+'</strong><br><small>'+safeText(r.contactName)+' · '+safeText(r.mobile)+' · '+safeText(r.board)+'</small><br><small>'+safeText(r.address)+'</small><br><small>स्थिति: '+safeText(r.status||"pending")+' · School ID: '+safeText(r.schoolId||"मंजूरी बाकी")+'</small></div>'+
+      (r.status==="pending"?'<button type="button" data-approve-school="'+safeText(r.id)+'">मंजूरी दें</button><button type="button" class="secondary" data-reject-school="'+safeText(r.id)+'">अस्वीकार</button>':
+       r.status==="approved"?'<div style="width:100%;margin-top:10px"><label>स्कूल का Firebase Authentication UID</label><input type="text" data-school-uid-input="'+safeText(r.id)+'" placeholder="विद्यार्थी/स्कूल मोबाइल OTP लॉगिन के बाद मिला UID"><button type="button" data-activate-school="'+safeText(r.id)+'">स्कूल OTP लॉगिन सक्रिय करें</button><small style="display:block;margin-top:7px;color:#63718a">पहले स्कूल के अधिकृत मोबाइल से OTP लॉगिन कराएँ। प्रोफाइल न मिलने पर दिखा UID यहाँ भरें।</small></div>':'')+'</div>'
     ).join(""):"अभी कोई आवेदन नहीं है।";
     $("masterApplications").querySelectorAll("[data-approve-school]").forEach(b=>b.onclick=()=>reviewSchoolApplication(b.dataset.approveSchool,"approved"));
     $("masterApplications").querySelectorAll("[data-reject-school]").forEach(b=>b.onclick=()=>reviewSchoolApplication(b.dataset.rejectSchool,"rejected"));
+    $("masterApplications").querySelectorAll("[data-activate-school]").forEach(b=>b.onclick=()=>activateApprovedSchool(b.dataset.activateSchool));
   }catch(e){$("masterApplications").textContent="आवेदन नहीं खुले: "+(e.code||e.message)+"। Master Admin Firestore Rules जाँचें।";}
 }
 async function reviewSchoolApplication(id,status){
@@ -1044,6 +1046,33 @@ async function reviewSchoolApplication(id,status){
     });
     await loadMasterApplications();
   }catch(e){$("masterApplications").textContent="स्थिति अपडेट नहीं हुई: "+(e.code||e.message);}
+}
+
+async function activateApprovedSchool(applicationId){
+  if(!masterAdminUser)return;
+  const input=$("masterApplications").querySelector('[data-school-uid-input="'+CSS.escape(applicationId)+'"]');
+  const uid=String(input?.value||"").trim();
+  if(!uid)return alert("पहले स्कूल के Firebase Authentication Users में दिखने वाला पूरा UID भरें।");
+  try{
+    const appSnap=await getDoc(doc(schoolApplicationsCollection(),applicationId));
+    if(!appSnap.exists()||appSnap.data().status!=="approved")throw new Error("यह स्कूल आवेदन मंजूर नहीं है।");
+    const a=appSnap.data(),schoolId=String(a.schoolId||"").trim();
+    if(!schoolId)throw new Error("आवेदन में School ID नहीं मिली।");
+    await setDoc(doc(db,"Students","ADM-2026","UserSchools",uid),{
+      active:true,role:"school",schoolId,
+      schoolName:String(a.schoolName||""),
+      contactName:String(a.contactName||""),
+      phone:String(a.mobile||""),
+      email:String(a.email||""),
+      board:String(a.board||""),
+      createdAt:serverTimestamp(),
+      approvedBy:masterAdminUser.uid
+    });
+    alert("स्कूल OTP लॉगिन सक्रिय हो गया। School ID: "+schoolId);
+    await loadMasterApplications();
+  }catch(e){
+    alert("स्कूल सक्रिय नहीं हुआ: "+(e.code||e.message)+"। Firestore Rules में Master Admin को UserSchools create अनुमति होनी चाहिए।");
+  }
 }
 
 function attendanceMsg(t,isError=false){$("attendanceMessage").textContent=t;$("attendanceMessage").style.background=isError?"#fff0f0":"#f0f5ff";$("attendanceMessage").style.color=isError?"#a33":"#24477f"}
@@ -1746,7 +1775,7 @@ if(!isPublicExam)onAuthStateChanged(auth,async user=>{
       new Promise((_,reject)=>setTimeout(()=>reject(new Error("Firestore से 15 सेकंड में जवाब नहीं मिला। इंटरनेट, Firestore Rules और Firebase नेटवर्क जाँचें।")),15000))
     ]);
     if(!s.exists()){
-      show("OTP सही है, लेकिन इस UID की स्कूल प्रोफाइल नहीं मिली। Authentication UID और UserSchools Document ID का पूरा मिलान करें।",true);
+      show("OTP सही है, लेकिन स्कूल प्रोफाइल नहीं मिली। आपका Firebase UID: "+user.uid+" । इस UID को Master Admin को दें ताकि मंजूर स्कूल का OTP लॉगिन सक्रिय किया जा सके।",true);
       return;
     }
     const p=s.data();
