@@ -519,25 +519,15 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 <div class="field"><label>पास प्रतिशत</label><input id="examPass" type="number" min="1" max="100" value="33"></div></div>
 <label>कक्षा-वार विषय और समय-सारणी (वैकल्पिक)</label>
 <textarea id="examSchedule" rows="3" style="width:100%;padding:10px;border:1px solid #cbd6e7;border-radius:9px" placeholder="कक्षा 8 | हिंदी | 05-01-2027 | 10:00 से 11:00"></textarea>
-<label>प्रश्न-पत्र अपलोड करें (PDF / Excel / Word)</label>
-<div class="student-form">
-  <div class="field"><label>PDF फाइल</label><input id="examPdfFile" type="file" accept="application/pdf"></div>
-  <div class="field"><label>Excel फाइल</label><input id="examExcelFile" type="file" accept=".xlsx,.xls,.csv"></div>
-  <div class="field"><label>Word फाइल (.docx)</label><input id="examWordFile" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></div>
-</div>
-<button type="button" class="secondary" id="extractExamPdf">सामान्य PDF से प्रश्न भरें</button>
-<button type="button" class="secondary" id="extractExamOcr">स्कैन PDF / फोटो PDF को OCR से पढ़ें</button>
-<button type="button" class="secondary" id="extractExamExcel">Excel से प्रश्न भरें</button>
-<button type="button" class="secondary" id="extractExamWord">Word से प्रश्न भरें</button>
-<button type="button" class="secondary" id="downloadExamTemplate">Excel नमूना डाउनलोड करें</button>
-<div id="examPdfStatus" class="status">Excel में कॉलम रखें: Question, A, B, C, D, Answer. Word/PDF में प्रश्न के नीचे (A), (B), (C), (D) विकल्प लिखें। स्कैन PDF के लिए OCR बटन दबाएँ। हिंदी/अंग्रेजी OCR के बाद प्रश्न जाँचें।</div>
-<label>प्रश्न (हर प्रश्न के नीचे चार विकल्प A, B, C, D)</label>
-<textarea id="examQuestions" rows="10" style="width:100%;padding:11px;border:1px solid #cbd6e7;border-radius:9px" placeholder="1. भारत की राजधानी कहाँ है?
-(A) दिल्ली  (B) जयपुर
-(C) जोधपुर  (D) राजस्थान"></textarea>
-<label>उत्तर कुंजी (उदाहरण: 1=B, 2=A, 3=D) — Excel में Answer कॉलम हो तो अपने-आप भरेगी</label>
+<label>प्रश्न-पत्र PDF अपलोड करें (PDF से टेक्स्ट निकलेगा)</label>
+<input id="examPdfFile" type="file" accept="application/pdf">
+<button type="button" class="secondary" id="extractExamPdf">PDF से प्रश्न टेक्स्ट भरें</button>
+<div id="examPdfStatus" class="status">PDF चुनें। स्कैन की हुई तस्वीर वाली PDF में टेक्स्ट अपने-आप नहीं निकलेगा।</div>
+<label>प्रश्न (हर लाइन: प्रश्न | विकल्प A | विकल्प B | विकल्प C | विकल्प D)</label>
+<textarea id="examQuestions" rows="7" style="width:100%;padding:11px;border:1px solid #cbd6e7;border-radius:9px" placeholder="भारत की राजधानी? | जयपुर | दिल्ली | मुंबई | भोपाल"></textarea>
+<label>उत्तर कुंजी (उदाहरण: 1=B, 2=A, 3=D)</label>
 <input id="examAnswerKey" placeholder="1=B, 2=A, 3=D">
-<div class="muted">प्रश्न के ऊपर प्रश्न और नीचे चारों विकल्प दिखेंगे। परीक्षा बनाने से पहले प्रश्न और उत्तर कुंजी जाँच लें।</div>
+<div class="muted">उत्तर कुंजी अलग से भरें। परीक्षा बनाने से पहले प्रश्न और उत्तर जाँच लें।</div>
 <button id="createOnlineExam">परीक्षा बनाएँ और लिंक कॉपी करें</button><div id="examMessage" class="status">परीक्षा की जानकारी भरें।</div></div>
 <div class="section-title"><h2>बनाई गई परीक्षाएँ</h2><button type="button" id="reloadExams" class="secondary">रीफ्रेश</button></div><div id="examRefreshStatus" class="status" aria-live="polite">परीक्षा सूची लोड हो रही है।</div><div id="examList" class="student-empty">सूची लोड हो रही है।</div><div class="box" id="examSubmissionsPanel" style="margin-top:16px"><h3 id="examSubmissionsTitle">📥 जमा विद्यार्थियों की सूची</h3><div id="examSubmissionsStatus" class="status">किसी परीक्षा के सामने “जमा विद्यार्थी देखें” दबाएँ।</div><div id="examSubmissionsList" class="student-empty">अभी कोई परीक्षा नहीं चुनी गई।</div></div>
 <div class="box" style="margin-top:18px"><h3>📊 विषयवार अंक दर्ज करें</h3><div class="student-form">
@@ -933,77 +923,54 @@ function openExamModule(){
  }
  loadExams();refreshMarksExamOptions();
 }
-function parseQuestions(v,keyText=''){
- const raw=String(v||'').replace(/\r/g,'\n').trim();
- if(!raw)throw Error('कम से कम एक प्रश्न लिखें या फाइल अपलोड करें।');
- const keys={};String(keyText||'').split(/[,;\n]+/).forEach(t=>{const m=t.trim().match(/^(\d+)\s*[:=\-]\s*([ABCD])$/i);if(m)keys[Number(m[1])-1]=m[2].toUpperCase()});
- // Accept one-line pipe format and the requested question-above/options-below format.
- if(raw.split('\n').filter(x=>x.trim()).every(x=>x.split('|').length===5||x.split('|').length===6)){
-  return raw.split('\n').map(x=>x.trim()).filter(Boolean).map((x,i)=>{let p=x.split('|').map(y=>y.trim()),answer=p.length===6?p.pop().toUpperCase():(keys[i]||'');if(!answer||! /^[ABCD]$/.test(answer)||p.length!==5||p.some(y=>!y))throw Error('प्रश्न '+(i+1)+' में चार विकल्प और सही उत्तर A/B/C/D भरें।');return {q:p[0],options:p.slice(1),answer}});
- }
- const text=raw.replace(/[\u00a0]/g,' ').replace(/\n+/g,'\n');
- const starts=[...text.matchAll(/(?:^|\n)\s*(\d+)\s*[.)、-]\s*/g)];
- if(!starts.length)throw Error('प्रश्नों की शुरुआत 1. 2. 3. से करें और विकल्प (A), (B), (C), (D) लिखें।');
- const out=[];
- for(let n=0;n<starts.length;n++){
-  const st=starts[n],from=st.index+(st[0].startsWith('\n')?1:0)+st[0].trimStart().length;
-  const to=n+1<starts.length?starts[n+1].index:text.length;
-  let block=text.slice(from,to).trim();
-  const marks=[...block.matchAll(/\(([ABCD])\)|\[([ABCD])\]|(?:^|\s)([ABCD])[.)]\s*/gi)];
-  if(marks.length!==4)throw Error('प्रश्न '+(n+1)+' में (A), (B), (C), (D) चारों विकल्प नहीं मिले।');
-  const q=block.slice(0,marks[0].index).trim();
-  const options=marks.map((m,j)=>block.slice(m.index+m[0].length,j+1<marks.length?marks[j+1].index:block.length).trim());
-  const answer=keys[n]||'';
-  if(!q||options.some(x=>!x))throw Error('प्रश्न '+(n+1)+' या उसके विकल्प खाली हैं।');
-  if(!answer)throw Error('उत्तर कुंजी में प्रश्न '+(n+1)+' का सही उत्तर A/B/C/D भरें।');
-  out.push({q,options,answer});
- }
- return out;
-}
-function examTextFromPdfItems(items){
- const lines=[];let currentY=null,line='';
- for(const it of items){const y=Math.round(it.transform?.[5]||0);if(currentY!==null&&Math.abs(y-currentY)>3){if(line.trim())lines.push(line.trim());line='';}currentY=y;line+=(line?' ':'')+(it.str||'');}
- if(line.trim())lines.push(line.trim());return lines.join('\n');
-}
-async function extractExamPdf(){const f=$('examPdfFile').files?.[0];if(!f)return $('examPdfStatus').textContent='पहले PDF फाइल चुनें।';$('extractExamPdf').disabled=true;$('examPdfStatus').textContent='PDF पढ़ी जा रही है…';try{const pdfjs=await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';const pdf=await pdfjs.getDocument({data:await f.arrayBuffer()}).promise;let pages=[];for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n),content=await page.getTextContent();pages.push(examTextFromPdfItems(content.items));}$('examQuestions').value=pages.join('\n');$('examPdfStatus').textContent='PDF से टेक्स्ट निकाला गया। अब उत्तर कुंजी भरें और प्रश्नों/विकल्पों को जाँचें। स्कैन PDF के लिए OCR या हाथ से टाइप करना होगा।'}catch(e){$('examPdfStatus').textContent='PDF नहीं पढ़ी जा सकी: '+(e.message||e)}finally{$('extractExamPdf').disabled=false}}
-async function extractExamOcr(){
- const f=$('examPdfFile').files?.[0];
- if(!f)return $('examPdfStatus').textContent='पहले स्कैन की हुई PDF फाइल चुनें।';
- const btn=$('extractExamOcr');btn.disabled=true;
- let worker=null;
+function parseQuestions(v,keyText=''){const a=v.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!a.length)throw Error('कम से कम एक प्रश्न लिखें।');const keys={};String(keyText||'').split(/[,;\n]+/).forEach(t=>{const m=t.trim().match(/^(\d+)\s*[:=\-]\s*([ABCD])$/i);if(m)keys[Number(m[1])-1]=m[2].toUpperCase()});return a.map((x,i)=>{let p=x.split('|').map(y=>y.trim());let answer='';if(p.length===6){answer=p.pop().toUpperCase()}else answer=keys[i]||'';if(p.length!==5||p.some(y=>!y))throw Error('प्रश्न '+(i+1)+' में प्रश्न और चार विकल्प | से अलग करें।');if(!'ABCD'.includes(answer)||answer.length!==1)throw Error('उत्तर कुंजी में प्रश्न '+(i+1)+' का सही उत्तर A/B/C/D भरें।');return {q:p[0],options:p.slice(1),answer}})}
+async function extractExamPdf(){const f=$('examPdfFile').files?.[0];if(!f)return $('examPdfStatus').textContent='पहले PDF फाइल चुनें।';if(f.type!=='application/pdf')return $('examPdfStatus').textContent='केवल PDF फाइल चुनें।';$('extractExamPdf').disabled=true;$('examPdfStatus').textContent='PDF पढ़ी जा रही है…';try{const pdfjs=await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';const bytes=await f.arrayBuffer(),pdf=await pdfjs.getDocument({data:bytes}).promise;let pages=[];for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n),content=await page.getTextContent();pages.push(content.items.map(i=>i.str).join(' '))}$('examQuestions').value=pages.join('\n');$('examPdfStatus').textContent='PDF से टेक्स्ट निकाला गया ('+pdf.numPages+' पेज)। अब प्रश्नों को ऊपर बताए गए | प्रारूप में व्यवस्थित करें और उत्तर कुंजी अलग भरें। स्कैन PDF से टेक्स्ट न निकले तो प्रश्न हाथ से टाइप करें।'}catch(e){$('examPdfStatus').textContent='PDF नहीं पढ़ी जा सकी: '+(e.message||e)}finally{$('extractExamPdf').disabled=false}}
+$('extractExamPdf').onclick=extractExamPdf;
+async function loadExamSubmissions(exam){
+ const status=$('examSubmissionsStatus'),list=$('examSubmissionsList');
+ $('examSubmissionsTitle').textContent='📥 '+(exam.name||'परीक्षा')+' — जमा विद्यार्थियों की सूची';
+ status.textContent='जमा उत्तर लोड हो रहे हैं…';list.textContent='कृपया प्रतीक्षा करें।';
  try{
-  $('examPdfStatus').textContent='स्कैन PDF खोली जा रही है…';
-  const pdfjs=await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs');
-  pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
-  const pdf=await pdfjs.getDocument({data:await f.arrayBuffer()}).promise;
-  const Tesseract=await import('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js');
-  worker=await Tesseract.createWorker('hin+eng',1,{logger:m=>{if(m.status==='recognizing text')$('examPdfStatus').textContent='OCR चल रहा है… '+Math.round((m.progress||0)*100)+'%';}});
-  const pages=[];
-  for(let n=1;n<=pdf.numPages;n++){
-   $('examPdfStatus').textContent='पेज '+n+'/'+pdf.numPages+' पढ़ा जा रहा है…';
-   const page=await pdf.getPage(n),viewport=page.getViewport({scale:2});
-   const canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
-   const ctx=canvas.getContext('2d',{willReadFrequently:true});
-   await page.render({canvasContext:ctx,viewport}).promise;
-   const result=await worker.recognize(canvas);
-   pages.push(result.data.text||'');
-   canvas.width=canvas.height=1;
-  }
-  $('examQuestions').value=pages.join('\n\n');
-  $('examPdfStatus').textContent='OCR पूरा हुआ। '+pdf.numPages+' पेज पढ़े गए। अब प्रश्न, (A), (B), (C), (D) विकल्प और उत्तर कुंजी ध्यान से जाँचकर सुधारें। OCR में गलतियाँ हो सकती हैं।';
- }catch(e){$('examPdfStatus').textContent='OCR नहीं चल सका: '+(e.message||e)+'। इंटरनेट कनेक्शन जाँचें और दोबारा प्रयास करें।'}
- finally{if(worker)try{await worker.terminate()}catch(_){}btn.disabled=false;}
+  const snap=await getDocs(collection(db,'PublicExams',exam.id,'Submissions'));
+  const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+  rows.sort((a,b)=>{const ta=a.submittedAt?.toMillis?.()||0,tb=b.submittedAt?.toMillis?.()||0;return tb-ta});
+  if(!rows.length){status.textContent='इस परीक्षा में अभी कोई विद्यार्थी जमा नहीं हुआ है।';list.textContent='जमा रिकॉर्ड नहीं मिला।';return}
+  status.textContent='कुल '+rows.length+' जमा रिकॉर्ड मिले।';
+  const csvCell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const csvRows=[['सेट','विद्यार्थी का नाम','पिता का नाम','माता का नाम','कक्षा','मोबाइल नंबर','पता','स्थिति','प्राप्तांक','कुल अंक','प्रतिशत','जवाब'],...rows.map(r=>[r.setName||exam.setName||'सेट A',r.studentName,r.fatherName,r.motherName,r.className,r.mobile,r.address,r.status,r.score??'',r.total??'',r.total?((Number(r.score||0)/Number(r.total))*100).toFixed(2):'',(r.answers||[]).join(' | ')])];
+  const csv='\ufeff'+csvRows.map(row=>row.map(csvCell).join(',')).join('\r\n');
+  const csvUrl=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  list.className='student-table-wrap';
+  list.innerHTML='<button type="button" class="secondary" id="downloadExamSubmissionsCsv">📊 Excel शीट डाउनलोड करें</button><table class="attendance-table"><tr><th>सेट</th><th>विद्यार्थी</th><th>पिता का नाम</th><th>माता का नाम</th><th>कक्षा</th><th>मोबाइल</th><th>पता</th><th>स्थिति</th><th>अंक</th><th>जवाब</th></tr>'+rows.map(r=>{
+   const answers=Array.isArray(r.answers)?r.answers:[];
+   const answerText=answers.map((v,i)=>(i+1)+'. '+safeText(v||'उत्तर नहीं दिया')).join('<br>')||'—';
+   const state=r.status==='auto_cancelled'?'रद्द':r.status==='time_up'?'समय पूरा':'जमा';
+   const marks=r.score==null?'—':safeText(r.score)+' / '+safeText(r.total??'');
+   return '<tr><td>'+safeText(r.setName||exam.setName||'सेट A')+'</td><td>'+safeText(r.studentName)+'</td><td>'+safeText(r.fatherName)+'</td><td>'+safeText(r.motherName)+'</td><td>'+safeText(r.className)+'</td><td>'+safeText(r.mobile)+'</td><td>'+safeText(r.address)+'</td><td>'+state+'</td><td>'+marks+'</td><td>'+answerText+'</td></tr>';
+  }).join('')+'</table>';
+  $('downloadExamSubmissionsCsv').onclick=()=>{const a=document.createElement('a');a.href=csvUrl;a.download=(exam.name||'online-exam').replace(/[^a-z0-9अ-ह_-]/gi,'_')+'_submissions.csv';a.click();setTimeout(()=>URL.revokeObjectURL(csvUrl),1000)};
+ }catch(e){status.textContent='जमा विद्यार्थियों की सूची नहीं खुली: '+(e.code||e.message)+'. Firestore Rules में इस स्कूल को Submissions पढ़ने की अनुमति जाँचें।';list.textContent='';}
 }
-async function extractExamExcel(){const f=$('examExcelFile').files?.[0];if(!f)return $('examPdfStatus').textContent='पहले Excel फाइल चुनें।';$('extractExamExcel').disabled=true;$('examPdfStatus').textContent='Excel पढ़ी जा रही है…';try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]],rows=XLSX.utils.sheet_to_json(ws,{defval:'',raw:false});if(!rows.length)throw Error('Excel में डेटा नहीं मिला।');const norm=s=>String(s||'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');const find=(r,names)=>{const k=Object.keys(r).find(x=>names.includes(norm(x)));return k?r[k]:''};const questions=rows.map((r,i)=>{const q=find(r,['question','प्रश्न','प्रश्न']);const opts=['A','B','C','D'].map(k=>find(r,[k,k.toLowerCase(),'option'+k,'विकल्प'+k]));const ans=String(find(r,['answer','correctanswer','उत्तर','सहीउत्तर'])||'').trim().toUpperCase();if(!q||opts.some(x=>!String(x).trim()))throw Error('Excel की पंक्ति '+(i+2)+' में Question और A, B, C, D भरें।');return {q:String(q),opts:opts.map(String),ans}});$('examQuestions').value=questions.map((x,i)=>(i+1)+'. '+x.q+'\n(A) '+x.opts[0]+'  (B) '+x.opts[1]+'\n(C) '+x.opts[2]+'  (D) '+x.opts[3]).join('\n\n');$('examAnswerKey').value=questions.map((x,i)=>x.ans?`${i+1}=${x.ans}`:'').filter(Boolean).join(', ');$('examPdfStatus').textContent=questions.length+' प्रश्न Excel से भरे गए। उत्तर कुंजी और प्रश्न जाँच लें।'}catch(e){$('examPdfStatus').textContent='Excel नहीं पढ़ी गई: '+(e.message||e)}finally{$('extractExamExcel').disabled=false}}
-async function extractExamWord(){const f=$('examWordFile').files?.[0];if(!f)return $('examPdfStatus').textContent='पहले Word (.docx) फाइल चुनें।';$('extractExamWord').disabled=true;$('examPdfStatus').textContent='Word फाइल पढ़ी जा रही है…';try{const mammoth=await import('https://cdn.jsdelivr.net/npm/mammoth@1.8.0/+esm');const result=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});$('examQuestions').value=result.value;$('examPdfStatus').textContent='Word से टेक्स्ट भरा गया। प्रश्नों के नीचे (A), (B), (C), (D) विकल्प होने चाहिए। अब उत्तर कुंजी भरें और जाँचें।'}catch(e){$('examPdfStatus').textContent='Word फाइल नहीं पढ़ी जा सकी: '+(e.message||e)}finally{$('extractExamWord').disabled=false}}
-$('extractExamPdf').onclick=extractExamPdf;$('extractExamOcr').onclick=extractExamOcr;$('extractExamExcel').onclick=extractExamExcel;$('extractExamWord').onclick=extractExamWord;
-$('downloadExamTemplate').onclick=()=>{const ws=XLSX.utils.json_to_sheet([{Question:'भारत की राजधानी कहाँ है?',A:'दिल्ली',B:'जयपुर',C:'जोधपुर',D:'राजस्थान',Answer:'A'},{Question:'भारत का राष्ट्रीय पक्षी कौन है?',A:'तोता',B:'मोर',C:'कबूतर',D:'कौआ',Answer:'B'}]);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Questions');XLSX.writeFile(wb,'Vidya-Core-ERP-Exam-Question-Template.xlsx')};
+async function loadExams(){
+ const refresh=$('examRefreshStatus'),btn=$('reloadExams');
+ if(!String(currentSchoolId||'').trim()){refresh.textContent='स्कूल ID उपलब्ध नहीं है। OTP से दोबारा लॉगिन करें।';$('examList').textContent='स्कूल ID उपलब्ध नहीं है।';return}
+ btn.disabled=true;refresh.textContent='परीक्षा सूची रीफ्रेश हो रही है…';
+ try{
+  let ss=await getDocs(examsCollection()),a=ss.docs.map(d=>({id:d.id,...d.data()}));
+  $('examList').className='student-table-wrap';
+  $('examList').innerHTML=a.length?'<table class="attendance-table"><tr><th>परीक्षा / सत्र</th><th>कक्षा</th><th>विषय</th><th>समय</th><th>कार्य</th></tr>'+a.map(e=>'<tr><td>'+safeText(e.name)+'<br><small>'+safeText(e.setName||'सेट A')+'</small></td><td>'+safeText(e.className)+'</td><td>'+safeText(e.subject)+'</td><td>'+safeText(e.minutes)+' मिनट</td><td><button type="button" class="secondary" data-exam-link="'+safeText(e.id)+'">इस सेट का लिंक कॉपी</button> <button type="button" class="secondary" data-exam-submissions="'+safeText(e.id)+'">जमा विद्यार्थी देखें</button></td></tr>').join('')+'</table>':'अभी कोई परीक्षा नहीं बनी।';
+  $('examList').querySelectorAll('[data-exam-link]').forEach(b=>b.onclick=()=>{let e=a.find(x=>x.id===b.dataset.examLink);if(!e)return;let u=location.origin+location.pathname+'?takeExam='+e.id+'&token='+e.publicToken;if(navigator.clipboard?.writeText){navigator.clipboard.writeText(u).then(()=>examMsg('लिंक कॉपी हो गया।')).catch(()=>prompt('लिंक कॉपी करें',u))}else prompt('लिंक कॉपी करें',u)});
+  $('examList').querySelectorAll('[data-exam-submissions]').forEach(b=>b.onclick=()=>{let e=a.find(x=>x.id===b.dataset.examSubmissions);if(e)loadExamSubmissions(e)});
+  refresh.textContent='सूची अपडेट हो गई। कुल '+a.length+' परीक्षा मिली।';
+ }catch(e){refresh.textContent='परीक्षा सूची नहीं खुली: '+(e.code||e.message)+'. Firestore Rules में Exams अनुमति जाँचें。';$('examList').textContent=refresh.textContent}
+ finally{btn.disabled=false}
+}
 $('createOnlineExam').onclick=async()=>{try{if(!String(currentSchoolId||'').trim())throw Error('स्कूल ID नहीं मिली। पहले OTP से स्कूल लॉगिन करें।');let name=$('examName').value.trim(),cls=$('examClass').value.trim(),subject=$('examSubject').value.trim(),setName=$('examSetName').value.trim()||'सेट A',minutes=+$('examMinutes').value,each=+$('examEachMark').value,pass=+$('examPass').value,questions=parseQuestions($('examQuestions').value,$('examAnswerKey').value);if(!name||!cls||!subject||minutes<1||each<1||pass<1||pass>100)throw Error('सभी जानकारी सही भरें।');$('createOnlineExam').disabled=true;let token=Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('');let session=$('examSession').value.trim(),schedule=$('examSchedule').value.trim();let payload={name,session,schedule,className:cls,subject,setName,minutes,eachMark:each,passPercent:pass,questions,publicToken:token,active:true,createdAt:serverTimestamp()};let r=await addDoc(examsCollection(),payload);await setDoc(doc(db,"PublicExams",r.id),{name,session,schedule,className:cls,subject,setName,minutes,eachMark:each,passPercent:pass,questions:questions.map(q=>({q:q.q,options:q.options})),publicToken:token,schoolId:currentSchoolId,active:true});let url=location.origin+location.pathname+'?takeExam='+r.id+'&token='+token;examMsg('परीक्षा बन गई। लिंक: '+url);try{await navigator.clipboard.writeText(url);examMsg('परीक्षा बन गई और लिंक कॉपी हो गया। WhatsApp पर भेजें।')}catch(_){}await loadExams()}catch(e){examMsg(e.message||'परीक्षा नहीं बनी।',true)}finally{$('createOnlineExam').disabled=false}};
 $('reloadExams').onclick=loadExams;
 async function publicExamMode(){let z=new URLSearchParams(location.search),id=z.get('takeExam'),token=z.get('token');if(!id||!token)return false;$('loginPanel').classList.add('hidden');$('dashboard').classList.add('hidden');$('studentExamView').classList.remove('hidden');document.body.appendChild($('studentExamView'));try{let d=await getDoc(doc(db,'PublicExams',id));if(!d.exists())throw Error('परीक्षा नहीं मिली। Firebase PublicExams नियम जाँचें।');let x=d.data();if(x.publicToken!==token||!x.active)throw Error('लिंक अमान्य या बंद है।');pubExam={id,...x};$('takeExamTitle').textContent=x.name+' — '+x.subject+' — '+(x.setName||'सेट A');$('takeClassName').value=x.className;$('takeExamNotice').textContent='कक्षा '+x.className+' | समय '+x.minutes+' मिनट | टैब/ऐप बदलने या विंडो minimize करने पर प्रयास लॉक होगा।'}catch(e){$('takeExamStatus').textContent=e.message;$('startOnlineExam').disabled=true}return true}
 async function lockPublicExam(reason){if(!pubStarted||pubDone||pubLocked)return;pubLocked=true;pubDone=true;clearInterval(pubTimer);const ans=pubExam.questions.map((q,i)=>document.querySelector('input[name=\"q'+i+'\"]:checked')?.value||'');$('takeExamArea').classList.add('hidden');$('takeExamStatus').textContent='परीक्षा रद्द हुई: '+reason+'। प्रयास रद्द के रूप में दर्ज किया जा रहा है…';try{await addDoc(collection(db,'PublicExams',pubExam.id,'Submissions'),{publicToken:pubExam.publicToken,setName:pubExam.setName||'सेट A',studentName:$('takeStudentName').value.trim(),fatherName:$('takeFatherName').value.trim(),motherName:$('takeMotherName').value.trim(),address:$('takeAddress').value.trim(),className:$('takeClassName').value.trim(),mobile:$('takeMobile').value.trim(),answers:ans,status:'auto_cancelled',cancelReason:reason,submittedAt:serverTimestamp()});$('takeExamStatus').textContent='परीक्षा रद्द कर दी गई है। शिक्षक से संपर्क करें।'}catch(e){$('takeExamStatus').textContent='परीक्षा रद्द हुई, लेकिन रिकॉर्ड सेव नहीं हुआ: '+(e.code||e.message)}}
 async function finishPublicExam(status){if(!pubStarted||pubDone||pubLocked)return;pubDone=true;clearInterval(pubTimer);let ans=pubExam.questions.map((q,i)=>document.querySelector('input[name="q'+i+'"]:checked')?.value||'');let total=pubExam.questions.length*Number(pubExam.eachMark||1);let score=pubExam.questions.reduce((sum,q,i)=>sum+(ans[i]===q.answer?Number(pubExam.eachMark||1):0),0);try{await addDoc(collection(db,'PublicExams',pubExam.id,'Submissions'),{publicToken:pubExam.publicToken,setName:pubExam.setName||'सेट A',studentName:$('takeStudentName').value.trim(),fatherName:$('takeFatherName').value.trim(),motherName:$('takeMotherName').value.trim(),address:$('takeAddress').value.trim(),className:$('takeClassName').value.trim(),mobile:$('takeMobile').value.trim(),answers:ans,score,total,status,submittedAt:serverTimestamp()});$('takeExamArea').classList.add('hidden');const percent=total?Math.round(score/total*100):0;const passed=percent>=Number(pubExam.passPercent||33);$('takeExamStatus').innerHTML='<strong>परीक्षा सफलतापूर्वक जमा हो गई।</strong><br>आपके प्राप्तांक: <strong>'+score+' / '+total+'</strong><br>प्रतिशत: <strong>'+percent+'%</strong><br>स्थिति: <strong>'+(passed?'उत्तीर्ण':'अनुत्तीर्ण')+'</strong>'}catch(e){pubDone=false;$('takeExamStatus').textContent='जवाब सेव नहीं हुए: '+(e.code||e.message)}}
-$('startOnlineExam').onclick=()=>{if(!pubExam)return;if(!$('takeStudentName').value.trim()||!$('takeFatherName').value.trim()||!$('takeMotherName').value.trim()||!$('takeMobile').value.trim()||!$('takeAddress').value.trim())return $('takeExamStatus').textContent='विद्यार्थी, पिता, माता का नाम, मोबाइल नंबर और पूरा पता भरें।';if(!/^[6-9]\d{9}$/.test($('takeMobile').value.trim()))return $('takeExamStatus').textContent='10 अंकों का सही मोबाइल नंबर भरें।';pubStarted=true;$('takeExamArea').classList.remove('hidden');$('takeExamArea').innerHTML=pubExam.questions.map((q,i)=>'<div class="box"><b>'+(i+1)+'. '+safeText(q.q)+'</b>'+q.options.map((o,j)=>'<label style="font-weight:normal;display:inline-flex;align-items:center;gap:5px;margin:8px 14px 8px 0;white-space:normal"><input type="radio" style="width:auto" name="q'+i+'" value="'+String.fromCharCode(65+j)+'"> ('+String.fromCharCode(65+j)+') '+safeText(o)+'</label>').join('')+'</div>').join('')+'<button id="submitPub">परीक्षा जमा करें</button>';$('submitPub').onclick=()=>finishPublicExam('submitted');let sec=Number(pubExam.minutes)*60;pubTimer=setInterval(()=>{sec--;$('takeExamStatus').textContent='शेष समय: '+Math.ceil(sec/60)+' मिनट';if(sec<=0)finishPublicExam('time_up')},1000)};
+$('startOnlineExam').onclick=()=>{if(!pubExam)return;if(!$('takeStudentName').value.trim()||!$('takeFatherName').value.trim()||!$('takeMotherName').value.trim()||!$('takeMobile').value.trim()||!$('takeAddress').value.trim())return $('takeExamStatus').textContent='विद्यार्थी, पिता, माता का नाम, मोबाइल नंबर और पूरा पता भरें।';if(!/^[6-9]\d{9}$/.test($('takeMobile').value.trim()))return $('takeExamStatus').textContent='10 अंकों का सही मोबाइल नंबर भरें।';pubStarted=true;$('takeExamArea').classList.remove('hidden');$('takeExamArea').innerHTML=pubExam.questions.map((q,i)=>'<div class="box"><b>'+(i+1)+'. '+safeText(q.q)+'</b>'+q.options.map((o,j)=>'<label style="font-weight:normal"><input type="radio" style="width:auto" name="q'+i+'" value="'+String.fromCharCode(65+j)+'"> '+String.fromCharCode(65+j)+'. '+safeText(o)+'</label>').join('')+'</div>').join('')+'<button id="submitPub">परीक्षा जमा करें</button>';$('submitPub').onclick=()=>finishPublicExam('submitted');let sec=Number(pubExam.minutes)*60;pubTimer=setInterval(()=>{sec--;$('takeExamStatus').textContent='शेष समय: '+Math.ceil(sec/60)+' मिनट';if(sec<=0)finishPublicExam('time_up')},1000)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)lockPublicExam('टैब/ऐप से बाहर जाने पर')});window.addEventListener('blur',()=>lockPublicExam('विंडो minimize/focus छोड़ने पर'));window.addEventListener('pagehide',()=>lockPublicExam('परीक्षा पेज छोड़ने पर'));
 
 
