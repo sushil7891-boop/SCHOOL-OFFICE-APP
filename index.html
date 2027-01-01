@@ -168,7 +168,17 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
   <label for="masterPassword">पासवर्ड</label><input id="masterPassword" type="password" autocomplete="current-password" placeholder="Admin password">
   <button type="button" id="masterLogin">Master Admin Login</button>
   <div id="masterStatus" class="status">अनधिकृत ईमेल से प्रवेश नहीं मिलेगा।</div>
-  <div id="masterAdminPanel" class="hidden"><h3>स्कूल आवेदन एवं लॉगिन सक्रियकरण</h3><p class="muted">मंजूरी के बाद स्कूल अपने अधिकृत मोबाइल से OTP लॉगिन करे। प्रोफाइल न मिलने पर दिखा पूरा Firebase UID यहाँ भरकर लॉगिन सक्रिय करें।</p><div id="masterApplications">आवेदन लोड हो रहे हैं…</div></div>
+  <div id="masterAdminPanel" class="hidden">
+    <h3>Master Admin Dashboard</h3>
+    <div id="masterSummary" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:12px 0">
+      <div class="box"><strong>कुल आवेदन</strong><div id="masterTotalApps">—</div></div>
+      <div class="box"><strong>मंजूरी बाकी</strong><div id="masterPendingApps">—</div></div>
+      <div class="box"><strong>सक्रिय स्कूल</strong><div id="masterActiveSchools">—</div></div>
+    </div>
+    <div class="section-title"><h3>स्कूल आवेदन एवं लॉगिन सक्रियकरण</h3><button type="button" class="secondary" id="masterRefresh">↻ Dashboard रीफ्रेश</button></div>
+    <p class="muted">मंजूरी के बाद स्कूल अपने अधिकृत मोबाइल से OTP लॉगिन करे। प्रोफाइल न मिलने पर दिखा पूरा Firebase UID यहाँ भरकर लॉगिन सक्रिय करें।</p>
+    <div id="masterApplications">आवेदन लोड हो रहे हैं…</div>
+  </div>
 </div></div>
 
 <div class="box" id="mainDemoBox" style="margin-top:18px;border:2px solid #d6a33a">
@@ -807,7 +817,16 @@ $('importExamAnswerKey').onclick=importExamAnswerKeyFile;
 
 async function extractExamPdf(){const f=$('examPdfFile').files?.[0];if(!f)return $('examPdfStatus').textContent='पहले PDF फाइल चुनें।';if(f.type!=='application/pdf')return $('examPdfStatus').textContent='केवल PDF फाइल चुनें।';$('extractExamPdf').disabled=true;$('examPdfStatus').textContent='PDF पढ़ी जा रही है…';try{const pdfjs=await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';const bytes=await f.arrayBuffer(),pdf=await pdfjs.getDocument({data:bytes}).promise;let pages=[];for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n),content=await page.getTextContent();pages.push(content.items.map(i=>i.str).join(' '))}let txt=pages.join('\n');if(!txt.trim()){const T=await import('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js');const worker=await T.createWorker('eng+hin');try{for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n),vp=page.getViewport({scale:1.6}),canvas=document.createElement('canvas');canvas.width=vp.width;canvas.height=vp.height;await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;const r=await worker.recognize(canvas);pages[n-1]=r.data.text}}finally{await worker.terminate()}txt=pages.join('\n')}$('examQuestions').value=txt;$('examPdfStatus').textContent='PDF से टेक्स्ट निकाला गया। प्रश्न | A | B | C | D प्रारूप में जाँच/व्यवस्थित करें और उत्तर कुंजी भरें। स्कैन PDF में OCR परिणाम की जाँच जरूरी है।'}catch(e){$('examPdfStatus').textContent='PDF नहीं पढ़ी जा सकी: '+(e.message||e)}finally{$('extractExamPdf').disabled=false}}
 $('extractExamPdf').onclick=extractExamPdf;
-async function loadExams(){if(!String(currentSchoolId||'').trim()){$('examList').textContent='स्कूल ID उपलब्ध नहीं है। OTP से दोबारा लॉगिन करें।';return}try{let ss=await getDocs(examsCollection()),a=ss.docs.map(d=>({id:d.id,...d.data()}));$('examList').className='student-table-wrap';$('examList').innerHTML=a.length?'<table class="attendance-table"><tr><th>परीक्षा / सत्र</th><th>कक्षा</th><th>विषय</th><th>समय</th><th>लिंक / रिपोर्ट</th></tr>'+a.map(e=>'<tr><td>'+safeText(e.name)+'</td><td>'+safeText(e.className)+'</td><td>'+safeText(e.subject)+'</td><td>'+e.minutes+' मिनट</td><td><button class="secondary" data-exam-link="'+e.id+'">लिंक कॉपी</button></td></tr>').join('')+'</table>':'अभी कोई परीक्षा नहीं बनी।';$('examList').querySelectorAll('[data-exam-link]').forEach(b=>b.onclick=()=>{let e=a.find(x=>x.id===b.dataset.examLink),u=location.origin+location.pathname+'?takeExam='+e.id+'&token='+e.publicToken;navigator.clipboard?.writeText(u).then(()=>examMsg('लिंक कॉपी हो गया।')).catch(()=>prompt('लिंक कॉपी करें',u))});$('examList').querySelectorAll('[data-exam-report]').forEach(b=>b.onclick=()=>exportOnlineExamSubmissions(b.dataset.examReport,a.find(x=>x.id===b.dataset.examReport)));$('examList').querySelectorAll('[data-exam-report]').forEach(b=>b.onclick=()=>exportOnlineExamSubmissions(b.dataset.examReport,a.find(x=>x.id===b.dataset.examReport)))}catch(e){$('examList').textContent='परीक्षा सूची नहीं खुली: '+(e.code||e.message)+'. Firestore Rules में Exams अनुमति जोड़ें।'}}
+async function loadExams(){
+ if(!String(currentSchoolId||'').trim()){$('examList').textContent='स्कूल ID उपलब्ध नहीं है। OTP से दोबारा लॉगिन करें।';return}
+ try{
+  const ss=await getDocs(examsCollection()),a=ss.docs.map(d=>({id:d.id,...d.data()}));
+  $('examList').className='student-table-wrap';
+  $('examList').innerHTML=a.length?'<table class="attendance-table"><tr><th>परीक्षा / सेट</th><th>कक्षा</th><th>विषय</th><th>समय</th><th>लिंक / विद्यार्थी</th></tr>'+a.map(e=>'<tr><td>'+safeText(e.name)+'<br><small>'+safeText(e.setName||'')+'</small></td><td>'+safeText(e.className)+'</td><td>'+safeText(e.subject)+'</td><td>'+Number(e.minutes||0)+' मिनट</td><td><button type="button" class="secondary" data-exam-link="'+safeText(e.id)+'">लिंक कॉपी</button> <button type="button" class="secondary" data-exam-report="'+safeText(e.id)+'">विद्यार्थी Excel</button></td></tr>').join('')+'</table>':'अभी कोई परीक्षा नहीं बनी।';
+  $('examList').querySelectorAll('[data-exam-link]').forEach(b=>b.onclick=()=>{const e=a.find(x=>x.id===b.dataset.examLink);if(!e)return;const u=location.origin+location.pathname+'?takeExam='+e.id+'&token='+e.publicToken;navigator.clipboard?.writeText(u).then(()=>examMsg('लिंक कॉपी हो गया।')).catch(()=>prompt('लिंक कॉपी करें',u))});
+  $('examList').querySelectorAll('[data-exam-report]').forEach(b=>b.onclick=()=>exportOnlineExamSubmissions(b.dataset.examReport,a.find(x=>x.id===b.dataset.examReport)));
+ }catch(e){$('examList').textContent='परीक्षा सूची नहीं खुली: '+(e.code||e.message)+'. Firestore Rules में Exams अनुमति जाँचें।'}
+}
 async function exportOnlineExamSubmissions(examId,exam){try{const snap=await getDocs(collection(db,'PublicExams',examId,'Submissions'));const rows=snap.docs.map(d=>{const x=d.data();return {'सेट':x.setName||exam?.setName||exam?.name||'', 'विद्यार्थी':x.studentName||'', 'पिता का नाम':x.fatherName||'', 'माता का नाम':x.motherName||'', 'कक्षा':x.className||'', 'मोबाइल':x.mobile||'', 'पता':x.address||'', 'प्राप्तांक':x.score??'', 'पूर्णांक':x.total??'', 'प्रतिशत':x.percent??'', 'परिणाम':x.pass===true?'पास':x.pass===false?'अनुत्तीर्ण':'रद्द', 'स्थिति':x.status||'', 'उत्तर':(x.answers||[]).join(', ')} });if(!rows.length){examMsg('इस परीक्षा में अभी कोई छात्र जमा नहीं हुआ।',true);return}const XLSX=await import('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm');const ws=XLSX.utils.json_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Student Submissions');XLSX.writeFile(wb,(exam?.name||'Exam')+'-Students.xlsx');}catch(e){examMsg('छात्र Excel नहीं बना: '+(e.code||e.message),true)}}
 $('createOnlineExam').onclick=async()=>{try{if(!String(currentSchoolId||'').trim())throw Error('स्कूल ID नहीं मिली। पहले OTP से स्कूल लॉगिन करें।');let name=$('examName').value.trim(),cls=$('examClass').value.trim(),subject=$('examSubject').value.trim(),minutes=+$('examMinutes').value,each=+$('examEachMark').value,pass=+$('examPass').value,questions=parseQuestions($('examQuestions').value,$('examAnswerKey').value);if(!name||!cls||!subject||minutes<1||each<1||pass<1||pass>100)throw Error('सभी जानकारी सही भरें।');$('createOnlineExam').disabled=true;let token=Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('');let session=$('examSession').value.trim(),schedule=$('examSchedule').value.trim();let setName=name+' - '+$('examSetName').value;let payload={name,setName,session,schedule,className:cls,subject,minutes,eachMark:each,passPercent:pass,questions,publicToken:token,active:true,createdAt:serverTimestamp()};let r=await addDoc(examsCollection(),payload);await setDoc(doc(db,"PublicExams",r.id),{name,setName,session,schedule,className:cls,subject,minutes,eachMark:each,passPercent:pass,questions:questions.map(q=>({q:q.q,options:q.options,answer:q.answer})),publicToken:token,schoolId:currentSchoolId,active:true});let url=location.origin+location.pathname+'?takeExam='+r.id+'&token='+token;examMsg('परीक्षा बन गई। लिंक: '+url);try{await navigator.clipboard.writeText(url);examMsg('परीक्षा बन गई और लिंक कॉपी हो गया। WhatsApp पर भेजें।')}catch(_){}await loadExams()}catch(e){examMsg(e.message||'परीक्षा नहीं बनी।',true)}finally{$('createOnlineExam').disabled=false}};
 $('reloadExams').onclick=async()=>{const b=$('reloadExams');b.disabled=true;b.textContent='लोड हो रहा है…';try{await loadExams();}finally{b.disabled=false;b.textContent='↻ रीफ्रेश';}};
@@ -1093,8 +1112,14 @@ $("masterLogin").onclick=async()=>{
 async function loadMasterApplications(){
   if(!masterAdminUser)return;
   try{
-    const snap=await getDocs(query(schoolApplicationsCollection(),orderBy("createdAt","desc")));
+    const [snap,schoolsSnap]=await Promise.all([
+      getDocs(query(schoolApplicationsCollection(),orderBy("createdAt","desc"))),
+      getDocs(collection(db,"Students","ADM-2026","UserSchools"))
+    ]);
     const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+    $("masterTotalApps").textContent=String(rows.length);
+    $("masterPendingApps").textContent=String(rows.filter(r=>(r.status||"pending")==="pending").length);
+    $("masterActiveSchools").textContent=String(schoolsSnap.docs.filter(d=>d.data().active===true&&d.data().role==="school").length);
     $("masterApplications").innerHTML=rows.length?rows.map(r=>
       '<div class="nep-record"><div><strong>'+safeText(r.schoolName)+'</strong><br><small>'+safeText(r.contactName)+' · '+safeText(r.mobile)+' · '+safeText(r.board)+'</small><br><small>'+safeText(r.address)+'</small><br><small>स्थिति: '+safeText(r.status||"pending")+' · School ID: '+safeText(r.schoolId||"मंजूरी बाकी")+'</small></div>'+
       (r.status==="pending"?'<button type="button" data-approve-school="'+safeText(r.id)+'">मंजूरी दें</button><button type="button" class="secondary" data-reject-school="'+safeText(r.id)+'">अस्वीकार</button>':
@@ -1105,6 +1130,11 @@ async function loadMasterApplications(){
     $("masterApplications").querySelectorAll("[data-activate-school]").forEach(b=>b.onclick=()=>activateApprovedSchool(b.dataset.activateSchool));
   }catch(e){$("masterApplications").textContent="आवेदन नहीं खुले: "+(e.code||e.message)+"। Master Admin Firestore Rules जाँचें।";}
 }
+$("masterRefresh")?.addEventListener("click",async()=>{
+  const b=$("masterRefresh");b.disabled=true;b.textContent="लोड हो रहा है…";
+  try{await loadMasterApplications();}finally{b.disabled=false;b.textContent="↻ Dashboard रीफ्रेश";}
+});
+
 async function reviewSchoolApplication(id,status){
   if(!masterAdminUser)return;
   const schoolId=status==="approved"?("SCH-"+id.slice(0,8).toUpperCase()):"";
