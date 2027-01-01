@@ -1287,7 +1287,7 @@ $('printClassResult').onclick=()=>{
  w.document.write('<html><head><title>कक्षा-वार परीक्षा परिणाम</title><style>body{font-family:Arial;padding:20px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #555;padding:7px}</style></head><body><h2>Vidya Core ERP</h2><h3>कक्षा-वार परीक्षा परिणाम</h3>'+area.innerHTML+'<script>window.onload=()=>window.print();<\\/script></body></html>');w.document.close();
 };
 const isPublicExam=await publicExamMode();
-if(!isPublicExam)
+if(!isPublicExam){
 let adminConfirmation=null,adminVerifier=null,adminAuthBusy=false;
 $("submitSchoolApplication").onclick=async()=>{
  const schoolName=$("applySchoolName").value.trim(),contactName=$("applyContactName").value.trim(),phone=$("applyPhone").value.trim(),address=$("applyAddress").value.trim();
@@ -1563,4 +1563,5 @@ $("caSave").addEventListener("click",async()=>{const sid=$("caStudent").value;if
 $("portSave").addEventListener("click",async()=>{const sid=$("portStudent").value;if(!sid)return $("portStatus").textContent="पहले विद्यार्थी चुनें।";if(!$("portTitle").value.trim())return $("portStatus").textContent="शीर्षक भरें।";try{await addDoc(nepCollection(),{type:"portfolio",studentId:sid,studentName:$("portStudent").selectedOptions[0].textContent,recordType:$("portType").value,title:$("portTitle").value.trim(),date:$("portDate").value,description:$("portDescription").value,fileUrl:$("portUrl").value.trim(),createdAt:serverTimestamp()});$("portStatus").textContent="Portfolio रिकॉर्ड सेव हो गया।";loadNepRecords();}catch(e){$("portStatus").textContent="सेव नहीं हुआ: "+(e.code||e.message);}});
 $("nepRefresh").addEventListener("click",loadNepRecords);
 async function loadNepRecords(){const box=$("nepList");if(!box)return;box.textContent="NEP रिकॉर्ड लोड हो रहे हैं…";try{const snap=await getDocs(nepCollection());const rows=snap.docs.map(d=>({id:d.id,...d.data()}));box.innerHTML=rows.length?'<table class="student-table"><thead><tr><th>मॉड्यूल</th><th>विद्यार्थी</th><th>विवरण</th><th>तारीख</th></tr></thead><tbody>'+rows.map(x=>{let detail=x.type==="hpc"?"सत्र: "+(x.session||"")+"; खेल: "+(x.sports||"")+"; कला: "+(x.arts||""):x.type==="competency"?(x.subject||"")+" — "+(x.outcome||"")+" ("+(x.level||"")+")":(x.recordType||"")+" — "+(x.title||"");return '<tr><td>'+({hpc:"Holistic Progress Card",competency:"Competency Assessment",portfolio:"Student Portfolio"}[x.type]||"NEP")+'</td><td>'+nepEsc(x.studentName)+'</td><td>'+nepEsc(detail)+'</td><td>'+nepEsc(x.date||"")+'</td></tr>';}).join("")+'</tbody></table>':'अभी NEP रिकॉर्ड नहीं हैं।';}catch(e){box.textContent="रिकॉर्ड नहीं खुले: "+(e.code||e.message);}}
+}
 </script></body></html>
