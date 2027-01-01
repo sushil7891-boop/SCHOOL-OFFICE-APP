@@ -1152,6 +1152,29 @@ async function loadParentMessages(){
 const schoolApplicationsCollection=()=>collection(db,"SchoolApplications");
 const masterAdminDoc=uid=>doc(db,"SystemAdmins",uid);
 let masterAdminUser=null;
+function showMasterAdminWorkspace(){
+  // Master Admin को स्कूल लॉगिन/पंजीकरण फॉर्म से अलग साफ workspace दिखाएँ।
+  const area=$("loginArea");
+  if(area){
+    area.style.display="block";
+    [...area.children].forEach((box,index)=>{
+      box.style.display=index===2?"block":"none";
+      if(index===2){box.style.width="100%";box.style.maxWidth="100%";}
+    });
+  }
+  const box=$("masterAdminPanel")?.parentElement;
+  if(box){
+    const labels=box.querySelectorAll('label, input, button');
+    labels.forEach(el=>{if(!el.closest("#masterAdminPanel"))el.style.display="none";});
+    const headings=box.querySelectorAll("h2, p");
+    headings.forEach(el=>{if(!el.closest("#masterAdminPanel"))el.style.display="none";});
+  }
+  const heading=$("loginPanel")?.querySelector("h1");
+  if(heading)heading.textContent="🔐 Master Admin Control Center";
+  const intro=$("loginPanel")?.querySelector(":scope > .muted");
+  if(intro)intro.textContent="Master Admin लॉगिन सफल। यहाँ से स्कूल आवेदन और सभी स्कूलों के Global Updates प्रबंधित करें।";
+  $("masterAdminPanel")?.classList.remove("hidden");
+}
 $("submitSchoolApplication").onclick=async()=>{
   const schoolName=$("regSchoolName").value.trim(),contactName=$("regContactName").value.trim();
   const mobile=$("regMobile").value.replace(/\D/g,""),address=$("regAddress").value.trim();
@@ -1183,10 +1206,10 @@ $("masterLogin").onclick=async()=>{
       $("masterStatus").textContent="यह खाता Master Admin के रूप में अधिकृत नहीं है।";return;
     }
     masterAdminUser=cred.user;
-    $("masterStatus").textContent="Master Admin सत्यापित।";
-    $("masterAdminPanel").classList.remove("hidden");
+    $("masterStatus").textContent="Master Admin लॉगिन सफल।";
+    showMasterAdminWorkspace();
     renderGlobalUpdates();
-    $("globalUpdateAdminStatus").textContent="Master Admin सत्यापित। अब Update प्रकाशित कर सकते हैं।";
+    $("globalUpdateAdminStatus").textContent="Master Admin लॉगिन सफल। अब Update प्रकाशित कर सकते हैं।";
     await loadMasterApplications();
   }catch(e){$("masterStatus").textContent="Admin लॉगिन नहीं हुआ: "+(e.code||e.message);}
   finally{btn.disabled=false;}
@@ -2004,7 +2027,7 @@ if(!isPublicExam)onAuthStateChanged(auth,async user=>{
       currentSchoolId=null;
       $("dashboard").classList.add("hidden");
       $("loginPanel").classList.remove("hidden");
-      $("masterAdminPanel").classList.remove("hidden");
+      showMasterAdminWorkspace();
       $("masterStatus").textContent="Master Admin सत्यापित।";
       $("globalUpdateAdminStatus").textContent="Master Admin सत्यापित। अब Update प्रकाशित कर सकते हैं।";
       renderGlobalUpdates();
