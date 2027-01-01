@@ -1101,6 +1101,40 @@ async function loadParentMessages(){
 const schoolApplicationsCollection=()=>collection(db,"SchoolApplications");
 const masterAdminDoc=uid=>doc(db,"SystemAdmins",uid);
 let masterAdminUser=null;
+function showMasterOnlyDashboard(){
+  // Master Admin के लिए स्कूल डैशबोर्ड और स्कूल लॉगिन छिपाएँ।
+  $("dashboard")?.classList.add("hidden");
+  $("loginPanel")?.classList.remove("hidden");
+  $("welcomeLanding")?.classList.add("hidden");
+  $("schoolOtpLoginBox")?.classList.add("hidden");
+  $("schoolRegistrationBox")?.classList.add("hidden");
+  $("mainDemoBox")?.classList.add("hidden");
+  $("masterLoginBox")?.classList.remove("hidden");
+  const box=$("masterLoginBox");
+  if(box){
+    [...box.children].forEach(child=>{
+      if(child.id!=="masterAdminPanel" && child.id!=="masterStatus") child.classList.add("hidden");
+    });
+  }
+  $("masterStatus")?.classList.add("hidden");
+  $("masterAdminPanel")?.classList.remove("hidden");
+  ["studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView"].forEach(id=>$(id)?.classList.add("hidden"));
+}
+async function routeAuthenticatedUser(user){
+  if(!user)return;
+  try{
+    const adminSnap=await getDoc(masterAdminDoc(user.uid));
+    if(adminSnap.exists() && adminSnap.data().active===true){
+      masterAdminUser=user;
+      showMasterOnlyDashboard();
+      await loadMasterApplications();
+      return;
+    }
+  }catch(e){
+    console.warn("Master Admin role check failed; checking school profile.",e);
+  }
+  openSchoolDashboard(user);
+}
 // सामान्य स्कूल लिंक पर केवल School OTP Login दिखेगा.
 // Master Admin के लिए सीधे URL के अंत में #master-admin खोलें.
 function applyLoginViewMode(){
@@ -1132,6 +1166,17 @@ $("submitSchoolApplication").onclick=async()=>{
     $("registrationStatus").textContent="आवेदन जमा नहीं हुआ: "+(e.code||e.message)+"। Firestore Rules में SchoolApplications create अनुमति जोड़नी होगी।";
   }finally{btn.disabled=false;}
 };
+$("masterLogout").onclick=async()=>{
+  masterAdminUser=null;
+  currentUser=null;
+  currentSchoolId=null;
+  try{await signOut(auth);}catch(e){$("masterStatus").textContent="लॉगआउट त्रुटि: "+(e.code||e.message);}
+  $("masterAdminPanel")?.classList.add("hidden");
+  $("masterLoginBox")?.classList.remove("hidden");
+  $("loginPanel")?.classList.remove("hidden");
+  $("masterStatus")?.classList.remove("hidden");
+  applyLoginViewMode();
+};
 $("masterLogin").onclick=async()=>{
   const email=$("masterEmail").value.trim(),password=$("masterPassword").value;
   if(!email||!password){$("masterStatus").textContent="Admin ईमेल और पासवर्ड भरें।";return;}
@@ -1145,7 +1190,7 @@ $("masterLogin").onclick=async()=>{
     }
     masterAdminUser=cred.user;
     $("masterStatus").textContent="Master Admin सत्यापित।";
-    $("masterAdminPanel").classList.remove("hidden");
+    showMasterOnlyDashboard();
     await loadMasterApplications();
   }catch(e){$("masterStatus").textContent="Admin लॉगिन नहीं हुआ: "+(e.code||e.message);}
   finally{btn.disabled=false;}
@@ -2007,16 +2052,20 @@ async function openSchoolDashboard(user){
   profileLoadInFlight={uid:user.uid,promise};
   try{return await promise;}finally{if(profileLoadInFlight?.promise===promise)profileLoadInFlight=null;}
 }
-if(!isPublicExam)onAuthStateChanged(auth,user=>{
+if(!isPublicExam)onAuthStateChanged(auth,async user=>{
   currentUser=user;
   if(!user){
     currentSchoolId=null;
+    masterAdminUser=null;
+    $("masterAdminPanel")?.classList.add("hidden");
     $("dashboard").classList.add("hidden");
     $("loginPanel").classList.remove("hidden");
+    $("masterStatus")?.classList.remove("hidden");
+    applyLoginViewMode();
     ["studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView"].forEach(id=>$(id)?.classList.add("hidden"));
     return;
   }
-  openSchoolDashboard(user);
+  await routeAuthenticatedUser(user);
 });
 $("logout").onclick=async()=>{
  currentSchoolId=null;studentRows=[];currentUser=null;
