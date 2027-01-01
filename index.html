@@ -1165,6 +1165,8 @@ function applyLoginViewMode(){
   $("schoolOtpLoginBox")?.classList.toggle("hidden",!isSchoolRoute);
   $("schoolRegistrationBox")?.classList.toggle("hidden",!isMasterRoute);
   $("masterLoginBox")?.classList.toggle("hidden",!isMasterRoute);
+  $("mainDemoBox")?.classList.add("hidden");
+  $("demoRequestFormBox")?.classList.add("hidden");
   if(isMasterRoute){
     $("loginPanel")?.querySelector("h1") && ($("loginPanel").querySelector("h1").textContent="Master Admin Login");
   }else if(isSchoolRoute){
@@ -1181,39 +1183,6 @@ $("chooseMasterLogin")?.addEventListener("click",()=>{
 });
 applyLoginViewMode();
 window.addEventListener("hashchange",applyLoginViewMode);
-
-$("chooseDemoView")?.addEventListener("click",()=>{
-  $("roleLanding")?.classList.add("hidden");
-  $("loginPanel")?.classList.add("hidden");
-  $("demoRequestFormBox")?.classList.add("hidden");
-  $("mainDemoBox")?.classList.remove("hidden");
-  const frame=$("safeDemoFrame");
-  if(frame && frame.src==="about:blank") frame.src=frame.dataset.src;
-  $("mainDemoBox")?.scrollIntoView({behavior:"smooth",block:"start"});
-});
-$("chooseDemoForm")?.addEventListener("click",()=>{
-  $("roleLanding")?.classList.add("hidden");
-  $("loginPanel")?.classList.add("hidden");
-  $("mainDemoBox")?.classList.add("hidden");
-  $("demoRequestFormBox")?.classList.remove("hidden");
-  $("demoRequestFormBox")?.scrollIntoView({behavior:"smooth",block:"start"});
-});
-$("sendDemoWhatsApp")?.addEventListener("click",()=>{
-  const school=$("demoSchoolName").value.trim();
-  const person=$("demoContactName").value.trim();
-  const mobile=$("demoMobile").value.replace(/\\D/g,"");
-  const district=$("demoDistrict").value.trim();
-  const preferred=$("demoPreferredTime").value.trim();
-  if(!school||!person||mobile.length!==10){
-    $("demoFormStatus").textContent="स्कूल का नाम, संपर्क व्यक्ति और सही 10 अंकों का मोबाइल नंबर भरें।";
-    return;
-  }
-  const message=["Vidya Core ERP Demo Request","स्कूल: "+school,"संपर्क व्यक्ति: "+person,"मोबाइल: "+mobile,
-    "जिला: "+district,"डेमो का समय: "+preferred].join("\\n");
-  window.open("https://wa.me/918104924116?text="+encodeURIComponent(message),"_blank","noopener");
-  $("demoFormStatus").textContent="WhatsApp खुल रहा है। संदेश जाँचकर Send दबाएँ।";
-});
-
 
 $("submitSchoolApplication").onclick=async()=>{
   const schoolName=$("regSchoolName").value.trim(),contactName=$("regContactName").value.trim();
@@ -2305,52 +2274,49 @@ function printIssueCertificate(id,x,w){const esc=certEsc;const schoolSettings=re
 
 
 
+
 </script><script>
 (function(){
-  const el=id=>document.getElementById(id);
-  const show=id=>{const n=el(id);if(n)n.classList.remove("hidden");};
-  const hide=id=>{const n=el(id);if(n)n.classList.add("hidden");};
-  function openDemo(){
+  function get(id){return document.getElementById(id);}
+  function show(id){var e=get(id);if(e)e.classList.remove("hidden");}
+  function hide(id){var e=get(id);if(e)e.classList.add("hidden");}
+  function goDemo(){
     hide("roleLanding");hide("loginPanel");hide("demoRequestFormBox");show("mainDemoBox");
-    const frame=el("safeDemoFrame");
+    var frame=get("safeDemoFrame");
     if(frame){
-      const target=frame.getAttribute("data-src")||"./demo.html";
+      var target=frame.getAttribute("data-src")||"./demo.html";
       if(!frame.getAttribute("src")||frame.getAttribute("src")==="about:blank") frame.setAttribute("src",target);
     }
-    el("mainDemoBox")?.scrollIntoView({behavior:"smooth",block:"start"});
+    get("mainDemoBox").scrollIntoView({behavior:"smooth",block:"start"});
   }
-  function openForm(){
+  function goForm(){
     hide("roleLanding");hide("loginPanel");hide("mainDemoBox");show("demoRequestFormBox");
-    el("demoRequestFormBox")?.scrollIntoView({behavior:"smooth",block:"start"});
+    get("demoRequestFormBox").scrollIntoView({behavior:"smooth",block:"start"});
   }
-  el("chooseDemoView")?.addEventListener("click",openDemo);
-  el("chooseDemoForm")?.addEventListener("click",openForm);
-
-  el("sendDemoWhatsApp")?.addEventListener("click",function(){
-    const value=id=>(el(id)?.value||"").trim();
-    const mobile=value("demoMobile").replace(/\D/g,"");
-    const status=el("demoFormStatus");
-    if(!value("demoSchoolName")||!value("demoContactName")||mobile.length!==10){
+  var demoBtn=get("chooseDemoView");
+  if(demoBtn)demoBtn.addEventListener("click",goDemo);
+  var formBtn=get("chooseDemoForm");
+  if(formBtn)formBtn.addEventListener("click",goForm);
+  var sendBtn=get("sendDemoWhatsApp");
+  if(sendBtn)sendBtn.addEventListener("click",function(){
+    var val=function(id){var e=get(id);return e?(e.value||"").trim():"";};
+    var mobile=val("demoMobile").replace(/\D/g,"");
+    var status=get("demoFormStatus");
+    if(!val("demoSchoolName")||!val("demoContactName")||mobile.length!==10){
       if(status)status.textContent="स्कूल का नाम, संपर्क व्यक्ति और सही 10 अंकों का मोबाइल नंबर भरें।";
       return;
     }
-    const lines=[
+    var msg=[
       "Vidya Core ERP Demo Request",
-      "स्कूल: "+value("demoSchoolName"),
-      "संपर्क व्यक्ति: "+value("demoContactName"),
+      "स्कूल: "+val("demoSchoolName"),
+      "संपर्क व्यक्ति: "+val("demoContactName"),
       "मोबाइल: "+mobile,
-      "जिला: "+value("demoDistrict"),
-      "डेमो का समय: "+value("demoPreferredTime")
-    ];
-    const url="https://wa.me/918104924116?text="+encodeURIComponent(lines.join("\n"));
+      "जिला: "+val("demoDistrict"),
+      "डेमो का समय: "+val("demoPreferredTime")
+    ].join("\n");
     if(status)status.textContent="WhatsApp खुल रहा है। संदेश जाँचकर Send दबाएँ।";
-    window.location.href=url;
+    window.location.href="https://wa.me/918104924116?text="+encodeURIComponent(msg);
   });
-
-  // If page is opened with a login hash, retain normal login route; otherwise show landing.
-  if(location.hash!=="#school-login"&&location.hash!=="#master-admin"){
-    hide("loginPanel");show("roleLanding");hide("mainDemoBox");hide("demoRequestFormBox");
-  }
 })();
 </script>
 
