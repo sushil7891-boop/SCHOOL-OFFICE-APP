@@ -838,13 +838,109 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
   </div>
 </footer>
 <script type="module">
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB5Xu1r_Wn7YMJPi8D-RQNhLCR8OOGVNag",
+  authDomain: "vidya-core-erp-bb045.firebaseapp.com",
+  projectId: "vidya-core-erp-bb045",
+  storageBucket: "vidya-core-erp-bb045.firebasestorage.app",
+  messagingSenderId: "626841678188",
+  appId: "1:626841678188:web:69139c19a160c205ae4349"
+};
+
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const byId = id => document.getElementById(id);
+let verifier = null;
+let confirmation = null;
+
+function message(text, error = false) {
+  const el = byId("message");
+  if (el) {
+    el.textContent = text;
+    el.className = "status" + (error ? " warn" : "");
+  }
+}
+function clearVerifier() {
+  if (verifier) {
+    try { verifier.clear(); } catch (_) {}
+    verifier = null;
+  }
+  const box = byId("recaptcha-container");
+  if (box) box.innerHTML = "";
+}
+async function makeVerifier() {
+  if (!verifier) {
+    const box = byId("recaptcha-container");
+    if (!box) throw new Error("reCAPTCHA का स्थान पेज पर नहीं मिला।");
+    verifier = new RecaptchaVerifier(auth, box, { size: "normal" });
+    await verifier.render();
+  }
+  return verifier;
+}
+
+async function sendOtp() {
+  const button = byId("sendOtp");
+  const phone = (byId("phone")?.value || "").trim().replace(/[\s()-]/g, "");
+  if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
+    message("मोबाइल नंबर +91XXXXXXXXXX जैसे देश कोड सहित लिखें।", true);
+    return;
+  }
+  button.disabled = true;
+  confirmation = null;
+  message("reCAPTCHA लोड हो रहा है…");
+  try {
+    await setPersistence(auth, browserLocalPersistence);
+    const captcha = await makeVerifier();
+    message("reCAPTCHA पूरा करें। OTP भेजा जा रहा है…");
+    confirmation = await signInWithPhoneNumber(auth, phone, captcha);
+    message("OTP भेज दिया गया है। SMS में आया 6 अंकों का OTP दर्ज करें।");
+  } catch (e) {
+    confirmation = null;
+    const code = e?.code || "";
+    message("OTP नहीं भेजा जा सका: " + (code || e?.message || "अज्ञात त्रुटि") +
+      "\nFirebase Phone provider, Authorized domains और Phone Auth की सेटिंग जाँचें।", true);
+    clearVerifier();
+  } finally {
+    button.disabled = false;
+  }
+}
+async function verifyOtp() {
+  const button = byId("verifyOtp");
+  const code = (byId("otp")?.value || "").trim();
+  if (!confirmation) {
+    message("पहले OTP भेजें और सफल संदेश आने के बाद SMS वाला OTP भरें।", true);
+    return;
+  }
+  if (!/^\d{6}$/.test(code)) {
+    message("6 अंकों का OTP दर्ज करें।", true);
+    return;
+  }
+  button.disabled = true;
+  try {
+    await confirmation.confirm(code);
+    message("OTP सत्यापित। खाते की अनुमति जाँची जा रही है…");
+  } catch (e) {
+    message("OTP सत्यापन नहीं हुआ: " + (e?.code || e?.message || "अज्ञात त्रुटि"), true);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+byId("sendOtp")?.addEventListener("click", sendOtp);
+byId("verifyOtp")?.addEventListener("click", verifyOtp);
+</script>
+<script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, collection, addDoc, getDocs, query, orderBy, where, setDoc, serverTimestamp, updateDoc, deleteDoc, Timestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import * as XLSX from "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm";
 const firebaseConfig={apiKey:"AIzaSyB5Xu1r_Wn7YMJPi8D-RQNhLCR8OOGVNag",authDomain:"vidya-core-erp-bb045.firebaseapp.com",projectId:"vidya-core-erp-bb045",storageBucket:"vidya-core-erp-bb045.firebasestorage.app",messagingSenderId:"626841678188",appId:"1:626841678188:web:69139c19a160c205ae4349"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-// Keep the verified school login active after page refresh on this browser.\ntry { await setPersistence(auth, browserLocalPersistence); } catch (e) { console.warn("Auth persistence fallback:", e); }
+// Keep the verified school login active after page refresh on this browser.
+try { await setPersistence(auth, browserLocalPersistence); } catch (e) { console.warn("Auth persistence fallback:", e); }
 const $=id=>document.getElementById(id);let confirmation=null,verifier=null;
 function applySchoolOnlyLoginScreen(){
   const area=$("loginArea");
@@ -1989,34 +2085,6 @@ $('trReload').onclick=loadTransport;
 
 function showModuleView(id){['homeView','studentView','scholarView','attendanceView','feesView','examView','studentExamView','timetableView','staffView','libraryView','transportView','reportsView','schoolPortalView','paperMakerView','gatePassView','certificatesView','deviceIntegrationView','nepView','skillView','parentView','securityView'].forEach(x=>$(x)?.classList.add('hidden'));$(id).classList.remove('hidden')}
 function show(t,w=false){$("message").textContent=t;$("message").className="status"+(w?" warn":"")}
-async function getVerifier(){
-  if(!verifier){verifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});await verifier.render();}
-  return verifier;
-}
-$("sendOtp").onclick=async()=>{
-  const phone=$("phone").value.trim();
-  if(!/^\+[1-9]\d{7,14}$/.test(phone))return show("मोबाइल नंबर +91XXXXXXXXXX जैसे देश कोड सहित लिखें।",true);
-  $("sendOtp").disabled=true;confirmation=null;
-  try{
-    const captcha=await getVerifier();
-    confirmation=await signInWithPhoneNumber(auth,phone,captcha);
-    show("OTP भेज दिया गया है। अब SMS में आया OTP दर्ज करके लॉगिन करें।");
-  }catch(e){
-    confirmation=null;
-    show("OTP नहीं भेजा जा सका। कारण: "+(e.code||e.message||"अज्ञात त्रुटि")+"\nFirebase में Phone provider चालू और यह वेबसाइट Authorized domains में होना जरूरी है।",true);
-    if(verifier){try{await verifier.clear()}catch(_){}verifier=null;$("recaptcha-container").innerHTML="";}
-  }finally{$("sendOtp").disabled=false}
-};
-$("verifyOtp").onclick=async()=>{
-  const code=$("otp").value.trim();
-  if(!confirmation)return show("पहले OTP भेजें बटन दबाएँ। OTP भेजने का सफल संदेश आने के बाद ही 6 अंकों का कोड डालें।",true);
-  if(!/^\d{6}$/.test(code))return show("6 अंकों का OTP दर्ज करें।",true);
-  $("verifyOtp").disabled=true;
-  try{await confirmation.confirm(code);show("OTP सत्यापित। खाते की अनुमति जाँची जा रही है…")}
-  catch(e){show("OTP सत्यापन नहीं हुआ: "+(e.code||e.message||"अज्ञात त्रुटि"),true)}
-  finally{$("verifyOtp").disabled=false}
-};
-
 let marksStudentRows=[], lastClassResults=[];
 async function refreshMarksExamOptions(){
  try{let q=await getDocs(examsCollection());$('marksExamSelect').innerHTML='<option value="">परीक्षा चुनें</option>'+q.docs.map(d=>({id:d.id,...d.data()})).map(e=>'<option value="'+e.id+'">'+safeText(e.name)+' | '+safeText(e.session||'')+'</option>').join('')}
