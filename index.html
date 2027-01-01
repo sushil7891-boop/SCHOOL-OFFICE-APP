@@ -615,13 +615,12 @@ const transportCollection=()=>collection(db,"Schools",currentSchoolId,"Transport
 let pubExam=null,pubStarted=false,pubLocked=false,pubDone=false,pubTimer=null;
 function examMsg(t,b=false){$('examMessage').textContent=t;$('examMessage').className='status'+(b?' warn':'')}
 function openExamModule(){
+  showModuleView("examView");
   loadAdmitSettings();
   if(typeof refreshPtmStudents==='function')refreshPtmStudents();
   if(typeof loadClassTests==='function')loadClassTests();
   // Admit-card preview/printing uses the school's current student records.
   if(currentSchoolId) loadStudents();
- ['homeView','studentView','scholarView','attendanceView','feesView','studentExamView'].forEach(x=>$(x).classList.add('hidden'));
- $('examView').classList.remove('hidden');
  const sid=String(currentSchoolId||'').trim();
  $('examSchoolChip').textContent='स्कूल ID: '+(sid||'उपलब्ध नहीं');
  if(!sid){
@@ -656,7 +655,7 @@ async function loadAttendance(){
  attendanceRows=studentRows;document.querySelectorAll("[data-attendance-status]").forEach(s=>s.addEventListener("change",attendanceCounts));attendanceCounts();attendanceMsg("विद्यार्थी सूची तैयार है। बदलाव करके ‘उपस्थिति सेव करें’ दबाएँ।");
  }catch(e){$("attendanceList").className="student-empty";$("attendanceList").textContent="उपस्थिति सूची नहीं खुली: "+(e.code||e.message)+"। Firestore Rules में Attendance की अनुमति जोड़ें।";attendanceMsg("डेटा लोड नहीं हुआ। Firestore Rules जाँचें।",true)}
 }
-function openAttendanceModule(){$("homeView").classList.add("hidden");$("studentView").classList.add("hidden");$("scholarView").classList.add("hidden");$("feesView").classList.add("hidden");$("attendanceView").classList.remove("hidden");$("attendanceSchoolChip").textContent="स्कूल ID: "+currentSchoolId;if(!$("attendanceDate").value)$("attendanceDate").value=localDateValue();$("attendanceReportMonth").value=localDateValue().slice(0,7);loadAttendance()}
+function openAttendanceModule(){showModuleView("attendanceView");$("attendanceSchoolChip").textContent="स्कूल ID: "+currentSchoolId;if(!$("attendanceDate").value)$("attendanceDate").value=localDateValue();$("attendanceReportMonth").value=localDateValue().slice(0,7);loadAttendance()}
 
 async function loadMonthlyAttendanceReport(){
   const month=$("attendanceReportMonth").value;
@@ -758,7 +757,7 @@ async function loadFees(){
   }
 }
 function openFeesModule(){
-  $("homeView").classList.add("hidden");$("studentView").classList.add("hidden");$("scholarView").classList.add("hidden");$("attendanceView").classList.add("hidden");$("feesView").classList.remove("hidden");
+  showModuleView("feesView");
   $("feesSchoolChip").textContent="स्कूल ID: "+currentSchoolId;
   if(!$("feeDate").value)$("feeDate").value=localDateValue();
   loadFees();
@@ -888,7 +887,7 @@ async function loadStudents(){
   }
 }
 function openStudentModule(){
-  $("homeView").classList.add("hidden");$("scholarView").classList.add("hidden");$("attendanceView").classList.add("hidden");$("feesView").classList.add("hidden");$("studentView").classList.remove("hidden");
+  showModuleView("studentView");
   $("studentSchoolChip").textContent="स्कूल ID: "+currentSchoolId;
   loadStudents();
 }
@@ -954,7 +953,7 @@ function renderScholarRegister(){
     '</tbody></table>';
 }
 async function openScholarRegister(){
-  $("homeView").classList.add("hidden");$("studentView").classList.add("hidden");$("attendanceView").classList.add("hidden");$("feesView").classList.add("hidden");$("scholarView").classList.remove("hidden");
+  showModuleView("scholarView");
   $("scholarSchoolChip").textContent="स्कूल ID: "+currentSchoolId;
   $("scholarTable").textContent="रजिस्टर लोड हो रहा है…";
   try{const snap=await getDocs(query(studentCollection(),orderBy("name")));studentRows=snap.docs.map(d=>({id:d.id,...d.data()}));renderScholarRegister()}
