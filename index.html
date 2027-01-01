@@ -841,12 +841,41 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, collection, addDoc, getDocs, query, orderBy, where, setDoc, serverTimestamp, updateDoc, deleteDoc, Timestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-import * as XLSX from "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm";
 const firebaseConfig={apiKey:"AIzaSyB5Xu1r_Wn7YMJPi8D-RQNhLCR8OOGVNag",authDomain:"vidya-core-erp-bb045.firebaseapp.com",projectId:"vidya-core-erp-bb045",storageBucket:"vidya-core-erp-bb045.firebasestorage.app",messagingSenderId:"626841678188",appId:"1:626841678188:web:69139c19a160c205ae4349"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 // Keep the verified school login active after page refresh on this browser.
 try { await setPersistence(auth, browserLocalPersistence); } catch (e) { console.warn("Auth persistence fallback:", e); }
 const $=id=>document.getElementById(id);let confirmation=null,verifier=null;
+function show(t,w=false){$("message").textContent=t;$("message").className="status"+(w?" warn":"")}
+async function getVerifier(){
+  if(!verifier){verifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});await verifier.render();}
+  return verifier;
+}
+$("sendOtp").onclick=async()=>{
+  const phone=$("phone").value.trim();
+  if(!/^\+[1-9]\d{7,14}$/.test(phone))return show("मोबाइल नंबर +91XXXXXXXXXX जैसे देश कोड सहित लिखें।",true);
+  $("sendOtp").disabled=true;confirmation=null;
+  try{
+    const captcha=await getVerifier();
+    confirmation=await signInWithPhoneNumber(auth,phone,captcha);
+    show("OTP भेज दिया गया है। अब SMS में आया OTP दर्ज करके लॉगिन करें।");
+  }catch(e){
+    confirmation=null;
+    show("OTP नहीं भेजा जा सका। कारण: "+(e.code||e.message||"अज्ञात त्रुटि")+"\nFirebase में Phone provider चालू और यह वेबसाइट Authorized domains में होना जरूरी है।",true);
+    if(verifier){try{await verifier.clear()}catch(_){}verifier=null;$("recaptcha-container").innerHTML="";}
+  }finally{$("sendOtp").disabled=false}
+};
+$("verifyOtp").onclick=async()=>{
+  const code=$("otp").value.trim();
+  if(!confirmation)return show("पहले OTP भेजें बटन दबाएँ। OTP भेजने का सफल संदेश आने के बाद ही 6 अंकों का कोड डालें।",true);
+  if(!/^\d{6}$/.test(code))return show("6 अंकों का OTP दर्ज करें।",true);
+  $("verifyOtp").disabled=true;
+  try{await confirmation.confirm(code);show("OTP सत्यापित। खाते की अनुमति जाँची जा रही है…")}
+  catch(e){show("OTP सत्यापन नहीं हुआ: "+(e.code||e.message||"अज्ञात त्रुटि"),true)}
+  finally{$("verifyOtp").disabled=false}
+};
+
+
 function applySchoolOnlyLoginScreen(){
   const area=$("loginArea");
   if(!area)return;
@@ -995,7 +1024,7 @@ async function extractExamOcr(){
  }catch(e){$('examPdfStatus').textContent='OCR नहीं चल सका: '+(e.message||e)+'। इंटरनेट कनेक्शन जाँचें और दोबारा प्रयास करें।'}
  finally{if(worker)try{await worker.terminate()}catch(_){}btn.disabled=false;}
 }
-async function extractExamExcel(){const f=$('examExcelFile').files?.[0];if(!f)return $('examPdfStatus').textContent='पहले Excel फाइल चुनें।';$('extractExamExcel').disabled=true;$('examPdfStatus').textContent='Excel पढ़ी जा रही है…';try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]],rows=XLSX.utils.sheet_to_json(ws,{defval:'',raw:false});if(!rows.length)throw Error('Excel में डेटा नहीं मिला।');const norm=s=>String(s||'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');const find=(r,names)=>{const k=Object.keys(r).find(x=>names.includes(norm(x)));return k?r[k]:''};const questions=rows.map((r,i)=>{const q=find(r,['question','प्रश्न','प्रश्न']);const opts=['A','B','C','D'].map(k=>find(r,[k,k.toLowerCase(),'option'+k,'विकल्प'+k]));const ans=String(find(r,['answer','correctanswer','उत्तर','सहीउत्तर'])||'').trim().toUpperCase();if(!q||opts.some(x=>!String(x).trim()))throw Error('Excel की पंक्ति '+(i+2)+' में Question और A, B, C, D भरें।');return {q:String(q),opts:opts.map(String),ans}});$('examQuestions').value=questions.map((x,i)=>(i+1)+'. '+x.q+'\n(A) '+x.opts[0]+'  (B) '+x.opts[1]+'\n(C) '+x.opts[2]+'  (D) '+x.opts[3]).join('\n\n');$('examAnswerKey').value=questions.map((x,i)=>x.ans?`${i+1}=${x.ans}`:'').filter(Boolean).join(', ');$('examPdfStatus').textContent=questions.length+' प्रश्न Excel से भरे गए। उत्तर कुंजी और प्रश्न जाँच लें।'}catch(e){$('examPdfStatus').textContent='Excel नहीं पढ़ी गई: '+(e.message||e)}finally{$('extractExamExcel').disabled=false}}
+async function extractExamExcel(){const XLSX=await import("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm");const f=$('examExcelFile').files?.[0];if(!f)return $('examPdfStatus').textContent='पहले Excel फाइल चुनें।';$('extractExamExcel').disabled=true;$('examPdfStatus').textContent='Excel पढ़ी जा रही है…';try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]],rows=XLSX.utils.sheet_to_json(ws,{defval:'',raw:false});if(!rows.length)throw Error('Excel में डेटा नहीं मिला।');const norm=s=>String(s||'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');const find=(r,names)=>{const k=Object.keys(r).find(x=>names.includes(norm(x)));return k?r[k]:''};const questions=rows.map((r,i)=>{const q=find(r,['question','प्रश्न','प्रश्न']);const opts=['A','B','C','D'].map(k=>find(r,[k,k.toLowerCase(),'option'+k,'विकल्प'+k]));const ans=String(find(r,['answer','correctanswer','उत्तर','सहीउत्तर'])||'').trim().toUpperCase();if(!q||opts.some(x=>!String(x).trim()))throw Error('Excel की पंक्ति '+(i+2)+' में Question और A, B, C, D भरें।');return {q:String(q),opts:opts.map(String),ans}});$('examQuestions').value=questions.map((x,i)=>(i+1)+'. '+x.q+'\n(A) '+x.opts[0]+'  (B) '+x.opts[1]+'\n(C) '+x.opts[2]+'  (D) '+x.opts[3]).join('\n\n');$('examAnswerKey').value=questions.map((x,i)=>x.ans?`${i+1}=${x.ans}`:'').filter(Boolean).join(', ');$('examPdfStatus').textContent=questions.length+' प्रश्न Excel से भरे गए। उत्तर कुंजी और प्रश्न जाँच लें।'}catch(e){$('examPdfStatus').textContent='Excel नहीं पढ़ी गई: '+(e.message||e)}finally{$('extractExamExcel').disabled=false}}
 async function extractExamWord(){const f=$('examWordFile').files?.[0];if(!f)return $('examPdfStatus').textContent='पहले Word (.docx) फाइल चुनें।';$('extractExamWord').disabled=true;$('examPdfStatus').textContent='Word फाइल पढ़ी जा रही है…';try{const mammoth=await import('https://cdn.jsdelivr.net/npm/mammoth@1.8.0/+esm');const result=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});$('examQuestions').value=result.value;$('examPdfStatus').textContent='Word से टेक्स्ट भरा गया। प्रश्नों के नीचे (A), (B), (C), (D) विकल्प होने चाहिए। अब उत्तर कुंजी भरें और जाँचें।'}catch(e){$('examPdfStatus').textContent='Word फाइल नहीं पढ़ी जा सकी: '+(e.message||e)}finally{$('extractExamWord').disabled=false}}
 $('extractExamPdf').onclick=extractExamPdf;$('extractExamOcr').onclick=extractExamOcr;$('extractExamExcel').onclick=extractExamExcel;$('extractExamWord').onclick=extractExamWord;
 $('downloadExamTemplate').onclick=()=>{const ws=XLSX.utils.json_to_sheet([{Question:'भारत की राजधानी कहाँ है?',A:'दिल्ली',B:'जयपुर',C:'जोधपुर',D:'राजस्थान',Answer:'A'},{Question:'भारत का राष्ट्रीय पक्षी कौन है?',A:'तोता',B:'मोर',C:'कबूतर',D:'कौआ',Answer:'B'}]);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Questions');XLSX.writeFile(wb,'Vidya-Core-ERP-Exam-Question-Template.xlsx')};
@@ -1989,35 +2018,6 @@ $('transportView').addEventListener('click',async e=>{
 $('trReload').onclick=loadTransport;
 
 function showModuleView(id){['homeView','studentView','scholarView','attendanceView','feesView','examView','studentExamView','timetableView','staffView','libraryView','transportView','reportsView','schoolPortalView','paperMakerView','gatePassView','certificatesView','deviceIntegrationView','nepView','skillView','parentView','securityView'].forEach(x=>$(x)?.classList.add('hidden'));$(id).classList.remove('hidden')}
-function show(t,w=false){$("message").textContent=t;$("message").className="status"+(w?" warn":"")}
-async function getVerifier(){
-  if(!verifier){verifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});await verifier.render();}
-  return verifier;
-}
-$("sendOtp").onclick=async()=>{
-  const phone=$("phone").value.trim();
-  if(!/^\+[1-9]\d{7,14}$/.test(phone))return show("मोबाइल नंबर +91XXXXXXXXXX जैसे देश कोड सहित लिखें।",true);
-  $("sendOtp").disabled=true;confirmation=null;
-  try{
-    const captcha=await getVerifier();
-    confirmation=await signInWithPhoneNumber(auth,phone,captcha);
-    show("OTP भेज दिया गया है। अब SMS में आया OTP दर्ज करके लॉगिन करें।");
-  }catch(e){
-    confirmation=null;
-    show("OTP नहीं भेजा जा सका। कारण: "+(e.code||e.message||"अज्ञात त्रुटि")+"\nFirebase में Phone provider चालू और यह वेबसाइट Authorized domains में होना जरूरी है।",true);
-    if(verifier){try{await verifier.clear()}catch(_){}verifier=null;$("recaptcha-container").innerHTML="";}
-  }finally{$("sendOtp").disabled=false}
-};
-$("verifyOtp").onclick=async()=>{
-  const code=$("otp").value.trim();
-  if(!confirmation)return show("पहले OTP भेजें बटन दबाएँ। OTP भेजने का सफल संदेश आने के बाद ही 6 अंकों का कोड डालें।",true);
-  if(!/^\d{6}$/.test(code))return show("6 अंकों का OTP दर्ज करें।",true);
-  $("verifyOtp").disabled=true;
-  try{await confirmation.confirm(code);show("OTP सत्यापित। खाते की अनुमति जाँची जा रही है…")}
-  catch(e){show("OTP सत्यापन नहीं हुआ: "+(e.code||e.message||"अज्ञात त्रुटि"),true)}
-  finally{$("verifyOtp").disabled=false}
-};
-
 let marksStudentRows=[], lastClassResults=[];
 async function refreshMarksExamOptions(){
  try{let q=await getDocs(examsCollection());$('marksExamSelect').innerHTML='<option value="">परीक्षा चुनें</option>'+q.docs.map(d=>({id:d.id,...d.data()})).map(e=>'<option value="'+e.id+'">'+safeText(e.name)+' | '+safeText(e.session||'')+'</option>').join('')}
