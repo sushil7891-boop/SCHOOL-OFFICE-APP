@@ -148,9 +148,28 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 <button id="sendOtp">OTP भेजें</button><div id="recaptcha-container"></div>
 <label for="otp">OTP दर्ज करें</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="6 अंकों का OTP">
 <button id="verifyOtp">लॉगिन करें</button><div id="message" class="status">Firebase OTP लॉगिन तैयार है।</div>
-</div><div class="box"><h2 style="font-size:18px;margin:0 0 8px">नया स्कूल पंजीकरण</h2>
-<p class="muted">नया स्कूल आवेदन करेगा। Master Admin की मंजूरी के बाद ही उसका खाता सक्रिय होगा।</p>
-<div class="status warn">इस संस्करण में नया स्कूल पंजीकरण और Master Admin approval सक्रिय नहीं है। मौजूदा अधिकृत UserSchools प्रोफाइल वाले स्कूल OTP से लॉगिन कर सकते हैं।</div></div></div>
+</div>
+<div class="box">
+  <h2 style="font-size:18px;margin:0 0 8px">🏫 नया स्कूल पंजीकरण</h2>
+  <p class="muted">आवेदन जमा करें। Master Admin की मंजूरी के बाद स्कूल OTP लॉगिन सक्रिय किया जाएगा।</p>
+  <div class="field"><label>स्कूल का नाम *</label><input id="regSchoolName" placeholder="विद्यालय का पूरा नाम"></div>
+  <div class="field"><label>प्रबंधक / प्रधानाचार्य का नाम *</label><input id="regContactName" placeholder="पूरा नाम"></div>
+  <div class="field"><label>मोबाइल नंबर *</label><input id="regMobile" inputmode="tel" placeholder="10 अंकों का मोबाइल नंबर"></div>
+  <div class="field"><label>ईमेल</label><input id="regEmail" type="email" placeholder="school@example.com"></div>
+  <div class="field"><label>बोर्ड</label><select id="regBoard"><option>RBSE</option><option>CBSE</option><option>ICSE</option><option>अन्य</option></select></div>
+  <div class="field"><label>स्कूल का पता *</label><textarea id="regAddress" rows="2" placeholder="पूरा पता"></textarea></div>
+  <button type="button" id="submitSchoolApplication">स्कूल पंजीकरण आवेदन भेजें</button>
+  <div id="registrationStatus" class="status">सभी * वाले विवरण भरें।</div>
+</div>
+<div class="box">
+  <h2 style="font-size:18px;margin:0 0 8px">🔐 Master Admin Login</h2>
+  <p class="muted">यह प्रवेश केवल पहले से अधिकृत Master Admin ईमेल खातों के लिए है।</p>
+  <label for="masterEmail">Admin ईमेल</label><input id="masterEmail" type="email" autocomplete="username" placeholder="admin@example.com">
+  <label for="masterPassword">पासवर्ड</label><input id="masterPassword" type="password" autocomplete="current-password" placeholder="Admin password">
+  <button type="button" id="masterLogin">Master Admin Login</button>
+  <div id="masterStatus" class="status">अनधिकृत ईमेल से प्रवेश नहीं मिलेगा।</div>
+  <div id="masterAdminPanel" class="hidden"><h3>स्कूल आवेदन</h3><div id="masterApplications">आवेदन लोड हो रहे हैं…</div></div>
+</div></div>
 </section>
 <section id="dashboard" class="dash-shell hidden">
  <aside class="sidebar"><div class="side-brand">🏫 Vidya Core ERP</div>
@@ -680,7 +699,7 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 </footer>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, collection, addDoc, getDocs, query, orderBy, where, setDoc, serverTimestamp, updateDoc, deleteDoc, Timestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyB5Xu1r_Wn7YMJPi8D-RQNhLCR8OOGVNag",authDomain:"vidya-core-erp-bb045.firebaseapp.com",projectId:"vidya-core-erp-bb045",storageBucket:"vidya-core-erp-bb045.firebasestorage.app",messagingSenderId:"626841678188",appId:"1:626841678188:web:69139c19a160c205ae4349"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
@@ -960,6 +979,71 @@ $("saveParentMessage").onclick=async()=>{
 async function loadParentMessages(){
   const snap=await getDocs(parentMessagesCollection()),rows=snap.docs.map(d=>({id:d.id,...d.data()}));
   $("parentMessages").innerHTML=rows.length?rows.map(r=>'<div class="nep-record"><strong>'+safeText(r.type)+' · '+safeText(r.title)+'</strong><span>'+safeText(r.body)+'</span><small>'+safeText(r.className||"सभी कक्षाएँ")+(r.dueDate?" · अंतिम तारीख "+safeText(r.dueDate):"")+'</small></div>').join(""):"अभी कोई संदेश प्रकाशित नहीं है।";
+}
+
+
+const schoolApplicationsCollection=()=>collection(db,"SchoolApplications");
+const masterAdminDoc=uid=>doc(db,"SystemAdmins",uid);
+let masterAdminUser=null;
+$("submitSchoolApplication").onclick=async()=>{
+  const schoolName=$("regSchoolName").value.trim(),contactName=$("regContactName").value.trim();
+  const mobile=$("regMobile").value.replace(/\D/g,""),address=$("regAddress").value.trim();
+  const email=$("regEmail").value.trim();
+  if(!schoolName||!contactName||mobile.length!==10||!address){
+    $("registrationStatus").textContent="स्कूल नाम, संपर्क व्यक्ति, सही 10 अंकों का मोबाइल और पता भरना जरूरी है।";return;
+  }
+  const btn=$("submitSchoolApplication");btn.disabled=true;
+  try{
+    const ref=await addDoc(schoolApplicationsCollection(),{
+      schoolName,contactName,mobile,email,board:$("regBoard").value,address,
+      status:"pending",createdAt:serverTimestamp()
+    });
+    $("registrationStatus").textContent="आवेदन जमा हो गया। आवेदन संख्या: "+ref.id+"। Master Admin की जाँच और मंजूरी के बाद आगे की प्रक्रिया होगी।";
+    ["regSchoolName","regContactName","regMobile","regEmail","regAddress"].forEach(id=>$(id).value="");
+  }catch(e){
+    $("registrationStatus").textContent="आवेदन जमा नहीं हुआ: "+(e.code||e.message)+"। Firestore Rules में SchoolApplications create अनुमति जोड़नी होगी।";
+  }finally{btn.disabled=false;}
+};
+$("masterLogin").onclick=async()=>{
+  const email=$("masterEmail").value.trim(),password=$("masterPassword").value;
+  if(!email||!password){$("masterStatus").textContent="Admin ईमेल और पासवर्ड भरें।";return;}
+  const btn=$("masterLogin");btn.disabled=true;
+  try{
+    const cred=await signInWithEmailAndPassword(auth,email,password);
+    const adminSnap=await getDoc(masterAdminDoc(cred.user.uid));
+    if(!adminSnap.exists()||adminSnap.data().active!==true){
+      await signOut(auth);
+      $("masterStatus").textContent="यह खाता Master Admin के रूप में अधिकृत नहीं है।";return;
+    }
+    masterAdminUser=cred.user;
+    $("masterStatus").textContent="Master Admin सत्यापित।";
+    $("masterAdminPanel").classList.remove("hidden");
+    await loadMasterApplications();
+  }catch(e){$("masterStatus").textContent="Admin लॉगिन नहीं हुआ: "+(e.code||e.message);}
+  finally{btn.disabled=false;}
+};
+async function loadMasterApplications(){
+  if(!masterAdminUser)return;
+  try{
+    const snap=await getDocs(query(schoolApplicationsCollection(),orderBy("createdAt","desc")));
+    const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+    $("masterApplications").innerHTML=rows.length?rows.map(r=>
+      '<div class="nep-record"><div><strong>'+safeText(r.schoolName)+'</strong><br><small>'+safeText(r.contactName)+' · '+safeText(r.mobile)+' · '+safeText(r.board)+'</small><br><small>'+safeText(r.address)+'</small><br><small>स्थिति: '+safeText(r.status||"pending")+' · ID: '+safeText(r.id)+'</small></div>'+
+      (r.status==="pending"?'<button type="button" data-approve-school="'+safeText(r.id)+'">मंजूरी दें</button><button type="button" class="secondary" data-reject-school="'+safeText(r.id)+'">अस्वीकार</button>':'')+'</div>'
+    ).join(""):"अभी कोई आवेदन नहीं है।";
+    $("masterApplications").querySelectorAll("[data-approve-school]").forEach(b=>b.onclick=()=>reviewSchoolApplication(b.dataset.approveSchool,"approved"));
+    $("masterApplications").querySelectorAll("[data-reject-school]").forEach(b=>b.onclick=()=>reviewSchoolApplication(b.dataset.rejectSchool,"rejected"));
+  }catch(e){$("masterApplications").textContent="आवेदन नहीं खुले: "+(e.code||e.message)+"। Master Admin Firestore Rules जाँचें।";}
+}
+async function reviewSchoolApplication(id,status){
+  if(!masterAdminUser)return;
+  const schoolId=status==="approved"?("SCH-"+id.slice(0,8).toUpperCase()):"";
+  try{
+    await updateDoc(doc(schoolApplicationsCollection(),id),{
+      status,schoolId:schoolId||null,reviewedAt:serverTimestamp(),reviewedBy:masterAdminUser.uid
+    });
+    await loadMasterApplications();
+  }catch(e){$("masterApplications").textContent="स्थिति अपडेट नहीं हुई: "+(e.code||e.message);}
 }
 
 function attendanceMsg(t,isError=false){$("attendanceMessage").textContent=t;$("attendanceMessage").style.background=isError?"#fff0f0":"#f0f5ff";$("attendanceMessage").style.color=isError?"#a33":"#24477f"}
