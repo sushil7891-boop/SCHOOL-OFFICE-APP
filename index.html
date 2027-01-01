@@ -139,9 +139,51 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 .nep-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.nep-tab{background:#eaf1fb;color:#17345b;border:1px solid #cbd8ea}.nep-tab.active{background:#245fba;color:#fff}.nep-panel{margin:12px 0}.nep-actions{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.nep-record{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid #dbe4ef;border-radius:9px;padding:10px;margin:7px 0;background:#fff}.nep-record small{color:#64748b}
 .nep-record{line-height:1.5}.student-view .box textarea{max-width:100%}
 </style><style>.gp-print-btn{padding:7px 10px!important;background:#1762b5!important;color:#fff!important;border:0!important;border-radius:7px!important;white-space:nowrap}</style>
-</head><body>
+<style>
+.role-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:22px auto 8px;max-width:760px}
+.role-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:235px;padding:24px 20px;border:0;border-radius:20px;color:#fff;cursor:pointer;box-shadow:0 10px 24px rgba(15,35,70,.2);transition:transform .15s,box-shadow .15s;white-space:normal}
+.role-choice:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(15,35,70,.25)}
+.school-choice{background:linear-gradient(140deg,#0757a6,#168bd3)}
+.master-choice{background:linear-gradient(140deg,#54218e,#9a42c7)}
+.role-choice-icon{font-size:42px}
+.role-choice strong{font-size:25px}
+.role-choice small{font-size:14px;line-height:1.5;color:#fff}
+.role-choice-cta{margin-top:6px;padding:10px 18px;border:1px solid #ffffff99;border-radius:24px;background:#ffffff20;font-size:14px;font-weight:800}
+#masterAdminPanel{margin-top:16px;padding:20px;border-radius:18px;background:linear-gradient(145deg,#f4f7ff,#fff);border:1px solid #c8d7f0}
+#masterAdminPanel h3{font-size:24px;color:#193d78;margin:4px 0 16px}
+#masterAdminPanel button{min-height:44px;padding:11px 17px;border:0;border-radius:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,#1769aa,#258ed0);box-shadow:0 4px 10px #163b681f;margin:5px;cursor:pointer}
+#masterAdminPanel button.danger{background:linear-gradient(135deg,#b42332,#e14a54)}
+#masterAdminPanel button.secondary{background:linear-gradient(135deg,#5b45a5,#896bd0)}
+#masterAdminPanel .box{border-radius:14px;border:1px solid #d7e1f2;background:#fff;padding:15px}
+#masterSummary .box{min-height:86px;background:linear-gradient(145deg,#fff,#eaf2ff);border-left:5px solid #3277c8}
+#masterSummary .box:nth-child(2){border-left-color:#e5a323}
+#masterSummary .box:nth-child(3){border-left-color:#239b68}
+#masterSummary .box:nth-child(4){border-left-color:#c64c65}
+#masterSummary .box strong{display:block;color:#42536d;font-size:14px}
+#masterSummary .box div{font-size:26px;font-weight:900;color:#173b72;margin-top:7px}
+@media(max-width:620px){.role-choice-grid{grid-template-columns:1fr}.role-choice{min-height:190px;padding:20px}.role-choice strong{font-size:22px}#masterAdminPanel{padding:12px}#masterAdminPanel button{width:100%;margin:5px 0}}
+</style></head><body>
 <header><div class="brand">🏫 Vidya Core ERP</div><div class="tag">एक मंच • अनेक स्कूल • प्रत्येक स्कूल का अलग डेटा</div></header>
-<main><section class="panel login-wrap" id="loginPanel"><h1>स्कूल लॉगिन</h1>
+<main>
+<section id="roleLanding" class="panel" style="max-width:920px;margin:22px auto;padding:26px;text-align:center">
+  <div style="font-size:42px">🏫</div>
+  <h1 style="margin:8px 0;color:#173b72">Vidya Core ERP</h1>
+  <p class="muted" style="font-size:16px">एक मंच • अनेक स्कूल • प्रत्येक स्कूल का अलग डेटा</p>
+  <h2 style="margin:22px 0 14px">कृपया अपना लॉगिन चुनें</h2>
+  <div class="role-choice-grid">
+    <button type="button" id="chooseSchoolLogin" class="role-choice school-choice">
+      <span class="role-choice-icon">🏫</span><strong>School Login</strong>
+      <small>स्कूल के अधिकृत मोबाइल नंबर से OTP द्वारा प्रवेश</small>
+      <span class="role-choice-cta">स्कूल लॉगिन पर जाएँ →</span>
+    </button>
+    <button type="button" id="chooseMasterLogin" class="role-choice master-choice">
+      <span class="role-choice-icon">👑</span><strong>Master Login</strong>
+      <small>Master Admin के अधिकृत ईमेल और पासवर्ड से प्रवेश</small>
+      <span class="role-choice-cta">Master लॉगिन पर जाएँ →</span>
+    </button>
+  </div>
+</section>
+<section class="panel login-wrap hidden" id="loginPanel"><h1>स्कूल लॉगिन</h1>
 <p class="muted">पंजीकृत स्कूल के अधिकृत मोबाइल नंबर से OTP लेकर प्रवेश करें। केवल सक्रिय यूजर प्रोफाइल वाले खाते प्रवेश कर सकेंगे।</p>
 <div class="grid" id="loginArea"><div class="box" id="schoolOtpLoginBox">
 <label for="phone">मोबाइल नंबर (देश कोड सहित)</label><input id="phone" type="tel" placeholder="+919876543210" autocomplete="tel">
@@ -213,23 +255,7 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 <div class="box" id="mainDemoBox" style="margin-top:18px;border:2px solid #d6a33a">
   <h2 style="font-size:19px;margin:0 0 8px">👀 Vidya Core ERP Demo</h2>
   <p class="muted">यह केवल नमूना डेमो है। इसमें वास्तविक स्कूल का डेटा नहीं खुलेगा और मुख्य ERP के रिकॉर्ड में बदलाव नहीं किया जा सकेगा। डेमो फॉर्म भरकर अनुरोध भेज सकते हैं।</p>
-  <div class="box" id="demoRequestFormBox" style="margin:12px 0;border:1px solid #cbd5e1">
-    <h3 style="margin:0 0 8px">📩 डेमो के लिए अनुरोध करें</h3>
-    <p class="muted">जानकारी भरें। WhatsApp खुलेगा और अनुरोध का संदेश तैयार मिलेगा।</p>
-    <label for="demoSchoolName">स्कूल का नाम *</label>
-    <input id="demoSchoolName" type="text" required maxlength="120" placeholder="स्कूल का नाम">
-    <label for="demoContactName">संचालक / संपर्क व्यक्ति का नाम *</label>
-    <input id="demoContactName" type="text" required maxlength="100" placeholder="पूरा नाम">
-    <label for="demoMobile">मोबाइल नंबर *</label>
-    <input id="demoMobile" type="tel" inputmode="numeric" pattern="[0-9]{10}" required maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
-    <label for="demoDistrict">जिला</label>
-    <input id="demoDistrict" type="text" maxlength="80" placeholder="जिला">
-    <label for="demoPreferredTime">डेमो के लिए सुविधाजनक समय</label>
-    <input id="demoPreferredTime" type="text" maxlength="80" placeholder="जैसे: शाम 5 बजे">
-    <button type="button" id="sendDemoWhatsApp" class="primary" style="width:100%;margin-top:12px">WhatsApp पर डेमो अनुरोध भेजें</button>
-    <div id="demoRequestStatus" class="status" aria-live="polite">बटन दबाने पर WhatsApp खुलेगा। वहाँ Send दबाएँ।</div>
-  </div>
-  <button type="button" id="showSafeDemo" aria-expanded="false">डेमो देखें (बिना लॉगिन)</button>
+  <button type="button" id="showSafeDemo" aria-expanded="false">डेमो देखें / डेमो फॉर्म भरें</button>
   <div id="safeDemoPanel" class="hidden" style="margin-top:14px">
     <iframe
       id="safeDemoFrame"
@@ -1117,49 +1143,31 @@ async function loadParentMessages(){
 const schoolApplicationsCollection=()=>collection(db,"SchoolApplications");
 const masterAdminDoc=uid=>doc(db,"SystemAdmins",uid);
 let masterAdminUser=null;
-function showMasterOnlyDashboard(){
-  // Master Admin के लिए स्कूल डैशबोर्ड और स्कूल लॉगिन छिपाएँ।
-  $("dashboard")?.classList.add("hidden");
-  $("loginPanel")?.classList.remove("hidden");
-  $("welcomeLanding")?.classList.add("hidden");
-  $("schoolOtpLoginBox")?.classList.add("hidden");
-  $("schoolRegistrationBox")?.classList.add("hidden");
-  $("mainDemoBox")?.classList.add("hidden");
-  $("masterLoginBox")?.classList.remove("hidden");
-  const box=$("masterLoginBox");
-  if(box){
-    [...box.children].forEach(child=>{
-      if(child.id!=="masterAdminPanel" && child.id!=="masterStatus") child.classList.add("hidden");
-    });
-  }
-  $("masterStatus")?.classList.add("hidden");
-  $("masterAdminPanel")?.classList.remove("hidden");
-  ["studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView"].forEach(id=>$(id)?.classList.add("hidden"));
-}
-async function routeAuthenticatedUser(user){
-  if(!user)return;
-  try{
-    const adminSnap=await getDoc(masterAdminDoc(user.uid));
-    if(adminSnap.exists() && adminSnap.data().active===true){
-      masterAdminUser=user;
-      showMasterOnlyDashboard();
-      await loadMasterApplications();
-      return;
-    }
-  }catch(e){
-    console.warn("Master Admin role check failed; checking school profile.",e);
-  }
-  openSchoolDashboard(user);
-}
 // सामान्य स्कूल लिंक पर केवल School OTP Login दिखेगा.
 // Master Admin के लिए सीधे URL के अंत में #master-admin खोलें.
 function applyLoginViewMode(){
   const isMasterRoute=location.hash==="#master-admin";
-  // School route: only school OTP login. Master route: only Master Admin login.
-  $("schoolOtpLoginBox")?.classList.toggle("hidden",isMasterRoute);
-  $("schoolRegistrationBox")?.classList.add("hidden");
+  const isSchoolRoute=location.hash==="#school-login";
+  const showLogin=isMasterRoute||isSchoolRoute;
+  $("roleLanding")?.classList.toggle("hidden",showLogin);
+  $("loginPanel")?.classList.toggle("hidden",!showLogin);
+  $("schoolOtpLoginBox")?.classList.toggle("hidden",!isSchoolRoute);
+  $("schoolRegistrationBox")?.classList.toggle("hidden",!isSchoolRoute);
   $("masterLoginBox")?.classList.toggle("hidden",!isMasterRoute);
+  if(isMasterRoute){
+    $("loginPanel")?.querySelector("h1") && ($("loginPanel").querySelector("h1").textContent="Master Admin Login");
+  }else if(isSchoolRoute){
+    $("loginPanel")?.querySelector("h1") && ($("loginPanel").querySelector("h1").textContent="स्कूल लॉगिन");
+  }
 }
+$("chooseSchoolLogin")?.addEventListener("click",()=>{
+  history.replaceState(null,"",location.pathname+location.search+"#school-login");
+  applyLoginViewMode();
+});
+$("chooseMasterLogin")?.addEventListener("click",()=>{
+  history.replaceState(null,"",location.pathname+location.search+"#master-admin");
+  applyLoginViewMode();
+});
 applyLoginViewMode();
 window.addEventListener("hashchange",applyLoginViewMode);
 
@@ -1182,17 +1190,6 @@ $("submitSchoolApplication").onclick=async()=>{
     $("registrationStatus").textContent="आवेदन जमा नहीं हुआ: "+(e.code||e.message)+"। Firestore Rules में SchoolApplications create अनुमति जोड़नी होगी।";
   }finally{btn.disabled=false;}
 };
-$("masterLogout").onclick=async()=>{
-  masterAdminUser=null;
-  currentUser=null;
-  currentSchoolId=null;
-  try{await signOut(auth);}catch(e){$("masterStatus").textContent="लॉगआउट त्रुटि: "+(e.code||e.message);}
-  $("masterAdminPanel")?.classList.add("hidden");
-  $("masterLoginBox")?.classList.remove("hidden");
-  $("loginPanel")?.classList.remove("hidden");
-  $("masterStatus")?.classList.remove("hidden");
-  applyLoginViewMode();
-};
 $("masterLogin").onclick=async()=>{
   const email=$("masterEmail").value.trim(),password=$("masterPassword").value;
   if(!email||!password){$("masterStatus").textContent="Admin ईमेल और पासवर्ड भरें।";return;}
@@ -1206,7 +1203,7 @@ $("masterLogin").onclick=async()=>{
     }
     masterAdminUser=cred.user;
     $("masterStatus").textContent="Master Admin सत्यापित।";
-    showMasterOnlyDashboard();
+    $("masterAdminPanel").classList.remove("hidden");
     await loadMasterApplications();
   }catch(e){$("masterStatus").textContent="Admin लॉगिन नहीं हुआ: "+(e.code||e.message);}
   finally{btn.disabled=false;}
@@ -2068,20 +2065,17 @@ async function openSchoolDashboard(user){
   profileLoadInFlight={uid:user.uid,promise};
   try{return await promise;}finally{if(profileLoadInFlight?.promise===promise)profileLoadInFlight=null;}
 }
-if(!isPublicExam)onAuthStateChanged(auth,async user=>{
+if(!isPublicExam)onAuthStateChanged(auth,user=>{
   currentUser=user;
   if(!user){
     currentSchoolId=null;
-    masterAdminUser=null;
-    $("masterAdminPanel")?.classList.add("hidden");
     $("dashboard").classList.add("hidden");
-    $("loginPanel").classList.remove("hidden");
-    $("masterStatus")?.classList.remove("hidden");
+    history.replaceState(null,"",location.pathname+location.search);
     applyLoginViewMode();
     ["studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView"].forEach(id=>$(id)?.classList.add("hidden"));
     return;
   }
-  await routeAuthenticatedUser(user);
+  openSchoolDashboard(user);
 });
 $("logout").onclick=async()=>{
  currentSchoolId=null;studentRows=[];currentUser=null;
@@ -2281,34 +2275,4 @@ if (safeDemoButton && safeDemoPanel && safeDemoFrame) {
   });
 }
 
-</script><script>
-(function(){
-  const byId=id=>document.getElementById(id);
-  const btn=byId("sendDemoWhatsApp");
-  if(!btn)return;
-  btn.addEventListener("click",function(){
-    const school=(byId("demoSchoolName").value||"").trim();
-    const contact=(byId("demoContactName").value||"").trim();
-    const mobile=(byId("demoMobile").value||"").replace(/\\D/g,"");
-    const district=(byId("demoDistrict").value||"").trim();
-    const time=(byId("demoPreferredTime").value||"").trim();
-    const status=byId("demoRequestStatus");
-    if(!school||!contact||!/^[0-9]{10}$/.test(mobile)){
-      status.textContent="कृपया स्कूल का नाम, संपर्क व्यक्ति और सही 10 अंकों का मोबाइल नंबर भरें।";
-      return;
-    }
-    const message=[
-      "Vidya Core ERP Demo Request",
-      "स्कूल का नाम: "+school,
-      "संपर्क व्यक्ति: "+contact,
-      "मोबाइल नंबर: "+mobile,
-      "जिला: "+(district||"नहीं दिया"),
-      "डेमो का सुविधाजनक समय: "+(time||"नहीं दिया")
-    ].join("\\n");
-    const url="https://wa.me/918104924116?text="+encodeURIComponent(message);
-    window.open(url,"_blank","noopener,noreferrer");
-    status.textContent="WhatsApp खुलने पर संदेश जाँचकर Send दबाएँ।";
-  });
-})();
-</script>
-</body></html>
+</script></body></html>
