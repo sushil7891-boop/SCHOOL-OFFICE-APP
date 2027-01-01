@@ -143,7 +143,7 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 <header><div class="brand">🏫 Vidya Core ERP</div><div class="tag">एक मंच • अनेक स्कूल • प्रत्येक स्कूल का अलग डेटा</div></header>
 <main><section class="panel login-wrap" id="loginPanel"><h1>स्कूल लॉगिन</h1>
 <p class="muted">पंजीकृत स्कूल के अधिकृत मोबाइल नंबर से OTP लेकर प्रवेश करें। केवल सक्रिय यूजर प्रोफाइल वाले खाते प्रवेश कर सकेंगे।</p>
-<div class="grid" id="loginArea"><div class="box">
+<div class="grid" id="loginArea"><div class="box" id="schoolOtpLoginBox">
 <label for="phone">मोबाइल नंबर (देश कोड सहित)</label><input id="phone" type="tel" placeholder="+919876543210" autocomplete="tel">
 <button id="sendOtp">OTP भेजें</button><div id="recaptcha-container"></div>
 <label for="otp">OTP दर्ज करें</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="6 अंकों का OTP">
@@ -1105,7 +1105,9 @@ let masterAdminUser=null;
 // Master Admin के लिए सीधे URL के अंत में #master-admin खोलें.
 function applyLoginViewMode(){
   const isMasterRoute=location.hash==="#master-admin";
-  $("schoolRegistrationBox")?.classList.toggle("hidden",!isMasterRoute);
+  // School route: only school OTP login. Master route: only Master Admin login.
+  $("schoolOtpLoginBox")?.classList.toggle("hidden",isMasterRoute);
+  $("schoolRegistrationBox")?.classList.add("hidden");
   $("masterLoginBox")?.classList.toggle("hidden",!isMasterRoute);
 }
 applyLoginViewMode();
@@ -1131,6 +1133,9 @@ $("submitSchoolApplication").onclick=async()=>{
   }finally{btn.disabled=false;}
 };
 $("masterLogin").onclick=async()=>{
+  $("dashboard").classList.add("hidden");
+  $("loginPanel").classList.remove("hidden");
+  applyLoginViewMode();
   const email=$("masterEmail").value.trim(),password=$("masterPassword").value;
   if(!email||!password){$("masterStatus").textContent="Admin ईमेल और पासवर्ड भरें।";return;}
   const btn=$("masterLogin");btn.disabled=true;
@@ -2005,12 +2010,47 @@ async function openSchoolDashboard(user){
   profileLoadInFlight={uid:user.uid,promise};
   try{return await promise;}finally{if(profileLoadInFlight?.promise===promise)profileLoadInFlight=null;}
 }
-if(!isPublicExam)onAuthStateChanged(auth,user=>{
+if(!isPublicExam)onAuthStateChanged(auth,async user=>{
   currentUser=user;
+  const masterRoute=location.hash==="#master-admin";
+  if(masterRoute){
+    currentSchoolId=null;
+    $("dashboard").classList.add("hidden");
+    $("loginPanel").classList.remove("hidden");
+    applyLoginViewMode();
+    ["studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView"].forEach(id=>$(id)?.classList.add("hidden"));
+    if(!user){
+      masterAdminUser=null;
+      $("masterAdminPanel")?.classList.add("hidden");
+      return;
+    }
+    try{
+      const adminSnap=await getDoc(masterAdminDoc(user.uid));
+      if(adminSnap.exists()&&adminSnap.data().active===true){
+        masterAdminUser=user;
+        $("masterStatus").textContent="Master Admin सत्यापित।";
+        $("masterAdminPanel").classList.remove("hidden");
+        await loadMasterApplications();
+      }else{
+        masterAdminUser=null;
+        $("masterAdminPanel")?.classList.add("hidden");
+        $("masterStatus").textContent="यह खाता Master Admin नहीं है। स्कूल Dashboard यहाँ नहीं खुलेगा।";
+        await signOut(auth);
+      }
+    }catch(e){
+      masterAdminUser=null;
+      $("masterAdminPanel")?.classList.add("hidden");
+      $("masterStatus").textContent="Master Admin अनुमति जाँच नहीं हुई: "+(e.code||e.message);
+    }
+    return;
+  }
+  masterAdminUser=null;
+  $("masterAdminPanel")?.classList.add("hidden");
   if(!user){
     currentSchoolId=null;
     $("dashboard").classList.add("hidden");
     $("loginPanel").classList.remove("hidden");
+    applyLoginViewMode();
     ["studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView"].forEach(id=>$(id)?.classList.add("hidden"));
     return;
   }
