@@ -144,7 +144,7 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 <button id="verifyOtp">लॉगिन करें</button><div id="message" class="status">Firebase OTP लॉगिन तैयार है।</div>
 </div><div class="box"><h2 style="font-size:18px;margin:0 0 8px">नया स्कूल पंजीकरण</h2>
 <p class="muted">नया स्कूल आवेदन करेगा। Master Admin की मंजूरी के बाद ही उसका खाता सक्रिय होगा।</p>
-<div class="status warn">स्कूल आवेदन और Admin approval अगले चरण में जोड़े जाएँगे।</div></div></div>
+<div class="status warn">इस संस्करण में नया स्कूल पंजीकरण और Master Admin approval सक्रिय नहीं है। मौजूदा अधिकृत UserSchools प्रोफाइल वाले स्कूल OTP से लॉगिन कर सकते हैं।</div></div></div>
 </section>
 <section id="dashboard" class="dash-shell hidden">
  <aside class="sidebar"><div class="side-brand">🏫 Vidya Core ERP</div>
@@ -537,11 +537,12 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
   </div>
 </footer>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, collection, addDoc, getDocs, query, orderBy, where, setDoc, serverTimestamp, updateDoc, deleteDoc, Timestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, collection, addDoc, getDocs, query, orderBy, where, setDoc, serverTimestamp, updateDoc, deleteDoc, Timestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyB5Xu1r_Wn7YMJPi8D-RQNhLCR8OOGVNag",authDomain:"vidya-core-erp-bb045.firebaseapp.com",projectId:"vidya-core-erp-bb045",storageBucket:"vidya-core-erp-bb045.firebasestorage.app",messagingSenderId:"626841678188",appId:"1:626841678188:web:69139c19a160c205ae4349"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+// Keep the verified school login active after page refresh on this browser.\ntry { await setPersistence(auth, browserLocalPersistence); } catch (e) { console.warn("Auth persistence fallback:", e); }
 const $=id=>document.getElementById(id);let confirmation=null,verifier=null;
 let currentSchoolId=null, studentRows=[], editingStudentId=null, currentUser=null, attendanceRows=[], feeRows=[];
 const studentCollection=()=>collection(db,"Schools",currentSchoolId,"Students");
