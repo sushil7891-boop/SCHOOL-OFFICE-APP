@@ -1043,32 +1043,6 @@ function birthdayCardMarkup(student){
 <\/script>
 
 
-<script>
-(function(){
-  function byId(id){return document.getElementById(id);}
-  window.vidyaOpenSchoolLogin=function(){
-    var intro=byId("erpIntroPage"), panel=byId("loginPanel");
-    if(intro) intro.classList.add("hidden");
-    if(panel) panel.classList.remove("hidden");
-    window.__schoolLoginStarted=true;
-    if(location.hash==="#master-admin") history.replaceState(null,"",location.pathname+location.search);
-    var otp=byId("schoolOtpLoginBox"), master=byId("masterLoginBox");
-    if(otp) otp.classList.remove("hidden");
-    if(master) master.classList.add("hidden");
-    if(panel) panel.scrollIntoView({behavior:"smooth",block:"start"});
-  };
-  window.vidyaOpenMasterLogin=function(){
-    window.location.hash="master-admin";
-    var intro=byId("erpIntroPage"), panel=byId("loginPanel");
-    if(intro) intro.classList.add("hidden");
-    if(panel) panel.classList.remove("hidden");
-    var otp=byId("schoolOtpLoginBox"), master=byId("masterLoginBox");
-    if(otp) otp.classList.add("hidden");
-    if(master) master.classList.remove("hidden");
-    if(panel) panel.scrollIntoView({behavior:"smooth",block:"start"});
-  };
-})();
-</script>
 </body></html>');
   w.document.close();
 }
@@ -2501,4 +2475,28 @@ if (safeDemoButton && safeDemoPanel && safeDemoFrame) {
   window.addEventListener("focus",updateMainGreeting);
 })();
 
-</script></body></html>
+</script>
+<script>
+(function(){
+  function el(id){return document.getElementById(id);}
+  window.vidyaOpenSchoolLogin=function(){
+    var intro=el("erpIntroPage"), panel=el("loginPanel");
+    if(intro) intro.classList.add("hidden");
+    if(panel) panel.classList.remove("hidden");
+    window.__schoolLoginStarted=true;
+    if(location.hash==="#master-admin") history.replaceState(null,"",location.pathname+location.search);
+    if(el("schoolOtpLoginBox")) el("schoolOtpLoginBox").classList.remove("hidden");
+    if(el("masterLoginBox")) el("masterLoginBox").classList.add("hidden");
+    if(panel) panel.scrollIntoView({behavior:"smooth",block:"start"});
+  };
+  window.vidyaOpenMasterLogin=function(){
+    location.hash="master-admin";
+    if(el("erpIntroPage")) el("erpIntroPage").classList.add("hidden");
+    if(el("loginPanel")) el("loginPanel").classList.remove("hidden");
+    if(el("schoolOtpLoginBox")) el("schoolOtpLoginBox").classList.add("hidden");
+    if(el("masterLoginBox")) el("masterLoginBox").classList.remove("hidden");
+    if(el("loginPanel")) el("loginPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  };
+})();
+</script>
+</body></html>
