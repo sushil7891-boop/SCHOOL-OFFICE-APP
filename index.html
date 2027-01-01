@@ -175,8 +175,19 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
   <h2 style="font-size:19px;margin:0 0 8px">👀 Vidya Core ERP Demo</h2>
   <p class="muted">यह केवल नमूना डेमो है। इसमें वास्तविक स्कूल का डेटा नहीं खुलेगा और मुख्य ERP के रिकॉर्ड में बदलाव नहीं किया जा सकेगा। डेमो फॉर्म भरकर अनुरोध भेज सकते हैं।</p>
   <a id="showSafeDemo" href="./demo.html" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;background:#e8efff;color:#204ca8;border-radius:10px;padding:14px 16px;font-weight:800;margin-top:12px">👀 Demo देखें (बिना लॉगिन)</a>
-  <p class="muted" style="margin-top:8px">डेमो अलग पेज में खुलेगा। वापस मुख्य ERP पर आने के लिए पिछला टैब चुनें।</p>
+<div class="box" style="margin-top:14px;border:2px solid #d8e3f3">
+<h2 style="font-size:19px;margin:0 0 8px">📩 डेमो के लिए अनुरोध करें</h2>
+<p class="muted">जानकारी भरें। WhatsApp खुलेगा और अनुरोध का संदेश तैयार मिलेगा।</p>
+<label for="demoSchool">स्कूल का नाम *</label><input id="demoSchool" type="text" placeholder="स्कूल का नाम" required>
+<label for="demoContact">संचालक / संपर्क व्यक्ति का नाम *</label><input id="demoContact" type="text" placeholder="पूरा नाम" required>
+<label for="demoMobile">मोबाइल नंबर *</label><input id="demoMobile" type="tel" inputmode="numeric" placeholder="10 अंकों का मोबाइल नंबर" required>
+<label for="demoDistrict">जिला</label><input id="demoDistrict" type="text" placeholder="जिला">
+<label for="demoTime">डेमो के लिए सुविधाजनक समय</label><input id="demoTime" type="text" placeholder="जैसे: शाम 5 बजे">
+<button type="button" id="submitDemoRequest" style="width:100%">WhatsApp पर डेमो अनुरोध भेजें</button>
+<div id="demoRequestStatus" class="status" aria-live="polite">Submit करने पर WhatsApp खुलेगा। वहाँ Send दबाएँ।</div>
 </div>
+
+  </div>
 
 </section>
 <section id="dashboard" class="dash-shell hidden">
@@ -1990,5 +2001,33 @@ function printIssueCertificate(id,x,w){const esc=certEsc;const schoolSettings=re
 
 
 
+
+
+
+// Demo request: open WhatsApp with a pre-filled request message.
+const demoRequestButton = document.getElementById("submitDemoRequest");
+if (demoRequestButton) demoRequestButton.addEventListener("click", () => {
+  const school = document.getElementById("demoSchool")?.value.trim() || "";
+  const contact = document.getElementById("demoContact")?.value.trim() || "";
+  const mobile = document.getElementById("demoMobile")?.value.replace(/\D/g,"") || "";
+  const district = document.getElementById("demoDistrict")?.value.trim() || "नहीं बताया";
+  const time = document.getElementById("demoTime")?.value.trim() || "समय तय करें";
+  const status = document.getElementById("demoRequestStatus");
+  if (!school || !contact || !/^\d{10}$/.test(mobile)) {
+    if (status) status.textContent = "कृपया स्कूल का नाम, संपर्क व्यक्ति और सही 10 अंकों का मोबाइल नंबर भरें।";
+    return;
+  }
+  const message = [
+    "नमस्कार, मुझे Vidya Core ERP का डेमो चाहिए।",
+    "स्कूल: " + school,
+    "संपर्क व्यक्ति: " + contact,
+    "मोबाइल: " + mobile,
+    "जिला: " + district,
+    "सुविधाजनक समय: " + time
+  ].join("\\n");
+  const url = "https://wa.me/918104924116?text=" + encodeURIComponent(message);
+  window.open(url, "_blank", "noopener,noreferrer");
+  if (status) status.textContent = "WhatsApp खुलने पर Send दबाकर अनुरोध भेजें।";
+});
 
 </script></body></html>
