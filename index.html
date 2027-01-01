@@ -1054,7 +1054,7 @@ function birthdayCardMarkup(student){
   document.addEventListener("visibilitychange",function(){if(!document.hidden)updateSpecialDay();});
   window.addEventListener("focus",updateSpecialDay);
 })();
-</script>
+<\/script>
 
 </body></html>');
   w.document.close();
@@ -2426,5 +2426,61 @@ if (safeDemoButton && safeDemoPanel && safeDemoFrame) {
     safeDemoPanel.scrollIntoView({behavior:"smooth", block:"start"});
   });
 }
+
+
+// Main-page daily greeting and special-day banner.
+(function(){
+  const specialDays={
+    "01-01":{title:"🎉 Happy New Year",message:"नववर्ष की हार्दिक शुभकामनाएँ। नया साल आपके विद्यालय, विद्यार्थियों और परिवारों के लिए खुशियाँ और सफलता लेकर आए।",theme:"new-year"},
+    "01-12":{title:"राष्ट्रीय युवा दिवस",message:"युवाओं की ऊर्जा, विचार और संकल्प को नमन।",theme:"education"},
+    "01-26":{title:"🇮🇳 गणतंत्र दिवस की शुभकामनाएँ",message:"संविधान, एकता और लोकतंत्र के मूल्यों को नमन।",theme:"national"},
+    "03-08":{title:"अंतरराष्ट्रीय महिला दिवस",message:"समान अवसर, सम्मान और प्रगति का संदेश।",theme:"education"},
+    "05-01":{title:"श्रमिक दिवस की शुभकामनाएँ",message:"सभी कर्मठ हाथों और मेहनतकश साथियों को सम्मान।",theme:"national"},
+    "09-05":{title:"📚 शिक्षक दिवस की शुभकामनाएँ",message:"ज्ञान, संस्कार और मार्गदर्शन देने वाले सभी शिक्षकों को नमन।",theme:"education"},
+    "10-02":{title:"🕊️ गांधी जयंती",message:"सत्य, अहिंसा और सद्भाव के मार्ग पर चलने का संकल्प लें।",theme:"national"},
+    "11-14":{title:"🎈 बाल दिवस की शुभकामनाएँ",message:"हर बच्चे के सपनों, शिक्षा और उज्ज्वल भविष्य को समर्पित।",theme:"education"},
+    "11-26":{title:"संविधान दिवस",message:"हमारे संविधान के आदर्शों, अधिकारों और कर्तव्यों को याद करें।",theme:"national"},
+    "12-25":{title:"🎄 क्रिसमस की शुभकामनाएँ",message:"आपके जीवन में शांति, सद्भाव और खुशियाँ बनी रहें।",theme:"education"}
+  };
+  const dailyMessages=[
+    "हर नया दिन सीखने, आगे बढ़ने और कुछ अच्छा करने का अवसर है।",
+    "अनुशासन, मेहनत और निरंतर अभ्यास सफलता की मजबूत नींव हैं।",
+    "ज्ञान बाँटने से बढ़ता है; आज किसी की सीखने में मदद करें।",
+    "छोटे-छोटे अच्छे प्रयास मिलकर बड़ी उपलब्धियाँ बनाते हैं।",
+    "जिज्ञासा को जीवित रखें, प्रश्न पूछें और सीखते रहें।",
+    "समय का सदुपयोग आज के काम को कल की सफलता बनाता है।",
+    "सम्मान, सहयोग और सकारात्मक सोच से विद्यालय बेहतर बनता है।",
+    "गलतियों से सीखें और हर प्रयास में थोड़ा बेहतर बनें।",
+    "पढ़ना, समझना और अभ्यास करना आत्मविश्वास बढ़ाता है।",
+    "आज का संकल्प: ईमानदारी से सीखना और पूरे मन से प्रयास करना।",
+    "एक अच्छा विचार और एक अच्छा काम दिन को खास बना सकता है।",
+    "सफलता का रास्ता धैर्य, लगन और नियमित प्रयास से बनता है।"
+  ];
+  function updateMainGreeting(){
+    const box=document.getElementById("specialDayBanner");
+    if(!box)return;
+    const now=new Date();
+    const key=String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+    const item=specialDays[key];
+    const title=document.getElementById("specialDayTitle");
+    const message=document.getElementById("specialDayMessage");
+    const date=document.getElementById("specialDayDate");
+    if(item){
+      box.className="special-day-banner "+item.theme;
+      title.textContent=item.title+(key==="01-01"?" "+now.getFullYear():"");
+      message.textContent=item.message;
+    }else{
+      const dayOfYear=Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(now.getFullYear(),0,0))/86400000);
+      box.className="special-day-banner daily";
+      title.textContent="🌞 Vidya Core ERP की ओर से शुभकामनाएँ";
+      message.textContent=dailyMessages[dayOfYear%dailyMessages.length];
+    }
+    date.textContent=now.toLocaleDateString("hi-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+    box.classList.remove("hidden");
+  }
+  updateMainGreeting();
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateMainGreeting();});
+  window.addEventListener("focus",updateMainGreeting);
+})();
 
 </script></body></html>
