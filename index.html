@@ -1056,7 +1056,13 @@ document.querySelectorAll("[data-nav]").forEach(el=>el.addEventListener("click",
   if(el.dataset.nav==="library"){openLibraryModule();return}
   if(el.dataset.nav==="transport"){openTransportModule();return}
   if(el.dataset.nav==="home"){showModuleView('homeView');return}
-  if(el.dataset.nav==="reports"){openReportsModule();return} if(el.dataset.nav==="schoolportal"){showModuleView("schoolPortalView");return} if(el.dataset.nav==="papermaker"){showModuleView("paperMakerView");return} if(el.dataset.nav==="gatepass"){openGatePassModule();return} if(el.dataset.nav==="certificates"){openCertificatesModule();return} if(el.dataset.nav==="nep"){openNepModule();return} if(el.dataset.nav==="nep"){openNepModule();return} if(el.dataset.nav==="settings"){showModuleView("homeView");alert("सेटिंग मॉड्यूल अगले चरण में बनाया जाएगा।");return}
+  if(el.dataset.nav==="reports"){showModuleView("reportsView");$("reportsSchoolChip").textContent="स्कूल ID: "+(currentSchoolId||"");if(!$("reportMonth").value)$("reportMonth").value=localDateValue().slice(0,7);loadSchoolReport();return}
+  if(el.dataset.nav==="schoolportal"){showModuleView("schoolPortalView");return}
+  if(el.dataset.nav==="papermaker"){showModuleView("paperMakerView");return}
+  if(el.dataset.nav==="gatepass"){showModuleView("gatePassView");$("gatePassSchoolChip").textContent="स्कूल ID: "+(currentSchoolId||"");$("gpStudent").innerHTML='<option value="">विद्यार्थी चुनें</option>';ensureStudentRowsForModules().then(rows=>{$("gpStudent").innerHTML='<option value="">विद्यार्थी चुनें</option>'+rows.map(x=>'<option value="'+x.id+'">'+gatePassSafe(x.name||x.studentName||"")+'</option>').join("");}).catch(e=>alert("Gate Pass सूची लोड नहीं हुई: "+(e.code||e.message)));loadGatePasses();return}
+  if(el.dataset.nav==="certificates"){showModuleView("certificatesView");$("certSchoolChip").textContent="स्कूल ID: "+(currentSchoolId||"");$("certStudent").innerHTML='<option value="">विद्यार्थी चुनें</option>';ensureStudentRowsForModules().then(rows=>{$("certStudent").innerHTML='<option value="">विद्यार्थी चुनें</option>'+rows.map(x=>'<option value="'+x.id+'">'+certEsc(x.name||x.studentName||"")+'</option>').join("");}).catch(e=>alert("विद्यार्थी सूची लोड नहीं हुई: "+(e.code||e.message)));loadCertificates();return}
+  if(el.dataset.nav==="nep"){showModuleView("nepView");$("nepSchoolChip").textContent="स्कूल ID: "+(currentSchoolId||"—");$("caDate").value=$("portDate").value=new Date().toISOString().slice(0,10);loadNepStudents();loadNepRecords();return}
+  if(el.dataset.nav==="settings"){showModuleView("homeView");alert("सेटिंग स्क्रीन इस फाइल में अभी उपलब्ध नहीं है; इसे अलग से बनाना होगा।");return}
 }));
 document.querySelectorAll(".module").forEach(el=>el.addEventListener("click",()=>{
   const name=el.querySelector("strong")?.textContent||"";
