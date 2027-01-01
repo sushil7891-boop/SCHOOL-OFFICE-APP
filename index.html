@@ -203,6 +203,10 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
   <div class="dash-top"><div><h1>Dashboard</h1><div class="muted">आपके स्कूल का प्रबंधन एक ही जगह</div></div><div class="school-chip" id="profileText">स्कूल प्रोफाइल लोड हो रही है…</div></div>
   <div class="welcome"><h2>नमस्कार! Vidya Core ERP में आपका स्वागत है 👋</h2><p>स्कूल के शैक्षणिक और प्रशासनिक कार्यों का स्मार्ट प्रबंधन</p></div>
   <div class="kpis"><div class="kpi blue"><span>कुल विद्यार्थी</span><b>—</b></div><div class="kpi green"><span>आज की उपस्थिति</span><b>—</b></div><div class="kpi orange"><span>परीक्षा / रिजल्ट</span><b>—</b></div><div class="kpi purple"><span>फीस संग्रह</span><b>—</b></div></div>
+  <div class="dash-grid" style="margin-top:16px">
+   <div class="dash-card birthday-card"><h3>🎂 आज के जन्मदिन</h3><div id="birthdayTodayList" class="notice">विद्यार्थी रिकॉर्ड लोड हो रहे हैं…</div><div id="birthdayActions"></div></div>
+   <div class="dash-card"><h3>🕘 आज की उपस्थिति</h3><div class="notice">कुल विद्यार्थी: <b id="dashTotalStudents">—</b></div><div class="notice">उपस्थित: <b id="dashPresentCount">—</b></div><div class="notice">अनुपस्थित: <b id="dashAbsentCount">—</b></div><div class="notice">अवकाश: <b id="dashLeaveCount">—</b></div></div>
+  </div>
   <div class="dash-grid"><div class="dash-card"><h3>📈 स्कूल गतिविधि</h3><div class="chart-placeholder"><i style="height:35%"></i><i style="height:48%"></i><i style="height:42%"></i><i style="height:67%"></i><i style="height:58%"></i><i style="height:82%"></i><i style="height:72%"></i></div><div class="muted" style="margin-top:9px">डेटा जोड़ने के बाद यहाँ वास्तविक रिपोर्ट दिखाई जाएगी।</div></div>
    <div class="dash-card"><h3>🔔 जरूरी सूचना</h3><div class="notice">स्कूल प्रोफाइल सफलतापूर्वक लॉगिन हुई।</div><div class="notice">विद्यार्थी, फीस और परीक्षा मॉड्यूल का डेटा कनेक्ट करना बाकी है।</div><div class="notice">हर स्कूल का डेटा अलग school ID से सुरक्षित रखा जाएगा।</div></div></div>
   <div class="section-title"><h2>मुख्य सुविधाएँ</h2><span class="muted">School Management Modules</span></div>
@@ -555,7 +559,7 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 
  </div>
 </section>    <section id="nepView" class="student-view hidden">
-      <div class="student-toolbar"><div><h2>🎓 NEP 2020 / विद्यार्थी समग्र विकास</h2><p class="muted">तीन अलग मॉड्यूल: Holistic Progress Card, Competency Assessment और Student Portfolio।</p></div><span class="school-chip" id="nepSchoolChip"></span></div>
+      <div class="student-toolbar"><div><h2>🎓 NEP 2020 / विद्यार्थी समग्र विकास</h2><p class="muted">पाँच मॉड्यूल: Holistic Progress Card, Competency Assessment, Student Portfolio, Skill & Vocational Education और Parent Connect।</p></div><span class="school-chip" id="nepSchoolChip"></span></div>
       <div class="student-actions nep-tabs">
         <button type="button" data-nep-tab="hpc">Holistic Progress Card</button>
         <button type="button" class="secondary" data-nep-tab="competency">Competency Assessment</button>
@@ -605,7 +609,21 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
         <div class="student-actions"><button type="button" id="portSave">पोर्टफोलियो रिकॉर्ड सेव करें</button><button type="button" class="secondary" id="nepRefresh">सभी NEP रिकॉर्ड रीफ्रेश करें</button></div>
         <div id="portStatus" class="status">प्रोजेक्ट, उपलब्धि या गतिविधि का विवरण भरें।</div>
       </section>
-      <h3>NEP रिकॉर्ड सूची</h3><div id="nepList" class="student-table-wrap">रिकॉर्ड लोड नहीं हुए।</div>
+      <div class="box" style="margin-top:16px"><h3>4. Skill & Vocational Education / कौशल एवं व्यावसायिक शिक्षा</h3>
+ <div class="erp-form">
+  <div><label>विद्यार्थी</label><select id="nepSkillStudent"><option value="">विद्यार्थी चुनें</option></select></div>
+  <div><label>कौशल / गतिविधि</label><input id="nepSkillName" placeholder="कंप्यूटर, बागवानी, कला आदि"></div>
+  <div><label>दक्षता स्तर</label><select id="nepSkillLevel"><option>आरंभिक</option><option>विकसित हो रहा है</option><option>दक्ष</option><option>उन्नत</option></select></div>
+  <div><label>तारीख</label><input id="nepSkillDate" type="date"></div><div><label>शिक्षक / मार्गदर्शक</label><input id="nepSkillMentor"></div><div><label>टिप्पणी</label><input id="nepSkillNote"></div>
+ </div><button type="button" id="saveNepSkill">कौशल रिकॉर्ड सेव करें</button><div id="nepSkillStatus" class="status">विवरण भरें।</div></div>
+<div class="box" style="margin-top:16px"><h3>5. Parent Connect / अभिभावक संपर्क</h3>
+ <div class="erp-form">
+  <div><label>विद्यार्थी</label><select id="nepParentStudent"><option value="">विद्यार्थी चुनें</option></select></div>
+  <div><label>अभिभावक मोबाइल</label><input id="nepParentMobile" inputmode="tel" placeholder="+91 मोबाइल नंबर"></div>
+  <div><label>माध्यम</label><select id="nepParentChannel"><option>फोन</option><option>WhatsApp</option><option>SMS</option><option>बैठक</option></select></div>
+  <div><label>तारीख</label><input id="nepParentDate" type="date"></div><div style="grid-column:1/-1"><label>चर्चा / टिप्पणी</label><input id="nepParentNote"></div>
+ </div><button type="button" id="saveNepParent">अभिभावक संपर्क सेव करें</button><div id="nepParentStatus" class="status">विवरण भरें।</div></div>
+<h3>NEP रिकॉर्ड सूची</h3><div id="nepList" class="student-table-wrap">रिकॉर्ड लोड नहीं हुए।</div>
       <p class="muted">नोट: पोर्टफोलियो में अभी फाइल का लिंक/विवरण सेव होता है। वास्तविक फोटो/PDF अपलोड के लिए Firebase Storage सेटअप अलग से आवश्यक है।</p>
     </section>
 
@@ -741,7 +759,85 @@ $("printMonthlyAttendance").addEventListener("click",()=>{
   const table=$("monthlyAttendanceReport").querySelector("table");
   if(!table)return alert("पहले रिपोर्ट देखें।");
   const w=window.open("","_blank");if(!w)return alert("प्रिंट विंडो नहीं खुली। Pop-up अनुमति दें।");
-  w.document.write('<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>मासिक उपस्थिति रिपोर्ट</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:Arial,sans-serif;color:#17233b}h2,h3{text-align:center}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #555;padding:7px;font-size:11px;text-align:left}th{background:#edf2f8}</style></head><body><h2>Vidya Core ERP</h2><h3>मासिक उपस्थिति रिपोर्ट</h3><p>महीना: '+safeText($("attendanceReportMonth").value)+' | कक्षा: '+safeText($("attendanceReportClass").value||"सभी")+' | स्कूल ID: '+safeText(currentSchoolId||"—")+'</p>'+table.outerHTML+'<script>window.onload=()=>window.print();<\\/script></body></html>');
+  w.document.write('<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>मासिक उपस्थिति रिपोर्ट</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:Arial,sans-serif;color:#17233b}h2,h3{text-align:center}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #555;padding:7px;font-size:11px;text-align:left}th{background:#edf2f8}</style></head><body><h2>Vidya Core ERP</h2><h3>मासिक उपस्थिति रिपोर्ट</h3><p>महीना: '+safeText($("attendanceReportMonth").value)+' | कक्षा: '+safeText($("attendanceReportClass").value||"सभी")+' | स्कूल ID: '+safeText(currentSchoolId||"—")+'</p>'+table.outerHTML+'<script>window.onload=()=>window.print();<\\/script>
+<script>
+/* Vidya Core ERP: birthday card, dashboard attendance, NEP extensions, device gateway settings */
+(function(){
+ const el=id=>document.getElementById(id);
+ const localToday=()=>{const d=new Date(),z=d.getTimezoneOffset()*60000;return new Date(d-z).toISOString().slice(0,10)};
+ const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ let birthdayStudents=[];
+ function phoneDigits(v){return String(v||'').replace(/\D/g,'')}
+ function waLink(phone,msg){let p=phoneDigits(phone);if(p.length===10)p='91'+p;return p?'https://wa.me/'+p+'?text='+encodeURIComponent(msg):''}
+ function drawBirthdayCard(student){
+  const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=800;const c=canvas.getContext('2d');
+  const g=c.createLinearGradient(0,0,1200,800);g.addColorStop(0,'#102b55');g.addColorStop(.55,'#245fc4');g.addColorStop(1,'#8a3fc5');c.fillStyle=g;c.fillRect(0,0,1200,800);
+  c.strokeStyle='#f8d77a';c.lineWidth=12;c.strokeRect(30,30,1140,740);
+  c.textAlign='center';c.fillStyle='#ffe7a3';c.font='bold 58px Arial';c.fillText('🎉 HAPPY BIRTHDAY 🎉',600,160);
+  c.fillStyle='#fff';c.font='bold 64px Arial';c.fillText(student.name||'प्रिय विद्यार्थी',600,330);
+  c.font='36px Arial';c.fillText('Vidya Core ERP की ओर से ढेरों शुभकामनाएँ',600,430);
+  c.fillStyle='#ffedb8';c.font='30px Arial';c.fillText('आपका जीवन खुशियों, ज्ञान और सफलता से भरा रहे।',600,520);
+  c.font='bold 34px Arial';c.fillText('विद्यालय परिवार',600,670);
+  return canvas;
+ }
+ async function shareBirthday(student){
+  const canvas=drawBirthdayCard(student),msg='🎂 जन्मदिन की हार्दिक शुभकामनाएँ, '+(student.name||'प्रिय विद्यार्थी')+'! Vidya Core ERP और विद्यालय परिवार की ओर से ढेरों शुभकामनाएँ।';
+  try{
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+   const file=new File([blob],'Happy-Birthday-'+(student.name||'Student').replace(/[^\w-]/g,'_')+'.png',{type:'image/png'});
+   if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Happy Birthday',text:msg});return}
+   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+   const w=window.open(waLink(student.mobile,msg),'_blank');if(!w)location.href=waLink(student.mobile,msg);
+  }catch(e){alert('कार्ड शेयर नहीं हुआ: '+(e.message||e))}
+ }
+ async function refreshOverview(){
+  if(!currentSchoolId)return;
+  try{
+   const [ss,as]=await Promise.all([getDocs(studentCollection()),getDocs(query(attendanceCollection(),where('date','==',localToday())))]);
+   const students=ss.docs.map(d=>({id:d.id,...d.data()})),records=as.docs.map(d=>d.data());
+   const counts={present:0,absent:0,leave:0};records.forEach(x=>{if(counts[x.status]!==undefined)counts[x.status]++});
+   if(el('dashTotalStudents'))el('dashTotalStudents').textContent=students.length;
+   if(el('dashPresentCount'))el('dashPresentCount').textContent=counts.present;
+   if(el('dashAbsentCount'))el('dashAbsentCount').textContent=counts.absent;
+   if(el('dashLeaveCount'))el('dashLeaveCount').textContent=counts.leave;
+   const kpis=document.querySelectorAll('#homeView .kpis .kpi b');if(kpis[0])kpis[0].textContent=students.length;if(kpis[1])kpis[1].textContent=counts.present+' उपस्थित / '+counts.absent+' अनुपस्थित';
+   const now=new Date(),bd=students.filter(s=>{const v=s.dob||s.dateOfBirth||'';if(!v)return false;const d=new Date(v+'T00:00:00');return !isNaN(d)&&d.getDate()===now.getDate()&&d.getMonth()===now.getMonth()});
+   birthdayStudents=bd;
+   if(el('birthdayTodayList'))el('birthdayTodayList').innerHTML=bd.length?bd.map((s,i)=>'<div class="notice"><b>'+safe(s.name)+'</b> — कक्षा '+safe(s.className||'—')+' <button type="button" class="secondary" data-bday-share="'+i+'">🎂 कार्ड WhatsApp पर भेजें</button></div>').join(''):'आज किसी विद्यार्थी का जन्मदिन दर्ज नहीं है।';
+  }catch(e){if(el('birthdayTodayList'))el('birthdayTodayList').textContent='Dashboard डेटा नहीं खुला: '+(e.code||e.message)}
+ }
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-bday-share]');if(b){const s=birthdayStudents[Number(b.dataset.bdayShare)];if(s)shareBirthday(s)}});
+ // Watch successful login/dashboard visibility and refresh once visible.
+ const dashboard=el('dashboard');if(dashboard&&window.MutationObserver){new MutationObserver(()=>{if(!dashboard.classList.contains('hidden'))refreshOverview()}).observe(dashboard,{attributes:true,attributeFilter:['class']})}
+ window.vidyaRefreshOverview=refreshOverview;
+ if(el('saveDeviceConfig'))el('saveDeviceConfig').onclick=()=>{
+  const cfg={type:el('deviceType').value,model:el('deviceModel').value.trim(),connection:el('deviceConnection').value,gatewayUrl:el('deviceGatewayUrl').value.trim(),deviceId:el('deviceId').value.trim(),status:el('deviceStatus').value};
+  if(!cfg.model||!cfg.deviceId){el('deviceConfigStatus').textContent='कंपनी/मॉडल और Device ID भरें।';return}
+  localStorage.setItem('vidyaDeviceConfig:'+String(currentSchoolId||'school'),JSON.stringify(cfg));
+  el('deviceConfigStatus').textContent='मशीन की सेटिंग इस डिवाइस में सेव हुई। लाइव उपस्थिति के लिए निर्माता का SDK/API और Gateway सेवा जोड़ना बाकी है।';
+ };
+ if(el('prepareAbsentWhatsApp'))el('prepareAbsentWhatsApp').onclick=async()=>{
+  try{const snap=await getDocs(query(attendanceCollection(),where('date','==',localToday())));const abs=snap.docs.map(d=>d.data()).filter(x=>x.status==='absent');
+   if(!abs.length){el('absentWhatsAppList').textContent='आज अनुपस्थित रिकॉर्ड नहीं मिले।';return}
+   el('absentWhatsAppList').innerHTML=abs.map(x=>{const p=x.mobile||x.parentMobile||'';const msg='नमस्कार, '+(x.fatherName||'अभिभावक')+' जी। '+(x.name||'विद्यार्थी')+' आज विद्यालय में अनुपस्थित दर्ज हैं। कृपया विद्यालय से संपर्क करें।';const u=waLink(p,msg);return '<div class="notice">'+safe(x.name)+' — '+(u?'<a target="_blank" rel="noopener" href="'+u+'">WhatsApp संदेश खोलें</a>':'अभिभावक मोबाइल रिकॉर्ड में उपलब्ध नहीं')+'</div>'}).join('');
+  }catch(e){el('absentWhatsAppList').textContent='सूची नहीं बनी: '+(e.code||e.message)}
+ };
+ // NEP students selectors use existing student list and Firestore NEPRecords tenant path.
+ async function fillNepExtraStudents(){if(!currentSchoolId)return;try{const snap=await getDocs(studentCollection());const opts='<option value="">विद्यार्थी चुनें</option>'+snap.docs.map(d=>{const s=d.data();return '<option value="'+safe(d.id)+'">'+safe(s.name||'')+'</option>'}).join('');['nepSkillStudent','nepParentStudent'].forEach(id=>{if(el(id))el(id).innerHTML=opts})}catch(e){}}
+ async function saveNepExtra(type){
+  const skill=type==='skill',studentId=el(skill?'nepSkillStudent':'nepParentStudent').value;
+  const data=skill?{type:'skill-vocational',studentId,skill:el('nepSkillName').value.trim(),level:el('nepSkillLevel').value,date:el('nepSkillDate').value,mentor:el('nepSkillMentor').value.trim(),note:el('nepSkillNote').value.trim()}:{type:'parent-connect',studentId,mobile:el('nepParentMobile').value.trim(),channel:el('nepParentChannel').value,date:el('nepParentDate').value,note:el('nepParentNote').value.trim()};
+  const out=el(skill?'nepSkillStatus':'nepParentStatus');if(!studentId||(skill&&!data.skill)||(!skill&&!data.mobile)){out.textContent='विद्यार्थी और आवश्यक जानकारी भरें।';return}
+  try{const st=(studentRows||[]).find(x=>x.id===studentId);data.studentName=st?.name||'';data.createdAt=serverTimestamp();await addDoc(collection(db,'Schools',currentSchoolId,'NEPRecords'),data);out.textContent='रिकॉर्ड Firebase में सेव हो गया।';if(typeof loadNepRecords==='function')loadNepRecords()}catch(e){out.textContent='सेव नहीं हुआ: '+(e.code||e.message)}
+ }
+ if(el('saveNepSkill'))el('saveNepSkill').onclick=()=>saveNepExtra('skill');
+ if(el('saveNepParent'))el('saveNepParent').onclick=()=>saveNepExtra('parent');
+ document.addEventListener('DOMContentLoaded',()=>{['nepSkillDate','nepParentDate'].forEach(id=>{if(el(id))el(id).value=localToday()});fillNepExtraStudents()});
+ const oldOpenNep=window.openNepModule;window.openNepModule=function(){if(oldOpenNep)oldOpenNep();fillNepExtraStudents()};
+})();
+</script>
+
+</body></html>');
   w.document.close();
 });
 $("loadAttendance").addEventListener("click",loadAttendance);
@@ -1616,7 +1712,7 @@ $("hpcPrint").addEventListener("click",()=>{const sid=$("hpcStudent").value;if(!
 $("caSave").addEventListener("click",async()=>{const sid=$("caStudent").value;if(!sid)return $("caStatus").textContent="पहले विद्यार्थी चुनें।";if(!$("caSubject").value.trim()||!$("caOutcome").value.trim())return $("caStatus").textContent="विषय और सीखने का परिणाम भरें।";try{await addDoc(nepCollection(),{type:"competency",studentId:sid,studentName:$("caStudent").selectedOptions[0].textContent,subject:$("caSubject").value.trim(),outcome:$("caOutcome").value.trim(),level:$("caLevel").value,date:$("caDate").value,teacherComment:$("caComment").value,improvement:$("caImprove").value,createdAt:serverTimestamp()});$("caStatus").textContent="Competency Assessment सेव हो गया।";loadNepRecords();}catch(e){$("caStatus").textContent="सेव नहीं हुआ: "+(e.code||e.message);}});
 $("portSave").addEventListener("click",async()=>{const sid=$("portStudent").value;if(!sid)return $("portStatus").textContent="पहले विद्यार्थी चुनें।";if(!$("portTitle").value.trim())return $("portStatus").textContent="शीर्षक भरें।";try{await addDoc(nepCollection(),{type:"portfolio",studentId:sid,studentName:$("portStudent").selectedOptions[0].textContent,recordType:$("portType").value,title:$("portTitle").value.trim(),date:$("portDate").value,description:$("portDescription").value,fileUrl:$("portUrl").value.trim(),createdAt:serverTimestamp()});$("portStatus").textContent="Portfolio रिकॉर्ड सेव हो गया।";loadNepRecords();}catch(e){$("portStatus").textContent="सेव नहीं हुआ: "+(e.code||e.message);}});
 $("nepRefresh").addEventListener("click",loadNepRecords);
-async function loadNepRecords(){const box=$("nepList");if(!box)return;box.textContent="NEP रिकॉर्ड लोड हो रहे हैं…";try{const snap=await getDocs(nepCollection());const rows=snap.docs.map(d=>({id:d.id,...d.data()}));box.innerHTML=rows.length?'<table class="student-table"><thead><tr><th>मॉड्यूल</th><th>विद्यार्थी</th><th>विवरण</th><th>तारीख</th></tr></thead><tbody>'+rows.map(x=>{let detail=x.type==="hpc"?"सत्र: "+(x.session||"")+"; खेल: "+(x.sports||"")+"; कला: "+(x.arts||""):x.type==="competency"?(x.subject||"")+" — "+(x.outcome||"")+" ("+(x.level||"")+")":(x.recordType||"")+" — "+(x.title||"");return '<tr><td>'+({hpc:"Holistic Progress Card",competency:"Competency Assessment",portfolio:"Student Portfolio"}[x.type]||"NEP")+'</td><td>'+nepEsc(x.studentName)+'</td><td>'+nepEsc(detail)+'</td><td>'+nepEsc(x.date||"")+'</td></tr>';}).join("")+'</tbody></table>':'अभी NEP रिकॉर्ड नहीं हैं।';}catch(e){box.textContent="रिकॉर्ड नहीं खुले: "+(e.code||e.message);}}
+async function loadNepRecords(){const box=$("nepList");if(!box)return;box.textContent="NEP रिकॉर्ड लोड हो रहे हैं…";try{const snap=await getDocs(nepCollection());const rows=snap.docs.map(d=>({id:d.id,...d.data()}));box.innerHTML=rows.length?'<table class="student-table"><thead><tr><th>मॉड्यूल</th><th>विद्यार्थी</th><th>विवरण</th><th>तारीख</th></tr></thead><tbody>'+rows.map(x=>{let detail=x.type==="hpc"?"सत्र: "+(x.session||"")+"; खेल: "+(x.sports||"")+"; कला: "+(x.arts||""):x.type==="competency"?(x.subject||"")+" — "+(x.outcome||"")+" ("+(x.level||"")+")":(x.recordType||"")+" — "+(x.title||"");return '<tr><td>'+({hpc:"Holistic Progress Card",competency:"Competency Assessment",portfolio:"Student Portfolio","skill-vocational":"Skill & Vocational Education","parent-connect":"Parent Connect"}[x.type]||"NEP")+'</td><td>'+nepEsc(x.studentName)+'</td><td>'+nepEsc(detail)+'</td><td>'+nepEsc(x.date||"")+'</td></tr>';}).join("")+'</tbody></table>':'अभी NEP रिकॉर्ड नहीं हैं।';}catch(e){box.textContent="रिकॉर्ड नहीं खुले: "+(e.code||e.message);}}
 }
 
 // Global navigation bridge: module-scoped functions must be exposed for handlers
