@@ -10,17 +10,6 @@ h1{font-size:24px;margin:0 0 8px}.muted{color:#63718a;line-height:1.55;font-size
 input{width:100%;padding:12px;border:1px solid #cbd6e7;border-radius:9px;font-size:16px}button{border:0;border-radius:9px;background:#2457c5;color:white;padding:12px 16px;font-weight:bold;margin-top:12px}
 button:disabled{opacity:.55}.secondary{background:#e8efff;color:#204ca8}.status{padding:12px;border-radius:9px;background:#f0f5ff;color:#24477f;font-size:13px;line-height:1.5;margin-top:14px;white-space:pre-wrap}.warn{background:#fff8e8;color:#72541b;border:1px solid #f0dfad}.hidden{display:none!important}
 footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
-/* Automatic special-day greeting banner */
-.special-day-banner{position:relative;overflow:hidden;margin:0 auto 18px;max-width:1408px;padding:20px 24px;border-radius:16px;color:#fff;background:linear-gradient(120deg,#102b55,#245fc5 58%,#8b4fc8);box-shadow:0 10px 28px #183c7022}
-.special-day-banner:after{content:"✦  ✧  ✦  ✧  ✦";position:absolute;right:18px;top:12px;font-size:26px;letter-spacing:9px;color:#fff9;pointer-events:none}
-.special-day-banner h2{margin:0 0 6px;font-size:clamp(20px,3vw,28px)}
-.special-day-banner p{margin:0;color:#eef4ff;font-size:14px}
-.special-day-banner .special-day-date{margin-top:9px;font-size:12px;color:#d9e7ff}
-.special-day-banner.new-year{background:linear-gradient(120deg,#102b55,#1659a8 52%,#a34e9b)}
-.special-day-banner.national{background:linear-gradient(120deg,#14532d,#16835b 55%,#d18a27)}
-.special-day-banner.education{background:linear-gradient(120deg,#243b70,#3f61b5 55%,#7a4eb0)}
-@media(max-width:600px){.special-day-banner{margin:0 10px 14px;padding:17px}.special-day-banner:after{font-size:18px;letter-spacing:4px}}
-
 
 /* Functional timetable and staff modules */
 .erp-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;margin:14px 0}.erp-form input,.erp-form select{width:100%;padding:11px;border:1px solid #cbd6e7;border-radius:9px;background:#fff;font-size:15px}.erp-table{border-collapse:collapse;width:100%;min-width:700px;font-size:13px}.erp-table th,.erp-table td{padding:10px;border-bottom:1px solid #e8edf5;text-align:left;white-space:nowrap}.erp-table th{background:#f3f7ff;color:#27436f}.erp-table td button{margin:0;padding:7px 10px}.erp-table-wrap{overflow:auto;margin-top:14px}@media(max-width:760px){.erp-form{grid-template-columns:1fr 1fr}}@media(max-width:480px){.erp-form{grid-template-columns:1fr}}
@@ -152,12 +141,7 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 </style><style>.gp-print-btn{padding:7px 10px!important;background:#1762b5!important;color:#fff!important;border:0!important;border-radius:7px!important;white-space:nowrap}</style>
 </head><body>
 <header><div class="brand">🏫 Vidya Core ERP</div><div class="tag">एक मंच • अनेक स्कूल • प्रत्येक स्कूल का अलग डेटा</div></header>
-<main>
-<div id="specialDayBanner" class="special-day-banner hidden" role="status" aria-live="polite">
-  <h2 id="specialDayTitle"></h2>
-  <p id="specialDayMessage"></p>
-  <div class="special-day-date" id="specialDayDate"></div>
-</div><section class="panel login-wrap" id="loginPanel"><h1>स्कूल लॉगिन</h1>
+<main><section class="panel login-wrap" id="loginPanel"><h1>स्कूल लॉगिन</h1>
 <p class="muted">पंजीकृत स्कूल के अधिकृत मोबाइल नंबर से OTP लेकर प्रवेश करें। केवल सक्रिय यूजर प्रोफाइल वाले खाते प्रवेश कर सकेंगे।</p>
 <div class="grid" id="loginArea"><div class="box" id="schoolOtpLoginBox">
 <label for="phone">मोबाइल नंबर (देश कोड सहित)</label><input id="phone" type="tel" placeholder="+919876543210" autocomplete="tel">
@@ -908,38 +892,7 @@ function printBirthdayCard(student){
   const w=window.open("","_blank","width=900,height=700");
   if(!w){alert("कार्ड प्रिंट करने के लिए browser में pop-up अनुमति दें।");return;}
   w.document.write('<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Birthday Card</title><style>'+
-    '@page{size:A5 portrait;margin:10mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Devanagari",sans-serif;background:#fff}.birthday-print-card{height:185mm;border:5px double #d69b22;border-radius:22px;padding:16mm 10mm;text-align:center;background:radial-gradient(circle at top,#fff7d6,#fff 55%,#f1f6ff);color:#19345d;position:relative;overflow:hidden}.birthday-card-confetti{font-size:25px;color:#d49b24;letter-spacing:8px}.birthday-card-school{font-size:17px;font-weight:bold;color:#126a67;margin:8px}.birthday-card-kicker{font-size:10px;letter-spacing:3px;color:#9b6b14;margin-top:13px}.birthday-card-title{font-size:28px;line-height:1.5;font-weight:800;color:#b52e72;margin:12px 0}.birthday-card-photo{width:105px;height:105px;border-radius:50%;object-fit:cover;border:5px solid #f0c75e;margin:8px auto;display:block}.birthday-card-placeholder{display:grid;place-items:center;font-size:48px;background:#e8efff}.birthday-card-name{font-size:25px;font-weight:800;color:#19345d;margin:9px}.birthday-card-class{font-size:14px;color:#52627a}.birthday-card-message{font-size:16px;line-height:1.9;margin:14px auto;max-width:480px}.birthday-card-footer{border-top:1px solid #e4c56f;padding-top:12px;font-size:13px;line-height:1.8;color:#52627a}@media print{body{background:white}}</style></head><body>'+birthdayCardMarkup(student)+'<script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script>
-<script>
-(function(){
-  const specialDays={
-    "01-01":{title:"🎉 Happy New Year 2027!",message:"नववर्ष की हार्दिक शुभकामनाएँ। नया साल आपके विद्यालय, विद्यार्थियों और परिवारों के लिए खुशियाँ और सफलता लेकर आए।",theme:"new-year"},
-    "01-26":{title:"🇮🇳 गणतंत्र दिवस की शुभकामनाएँ",message:"संविधान, एकता और लोकतंत्र के मूल्यों को नमन।",theme:"national"},
-    "05-01":{title:"श्रमिक दिवस की शुभकामनाएँ",message:"सभी कर्मठ हाथों और मेहनतकश साथियों को सम्मान।",theme:"national"},
-    "09-05":{title:"📚 शिक्षक दिवस की शुभकामनाएँ",message:"ज्ञान, संस्कार और मार्गदर्शन देने वाले सभी शिक्षकों को नमन।",theme:"education"},
-    "10-02":{title:"🕊️ गांधी जयंती",message:"सत्य और अहिंसा के मार्ग पर चलने का संकल्प लें।",theme:"national"},
-    "11-14":{title:"🎈 बाल दिवस की शुभकामनाएँ",message:"हर बच्चे के सपनों, शिक्षा और उज्ज्वल भविष्य को समर्पित।",theme:"education"},
-    "11-26":{title:"संविधान दिवस",message:"हमारे संविधान के आदर्शों और कर्तव्यों को याद करें।",theme:"national"},
-    "12-25":{title:"🎄 क्रिसमस की शुभकामनाएँ",message:"आपके जीवन में शांति, सद्भाव और खुशियाँ बनी रहें।",theme:"education"}
-  };
-  function updateSpecialDay(){
-    const now=new Date();
-    const key=String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
-    const item=specialDays[key];
-    const box=document.getElementById("specialDayBanner");
-    if(!box)return;
-    if(!item){box.classList.add("hidden");return;}
-    box.className="special-day-banner "+item.theme;
-    document.getElementById("specialDayTitle").textContent=item.title;
-    document.getElementById("specialDayMessage").textContent=item.message;
-    document.getElementById("specialDayDate").textContent=now.toLocaleDateString("hi-IN",{day:"numeric",month:"long",year:"numeric"});
-  }
-  updateSpecialDay();
-  document.addEventListener("visibilitychange",function(){if(!document.hidden)updateSpecialDay();});
-  window.addEventListener("focus",updateSpecialDay);
-})();
-</script>
-
-</body></html>');
+    '@page{size:A5 portrait;margin:10mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Devanagari",sans-serif;background:#fff}.birthday-print-card{height:185mm;border:5px double #d69b22;border-radius:22px;padding:16mm 10mm;text-align:center;background:radial-gradient(circle at top,#fff7d6,#fff 55%,#f1f6ff);color:#19345d;position:relative;overflow:hidden}.birthday-card-confetti{font-size:25px;color:#d49b24;letter-spacing:8px}.birthday-card-school{font-size:17px;font-weight:bold;color:#126a67;margin:8px}.birthday-card-kicker{font-size:10px;letter-spacing:3px;color:#9b6b14;margin-top:13px}.birthday-card-title{font-size:28px;line-height:1.5;font-weight:800;color:#b52e72;margin:12px 0}.birthday-card-photo{width:105px;height:105px;border-radius:50%;object-fit:cover;border:5px solid #f0c75e;margin:8px auto;display:block}.birthday-card-placeholder{display:grid;place-items:center;font-size:48px;background:#e8efff}.birthday-card-name{font-size:25px;font-weight:800;color:#19345d;margin:9px}.birthday-card-class{font-size:14px;color:#52627a}.birthday-card-message{font-size:16px;line-height:1.9;margin:14px auto;max-width:480px}.birthday-card-footer{border-top:1px solid #e4c56f;padding-top:12px;font-size:13px;line-height:1.8;color:#52627a}@media print{body{background:white}}</style></head><body>'+birthdayCardMarkup(student)+'<script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>');
   w.document.close();
 }
 function renderDashboardBirthdays(rows){
@@ -1180,9 +1133,6 @@ $("submitSchoolApplication").onclick=async()=>{
   }finally{btn.disabled=false;}
 };
 $("masterLogin").onclick=async()=>{
-  $("dashboard").classList.add("hidden");
-  $("loginPanel").classList.remove("hidden");
-  applyLoginViewMode();
   const email=$("masterEmail").value.trim(),password=$("masterPassword").value;
   if(!email||!password){$("masterStatus").textContent="Admin ईमेल और पासवर्ड भरें।";return;}
   const btn=$("masterLogin");btn.disabled=true;
@@ -2057,47 +2007,12 @@ async function openSchoolDashboard(user){
   profileLoadInFlight={uid:user.uid,promise};
   try{return await promise;}finally{if(profileLoadInFlight?.promise===promise)profileLoadInFlight=null;}
 }
-if(!isPublicExam)onAuthStateChanged(auth,async user=>{
+if(!isPublicExam)onAuthStateChanged(auth,user=>{
   currentUser=user;
-  const masterRoute=location.hash==="#master-admin";
-  if(masterRoute){
-    currentSchoolId=null;
-    $("dashboard").classList.add("hidden");
-    $("loginPanel").classList.remove("hidden");
-    applyLoginViewMode();
-    ["studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView"].forEach(id=>$(id)?.classList.add("hidden"));
-    if(!user){
-      masterAdminUser=null;
-      $("masterAdminPanel")?.classList.add("hidden");
-      return;
-    }
-    try{
-      const adminSnap=await getDoc(masterAdminDoc(user.uid));
-      if(adminSnap.exists()&&adminSnap.data().active===true){
-        masterAdminUser=user;
-        $("masterStatus").textContent="Master Admin सत्यापित।";
-        $("masterAdminPanel").classList.remove("hidden");
-        await loadMasterApplications();
-      }else{
-        masterAdminUser=null;
-        $("masterAdminPanel")?.classList.add("hidden");
-        $("masterStatus").textContent="यह खाता Master Admin नहीं है। स्कूल Dashboard यहाँ नहीं खुलेगा।";
-        await signOut(auth);
-      }
-    }catch(e){
-      masterAdminUser=null;
-      $("masterAdminPanel")?.classList.add("hidden");
-      $("masterStatus").textContent="Master Admin अनुमति जाँच नहीं हुई: "+(e.code||e.message);
-    }
-    return;
-  }
-  masterAdminUser=null;
-  $("masterAdminPanel")?.classList.add("hidden");
   if(!user){
     currentSchoolId=null;
     $("dashboard").classList.add("hidden");
     $("loginPanel").classList.remove("hidden");
-    applyLoginViewMode();
     ["studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView"].forEach(id=>$(id)?.classList.add("hidden"));
     return;
   }
