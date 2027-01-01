@@ -847,6 +847,44 @@ const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 // Keep the verified school login active after page refresh on this browser.
 try { await setPersistence(auth, browserLocalPersistence); } catch (e) { console.warn("Auth persistence fallback:", e); }
 const $=id=>document.getElementById(id);let confirmation=null,verifier=null;
+// Bind school OTP controls immediately, before other ERP modules.
+function show(t,w=false){
+  const msg=$("message");
+  if(msg){msg.textContent=t;msg.className="status"+(w?" warn":"");}
+}
+async function getVerifier(){
+  const box=$("recaptcha-container");
+  if(!box)throw new Error("reCAPTCHA container नहीं मिला।");
+  if(!verifier){verifier=new RecaptchaVerifier(auth,box,{size:"normal"});await verifier.render();}
+  return verifier;
+}
+const sendOtpButton=$("sendOtp"),verifyOtpButton=$("verifyOtp");
+if(sendOtpButton)sendOtpButton.onclick=async()=>{
+  const phone=$("phone")?.value.trim()||"";
+  if(!/^\+[1-9]\d{7,14}$/.test(phone))return show("मोबाइल नंबर +91XXXXXXXXXX जैसे देश कोड सहित लिखें।",true);
+  sendOtpButton.disabled=true;confirmation=null;
+  try{
+    const captcha=await getVerifier();
+    confirmation=await signInWithPhoneNumber(auth,phone,captcha);
+    show("OTP भेज दिया गया है। अब SMS में आया OTP दर्ज करें।");
+  }catch(e){
+    confirmation=null;
+    show("OTP नहीं भेजा जा सका। कारण: "+(e.code||e.message||"अज्ञात त्रुटि"),true);
+    if(verifier){try{await verifier.clear()}catch(_){}verifier=null;}
+    const box=$("recaptcha-container");if(box)box.innerHTML="";
+  }finally{sendOtpButton.disabled=false;}
+};
+if(verifyOtpButton)verifyOtpButton.onclick=async()=>{
+  const code=$("otp")?.value.trim()||"";
+  if(!confirmation)return show("पहले OTP भेजें बटन दबाएँ।",true);
+  if(!/^\d{6}$/.test(code))return show("6 अंकों का OTP दर्ज करें।",true);
+  verifyOtpButton.disabled=true;
+  try{await confirmation.confirm(code);show("OTP सत्यापित। खाते की अनुमति जाँची जा रही है…");}
+  catch(e){show("OTP सत्यापन नहीं हुआ: "+(e.code||e.message||"अज्ञात त्रुटि"),true);}
+  finally{verifyOtpButton.disabled=false;}
+};
+show("Firebase लॉगिन स्क्रिप्ट सक्रिय है। मोबाइल नंबर देश कोड सहित भरें।");
+
 function applySchoolOnlyLoginScreen(){
   const area=$("loginArea");
   if(!area)return;
@@ -1989,35 +2027,6 @@ $('transportView').addEventListener('click',async e=>{
 $('trReload').onclick=loadTransport;
 
 function showModuleView(id){['homeView','studentView','scholarView','attendanceView','feesView','examView','studentExamView','timetableView','staffView','libraryView','transportView','reportsView','schoolPortalView','paperMakerView','gatePassView','certificatesView','deviceIntegrationView','nepView','skillView','parentView','securityView'].forEach(x=>$(x)?.classList.add('hidden'));$(id).classList.remove('hidden')}
-function show(t,w=false){$("message").textContent=t;$("message").className="status"+(w?" warn":"")}
-async function getVerifier(){
-  if(!verifier){verifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});await verifier.render();}
-  return verifier;
-}
-$("sendOtp").onclick=async()=>{
-  const phone=$("phone").value.trim();
-  if(!/^\+[1-9]\d{7,14}$/.test(phone))return show("मोबाइल नंबर +91XXXXXXXXXX जैसे देश कोड सहित लिखें।",true);
-  $("sendOtp").disabled=true;confirmation=null;
-  try{
-    const captcha=await getVerifier();
-    confirmation=await signInWithPhoneNumber(auth,phone,captcha);
-    show("OTP भेज दिया गया है। अब SMS में आया OTP दर्ज करके लॉगिन करें।");
-  }catch(e){
-    confirmation=null;
-    show("OTP नहीं भेजा जा सका। कारण: "+(e.code||e.message||"अज्ञात त्रुटि")+"\nFirebase में Phone provider चालू और यह वेबसाइट Authorized domains में होना जरूरी है।",true);
-    if(verifier){try{await verifier.clear()}catch(_){}verifier=null;$("recaptcha-container").innerHTML="";}
-  }finally{$("sendOtp").disabled=false}
-};
-$("verifyOtp").onclick=async()=>{
-  const code=$("otp").value.trim();
-  if(!confirmation)return show("पहले OTP भेजें बटन दबाएँ। OTP भेजने का सफल संदेश आने के बाद ही 6 अंकों का कोड डालें।",true);
-  if(!/^\d{6}$/.test(code))return show("6 अंकों का OTP दर्ज करें।",true);
-  $("verifyOtp").disabled=true;
-  try{await confirmation.confirm(code);show("OTP सत्यापित। खाते की अनुमति जाँची जा रही है…")}
-  catch(e){show("OTP सत्यापन नहीं हुआ: "+(e.code||e.message||"अज्ञात त्रुटि"),true)}
-  finally{$("verifyOtp").disabled=false}
-};
-
 let marksStudentRows=[], lastClassResults=[];
 async function refreshMarksExamOptions(){
  try{let q=await getDocs(examsCollection());$('marksExamSelect').innerHTML='<option value="">परीक्षा चुनें</option>'+q.docs.map(d=>({id:d.id,...d.data()})).map(e=>'<option value="'+e.id+'">'+safeText(e.name)+' | '+safeText(e.session||'')+'</option>').join('')}
