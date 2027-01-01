@@ -13,6 +13,30 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 
 /* Functional timetable and staff modules */
 .erp-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;margin:14px 0}.erp-form input,.erp-form select{width:100%;padding:11px;border:1px solid #cbd6e7;border-radius:9px;background:#fff;font-size:15px}.erp-table{border-collapse:collapse;width:100%;min-width:700px;font-size:13px}.erp-table th,.erp-table td{padding:10px;border-bottom:1px solid #e8edf5;text-align:left;white-space:nowrap}.erp-table th{background:#f3f7ff;color:#27436f}.erp-table td button{margin:0;padding:7px 10px}.erp-table-wrap{overflow:auto;margin-top:14px}@media(max-width:760px){.erp-form{grid-template-columns:1fr 1fr}}@media(max-width:480px){.erp-form{grid-template-columns:1fr}}
+
+/* Master Admin full-width dashboard */
+#dashboard.master-admin-mode{display:block!important;max-width:1440px;width:calc(100% - 28px);margin:18px auto;padding:0}
+#dashboard.master-admin-mode>.sidebar{display:none!important}
+#dashboard.master-admin-mode>.dash-main{display:block!important;width:100%;margin:0!important}
+#masterAdminDashboard{width:100%;max-width:100%;margin:0 auto;padding:clamp(14px,2.5vw,28px);background:#f3f6fc;border:1px solid #dce5f3;border-radius:18px}
+.master-admin-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:linear-gradient(120deg,#142b55,#2862c9);color:#fff;border-radius:15px;padding:20px 22px;margin-bottom:18px}
+.master-admin-head h1{font-size:clamp(20px,3vw,28px);margin:0 0 5px}
+.master-admin-head p{margin:0;color:#dce8ff;font-size:13px}
+.master-admin-head button{background:#b42318;color:#fff;margin:0}
+.master-admin-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:14px 0 20px}
+.master-admin-kpi{border-radius:13px;padding:17px;color:#fff;min-height:104px;box-shadow:0 5px 15px #1c355015}
+.master-admin-kpi span{font-size:13px;opacity:.96}
+.master-admin-kpi strong{display:block;font-size:28px;margin-top:9px}
+.master-admin-kpi.blue{background:#2681d4}.master-admin-kpi.green{background:#20a36b}.master-admin-kpi.orange{background:#ee9a20}.master-admin-kpi.purple{background:#7652c7}
+.master-admin-section{background:#fff;border:1px solid #dce5f3;border-radius:14px;padding:clamp(13px,2vw,20px);margin-top:16px;min-width:0}
+.master-admin-section h2{font-size:18px;margin:0 0 8px}
+#masterAdminPanel{width:100%;max-width:100%}
+#masterAdminPanel>.nep-record,#masterApplications>.nep-record{background:#f8faff;border:1px solid #e0e8f4;border-radius:11px;padding:13px;margin:10px 0}
+#masterAdminPanel button{max-width:100%}
+#masterAdminPanel input,#masterAdminPanel textarea{max-width:100%}
+@media(max-width:760px){#dashboard.master-admin-mode{width:calc(100% - 16px);margin:8px auto}.master-admin-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.master-admin-head{padding:16px}}
+@media(max-width:420px){.master-admin-kpi{padding:13px;min-height:88px}.master-admin-kpi strong{font-size:23px}}
+
 /* Professional ERP dashboard */
 .login-wrap{max-width:900px;margin:28px auto;padding:0 16px}
 .dash-shell{display:grid;grid-template-columns:235px minmax(0,1fr);gap:18px;margin:22px auto;max-width:1400px}
@@ -835,7 +859,6 @@ const firebaseConfig={apiKey:"AIzaSyB5Xu1r_Wn7YMJPi8D-RQNhLCR8OOGVNag",authDomai
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 // Keep the verified school login active after page refresh on this browser.\ntry { await setPersistence(auth, browserLocalPersistence); } catch (e) { console.warn("Auth persistence fallback:", e); }
 const $=id=>document.getElementById(id);let confirmation=null,verifier=null;
-let masterAdminPanelPlaceholder=null;
 let currentSchoolId=null, studentRows=[], editingStudentId=null, currentUser=null, attendanceRows=[], feeRows=[];
 const studentCollection=()=>collection(db,"Schools",currentSchoolId,"Students");
 function studentMsg(t,isError=false){$("studentMessage").textContent=t;$("studentMessage").style.color=isError?"#a33":"#26704d"}
@@ -1153,74 +1176,59 @@ async function loadParentMessages(){
 const schoolApplicationsCollection=()=>collection(db,"SchoolApplications");
 const masterAdminDoc=uid=>doc(db,"SystemAdmins",uid);
 let masterAdminUser=null;
+let masterAdminPanelPlaceholder=null;
 function showMasterAdminWorkspace(){
-  // Master Admin के लिए अलग dashboard; स्कूल के निजी dashboard/data को नहीं खोलता।
-  const panel=$("masterAdminPanel");
-  const dashboard=$("dashboard");
+  const panel=$("masterAdminPanel"),dashboard=$("dashboard");
   if(!panel||!dashboard)return;
 
+  // Keep the original panel node and its handlers; only move it into the admin dashboard.
   if(!masterAdminPanelPlaceholder){
-    masterAdminPanelPlaceholder=document.createComment("Master Admin panel original position");
+    masterAdminPanelPlaceholder=document.createComment("master admin panel original position");
     panel.parentNode.insertBefore(masterAdminPanelPlaceholder,panel);
   }
-
-  let adminHome=$("masterAdminDashboard");
-  if(!adminHome){
-    adminHome=document.createElement("section");
-    adminHome.id="masterAdminDashboard";
-    adminHome.className="box";
-    adminHome.style.cssText="width:100%;max-width:1100px;margin:18px auto;padding:22px";
-    adminHome.innerHTML=
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">'+
-      '<div><h1 style="margin:0 0 6px">🔐 Master Admin Dashboard</h1>'+
-      '<p class="muted" style="margin:0">Vidya Core ERP के सभी स्कूलों का प्रबंधन</p></div>'+
-      '<button type="button" id="masterAdminLogout" style="background:#b42318;color:#fff">Master Admin लॉगआउट</button></div>'+
-      '<div class="status" style="margin:16px 0">Master Admin लॉगिन सफल। यहाँ स्कूल आवेदन और Global Updates प्रबंधित करें।</div>';
-    dashboard.querySelector(".dash-main")?.prepend(adminHome);
-    $("masterAdminLogout").onclick=async()=>{
+  let admin=$("masterAdminDashboard");
+  if(!admin){
+    admin=document.createElement("section");
+    admin.id="masterAdminDashboard";
+    admin.innerHTML=
+      '<div class="master-admin-head"><div><h1>🔐 Master Admin Dashboard</h1><p>Vidya Core ERP • सभी स्कूलों का केंद्रीय प्रबंधन</p></div><button type="button" id="masterAdminLogout">Master Admin लॉगआउट</button></div>'+
+      '<div class="status" id="masterAdminWelcome">Master Admin लॉगिन सफल। यहाँ से स्कूल आवेदन और Global Updates प्रबंधित करें।</div>'+
+      '<div class="master-admin-kpis">'+
+        '<div class="master-admin-kpi blue"><span>कुल स्कूल आवेदन</span><strong id="masterStatTotal">—</strong></div>'+
+        '<div class="master-admin-kpi green"><span>मंजूर स्कूल</span><strong id="masterStatApproved">—</strong></div>'+
+        '<div class="master-admin-kpi orange"><span>लंबित आवेदन</span><strong id="masterStatPending">—</strong></div>'+
+        '<div class="master-admin-kpi purple"><span>अस्वीकृत आवेदन</span><strong id="masterStatRejected">—</strong></div>'+
+      '</div>'+
+      '<div class="master-admin-section"><div id="masterAdminPanelHost"></div></div>';
+    dashboard.appendChild(admin);
+    $("masterAdminLogout").addEventListener("click",async()=>{
       try{await signOut(auth);}catch(e){show("लॉगआउट नहीं हुआ: "+(e.code||e.message),true);}
-    };
-  }
-
-  adminHome.appendChild(panel);
-  panel.classList.remove("hidden");
-  panel.style.display="block";
-  panel.style.width="100%";
-  panel.querySelectorAll(":scope > h3,:scope > p").forEach(el=>{el.style.display="";});
-  const side=dashboard.querySelector(".sidebar");
-  if(side)side.style.display="none";
-  const main=dashboard.querySelector(".dash-main");
-  if(main){
-    main.style.marginLeft="0";
-    main.style.width="100%";
-    [...main.children].forEach(el=>{
-      if(el!==adminHome)el.style.display="none";
-      else el.style.display="block";
     });
   }
-  $("loginPanel").classList.add("hidden");
+  $("masterAdminPanelHost").appendChild(panel);
+  panel.classList.remove("hidden");
+  panel.style.display="block";
+  dashboard.classList.add("master-admin-mode");
   dashboard.classList.remove("hidden");
-  $("profileText")?.replaceChildren();
-  $("globalUpdateAdminStatus").textContent="Master Admin सत्यापित। अब Update प्रकाशित कर सकते हैं।";
+  $("loginPanel").classList.add("hidden");
+  const main=dashboard.querySelector(".dash-main");
+  if(main)main.style.display="none";
+  const side=dashboard.querySelector(".sidebar");
+  if(side)side.style.display="none";
 }
-function restoreMasterAdminLoginUI(){
-  const panel=$("masterAdminPanel");
+function restoreMasterAdminWorkspace(){
+  const panel=$("masterAdminPanel"),dashboard=$("dashboard");
   if(panel&&masterAdminPanelPlaceholder?.parentNode){
     masterAdminPanelPlaceholder.parentNode.insertBefore(panel,masterAdminPanelPlaceholder.nextSibling);
     panel.classList.add("hidden");
     panel.style.display="";
-    panel.style.width="";
   }
   $("masterAdminDashboard")?.remove();
-  const dashboard=$("dashboard");
+  dashboard?.classList.remove("master-admin-mode");
+  const main=dashboard?.querySelector(".dash-main");
+  if(main)main.style.display="";
   const side=dashboard?.querySelector(".sidebar");
   if(side)side.style.display="";
-  const main=dashboard?.querySelector(".dash-main");
-  if(main){
-    main.style.marginLeft="";
-    main.style.width="";
-    [...main.children].forEach(el=>el.style.display="");
-  }
 }
 $("submitSchoolApplication").onclick=async()=>{
   const schoolName=$("regSchoolName").value.trim(),contactName=$("regContactName").value.trim();
@@ -1266,6 +1274,16 @@ async function loadMasterApplications(){
   try{
     const snap=await getDocs(query(schoolApplicationsCollection(),orderBy("createdAt","desc")));
     const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+    const counts={
+      total:rows.length,
+      approved:rows.filter(r=>String(r.status||"pending")==="approved").length,
+      pending:rows.filter(r=>String(r.status||"pending")==="pending").length,
+      rejected:rows.filter(r=>String(r.status||"pending")==="rejected").length
+    };
+    if($("masterStatTotal"))$("masterStatTotal").textContent=counts.total;
+    if($("masterStatApproved"))$("masterStatApproved").textContent=counts.approved;
+    if($("masterStatPending"))$("masterStatPending").textContent=counts.pending;
+    if($("masterStatRejected"))$("masterStatRejected").textContent=counts.rejected;
     $("masterApplications").innerHTML=rows.length?rows.map(r=>
       '<div class="nep-record"><div><strong>'+safeText(r.schoolName)+'</strong><br><small>'+safeText(r.contactName)+' · '+safeText(r.mobile)+' · '+safeText(r.board)+'</small><br><small>'+safeText(r.address)+'</small><br><small>स्थिति: '+safeText(r.status||"pending")+' · School ID: '+safeText(r.schoolId||"मंजूरी बाकी")+'</small></div>'+
       (r.status==="pending"?'<button type="button" data-approve-school="'+safeText(r.id)+'">मंजूरी दें</button><button type="button" class="secondary" data-reject-school="'+safeText(r.id)+'">अस्वीकार</button>':
@@ -2064,7 +2082,7 @@ if(!isPublicExam)onAuthStateChanged(auth,async user=>{
   currentUser=user;currentSchoolId=null;
   $("dashboard").classList.add("hidden");
   $("loginPanel").classList.remove("hidden");
-  if(!user){masterAdminUser=null;restoreMasterAdminLoginUI();$("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("masterAdminPanel").classList.add("hidden");["studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView"].forEach(id=>$(id)?.classList.add("hidden"));return;}
+  if(!user){masterAdminUser=null;restoreMasterAdminWorkspace();$("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("masterAdminPanel").classList.add("hidden");["studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView"].forEach(id=>$(id)?.classList.add("hidden"));return;}
   try{
     // Master Admin को स्कूल UserSchools प्रोफाइल से अलग पहचानें।
     // Email/Password से लॉगिन किए गए अधिकृत admin को school dashboard में न भेजें।
