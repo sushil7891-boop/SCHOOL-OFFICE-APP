@@ -835,6 +835,23 @@ const firebaseConfig={apiKey:"AIzaSyB5Xu1r_Wn7YMJPi8D-RQNhLCR8OOGVNag",authDomai
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 // Keep the verified school login active after page refresh on this browser.\ntry { await setPersistence(auth, browserLocalPersistence); } catch (e) { console.warn("Auth persistence fallback:", e); }
 const $=id=>document.getElementById(id);let confirmation=null,verifier=null;
+function applySchoolOnlyLoginScreen(){
+  const area=$("loginArea");
+  if(!area)return;
+  const boxes=[...area.children];
+  // Public/school view: only the first box (mobile OTP) is visible.
+  if(boxes[1])boxes[1].style.display="none";
+  const adminRoute=location.hash==="#master-admin";
+  if(boxes[2])boxes[2].style.display=adminRoute?"block":"none";
+  const heading=$("loginPanel")?.querySelector("h1");
+  const intro=$("loginPanel")?.querySelector(":scope > .muted");
+  if(heading)heading.textContent=adminRoute?"🔐 Master Admin Login":"स्कूल लॉगिन";
+  if(intro)intro.textContent=adminRoute
+    ?"यह प्रवेश केवल पहले से अधिकृत Master Admin ईमेल खातों के लिए है।"
+    :"पंजीकृत स्कूल के अधिकृत मोबाइल नंबर से OTP लेकर प्रवेश करें। केवल सक्रिय यूजर प्रोफाइल वाले खाते प्रवेश कर सकेंगे।";
+}
+applySchoolOnlyLoginScreen();
+window.addEventListener("hashchange",applySchoolOnlyLoginScreen);
 let currentSchoolId=null, studentRows=[], editingStudentId=null, currentUser=null, attendanceRows=[], feeRows=[];
 const studentCollection=()=>collection(db,"Schools",currentSchoolId,"Students");
 function studentMsg(t,isError=false){$("studentMessage").textContent=t;$("studentMessage").style.color=isError?"#a33":"#26704d"}
@@ -1152,6 +1169,45 @@ async function loadParentMessages(){
 const schoolApplicationsCollection=()=>collection(db,"SchoolApplications");
 const masterAdminDoc=uid=>doc(db,"SystemAdmins",uid);
 let masterAdminUser=null;
+function showMasterAdminWorkspace(){
+  // Master Admin का अलग control center दिखाएँ, लेकिन स्कूल OTP लॉगिन हमेशा उपलब्ध रखें।
+  const area=$("loginArea");
+  if(area){
+    area.style.display="grid";
+    [...area.children].forEach((box,index)=>{
+      box.style.display=index===2?"block":(index===0?"none":"none");
+      box.style.width="100%";
+      box.style.maxWidth="100%";
+    });
+  }
+  const adminPanel=$("masterAdminPanel");
+  const adminBox=adminPanel?.parentElement;
+  if(adminBox){
+    adminBox.querySelectorAll('label, input, button, h2, p').forEach(el=>{
+      if(!el.closest("#masterAdminPanel")) el.style.display="none";
+    });
+    adminBox.style.display="block";
+    adminBox.style.width="100%";
+    adminBox.style.maxWidth="100%";
+  }
+  const heading=$("loginPanel")?.querySelector("h1");
+  if(heading)heading.textContent="🔐 Master Admin Control Center";
+  const intro=$("loginPanel")?.querySelector(":scope > .muted");
+  if(intro)intro.textContent="Master Admin लॉगिन सफल। स्कूल OTP लॉगिन और Master Admin प्रबंधन दोनों उपलब्ध हैं।";
+  adminPanel?.classList.remove("hidden");
+  if(adminPanel && !$("masterAdminLogout")){
+    const logoutBtn=document.createElement("button");
+    logoutBtn.id="masterAdminLogout";
+    logoutBtn.type="button";
+    logoutBtn.textContent="Master Admin लॉगआउट";
+    logoutBtn.style.cssText="margin:0 0 14px;background:#b42318;color:#fff;padding:10px 16px;border:0;border-radius:8px;font-weight:700";
+    logoutBtn.addEventListener("click",async()=>{
+      masterAdminUser=null;
+      try{await signOut(auth);}catch(e){show("लॉगआउट नहीं हुआ: "+(e.code||e.message),true);}
+    });
+    adminPanel.prepend(logoutBtn);
+  }
+}
 $("submitSchoolApplication").onclick=async()=>{
   const schoolName=$("regSchoolName").value.trim(),contactName=$("regContactName").value.trim();
   const mobile=$("regMobile").value.replace(/\D/g,""),address=$("regAddress").value.trim();
@@ -1183,10 +1239,10 @@ $("masterLogin").onclick=async()=>{
       $("masterStatus").textContent="यह खाता Master Admin के रूप में अधिकृत नहीं है।";return;
     }
     masterAdminUser=cred.user;
-    $("masterStatus").textContent="Master Admin सत्यापित।";
-    $("masterAdminPanel").classList.remove("hidden");
+    $("masterStatus").textContent="Master Admin लॉगिन सफल।";
+    showMasterAdminWorkspace();
     renderGlobalUpdates();
-    $("globalUpdateAdminStatus").textContent="Master Admin सत्यापित। अब Update प्रकाशित कर सकते हैं।";
+    $("globalUpdateAdminStatus").textContent="Master Admin लॉगिन सफल। अब Update प्रकाशित कर सकते हैं।";
     await loadMasterApplications();
   }catch(e){$("masterStatus").textContent="Admin लॉगिन नहीं हुआ: "+(e.code||e.message);}
   finally{btn.disabled=false;}
@@ -1994,8 +2050,26 @@ if(!isPublicExam)onAuthStateChanged(auth,async user=>{
   currentUser=user;currentSchoolId=null;
   $("dashboard").classList.add("hidden");
   $("loginPanel").classList.remove("hidden");
-  if(!user){["studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView"].forEach(id=>$(id)?.classList.add("hidden"));return;}
+  if(!user){masterAdminUser=null;$("masterAdminPanel").classList.add("hidden");applySchoolOnlyLoginScreen();["studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView"].forEach(id=>$(id)?.classList.add("hidden"));return;}
   try{
+    // Master Admin को स्कूल UserSchools प्रोफाइल से अलग पहचानें।
+    // Email/Password से लॉगिन किए गए अधिकृत admin को school dashboard में न भेजें।
+    const adminSnap=await getDoc(masterAdminDoc(user.uid));
+    if(adminSnap.exists() && adminSnap.data().active===true){
+      masterAdminUser=user;
+      currentSchoolId=null;
+      $("dashboard").classList.add("hidden");
+      $("loginPanel").classList.remove("hidden");
+      showMasterAdminWorkspace();
+      $("masterStatus").textContent="Master Admin सत्यापित।";
+      $("globalUpdateAdminStatus").textContent="Master Admin सत्यापित। अब Update प्रकाशित कर सकते हैं।";
+      renderGlobalUpdates();
+      await loadMasterApplications();
+      show("Master Admin Control Center खुल गया है। स्कूल OTP लॉगिन भी उपलब्ध है।");
+      return;
+    }
+    masterAdminUser=null;
+    $("masterAdminPanel").classList.add("hidden");
     show("OTP सत्यापित। UID मिल गया; स्कूल प्रोफाइल पढ़ी जा रही है…");
     const profileRef=doc(db,"Students","ADM-2026","UserSchools",user.uid);
     const profilePromise=getDoc(profileRef);
