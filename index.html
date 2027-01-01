@@ -508,22 +508,58 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 
  </div>
 </section>    <section id="nepView" class="student-view hidden">
-      <div class="student-toolbar"><div><h2>🎓 NEP 2020 / समग्र विकास</h2><p class="muted">क्षमता आधारित शिक्षा, समग्र प्रगति, कौशल, परियोजना, शिक्षक विकास और अभिभावक सहभागिता के रिकॉर्ड।</p></div><span class="school-chip" id="nepSchoolChip"></span></div>
-      <div class="student-form">
-        <div class="field"><label>मॉड्यूल</label><select id="nepCategory">
-          <option value="competency">क्षमता आधारित मूल्यांकन</option><option value="hpc">Holistic Progress Card (HPC)</option><option value="skill">कौशल एवं व्यावसायिक शिक्षा</option><option value="project">अनुभवात्मक शिक्षा / परियोजना</option><option value="portfolio">विद्यार्थी पोर्टफोलियो</option><option value="wellbeing">विद्यार्थी कल्याण / सहायता</option><option value="teacher">शिक्षक प्रशिक्षण / CPD</option><option value="parent">अभिभावक सहभागिता</option><option value="digital">डिजिटल शिक्षा गतिविधि</option><option value="quality">विद्यालय गुणवत्ता समीक्षा</option>
-        </select></div>
-        <div class="field"><label>विद्यार्थी / शिक्षक / गतिविधि का नाम</label><input id="nepPerson" placeholder="नाम या गतिविधि"></div>
-        <div class="field"><label>कक्षा / विभाग</label><input id="nepClass" placeholder="कक्षा या विभाग"></div>
-        <div class="field"><label>विषय / कौशल क्षेत्र</label><input id="nepSubject" placeholder="विषय या कौशल"></div>
-        <div class="field"><label>तारीख</label><input id="nepDate" type="date"></div>
-        <div class="field"><label>स्तर / उपलब्धि</label><input id="nepLevel" placeholder="उदाहरण: विकसित हो रहा है"></div>
-        <div class="field" style="grid-column:1/-1"><label>गतिविधि / अवलोकन / प्रमाण</label><textarea id="nepEvidence" placeholder="सीखने का प्रमाण, गतिविधि या उपलब्धि लिखें"></textarea></div>
-        <div class="field" style="grid-column:1/-1"><label>सुधार / अगला कदम</label><textarea id="nepNext" placeholder="आगे की योजना या सहयोग"></textarea></div>
+      <div class="student-toolbar"><div><h2>🎓 NEP 2020 / विद्यार्थी समग्र विकास</h2><p class="muted">तीन अलग मॉड्यूल: Holistic Progress Card, Competency Assessment और Student Portfolio।</p></div><span class="school-chip" id="nepSchoolChip"></span></div>
+      <div class="student-actions nep-tabs">
+        <button type="button" data-nep-tab="hpc">Holistic Progress Card</button>
+        <button type="button" class="secondary" data-nep-tab="competency">Competency Assessment</button>
+        <button type="button" class="secondary" data-nep-tab="portfolio">Student Portfolio</button>
       </div>
-      <div class="student-actions"><button type="button" id="nepSave">रिकॉर्ड सेव करें</button><button type="button" class="secondary" id="nepRefresh">सूची रीफ्रेश करें</button><button type="button" class="secondary" id="nepExport">CSV डाउनलोड</button></div>
-      <div id="nepStatus" class="status">रिकॉर्ड जोड़ने के लिए जानकारी भरें।</div><div id="nepList" class="student-table-wrap">रिकॉर्ड लोड नहीं हुए।</div>
-      <p class="muted">ध्यान दें: यह मॉड्यूल शैक्षणिक और गतिविधि रिकॉर्ड के लिए है। संवेदनशील स्वास्थ्य या निजी परामर्श विवरण यहाँ दर्ज न करें।</p>
+      <section id="nepHpcPanel" class="nep-panel">
+        <h3>1. NEP Holistic Progress Card</h3>
+        <div class="student-form">
+          <div class="field"><label>विद्यार्थी</label><select id="hpcStudent"><option value="">विद्यार्थी चुनें</option></select></div>
+          <div class="field"><label>सत्र</label><input id="hpcSession" placeholder="2026-27"></div>
+          <div class="field"><label>अवधि</label><select id="hpcTerm"><option>प्रथम सत्र</option><option>द्वितीय सत्र</option><option>वार्षिक</option></select></div>
+          <div class="field"><label>शैक्षणिक प्रगति</label><input id="hpcAcademic" placeholder="सीखने और पढ़ाई की प्रगति"></div>
+          <div class="field"><label>खेल एवं शारीरिक शिक्षा</label><input id="hpcSports" placeholder="भागीदारी / उपलब्धि"></div>
+          <div class="field"><label>कला एवं रचनात्मकता</label><input id="hpcArts" placeholder="कला, संगीत, रचनात्मक कार्य"></div>
+          <div class="field"><label>सामाजिक / व्यवहारिक कौशल</label><input id="hpcSocial" placeholder="सहयोग, संवाद, जिम्मेदारी"></div>
+          <div class="field"><label>जीवन कौशल</label><input id="hpcLife" placeholder="समस्या समाधान, आत्मनिर्भरता"></div>
+          <div class="field"><label>शिक्षक की टिप्पणी</label><textarea id="hpcTeacher"></textarea></div>
+          <div class="field"><label>अभिभावक हेतु सुझाव</label><textarea id="hpcParent"></textarea></div>
+        </div>
+        <div class="student-actions"><button type="button" id="hpcSave">HPC सेव करें</button><button type="button" class="secondary" id="hpcPrint">A4 रिपोर्ट प्रिंट करें</button></div>
+        <div id="hpcStatus" class="status">विद्यार्थी चुनकर विवरण भरें।</div>
+      </section>
+      <section id="nepCompetencyPanel" class="nep-panel hidden">
+        <h3>2. Competency Assessment / दक्षता मूल्यांकन</h3>
+        <div class="student-form">
+          <div class="field"><label>विद्यार्थी</label><select id="caStudent"><option value="">विद्यार्थी चुनें</option></select></div>
+          <div class="field"><label>विषय</label><input id="caSubject" placeholder="हिंदी / अंग्रेजी / गणित आदि"></div>
+          <div class="field"><label>सीखने का परिणाम / दक्षता</label><input id="caOutcome" placeholder="विद्यार्थी क्या सीख पाएगा"></div>
+          <div class="field"><label>दक्षता स्तर</label><select id="caLevel"><option>आरंभिक</option><option>विकसित हो रहा है</option><option>दक्ष</option><option>उन्नत</option></select></div>
+          <div class="field"><label>मूल्यांकन तारीख</label><input id="caDate" type="date"></div>
+          <div class="field"><label>शिक्षक की टिप्पणी</label><textarea id="caComment"></textarea></div>
+          <div class="field"><label>सुधार की आवश्यकता / अगला कदम</label><textarea id="caImprove"></textarea></div>
+        </div>
+        <div class="student-actions"><button type="button" id="caSave">दक्षता रिकॉर्ड सेव करें</button></div>
+        <div id="caStatus" class="status">मूल्यांकन विवरण भरें।</div>
+      </section>
+      <section id="nepPortfolioPanel" class="nep-panel hidden">
+        <h3>3. Student Portfolio / विद्यार्थी पोर्टफोलियो</h3>
+        <div class="student-form">
+          <div class="field"><label>विद्यार्थी</label><select id="portStudent"><option value="">विद्यार्थी चुनें</option></select></div>
+          <div class="field"><label>रिकॉर्ड का प्रकार</label><select id="portType"><option>प्रोजेक्ट</option><option>चित्र / कला</option><option>उपलब्धि</option><option>गतिविधि</option><option>प्रमाण-पत्र</option><option>अन्य</option></select></div>
+          <div class="field"><label>शीर्षक</label><input id="portTitle" placeholder="प्रोजेक्ट / उपलब्धि का नाम"></div>
+          <div class="field"><label>तारीख</label><input id="portDate" type="date"></div>
+          <div class="field"><label>विवरण</label><textarea id="portDescription"></textarea></div>
+          <div class="field"><label>फोटो / फाइल का लिंक (वैकल्पिक)</label><input id="portUrl" type="url" placeholder="https://..."></div>
+        </div>
+        <div class="student-actions"><button type="button" id="portSave">पोर्टफोलियो रिकॉर्ड सेव करें</button><button type="button" class="secondary" id="nepRefresh">सभी NEP रिकॉर्ड रीफ्रेश करें</button></div>
+        <div id="portStatus" class="status">प्रोजेक्ट, उपलब्धि या गतिविधि का विवरण भरें।</div>
+      </section>
+      <h3>NEP रिकॉर्ड सूची</h3><div id="nepList" class="student-table-wrap">रिकॉर्ड लोड नहीं हुए।</div>
+      <p class="muted">नोट: पोर्टफोलियो में अभी फाइल का लिंक/विवरण सेव होता है। वास्तविक फोटो/PDF अपलोड के लिए Firebase Storage सेटअप अलग से आवश्यक है।</p>
     </section>
 </main><footer> class="managed-footer">
   <div class="managed-card">
@@ -1452,14 +1488,19 @@ function printIssueCertificate(id,x,w){const esc=certEsc;const schoolSettings=re
 
 
 
-// NEP 2020 modules: school-scoped records for competency, HPC, skills, projects, portfolio, wellbeing, CPD, parent engagement, digital learning and quality review.
+// NEP 2020: dedicated HPC, Competency Assessment and Student Portfolio modules.
 function nepCollection(){if(!currentSchoolId)throw new Error("स्कूल प्रोफाइल उपलब्ध नहीं है।");return collection(db,"Schools",currentSchoolId,"NEPRecords");}
 function nepEsc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-const nepLabels={competency:"क्षमता आधारित मूल्यांकन",hpc:"Holistic Progress Card",skill:"कौशल एवं व्यावसायिक शिक्षा",project:"अनुभवात्मक शिक्षा / परियोजना",portfolio:"विद्यार्थी पोर्टफोलियो",wellbeing:"विद्यार्थी कल्याण / सहायता",teacher:"शिक्षक प्रशिक्षण / CPD",parent:"अभिभावक सहभागिता",digital:"डिजिटल शिक्षा गतिविधि",quality:"विद्यालय गुणवत्ता समीक्षा"};
-function openNepModule(){showModuleView("nepView");$("nepSchoolChip").textContent="स्कूल ID: "+(currentSchoolId||"—");$("nepDate").value=new Date().toISOString().slice(0,10);loadNepRecords();}
-$("nepSave").addEventListener("click",async()=>{const r={category:$("nepCategory").value,person:$("nepPerson").value.trim(),className:$("nepClass").value.trim(),subject:$("nepSubject").value.trim(),date:$("nepDate").value,level:$("nepLevel").value.trim(),evidence:$("nepEvidence").value.trim(),nextStep:$("nepNext").value.trim(),createdAt:serverTimestamp()};if(!r.person||!r.evidence){$("nepStatus").textContent="नाम/गतिविधि और गतिविधि/अवलोकन भरना जरूरी है।";return;}try{await addDoc(nepCollection(),r);$("nepStatus").textContent="NEP रिकॉर्ड सेव हो गया।";$("nepPerson").value=$("nepClass").value=$("nepSubject").value=$("nepLevel").value=$("nepEvidence").value=$("nepNext").value="";await loadNepRecords();}catch(e){$("nepStatus").textContent="सेव नहीं हुआ: "+(e.code||e.message)+"। Firestore Rules में Schools/{schoolId}/NEPRecords की अनुमति जोड़ें।";}});
+function nepStudentOption(x){return '<option value="'+nepEsc(x.id)+'">'+nepEsc(x.name||"नाम नहीं")+' — '+nepEsc(x.className||"")+'</option>';}
+function openNepModule(){showModuleView("nepView");$("nepSchoolChip").textContent="स्कूल ID: "+(currentSchoolId||"—");$("caDate").value=$("portDate").value=new Date().toISOString().slice(0,10);loadNepStudents();loadNepRecords();}
+async function loadNepStudents(){try{const snap=await getDocs(studentCollection());const rows=snap.docs.map(d=>({id:d.id,...d.data()}));["hpcStudent","caStudent","portStudent"].forEach(id=>{$(id).innerHTML='<option value="">विद्यार्थी चुनें</option>'+rows.map(nepStudentOption).join("");});}catch(e){["hpcStatus","caStatus","portStatus"].forEach(id=>$(id).textContent="विद्यार्थी सूची नहीं खुली: "+(e.code||e.message));}}
+document.querySelectorAll("[data-nep-tab]").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll(".nep-panel").forEach(x=>x.classList.add("hidden"));document.querySelectorAll("[data-nep-tab]").forEach(x=>x.classList.add("secondary"));const key=btn.dataset.nepTab;$("nep"+(key==="hpc"?"Hpc":key==="competency"?"Competency":"Portfolio")+"Panel").classList.remove("hidden");btn.classList.remove("secondary");}));
+$("hpcSave").addEventListener("click",async()=>{const sid=$("hpcStudent").value;if(!sid)return $("hpcStatus").textContent="पहले विद्यार्थी चुनें।";try{const r={type:"hpc",studentId:sid,studentName:$("hpcStudent").selectedOptions[0].textContent,session:$("hpcSession").value,term:$("hpcTerm").value,academic:$("hpcAcademic").value,sports:$("hpcSports").value,arts:$("hpcArts").value,social:$("hpcSocial").value,lifeSkills:$("hpcLife").value,teacherComment:$("hpcTeacher").value,parentSuggestion:$("hpcParent").value,createdAt:serverTimestamp()};await addDoc(nepCollection(),r);$("hpcStatus").textContent="Holistic Progress Card सेव हो गया।";loadNepRecords();}catch(e){$("hpcStatus").textContent="सेव नहीं हुआ: "+(e.code||e.message);}});
+$("hpcPrint").addEventListener("click",()=>{const sid=$("hpcStudent").value;if(!sid)return $("hpcStatus").textContent="प्रिंट से पहले विद्यार्थी चुनें।";const fields=[["सत्र",$("hpcSession").value],["अवधि",$("hpcTerm").value],["शैक्षणिक प्रगति",$("hpcAcademic").value],["खेल एवं शारीरिक शिक्षा",$("hpcSports").value],["कला एवं रचनात्मकता",$("hpcArts").value],["सामाजिक / व्यवहारिक कौशल",$("hpcSocial").value],["जीवन कौशल",$("hpcLife").value],["शिक्षक की टिप्पणी",$("hpcTeacher").value],["अभिभावक हेतु सुझाव",$("hpcParent").value]];const w=window.open("","_blank");if(!w)return alert("ब्राउज़र में पॉप-अप की अनुमति दें।");w.document.write('<html><head><title>Holistic Progress Card</title><style>@page{size:A4;margin:18mm}body{font-family:Arial,"Noto Sans Devanagari",sans-serif;color:#222}h1{text-align:center;font-size:22px}h2{text-align:center;font-size:17px}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{border:1px solid #555;padding:10px;text-align:left;vertical-align:top}.sign{display:flex;justify-content:space-between;margin-top:65px}
+.nep-tabs{margin:12px 0 18px;flex-wrap:wrap}.nep-panel{border:1px solid #d8dee8;border-radius:12px;padding:16px;margin:12px 0}.nep-panel h3{margin-top:0}.nep-panel.hidden{display:none}
+</style></head><body><h1>विद्यालय Holistic Progress Card</h1><h2>'+nepEsc($("hpcStudent").selectedOptions[0].textContent)+'</h2><table>'+fields.map(x=>'<tr><th>'+nepEsc(x[0])+'</th><td>'+nepEsc(x[1])+'</td></tr>').join("")+'</table><div class="sign"><span>कक्षा अध्यापक हस्ताक्षर</span><span>प्रधानाचार्य हस्ताक्षर</span><span>अभिभावक हस्ताक्षर</span></div><script>window.onload=()=>window.print()<\/script></body></html>');w.document.close();});
+$("caSave").addEventListener("click",async()=>{const sid=$("caStudent").value;if(!sid)return $("caStatus").textContent="पहले विद्यार्थी चुनें।";if(!$("caSubject").value.trim()||!$("caOutcome").value.trim())return $("caStatus").textContent="विषय और सीखने का परिणाम भरें।";try{await addDoc(nepCollection(),{type:"competency",studentId:sid,studentName:$("caStudent").selectedOptions[0].textContent,subject:$("caSubject").value.trim(),outcome:$("caOutcome").value.trim(),level:$("caLevel").value,date:$("caDate").value,teacherComment:$("caComment").value,improvement:$("caImprove").value,createdAt:serverTimestamp()});$("caStatus").textContent="Competency Assessment सेव हो गया।";loadNepRecords();}catch(e){$("caStatus").textContent="सेव नहीं हुआ: "+(e.code||e.message);}});
+$("portSave").addEventListener("click",async()=>{const sid=$("portStudent").value;if(!sid)return $("portStatus").textContent="पहले विद्यार्थी चुनें।";if(!$("portTitle").value.trim())return $("portStatus").textContent="शीर्षक भरें।";try{await addDoc(nepCollection(),{type:"portfolio",studentId:sid,studentName:$("portStudent").selectedOptions[0].textContent,recordType:$("portType").value,title:$("portTitle").value.trim(),date:$("portDate").value,description:$("portDescription").value,fileUrl:$("portUrl").value.trim(),createdAt:serverTimestamp()});$("portStatus").textContent="Portfolio रिकॉर्ड सेव हो गया।";loadNepRecords();}catch(e){$("portStatus").textContent="सेव नहीं हुआ: "+(e.code||e.message);}});
 $("nepRefresh").addEventListener("click",loadNepRecords);
-$("nepExport").addEventListener("click",async()=>{try{const rows=await getNepRows();if(!rows.length)return alert("डाउनलोड के लिए रिकॉर्ड नहीं हैं।");const cols=["category","person","className","subject","date","level","evidence","nextStep"];const csv=[["मॉड्यूल","नाम/गतिविधि","कक्षा/विभाग","विषय/कौशल","तारीख","स्तर","अवलोकन/प्रमाण","अगला कदम"],...rows.map(x=>[nepLabels[x.category]||x.category,x.person,x.className,x.subject,x.date,x.level,x.evidence,x.nextStep])].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download="Vidya-Core-ERP-NEP-Records.csv";a.click();URL.revokeObjectURL(a.href);}catch(e){alert("डाउनलोड नहीं हुआ: "+(e.code||e.message));}});
-async function getNepRows(){const snap=await getDocs(nepCollection());return snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));}
-async function loadNepRecords(){const box=$("nepList");if(!box)return;box.textContent="NEP रिकॉर्ड लोड हो रहे हैं…";try{const rows=await getNepRows();box.innerHTML=rows.length?'<table class="student-table"><thead><tr><th>मॉड्यूल</th><th>नाम / गतिविधि</th><th>कक्षा</th><th>तारीख</th><th>स्तर</th><th>अवलोकन</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+nepEsc(nepLabels[x.category]||x.category)+'</td><td>'+nepEsc(x.person)+'</td><td>'+nepEsc(x.className)+'</td><td>'+nepEsc(x.date)+'</td><td>'+nepEsc(x.level)+'</td><td>'+nepEsc(x.evidence)+'</td></tr>').join("")+'</tbody></table>':'अभी NEP रिकॉर्ड नहीं हैं।';}catch(e){box.textContent="रिकॉर्ड नहीं खुले: "+(e.code||e.message)+"। Firestore Rules में NEPRecords की अनुमति जोड़ें।";}}
+async function loadNepRecords(){const box=$("nepList");if(!box)return;box.textContent="NEP रिकॉर्ड लोड हो रहे हैं…";try{const snap=await getDocs(nepCollection());const rows=snap.docs.map(d=>({id:d.id,...d.data()}));box.innerHTML=rows.length?'<table class="student-table"><thead><tr><th>मॉड्यूल</th><th>विद्यार्थी</th><th>विवरण</th><th>तारीख</th></tr></thead><tbody>'+rows.map(x=>{let detail=x.type==="hpc"?"सत्र: "+(x.session||"")+"; खेल: "+(x.sports||"")+"; कला: "+(x.arts||""):x.type==="competency"?(x.subject||"")+" — "+(x.outcome||"")+" ("+(x.level||"")+")":(x.recordType||"")+" — "+(x.title||"");return '<tr><td>'+({hpc:"Holistic Progress Card",competency:"Competency Assessment",portfolio:"Student Portfolio"}[x.type]||"NEP")+'</td><td>'+nepEsc(x.studentName)+'</td><td>'+nepEsc(detail)+'</td><td>'+nepEsc(x.date||"")+'</td></tr>';}).join("")+'</tbody></table>':'अभी NEP रिकॉर्ड नहीं हैं।';}catch(e){box.textContent="रिकॉर्ड नहीं खुले: "+(e.code||e.message);}}
 </script></body></html>
