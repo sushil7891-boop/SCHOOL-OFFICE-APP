@@ -18,6 +18,8 @@ button{border:0;border-radius:9px;background:#2457c5;color:#fff;padding:12px 16p
 .secondary{background:#e8efff;color:#204ca8}
 .attendance-table{width:100%;border-collapse:collapse}.attendance-table th,.attendance-table td{padding:9px;border:1px solid #dce5f3;text-align:left}
 @media(max-width:650px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:13px}.attendance-table{font-size:12px}}
+
+.hidden{display:none!important}
 </style>
 </head>
 <body>
@@ -49,10 +51,7 @@ button{border:0;border-radius:9px;background:#2457c5;color:#fff;padding:12px 16p
 <section id="demoRequestView" class="hidden" style="max-width:720px;margin:22px auto;padding:0 16px">
  <div class="panel" style="border:2px solid #e5a323">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-   <div>
-    <h2 style="margin:0;color:#173b6b">📝 Vidya Core ERP — Demo Request Form</h2>
-    <p style="margin:7px 0;color:#9a6410;font-weight:700">डेमो के लिए अपनी जानकारी भरें</p>
-   </div>
+   <div><h2 style="margin:0;color:#173b6b">📝 Vidya Core ERP — Demo Request Form</h2><p style="margin:7px 0;color:#9a6410;font-weight:700">डेमो के लिए अपनी जानकारी भरें</p></div>
    <a href="./demo.html" style="background:#e8efff;color:#204ca8;text-decoration:none;padding:11px 14px;border-radius:9px;font-weight:bold">Demo देखें</a>
   </div>
   <form id="demoRequestForm" style="margin-top:14px">
@@ -91,7 +90,7 @@ button{border:0;border-radius:9px;background:#2457c5;color:#fff;padding:12px 16p
   if(requestForm) requestForm.addEventListener('submit', function(event){
     event.preventDefault();
     const value = id => (document.getElementById(id).value || '').trim();
-    const mobile = value('reqMobile').replace(/\\D/g, '');
+    const mobile = value('reqMobile').replace(/\D/g, '');
     const status = document.getElementById('reqStatus');
     if(!value('reqSchool') || !value('reqPerson') || mobile.length !== 10){
       status.textContent = 'स्कूल का नाम, संपर्क व्यक्ति और सही 10 अंकों का मोबाइल नंबर भरें।';
@@ -104,7 +103,7 @@ button{border:0;border-radius:9px;background:#2457c5;color:#fff;padding:12px 16p
       'मोबाइल: ' + mobile,
       'जिला: ' + value('reqDistrict'),
       'डेमो का समय: ' + value('reqTime')
-    ].join('\\n');
+    ].join('\n');
     status.textContent = 'WhatsApp खुल रहा है। संदेश जाँचकर Send दबाएँ।';
     window.location.href = 'https://wa.me/918104924116?text=' + encodeURIComponent(message);
   });
