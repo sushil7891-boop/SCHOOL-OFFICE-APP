@@ -176,10 +176,11 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
   <div class="sd-date" id="specialDayDate"></div>
   <div class="sd-spark" aria-hidden="true">✨ ✧ ✦</div>
 </div>
-<div id="globalUpdatesTicker" style="display:none;margin:10px 0;padding:12px 16px;border-radius:12px;background:linear-gradient(90deg,#fff4d6,#ffe7b3);border:1px solid #e7b64b;color:#26334a;font-weight:700">
+
+<div id="globalUpdatesTicker" role="status" aria-live="polite" style="display:none;margin:10px 0;padding:10px 14px;border-radius:10px;background:#fff7df;border:1px solid #f0d58a;color:#674b08;font-weight:700">
   📢 <span id="globalUpdateTickerText"></span>
-  <button type="button" id="toggleGlobalUpdates" class="secondary" style="margin-left:8px">सभी अपडेट</button>
-  <div id="globalUpdatesList" class="hidden" style="font-weight:500;margin-top:8px"></div>
+  <button type="button" id="toggleGlobalUpdates" class="secondary" style="margin-left:8px;padding:5px 9px">सभी अपडेट</button>
+  <div id="globalUpdatesList" class="hidden" style="margin-top:8px;font-weight:400"></div>
 </div>
 
 <div class="landing-topline"><span>SMART SCHOOL MANAGEMENT PLATFORM</span><span>एक मंच • अनेक स्कूल • प्रत्येक स्कूल का अलग डेटा</span></div>
@@ -256,12 +257,19 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
   <button type="button" id="masterLogin">Master Admin Login</button>
   <div id="masterStatus" class="status">अनधिकृत ईमेल से प्रवेश नहीं मिलेगा।</div>
   <div id="masterAdminPanel" class="hidden"><h3>स्कूल आवेदन एवं लॉगिन सक्रियकरण</h3><p class="muted">मंजूरी के बाद स्कूल अपने अधिकृत मोबाइल से OTP लॉगिन करे। प्रोफाइल न मिलने पर दिखा पूरा Firebase UID यहाँ भरकर लॉगिन सक्रिय करें।</p><div id="masterApplications">आवेदन लोड हो रहे हैं…</div>
-<hr style="margin:18px 0;border:0;border-top:1px solid #dce5f3"><h3>📢 सभी स्कूलों के लिए Global Updates</h3>
-<p class="muted">यहाँ प्रकाशित सूचना सभी स्कूलों के ERP स्वागत पेज पर दिखाई देगी।</p>
-<label for="globalUpdateTitle">अपडेट शीर्षक</label><input id="globalUpdateTitle" placeholder="जैसे: नया शैक्षणिक सत्र">
-<label for="globalUpdateMessage">अपडेट संदेश</label><textarea id="globalUpdateMessage" rows="3" placeholder="अपडेट का विवरण लिखें"></textarea>
-<button type="button" id="publishGlobalUpdate">अपडेट प्रकाशित करें</button>
-<div id="globalUpdateAdminStatus" class="status">अपडेट लिखने के लिए Master Admin लॉगिन करें।</div><div id="masterGlobalUpdateList"></div></div>
+  <hr style="margin:18px 0;border:0;border-top:1px solid #dce5f3">
+  <section id="masterGlobalUpdates" style="margin-top:14px">
+    <h3>📢 सभी स्कूलों के लिए Global Updates</h3>
+    <p class="muted">यहाँ प्रकाशित सूचना सभी स्कूलों के ERP स्वागत पेज पर दिखाई देगी।</p>
+    <label for="globalUpdateTitle">अपडेट शीर्षक</label>
+    <input id="globalUpdateTitle" placeholder="जैसे: नया शैक्षणिक सत्र">
+    <label for="globalUpdateMessage">अपडेट संदेश</label>
+    <textarea id="globalUpdateMessage" rows="3" placeholder="अपडेट का विवरण लिखें"></textarea>
+    <button type="button" id="publishGlobalUpdate">अपडेट प्रकाशित करें</button>
+    <div id="globalUpdateAdminStatus" class="status">अपडेट लिखने के लिए Master Admin लॉगिन करें।</div>
+    <div id="masterGlobalUpdateList"></div>
+  </section>
+</div>
 </div></div>
 
 <div class="box" id="mainDemoBox" style="margin-top:18px;border:2px solid #d6a33a">
@@ -428,7 +436,16 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
         </div>
       </form>
     </div>
-    <div class="student-toolbar" style="margin-top:18px;flex-wrap:wrap"><strong id="studentCount">कुल विद्यार्थी: 0</strong><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" id="downloadStudentExcelTemplate" class="secondary">⬇ Excel नमूना शीट</button><label class="secondary" for="studentExcelFile" style="display:inline-flex;align-items:center;padding:9px 12px;border-radius:8px;cursor:pointer">📥 Excel से विद्यार्थी जोड़ें</label><input id="studentExcelFile" type="file" accept=".xlsx,.xls,.csv" style="display:none"><button type="button" id="reloadStudents" class="secondary">↻ सूची रीफ्रेश करें</button></div><span id="studentExcelMessage" class="muted" aria-live="polite" style="flex-basis:100%"></span></div>
+    <div class="student-toolbar" style="margin-top:18px;flex-wrap:wrap">
+      <strong id="studentCount">कुल विद्यार्थी: 0</strong>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button type="button" id="downloadStudentExcelTemplate" class="secondary">⬇ Excel नमूना शीट</button>
+        <label class="secondary" for="studentExcelFile" style="display:inline-flex;align-items:center;padding:9px 12px;border-radius:8px;cursor:pointer">📥 Excel से विद्यार्थी जोड़ें</label>
+        <input id="studentExcelFile" type="file" accept=".xlsx,.xls,.csv" style="display:none">
+        <button type="button" id="reloadStudents" class="secondary">↻ सूची रीफ्रेश करें</button>
+      </div>
+      <span id="studentExcelMessage" class="muted" aria-live="polite" style="flex-basis:100%"></span>
+    </div>
     <div id="studentList" class="student-empty">विद्यार्थी रिकॉर्ड लोड किए जा रहे हैं…</div>
   </section>
 
@@ -809,10 +826,11 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
     <div class="managed-copy">Vidya Core ERP • Smart School Management</div>
   </div>
 </footer>
-<script type="module">\nimport * as XLSX from "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm";
+<script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, collection, addDoc, getDocs, query, orderBy, where, setDoc, serverTimestamp, updateDoc, deleteDoc, Timestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import * as XLSX from "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm";
 const firebaseConfig={apiKey:"AIzaSyB5Xu1r_Wn7YMJPi8D-RQNhLCR8OOGVNag",authDomain:"vidya-core-erp-bb045.firebaseapp.com",projectId:"vidya-core-erp-bb045",storageBucket:"vidya-core-erp-bb045.firebasestorage.app",messagingSenderId:"626841678188",appId:"1:626841678188:web:69139c19a160c205ae4349"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 // Keep the verified school login active after page refresh on this browser.\ntry { await setPersistence(auth, browserLocalPersistence); } catch (e) { console.warn("Auth persistence fallback:", e); }
@@ -821,34 +839,42 @@ let currentSchoolId=null, studentRows=[], editingStudentId=null, currentUser=nul
 const studentCollection=()=>collection(db,"Schools",currentSchoolId,"Students");
 function studentMsg(t,isError=false){$("studentMessage").textContent=t;$("studentMessage").style.color=isError?"#a33":"#26704d"}
 function safeText(v){return String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
-// Global Updates: actual published notices only; no sample fallback.
+// Global Updates: live public notices; publishing/deleting is restricted by Firestore Rules to active Master Admins.
 const globalUpdatesRef=collection(db,"GlobalUpdates");
-let globalUpdateCache=[], stopGlobalUpdates=null;
+let globalUpdateCache=[];
 function renderGlobalUpdates(){
-  const ticker=$("globalUpdatesTicker"),tickerText=$("globalUpdateTickerText"),list=$("globalUpdatesList"),rows=globalUpdateCache;
-  if(ticker){ticker.style.display=rows.length?"block":"none";if(tickerText)tickerText.textContent=rows.length?((rows[0].title?rows[0].title+" — ":"")+rows[0].message):"";}
+  const ticker=$("globalUpdatesTicker"),tickerText=$("globalUpdateTickerText"),list=$("globalUpdatesList");
+  const rows=globalUpdateCache;
+  if(ticker){
+    ticker.style.display=rows.length?"block":"none";
+    if(tickerText)tickerText.textContent=rows.length?((rows[0].title?rows[0].title+" — ":"")+rows[0].message):"";
+  }
   if(list)list.innerHTML=rows.length?rows.map(r=>`<div style="padding:8px 0;border-top:1px solid #ead28a"><strong>${safeText(r.title||"अपडेट")}</strong><div>${safeText(r.message||"")}</div></div>`).join(""):"अभी कोई प्रकाशित अपडेट नहीं है।";
   const adminList=$("masterGlobalUpdateList");
   if(adminList)adminList.innerHTML=rows.length?rows.map(r=>`<div class="status" style="margin-top:8px"><strong>${safeText(r.title||"अपडेट")}</strong><div>${safeText(r.message||"")}</div><button type="button" class="secondary" data-delete-global-update="${safeText(r.id)}">हटाएँ</button></div>`).join(""):"अभी कोई प्रकाशित अपडेट नहीं है।";
 }
-function startGlobalUpdates(){
-  if(stopGlobalUpdates)return;
-  stopGlobalUpdates=onSnapshot(query(globalUpdatesRef,orderBy("createdAt","desc")),snap=>{globalUpdateCache=snap.docs.map(d=>({id:d.id,...d.data()}));renderGlobalUpdates();},err=>{console.warn("Global updates read:",err);renderGlobalUpdates();});
-}
-startGlobalUpdates();
+onSnapshot(query(globalUpdatesRef,orderBy("createdAt","desc")),snap=>{
+  globalUpdateCache=snap.docs.map(d=>({id:d.id,...d.data()}));renderGlobalUpdates();
+},err=>{console.warn("Global Updates read failed:",err);renderGlobalUpdates();});
 $("toggleGlobalUpdates")?.addEventListener("click",()=>$("globalUpdatesList")?.classList.toggle("hidden"));
 $("publishGlobalUpdate")?.addEventListener("click",async()=>{
   const status=$("globalUpdateAdminStatus"),title=$("globalUpdateTitle").value.trim(),message=$("globalUpdateMessage").value.trim();
-  if(!masterAdminUser){status.textContent="पहले Master Admin लॉगिन करें।";return;}
+  if(!masterAdminUser){status.textContent="अपडेट प्रकाशित करने के लिए Master Admin लॉगिन करें।";return;}
   if(!title||!message){status.textContent="शीर्षक और संदेश दोनों भरें।";return;}
-  try{await addDoc(globalUpdatesRef,{title,message,createdAt:serverTimestamp(),createdBy:masterAdminUser.uid});$("globalUpdateTitle").value="";$("globalUpdateMessage").value="";status.textContent="Update प्रकाशित हो गया।";}
-  catch(e){status.textContent="Update सेव नहीं हुआ: "+(e.code||e.message);}
+  const btn=$("publishGlobalUpdate");btn.disabled=true;status.textContent="अपडेट प्रकाशित हो रहा है…";
+  try{
+    await addDoc(globalUpdatesRef,{title,message,createdAt:serverTimestamp(),createdBy:masterAdminUser.uid});
+    $("globalUpdateTitle").value="";$("globalUpdateMessage").value="";
+    status.textContent="अपडेट सफलतापूर्वक प्रकाशित हुआ।";
+  }catch(e){status.textContent="अपडेट प्रकाशित नहीं हुआ: "+(e.code||e.message);}
+  finally{btn.disabled=false;}
 });
 $("masterGlobalUpdateList")?.addEventListener("click",async ev=>{
   const btn=ev.target.closest("[data-delete-global-update]");if(!btn)return;
-  if(!masterAdminUser){$("globalUpdateAdminStatus").textContent="पहले Master Admin लॉगिन करें।";return;}
-  try{await deleteDoc(doc(db,"GlobalUpdates",btn.dataset.deleteGlobalUpdate));$("globalUpdateAdminStatus").textContent="Update हटा दिया गया।";}
-  catch(e){$("globalUpdateAdminStatus").textContent="Update नहीं हटा: "+(e.code||e.message);}
+  if(!masterAdminUser){$("globalUpdateAdminStatus").textContent="Master Admin लॉगिन आवश्यक है।";return;}
+  if(!confirm("क्या यह अपडेट हटाना चाहते हैं?"))return;
+  try{await deleteDoc(doc(db,"GlobalUpdates",btn.dataset.deleteGlobalUpdate));$("globalUpdateAdminStatus").textContent="अपडेट हटा दिया गया।";}
+  catch(e){$("globalUpdateAdminStatus").textContent="अपडेट नहीं हटा: "+(e.code||e.message);}
 });
 
 const attendanceCollection=()=>collection(db,"Schools",currentSchoolId,"Attendance");
@@ -1159,6 +1185,8 @@ $("masterLogin").onclick=async()=>{
     masterAdminUser=cred.user;
     $("masterStatus").textContent="Master Admin सत्यापित।";
     $("masterAdminPanel").classList.remove("hidden");
+    renderGlobalUpdates();
+    $("globalUpdateAdminStatus").textContent="Master Admin सत्यापित। अब Update प्रकाशित कर सकते हैं।";
     await loadMasterApplications();
   }catch(e){$("masterStatus").textContent="Admin लॉगिन नहीं हुआ: "+(e.code||e.message);}
   finally{btn.disabled=false;}
@@ -1433,35 +1461,63 @@ function nextStudentSrNo(){
   const next=(nums.length?Math.max(...nums):0)+1;
   return "SR-"+String(next).padStart(4,"0");
 }
-function studentExcelValue(row, aliases){
-  const keys=Object.keys(row||{}),found=keys.find(k=>aliases.includes(String(k).trim().toLowerCase()));
-  return found===undefined?"":String(row[found]??"").trim();
+function studentExcelTemplateRows(){
+  return [{
+    "प्रवेश संख्या":"2027-001","विद्यार्थी का नाम":"राम कुमार","पिता का नाम":"श्याम लाल",
+    "माता का नाम":"सीमा देवी","कक्षा":"5","मोबाइल नंबर":"9876543210",
+    "जन्म तिथि":"2016-04-15","लिंग":"बालक","सत्र":"2027-28","पता":"गाँव / शहर","कुल निर्धारित फीस":12000
+  }];
 }
 $("downloadStudentExcelTemplate").addEventListener("click",()=>{
-  const rows=[{"प्रवेश संख्या":"2027-001","विद्यार्थी का नाम":"राम कुमार","पिता का नाम":"श्याम लाल","माता का नाम":"सीमा देवी","कक्षा":"5","मोबाइल नंबर":"9876543210","जन्म तिथि":"2016-04-15","लिंग":"बालक","सत्र":"2027-28","पता":"गाँव / शहर","कुल निर्धारित फीस":12000}];
-  const ws=XLSX.utils.json_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"विद्यार्थी सूची");XLSX.writeFile(wb,"Vidya-Core-ERP-Student-Import-Template.xlsx");
+  const ws=XLSX.utils.json_to_sheet(studentExcelTemplateRows());
+  ws["!cols"]=[{wch:18},{wch:24},{wch:22},{wch:22},{wch:12},{wch:18},{wch:16},{wch:12},{wch:14},{wch:24},{wch:20}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"विद्यार्थी सूची");
+  XLSX.writeFile(wb,"Vidya-Core-ERP-Student-Import-Template.xlsx");
 });
+function excelCell(row,aliases){
+  const key=Object.keys(row||{}).find(k=>aliases.includes(String(k).trim().toLowerCase()));
+  return key===undefined?"":String(row[key]??"").trim();
+}
 $("studentExcelFile").addEventListener("change",async ev=>{
-  const file=ev.target.files?.[0];if(!file)return;const msg=$("studentExcelMessage");msg.textContent="Excel पढ़ी जा रही है…";
+  const file=ev.target.files?.[0];if(!file)return;
+  const msg=$("studentExcelMessage");msg.textContent="Excel पढ़ी जा रही है…";
   try{
     if(!currentSchoolId||!currentUser)throw new Error("पहले स्कूल लॉगिन करें।");
-    const workbook=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true}),sheet=workbook.Sheets[workbook.SheetNames[0]];
-    if(!sheet)throw new Error("Excel में पहली शीट नहीं मिली।");
+    const wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});
+    const sheet=wb.Sheets[wb.SheetNames[0]];if(!sheet)throw new Error("पहली शीट नहीं मिली।");
     const rows=XLSX.utils.sheet_to_json(sheet,{defval:"",raw:false});
-    if(!rows.length)throw new Error("शीट में विद्यार्थी की पंक्तियाँ नहीं हैं।");
-    const aliases={admissionNo:["प्रवेश संख्या","admission no","admission number","admissionno","adm no","admno"],name:["विद्यार्थी का नाम","विद्यार्थी नाम","student name","name"],fatherName:["पिता का नाम","father name","fathername"],motherName:["माता का नाम","mother name","mothername"],className:["कक्षा","class","class name","classname"],mobile:["मोबाइल नंबर","मोबाइल","mobile","mobile number","phone"],dob:["जन्म तिथि","जन्मतिथि","dob","date of birth"],gender:["लिंग","gender"],session:["सत्र","session","academic session"],address:["पता","address"],totalFee:["कुल निर्धारित फीस","कुल फीस","total fee","totalfee","fees"]};
-    const normalized=rows.map(r=>{const o={};for(const [field,names] of Object.entries(aliases))o[field]=studentExcelValue(r,names);return o;}).filter(r=>r.admissionNo||r.name||r.className);
+    if(!rows.length)throw new Error("Excel में विद्यार्थी रिकॉर्ड नहीं हैं।");
+    const fields={
+      admissionNo:["प्रवेश संख्या","admission no","admission number","admissionno","adm no","admno"],
+      name:["विद्यार्थी का नाम","विद्यार्थी नाम","student name","name"],
+      fatherName:["पिता का नाम","father name","fathername"],
+      motherName:["माता का नाम","mother name","mothername"],
+      className:["कक्षा","class","class name","classname"],
+      mobile:["मोबाइल नंबर","मोबाइल","mobile","mobile number","phone"],
+      dob:["जन्म तिथि","जन्मतिथि","dob","date of birth"],
+      gender:["लिंग","gender"],session:["सत्र","session","academic session"],
+      address:["पता","address"],totalFee:["कुल निर्धारित फीस","कुल फीस","total fee","totalfee","fees"]
+    };
+    const normalized=rows.map(row=>Object.fromEntries(Object.entries(fields).map(([field,aliases])=>[field,excelCell(row,aliases)])));
+    const valid=normalized.filter(r=>r.admissionNo||r.name||r.className);
+    if(!valid.length)throw new Error("नमूना शीट के कॉलम नाम रखें।");
     const existing=new Set(studentRows.map(s=>String(s.admissionNo||"").trim().toLowerCase()));
-    let maxSr=studentRows.reduce((m,s)=>Math.max(m,Number(String(s.srNo||"").replace(/^SR-/i,"").replace(/[^\\d]/g,""))||0),0),added=0,skipped=0,failed=0;
-    for(const r of normalized){
-      if(!r.admissionNo||!r.name||!r.className){skipped++;continue;}
-      const key=r.admissionNo.toLowerCase();if(existing.has(key)){skipped++;continue;}
-      maxSr++;const fee=Number(String(r.totalFee||"0").replace(/[,₹\\s]/g,""));
-      const data={admissionNo:r.admissionNo,name:r.name,fatherName:r.fatherName,motherName:r.motherName,className:r.className,mobile:r.mobile,dob:r.dob,gender:r.gender,session:r.session||$("studentSession").value||"2027-28",address:r.address,totalFee:Number.isFinite(fee)?Math.max(0,fee):0,srNo:"SR-"+String(maxSr).padStart(4,"0"),photoDataUrl:"",createdAt:serverTimestamp(),updatedAt:serverTimestamp(),createdBy:currentUser.uid};
-      try{await addDoc(studentCollection(),data);existing.add(key);added++;}catch(e){failed++;maxSr--;}
+    let maxSr=studentRows.reduce((m,s)=>Math.max(m,Number(String(s.srNo||"").replace(/^SR-/i,"").replace(/[^\d]/g,""))||0),0);
+    let added=0,skipped=0,failed=0;
+    for(const r of valid){
+      if(!r.admissionNo||!r.name||!r.className||existing.has(r.admissionNo.toLowerCase())){skipped++;continue;}
+      const fee=Number(String(r.totalFee||"0").replace(/[,₹\s]/g,""));
+      const data={admissionNo:r.admissionNo,name:r.name,fatherName:r.fatherName,motherName:r.motherName,className:r.className,
+        mobile:r.mobile,dob:r.dob,gender:r.gender,session:r.session||$("studentSession").value||"",address:r.address,
+        totalFee:Number.isFinite(fee)?Math.max(0,fee):0,srNo:"SR-"+String(maxSr+1).padStart(4,"0"),
+        photoDataUrl:"",createdAt:serverTimestamp(),updatedAt:serverTimestamp(),createdBy:currentUser.uid};
+      try{await addDoc(studentCollection(),data);maxSr++;existing.add(r.admissionNo.toLowerCase());added++;}
+      catch(rowError){failed++;}
     }
-    await loadStudents();msg.textContent=`Excel आयात पूरा: ${added} विद्यार्थी जोड़े गए, ${skipped} छोड़े गए, ${failed} सेव नहीं हुए। SR नंबर पुराने सबसे बड़े नंबर के आगे से दिए गए।`;
-  }catch(e){msg.textContent="Excel आयात नहीं हुआ: "+(e.message||e);}finally{ev.target.value="";}
+    await loadStudents();
+    msg.textContent=`Excel आयात पूरा: ${added} जोड़े गए, ${skipped} छोड़े गए, ${failed} सेव नहीं हुए। नए SR नंबर पिछले सबसे बड़े नंबर के आगे से दिए गए।`;
+  }catch(err){msg.textContent="Excel आयात नहीं हुआ: "+(err.message||err);}
+  finally{ev.target.value="";}
 });
 
 async function compressStudentPhoto(file){
