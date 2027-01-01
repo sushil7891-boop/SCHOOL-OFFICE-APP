@@ -181,12 +181,12 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
       <small>Master Admin के अधिकृत ईमेल और पासवर्ड से प्रवेश</small>
       <span class="role-choice-cta">Master लॉगिन पर जाएँ →</span>
     </button>
-    <button type="button" id="chooseDemoView" onclick="window.location.href='./demo.html'" class="role-choice" style="background:linear-gradient(135deg,#087f8c,#16b8a6);color:#fff;border:0">
+    <button type="button" id="chooseDemoView" class="role-choice" style="background:linear-gradient(135deg,#087f8c,#16b8a6);color:#fff;border:0">
       <span class="role-choice-icon">👀</span><strong>Demo देखें</strong>
       <small>ERP का नमूना देखें</small>
       <span class="role-choice-cta">डेमो खोलें →</span>
     </button>
-    <button type="button" id="chooseDemoForm" onclick="window.location.href='./demo.html#request'" class="role-choice" style="background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff;border:0">
+    <button type="button" id="chooseDemoForm" class="role-choice" style="background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff;border:0">
       <span class="role-choice-icon">📝</span><strong>Demo Form</strong>
       <small>डेमो के लिए अनुरोध भेजें</small>
       <span class="role-choice-cta">फॉर्म भरें →</span>
@@ -1184,6 +1184,37 @@ $("chooseMasterLogin")?.addEventListener("click",()=>{
 applyLoginViewMode();
 window.addEventListener("hashchange",applyLoginViewMode);
 
+$("chooseDemoView")?.addEventListener("click",()=>{
+  $("roleLanding")?.classList.add("hidden");
+  $("loginPanel")?.classList.add("hidden");
+  $("demoRequestFormBox")?.classList.add("hidden");
+  $("mainDemoBox")?.classList.remove("hidden");
+  const frame=$("safeDemoFrame");
+  if(frame && frame.src==="about:blank") frame.src=frame.dataset.src;
+  $("mainDemoBox")?.scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("chooseDemoForm")?.addEventListener("click",()=>{
+  $("roleLanding")?.classList.add("hidden");
+  $("loginPanel")?.classList.add("hidden");
+  $("mainDemoBox")?.classList.add("hidden");
+  $("demoRequestFormBox")?.classList.remove("hidden");
+  $("demoRequestFormBox")?.scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("sendDemoWhatsApp")?.addEventListener("click",()=>{
+  const school=$("demoSchoolName").value.trim();
+  const person=$("demoContactName").value.trim();
+  const mobile=$("demoMobile").value.replace(/\\D/g,"");
+  const district=$("demoDistrict").value.trim();
+  const preferred=$("demoPreferredTime").value.trim();
+  if(!school||!person||mobile.length!==10){
+    $("demoFormStatus").textContent="स्कूल का नाम, संपर्क व्यक्ति और सही 10 अंकों का मोबाइल नंबर भरें।";
+    return;
+  }
+  const message=["Vidya Core ERP Demo Request","स्कूल: "+school,"संपर्क व्यक्ति: "+person,"मोबाइल: "+mobile,
+    "जिला: "+district,"डेमो का समय: "+preferred].join("\\n");
+  window.open("https://wa.me/918104924116?text="+encodeURIComponent(message),"_blank","noopener");
+  $("demoFormStatus").textContent="WhatsApp खुल रहा है। संदेश जाँचकर Send दबाएँ।";
+});
 
 
 $("submitSchoolApplication").onclick=async()=>{

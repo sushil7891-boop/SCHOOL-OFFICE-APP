@@ -23,7 +23,7 @@ button{border:0;border-radius:9px;background:#2457c5;color:#fff;padding:12px 16p
 <body>
 <header><div class="brand">🏫 Vidya Core ERP</div><div class="tag">नमूना डेमो • वास्तविक स्कूल रिकॉर्ड से अलग</div></header>
 <main>
-<section id="demoView" class="hidden" style="max-width:1180px;margin:22px auto;padding:0 16px">
+<section id="demoView" style="max-width:1180px;margin:22px auto;padding:0 16px">
  <div class="panel" style="border:2px solid #e0a52b">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
    <div><h2 style="margin:0;color:#173b6b">🏫 Vidya Core ERP — Demo</h2><p style="margin:6px 0;color:#9a6410;font-weight:700">नमूना डेटा • वास्तविक स्कूल रिकॉर्ड से जुड़ा नहीं है</p></div>
@@ -45,12 +45,70 @@ button{border:0;border-radius:9px;background:#2457c5;color:#fff;padding:12px 16p
   <div id="demoAdmit" class="demo-panel hidden"><h3>Admit Card — नमूना</h3><div style="max-width:520px;border:1px solid #9aabc2;padding:18px;border-radius:10px"><h2 style="text-align:center">🏫 Vidya Core ERP</h2><h3 style="text-align:center">प्रवेश पत्र — अर्धवार्षिक परीक्षा</h3><p>विद्यार्थी: आरव शर्मा</p><p>पिता का नाम: मोहन शर्मा</p><p>कक्षा: 8 | प्रवेश संख्या: VC-001 | रोल नंबर: 08</p><p>परीक्षा केंद्र: विद्यालय परिसर</p></div></div>
  </div>
 </section>
+
+<section id="demoRequestView" class="hidden" style="max-width:720px;margin:22px auto;padding:0 16px">
+ <div class="panel" style="border:2px solid #e5a323">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+   <div>
+    <h2 style="margin:0;color:#173b6b">📝 Vidya Core ERP — Demo Request Form</h2>
+    <p style="margin:7px 0;color:#9a6410;font-weight:700">डेमो के लिए अपनी जानकारी भरें</p>
+   </div>
+   <a href="./demo.html" style="background:#e8efff;color:#204ca8;text-decoration:none;padding:11px 14px;border-radius:9px;font-weight:bold">Demo देखें</a>
+  </div>
+  <form id="demoRequestForm" style="margin-top:14px">
+   <label for="reqSchool" style="display:block;font-weight:bold;margin:12px 0 5px">स्कूल का नाम *</label>
+   <input id="reqSchool" required placeholder="विद्यालय का पूरा नाम" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px">
+   <label for="reqPerson" style="display:block;font-weight:bold;margin:12px 0 5px">संपर्क व्यक्ति का नाम *</label>
+   <input id="reqPerson" required placeholder="अपना नाम" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px">
+   <label for="reqMobile" style="display:block;font-weight:bold;margin:12px 0 5px">मोबाइल नंबर *</label>
+   <input id="reqMobile" required inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10 अंकों का मोबाइल नंबर" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px">
+   <label for="reqDistrict" style="display:block;font-weight:bold;margin:12px 0 5px">जिला</label>
+   <input id="reqDistrict" placeholder="जिला" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px">
+   <label for="reqTime" style="display:block;font-weight:bold;margin:12px 0 5px">डेमो के लिए सुविधाजनक समय</label>
+   <input id="reqTime" placeholder="जैसे सुबह 11 बजे" style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px">
+   <button type="submit" style="width:100%;background:#168447;padding:14px;font-size:16px;margin-top:18px">WhatsApp पर डेमो अनुरोध भेजें</button>
+   <p id="reqStatus" role="status" style="font-size:14px;color:#475569">* वाले विवरण भरना जरूरी है।</p>
+  </form>
+ </div>
+</section>
 <div style="text-align:center;margin:16px 0">
 <a href="./" style="display:inline-block;background:#e8efff;color:#204ca8;text-decoration:none;padding:12px 18px;border-radius:9px;font-weight:bold">मुख्य ERP पर वापस जाएँ</a>
 </div>
 </main>
 <script>
 (function(){
+  const demoView = document.getElementById('demoView');
+  const requestView = document.getElementById('demoRequestView');
+  function setView(){
+    const isRequest = location.hash === '#request';
+    if(demoView) demoView.classList.toggle('hidden', isRequest);
+    if(requestView) requestView.classList.toggle('hidden', !isRequest);
+  }
+  setView();
+  window.addEventListener('hashchange', setView);
+
+  const requestForm = document.getElementById('demoRequestForm');
+  if(requestForm) requestForm.addEventListener('submit', function(event){
+    event.preventDefault();
+    const value = id => (document.getElementById(id).value || '').trim();
+    const mobile = value('reqMobile').replace(/\\D/g, '');
+    const status = document.getElementById('reqStatus');
+    if(!value('reqSchool') || !value('reqPerson') || mobile.length !== 10){
+      status.textContent = 'स्कूल का नाम, संपर्क व्यक्ति और सही 10 अंकों का मोबाइल नंबर भरें।';
+      return;
+    }
+    const message = [
+      'Vidya Core ERP — Demo Request',
+      'स्कूल का नाम: ' + value('reqSchool'),
+      'संपर्क व्यक्ति: ' + value('reqPerson'),
+      'मोबाइल: ' + mobile,
+      'जिला: ' + value('reqDistrict'),
+      'डेमो का समय: ' + value('reqTime')
+    ].join('\\n');
+    status.textContent = 'WhatsApp खुल रहा है। संदेश जाँचकर Send दबाएँ।';
+    window.location.href = 'https://wa.me/918104924116?text=' + encodeURIComponent(message);
+  });
+
   const tabs = document.querySelectorAll('[data-demo-tab]');
   tabs.forEach(btn => btn.addEventListener('click', () => {
     document.querySelectorAll('.demo-panel').forEach(panel => panel.classList.add('hidden'));
