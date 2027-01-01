@@ -149,21 +149,6 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 .birthday-item{align-items:flex-start}.birthday-info{min-width:0;flex:1}.birthday-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.birthday-actions button{font-size:12px;padding:7px 9px}.birthday-print-card{display:none}
 .nep-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.nep-tab{background:#eaf1fb;color:#17345b;border:1px solid #cbd8ea}.nep-tab.active{background:#245fba;color:#fff}.nep-panel{margin:12px 0}.nep-actions{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.nep-record{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid #dbe4ef;border-radius:9px;padding:10px;margin:7px 0;background:#fff}.nep-record small{color:#64748b}
 .nep-record{line-height:1.5}.student-view .box textarea{max-width:100%}
-
-/* Premium daily greeting and special-day celebration */
-.special-day-banner{position:relative;isolation:isolate;overflow:hidden;margin:0 auto 18px;max-width:1408px;min-height:118px;padding:22px 28px;border:1px solid #d8e4ff;border-radius:20px;color:#fff;background:linear-gradient(115deg,#10264f,#2458a7 56%,#6843a4);box-shadow:0 12px 30px #10264f24}
-.special-day-banner:before{content:"✦  ✧  ✦  ✧  ✦  ✧";position:absolute;right:22px;top:14px;color:#ffe6a3;font-size:23px;letter-spacing:9px;text-shadow:0 0 14px #ffe6a3;animation:daySparkle 2.5s ease-in-out infinite alternate;z-index:-1}
-.special-day-banner:after{content:"";position:absolute;width:190px;height:190px;right:5%;top:-100px;border:1px solid #ffffff55;border-radius:50%;box-shadow:0 0 0 16px #ffffff0c,0 0 0 34px #ffffff08;z-index:-1}
-.special-day-banner h2{margin:0 0 8px;font-size:clamp(21px,3vw,30px);font-weight:900;letter-spacing:.2px;text-shadow:0 2px 12px #07152c55}
-.special-day-banner p{margin:0;max-width:850px;color:#f3f6ff;font-size:15px;line-height:1.65}
-.special-day-banner .special-day-date{margin-top:10px;font-size:12px;color:#ffe9b4;font-weight:700}
-.special-day-banner.new-year{background:radial-gradient(circle at 85% 15%,#ffffff25,transparent 24%),linear-gradient(115deg,#071b43,#173e83 48%,#7d3f82);border:1px solid #e9c979;box-shadow:0 14px 34px #17264a35}
-.special-day-banner.national{background:linear-gradient(110deg,#174a36,#16805d 52%,#bb7428);border-color:#f0d5a0}
-.special-day-banner.education{background:linear-gradient(110deg,#203b70,#405db0 55%,#754a9d);border-color:#d8c8ff}
-.special-day-banner.daily{background:linear-gradient(110deg,#18365f,#2767a6 60%,#398c9b);border-color:#b9e8ed}
-@keyframes daySparkle{from{opacity:.5;transform:translateY(0)}to{opacity:1;transform:translateY(5px)}}
-@media(max-width:600px){.special-day-banner{margin:0 10px 14px;padding:19px 17px;min-height:112px}.special-day-banner:before{font-size:17px;letter-spacing:4px;right:12px}}
-
 </style><style>.gp-print-btn{padding:7px 10px!important;background:#1762b5!important;color:#fff!important;border:0!important;border-radius:7px!important;white-space:nowrap}</style>
 </head><body>
 <header><div class="brand">🏫 Vidya Core ERP</div><div class="tag">एक मंच • अनेक स्कूल • प्रत्येक स्कूल का अलग डेटा</div></header>
@@ -916,61 +901,14 @@ function birthdayCardMarkup(student){
   return '<article class="birthday-print-card"><div class="birthday-card-confetti">✦ ✧ 🎈 ✧ ✦</div><div class="birthday-card-school">'+school+'</div>'+
     '<div class="birthday-card-kicker">A SPECIAL DAY JUST FOR YOU</div><div class="birthday-card-title">🎂 जन्मदिन की<br>हार्दिक शुभकामनाएँ!</div>'+
     photo+'<div class="birthday-card-name">'+name+'</div><div class="birthday-card-class">कक्षा: '+cls+'</div>'+
-    '<p class="birthday-card-message">तुम्हारा हर दिन नई खुशियाँ, नई सीख और नई सफलताएँ लेकर आए।<br>ह<script>
-(function(){
-  const specialDays={
-    "01-01":{title:"🎉 Happy New Year!",message:"नववर्ष की हार्दिक शुभकामनाएँ। नया साल आपके विद्यालय, विद्यार्थियों और परिवारों के लिए नई उमंग, ज्ञान और सफलता लेकर आए।",theme:"new-year"},
-    "01-12":{title:"युवा दिवस की शुभकामनाएँ",message:"युवाओं के सपनों, साहस और ज्ञान से उज्ज्वल भविष्य का निर्माण हो।",theme:"education"},
-    "01-26":{title:"🇮🇳 गणतंत्र दिवस की शुभकामनाएँ",message:"संविधान, एकता और लोकतंत्र के मूल्यों को नमन।",theme:"national"},
-    "03-08":{title:"अंतरराष्ट्रीय महिला दिवस",message:"समान अवसर, सम्मान और प्रगति का संदेश।",theme:"education"},
-    "05-01":{title:"श्रमिक दिवस की शुभकामनाएँ",message:"सभी कर्मठ हाथों और मेहनतकश साथियों को सम्मान।",theme:"national"},
-    "09-05":{title:"📚 शिक्षक दिवस की शुभकामनाएँ",message:"ज्ञान, संस्कार और मार्गदर्शन देने वाले सभी शिक्षकों को नमन।",theme:"education"},
-    "10-02":{title:"🕊️ गांधी जयंती",message:"सत्य, अहिंसा और सद्भाव के मार्ग पर चलने का संकल्प लें।",theme:"national"},
-    "11-14":{title:"🎈 बाल दिवस की शुभकामनाएँ",message:"हर बच्चे के सपनों, शिक्षा और उज्ज्वल भविष्य को समर्पित।",theme:"education"},
-    "11-26":{title:"संविधान दिवस",message:"हमारे संविधान के आदर्शों, अधिकारों और कर्तव्यों को याद करें।",theme:"national"},
-    "12-25":{title:"🎄 क्रिसमस की शुभकामनाएँ",message:"आपके जीवन में शांति, सद्भाव और खुशियाँ बनी रहें।",theme:"education"}
-  };
-  const dailyMessages=[
-    "हर नया दिन सीखने, आगे बढ़ने और कुछ अच्छा करने का अवसर है।",
-    "अनुशासन, मेहनत और निरंतर अभ्यास सफलता की मजबूत नींव हैं।",
-    "ज्ञान बाँटने से बढ़ता है; आज किसी की सीखने में मदद करें।",
-    "छोटे-छोटे अच्छे प्रयास मिलकर बड़ी उपलब्धियाँ बनाते हैं।",
-    "जिज्ञासा को जीवित रखें, प्रश्न पूछें और सीखते रहें।",
-    "समय का सदुपयोग आज के काम को कल की सफलता बनाता है।",
-    "सम्मान, सहयोग और सकारात्मक सोच से विद्यालय बेहतर बनता है।",
-    "गलतियों से सीखें और हर प्रयास में थोड़ा बेहतर बनें।",
-    "पढ़ना, समझना और अभ्यास करना आत्मविश्वास बढ़ाता है।",
-    "आज का संकल्प: ईमानदारी से सीखना और पूरे मन से प्रयास करना।",
-    "एक अच्छा विचार और एक अच्छा काम दिन को खास बना सकता है।",
-    "सफलता का रास्ता धैर्य, लगन और नियमित प्रयास से बनता है।"
-  ];
-  function updateSpecialDay(){
-    const now=new Date();
-    const key=String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
-    const item=specialDays[key];
-    const box=document.getElementById("specialDayBanner");
-    if(!box)return;
-    const title=document.getElementById("specialDayTitle");
-    const message=document.getElementById("specialDayMessage");
-    const date=document.getElementById("specialDayDate");
-    if(item){
-      box.className="special-day-banner "+item.theme;
-      title.textContent=item.title+(key==="01-01"?" "+now.getFullYear():"");
-      message.textContent=item.message;
-    }else{
-      const dayOfYear=Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(now.getFullYear(),0,0))/86400000);
-      box.className="special-day-banner daily";
-      title.textContent="🌞 Vidya Core ERP की ओर से शुभकामनाएँ";
-      message.textContent=dailyMessages[dayOfYear%dailyMessages.length];
-    }
-    date.textContent=now.toLocaleDateString("hi-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-    box.classList.remove("hidden");
-  }
-  updateSpecialDay();
-  document.addEventListener("visibilitychange",function(){if(!document.hidden)updateSpecialDay();});
-  window.addEventListener("focus",updateSpecialDay);
-})();
-</script>500)<\/script>
+    '<p class="birthday-card-message">तुम्हारा हर दिन नई खुशियाँ, नई सीख और नई सफलताएँ लेकर आए।<br>हमेशा मुस्कुराते रहो और अपने सपनों की ओर बढ़ते रहो।</p>'+
+    '<div class="birthday-card-footer">ढेर सारा स्नेह और शुभकामनाएँ<br><strong>'+school+'</strong></div></article>';
+}
+function printBirthdayCard(student){
+  const w=window.open("","_blank","width=900,height=700");
+  if(!w){alert("कार्ड प्रिंट करने के लिए browser में pop-up अनुमति दें।");return;}
+  w.document.write('<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Birthday Card</title><style>'+
+    '@page{size:A5 portrait;margin:10mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Devanagari",sans-serif;background:#fff}.birthday-print-card{height:185mm;border:5px double #d69b22;border-radius:22px;padding:16mm 10mm;text-align:center;background:radial-gradient(circle at top,#fff7d6,#fff 55%,#f1f6ff);color:#19345d;position:relative;overflow:hidden}.birthday-card-confetti{font-size:25px;color:#d49b24;letter-spacing:8px}.birthday-card-school{font-size:17px;font-weight:bold;color:#126a67;margin:8px}.birthday-card-kicker{font-size:10px;letter-spacing:3px;color:#9b6b14;margin-top:13px}.birthday-card-title{font-size:28px;line-height:1.5;font-weight:800;color:#b52e72;margin:12px 0}.birthday-card-photo{width:105px;height:105px;border-radius:50%;object-fit:cover;border:5px solid #f0c75e;margin:8px auto;display:block}.birthday-card-placeholder{display:grid;place-items:center;font-size:48px;background:#e8efff}.birthday-card-name{font-size:25px;font-weight:800;color:#19345d;margin:9px}.birthday-card-class{font-size:14px;color:#52627a}.birthday-card-message{font-size:16px;line-height:1.9;margin:14px auto;max-width:480px}.birthday-card-footer{border-top:1px solid #e4c56f;padding-top:12px;font-size:13px;line-height:1.8;color:#52627a}@media print{body{background:white}}</style></head><body>'+birthdayCardMarkup(student)+'<script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script>
 <script>
 (function(){
   const specialDays={
