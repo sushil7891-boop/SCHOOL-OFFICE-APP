@@ -213,7 +213,23 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 <div class="box" id="mainDemoBox" style="margin-top:18px;border:2px solid #d6a33a">
   <h2 style="font-size:19px;margin:0 0 8px">👀 Vidya Core ERP Demo</h2>
   <p class="muted">यह केवल नमूना डेमो है। इसमें वास्तविक स्कूल का डेटा नहीं खुलेगा और मुख्य ERP के रिकॉर्ड में बदलाव नहीं किया जा सकेगा। डेमो फॉर्म भरकर अनुरोध भेज सकते हैं।</p>
-  <button type="button" id="showSafeDemo" aria-expanded="false">डेमो देखें / डेमो फॉर्म भरें</button>
+  <div class="box" id="demoRequestFormBox" style="margin:12px 0;border:1px solid #cbd5e1">
+    <h3 style="margin:0 0 8px">📩 डेमो के लिए अनुरोध करें</h3>
+    <p class="muted">जानकारी भरें। WhatsApp खुलेगा और अनुरोध का संदेश तैयार मिलेगा।</p>
+    <label for="demoSchoolName">स्कूल का नाम *</label>
+    <input id="demoSchoolName" type="text" required maxlength="120" placeholder="स्कूल का नाम">
+    <label for="demoContactName">संचालक / संपर्क व्यक्ति का नाम *</label>
+    <input id="demoContactName" type="text" required maxlength="100" placeholder="पूरा नाम">
+    <label for="demoMobile">मोबाइल नंबर *</label>
+    <input id="demoMobile" type="tel" inputmode="numeric" pattern="[0-9]{10}" required maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
+    <label for="demoDistrict">जिला</label>
+    <input id="demoDistrict" type="text" maxlength="80" placeholder="जिला">
+    <label for="demoPreferredTime">डेमो के लिए सुविधाजनक समय</label>
+    <input id="demoPreferredTime" type="text" maxlength="80" placeholder="जैसे: शाम 5 बजे">
+    <button type="button" id="sendDemoWhatsApp" class="primary" style="width:100%;margin-top:12px">WhatsApp पर डेमो अनुरोध भेजें</button>
+    <div id="demoRequestStatus" class="status" aria-live="polite">बटन दबाने पर WhatsApp खुलेगा। वहाँ Send दबाएँ।</div>
+  </div>
+  <button type="button" id="showSafeDemo" aria-expanded="false">डेमो देखें (बिना लॉगिन)</button>
   <div id="safeDemoPanel" class="hidden" style="margin-top:14px">
     <iframe
       id="safeDemoFrame"
@@ -2265,4 +2281,34 @@ if (safeDemoButton && safeDemoPanel && safeDemoFrame) {
   });
 }
 
-</script></body></html>
+</script><script>
+(function(){
+  const byId=id=>document.getElementById(id);
+  const btn=byId("sendDemoWhatsApp");
+  if(!btn)return;
+  btn.addEventListener("click",function(){
+    const school=(byId("demoSchoolName").value||"").trim();
+    const contact=(byId("demoContactName").value||"").trim();
+    const mobile=(byId("demoMobile").value||"").replace(/\\D/g,"");
+    const district=(byId("demoDistrict").value||"").trim();
+    const time=(byId("demoPreferredTime").value||"").trim();
+    const status=byId("demoRequestStatus");
+    if(!school||!contact||!/^[0-9]{10}$/.test(mobile)){
+      status.textContent="कृपया स्कूल का नाम, संपर्क व्यक्ति और सही 10 अंकों का मोबाइल नंबर भरें।";
+      return;
+    }
+    const message=[
+      "Vidya Core ERP Demo Request",
+      "स्कूल का नाम: "+school,
+      "संपर्क व्यक्ति: "+contact,
+      "मोबाइल नंबर: "+mobile,
+      "जिला: "+(district||"नहीं दिया"),
+      "डेमो का सुविधाजनक समय: "+(time||"नहीं दिया")
+    ].join("\\n");
+    const url="https://wa.me/918104924116?text="+encodeURIComponent(message);
+    window.open(url,"_blank","noopener,noreferrer");
+    status.textContent="WhatsApp खुलने पर संदेश जाँचकर Send दबाएँ।";
+  });
+})();
+</script>
+</body></html>
