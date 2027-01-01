@@ -1153,27 +1153,43 @@ const schoolApplicationsCollection=()=>collection(db,"SchoolApplications");
 const masterAdminDoc=uid=>doc(db,"SystemAdmins",uid);
 let masterAdminUser=null;
 function showMasterAdminWorkspace(){
-  // Master Admin को स्कूल लॉगिन/पंजीकरण फॉर्म से अलग साफ workspace दिखाएँ।
+  // Master Admin का अलग control center दिखाएँ, लेकिन स्कूल OTP लॉगिन हमेशा उपलब्ध रखें।
   const area=$("loginArea");
   if(area){
-    area.style.display="block";
+    area.style.display="grid";
     [...area.children].forEach((box,index)=>{
-      box.style.display=index===2?"block":"none";
-      if(index===2){box.style.width="100%";box.style.maxWidth="100%";}
+      box.style.display="block";
+      box.style.width="100%";
+      box.style.maxWidth="100%";
     });
   }
-  const box=$("masterAdminPanel")?.parentElement;
-  if(box){
-    const labels=box.querySelectorAll('label, input, button');
-    labels.forEach(el=>{if(!el.closest("#masterAdminPanel"))el.style.display="none";});
-    const headings=box.querySelectorAll("h2, p");
-    headings.forEach(el=>{if(!el.closest("#masterAdminPanel"))el.style.display="none";});
+  const adminPanel=$("masterAdminPanel");
+  const adminBox=adminPanel?.parentElement;
+  if(adminBox){
+    adminBox.querySelectorAll('label, input, button, h2, p').forEach(el=>{
+      if(!el.closest("#masterAdminPanel")) el.style.display="none";
+    });
+    adminBox.style.display="block";
+    adminBox.style.width="100%";
+    adminBox.style.maxWidth="100%";
   }
   const heading=$("loginPanel")?.querySelector("h1");
   if(heading)heading.textContent="🔐 Master Admin Control Center";
   const intro=$("loginPanel")?.querySelector(":scope > .muted");
-  if(intro)intro.textContent="Master Admin लॉगिन सफल। यहाँ से स्कूल आवेदन और सभी स्कूलों के Global Updates प्रबंधित करें।";
-  $("masterAdminPanel")?.classList.remove("hidden");
+  if(intro)intro.textContent="Master Admin लॉगिन सफल। स्कूल OTP लॉगिन और Master Admin प्रबंधन दोनों उपलब्ध हैं।";
+  adminPanel?.classList.remove("hidden");
+  if(adminPanel && !$("masterAdminLogout")){
+    const logoutBtn=document.createElement("button");
+    logoutBtn.id="masterAdminLogout";
+    logoutBtn.type="button";
+    logoutBtn.textContent="Master Admin लॉगआउट";
+    logoutBtn.style.cssText="margin:0 0 14px;background:#b42318;color:#fff;padding:10px 16px;border:0;border-radius:8px;font-weight:700";
+    logoutBtn.addEventListener("click",async()=>{
+      masterAdminUser=null;
+      try{await signOut(auth);}catch(e){show("लॉगआउट नहीं हुआ: "+(e.code||e.message),true);}
+    });
+    adminPanel.prepend(logoutBtn);
+  }
 }
 $("submitSchoolApplication").onclick=async()=>{
   const schoolName=$("regSchoolName").value.trim(),contactName=$("regContactName").value.trim();
@@ -2032,7 +2048,7 @@ if(!isPublicExam)onAuthStateChanged(auth,async user=>{
       $("globalUpdateAdminStatus").textContent="Master Admin सत्यापित। अब Update प्रकाशित कर सकते हैं।";
       renderGlobalUpdates();
       await loadMasterApplications();
-      show("Master Admin लॉगिन सफल। स्कूल डैशबोर्ड नहीं खोला गया।");
+      show("Master Admin Control Center खुल गया है। स्कूल OTP लॉगिन भी उपलब्ध है।");
       return;
     }
     masterAdminUser=null;
