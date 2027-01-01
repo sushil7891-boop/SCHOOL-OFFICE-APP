@@ -149,7 +149,7 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 <label for="otp">OTP दर्ज करें</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="6 अंकों का OTP">
 <button id="verifyOtp">लॉगिन करें</button><div id="message" class="status">Firebase OTP लॉगिन तैयार है।</div>
 </div>
-<div class="box">
+<div class="box hidden" id="schoolRegistrationBox">
   <h2 style="font-size:18px;margin:0 0 8px">🏫 नया स्कूल पंजीकरण</h2>
   <p class="muted">आवेदन जमा करें। Master Admin की मंजूरी के बाद स्कूल OTP लॉगिन सक्रिय किया जाएगा।</p>
   <div class="field"><label>स्कूल का नाम *</label><input id="regSchoolName" placeholder="विद्यालय का पूरा नाम"></div>
@@ -161,7 +161,7 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
   <button type="button" id="submitSchoolApplication">स्कूल पंजीकरण आवेदन भेजें</button>
   <div id="registrationStatus" class="status">सभी * वाले विवरण भरें।</div>
 </div>
-<div class="box">
+<div class="box hidden" id="masterLoginBox">
   <h2 style="font-size:18px;margin:0 0 8px">🔐 Master Admin Login</h2>
   <p class="muted">यह प्रवेश केवल पहले से अधिकृत Master Admin ईमेल खातों के लिए है।</p>
   <label for="masterEmail">Admin ईमेल</label><input id="masterEmail" type="email" autocomplete="username" placeholder="admin@example.com">
@@ -174,10 +174,39 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
       <div class="box"><strong>कुल आवेदन</strong><div id="masterTotalApps">—</div></div>
       <div class="box"><strong>मंजूरी बाकी</strong><div id="masterPendingApps">—</div></div>
       <div class="box"><strong>सक्रिय स्कूल</strong><div id="masterActiveSchools">—</div></div>
+      <div class="box"><strong>अस्वीकृत आवेदन</strong><div id="masterRejectedApps">—</div></div>
     </div>
-    <div class="section-title"><h3>स्कूल आवेदन एवं लॉगिन सक्रियकरण</h3><button type="button" class="secondary" id="masterRefresh">↻ Dashboard रीफ्रेश</button></div>
+    <div class="section-title">
+      <h3>स्कूल आवेदन एवं लॉगिन सक्रियकरण</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="secondary" id="masterRefresh">↻ Dashboard रीफ्रेश</button>
+        <button type="button" class="danger" id="masterLogout">लॉगआउट</button>
+      </div>
+    </div>
     <p class="muted">मंजूरी के बाद स्कूल अपने अधिकृत मोबाइल से OTP लॉगिन करे। प्रोफाइल न मिलने पर दिखा पूरा Firebase UID यहाँ भरकर लॉगिन सक्रिय करें।</p>
+    <div class="field" style="margin:12px 0">
+      <label for="masterApplicationFilter">आवेदन खोजें / स्थिति के अनुसार छाँटें</label>
+      <input id="masterApplicationFilter" type="search" placeholder="स्कूल का नाम, मोबाइल या School ID लिखें">
+      <select id="masterStatusFilter">
+        <option value="all">सभी आवेदन</option>
+        <option value="pending">मंजूरी बाकी</option>
+        <option value="approved">मंजूर</option>
+        <option value="rejected">अस्वीकृत</option>
+      </select>
+    </div>
     <div id="masterApplications">आवेदन लोड हो रहे हैं…</div>
+    <div class="box" style="margin-top:16px">
+      <h3>📢 सभी स्कूलों के लिए Global Updates</h3>
+      <p class="muted">यहाँ प्रकाशित संदेश सभी स्कूलों के लिए साझा सूचना के रूप में सेव होगा।</p>
+      <label for="masterGlobalTitle">सूचना शीर्षक</label>
+      <input id="masterGlobalTitle" maxlength="120" placeholder="जैसे: ERP अपडेट / जरूरी सूचना">
+      <label for="masterGlobalBody">सूचना विवरण</label>
+      <textarea id="masterGlobalBody" rows="3" maxlength="2000" placeholder="सभी स्कूलों के लिए संदेश लिखें"></textarea>
+      <button type="button" id="masterPublishGlobal">सूचना प्रकाशित करें</button>
+      <div id="masterGlobalStatus" class="status">सूचना लिखकर प्रकाशित करें।</div>
+      <h4>प्रकाशित Global Updates</h4>
+      <div id="masterGlobalList">सूचनाएँ लोड हो रही हैं…</div>
+    </div>
   </div>
 </div></div>
 
@@ -1072,6 +1101,16 @@ async function loadParentMessages(){
 const schoolApplicationsCollection=()=>collection(db,"SchoolApplications");
 const masterAdminDoc=uid=>doc(db,"SystemAdmins",uid);
 let masterAdminUser=null;
+// सामान्य स्कूल लिंक पर केवल School OTP Login दिखेगा.
+// Master Admin के लिए सीधे URL के अंत में #master-admin खोलें.
+function applyLoginViewMode(){
+  const isMasterRoute=location.hash==="#master-admin";
+  $("schoolRegistrationBox")?.classList.toggle("hidden",!isMasterRoute);
+  $("masterLoginBox")?.classList.toggle("hidden",!isMasterRoute);
+}
+applyLoginViewMode();
+window.addEventListener("hashchange",applyLoginViewMode);
+
 $("submitSchoolApplication").onclick=async()=>{
   const schoolName=$("regSchoolName").value.trim(),contactName=$("regContactName").value.trim();
   const mobile=$("regMobile").value.replace(/\D/g,""),address=$("regAddress").value.trim();
@@ -1109,6 +1148,29 @@ $("masterLogin").onclick=async()=>{
   }catch(e){$("masterStatus").textContent="Admin लॉगिन नहीं हुआ: "+(e.code||e.message);}
   finally{btn.disabled=false;}
 };
+let masterApplicationRows=[];
+function renderMasterApplications(){
+  const host=$("masterApplications");
+  if(!host)return;
+  const term=String($("masterApplicationFilter")?.value||"").trim().toLowerCase();
+  const status=String($("masterStatusFilter")?.value||"all");
+  const rows=masterApplicationRows.filter(r=>{
+    const st=r.status||"pending";
+    const hay=[r.schoolName,r.contactName,r.mobile,r.schoolId,r.email].join(" ").toLowerCase();
+    return (status==="all"||st===status)&&(!term||hay.includes(term));
+  });
+  host.innerHTML=rows.length?rows.map(r=>
+    '<div class="nep-record"><div><strong>'+safeText(r.schoolName)+'</strong><br><small>'+safeText(r.contactName)+' · '+safeText(r.mobile)+' · '+safeText(r.board)+'</small><br><small>'+safeText(r.address)+'</small><br><small>स्थिति: '+safeText(r.status||"pending")+' · School ID: '+safeText(r.schoolId||"—")+'</small>'+
+    ((r.status||"pending")==="approved"?'<div class="field" style="margin-top:8px"><label>स्कूल Firebase UID</label><input data-school-uid-input="'+safeText(r.id)+'" placeholder="पूरा Firebase UID"></div><button type="button" data-activate-school="'+safeText(r.id)+'">OTP लॉगिन सक्रिय करें</button>':'')+
+    '</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start">'+
+    ((r.status||"pending")==="pending"?'<button type="button" data-approve-school="'+safeText(r.id)+'">मंजूर करें</button>':'')+
+    ((r.status||"pending")!=="rejected"?'<button type="button" class="secondary" data-reject-school="'+safeText(r.id)+'">अस्वीकार करें</button>':'')+
+    '</div></div>'
+  ).join(""):"इस फ़िल्टर में कोई आवेदन नहीं मिला।";
+  host.querySelectorAll("[data-approve-school]").forEach(b=>b.onclick=()=>reviewSchoolApplication(b.dataset.approveSchool,"approved"));
+  host.querySelectorAll("[data-reject-school]").forEach(b=>b.onclick=()=>reviewSchoolApplication(b.dataset.rejectSchool,"rejected"));
+  host.querySelectorAll("[data-activate-school]").forEach(b=>b.onclick=()=>activateApprovedSchool(b.dataset.activateSchool));
+}
 async function loadMasterApplications(){
   if(!masterAdminUser)return;
   try{
@@ -1116,23 +1178,63 @@ async function loadMasterApplications(){
       getDocs(query(schoolApplicationsCollection(),orderBy("createdAt","desc"))),
       getDocs(collection(db,"Students","ADM-2026","UserSchools"))
     ]);
-    const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
-    $("masterTotalApps").textContent=String(rows.length);
-    $("masterPendingApps").textContent=String(rows.filter(r=>(r.status||"pending")==="pending").length);
+    masterApplicationRows=snap.docs.map(d=>({id:d.id,...d.data()}));
+    $("masterTotalApps").textContent=String(masterApplicationRows.length);
+    $("masterPendingApps").textContent=String(masterApplicationRows.filter(r=>(r.status||"pending")==="pending").length);
+    $("masterRejectedApps").textContent=String(masterApplicationRows.filter(r=>r.status==="rejected").length);
     $("masterActiveSchools").textContent=String(schoolsSnap.docs.filter(d=>d.data().active===true&&d.data().role==="school").length);
-    $("masterApplications").innerHTML=rows.length?rows.map(r=>
-      '<div class="nep-record"><div><strong>'+safeText(r.schoolName)+'</strong><br><small>'+safeText(r.contactName)+' · '+safeText(r.mobile)+' · '+safeText(r.board)+'</small><br><small>'+safeText(r.address)+'</small><br><small>स्थिति: '+safeText(r.status||"pending")+' · School ID: '+safeText(r.schoolId||"मंजूरी बाकी")+'</small></div>'+
-      (r.status==="pending"?'<button type="button" data-approve-school="'+safeText(r.id)+'">मंजूरी दें</button><button type="button" class="secondary" data-reject-school="'+safeText(r.id)+'">अस्वीकार</button>':
-       r.status==="approved"?'<div style="width:100%;margin-top:10px"><label>स्कूल का Firebase Authentication UID</label><input type="text" data-school-uid-input="'+safeText(r.id)+'" placeholder="विद्यार्थी/स्कूल मोबाइल OTP लॉगिन के बाद मिला UID"><button type="button" data-activate-school="'+safeText(r.id)+'">स्कूल OTP लॉगिन सक्रिय करें</button><small style="display:block;margin-top:7px;color:#63718a">पहले स्कूल के अधिकृत मोबाइल से OTP लॉगिन कराएँ। प्रोफाइल न मिलने पर दिखा UID यहाँ भरें।</small></div>':'')+'</div>'
-    ).join(""):"अभी कोई आवेदन नहीं है।";
-    $("masterApplications").querySelectorAll("[data-approve-school]").forEach(b=>b.onclick=()=>reviewSchoolApplication(b.dataset.approveSchool,"approved"));
-    $("masterApplications").querySelectorAll("[data-reject-school]").forEach(b=>b.onclick=()=>reviewSchoolApplication(b.dataset.rejectSchool,"rejected"));
-    $("masterApplications").querySelectorAll("[data-activate-school]").forEach(b=>b.onclick=()=>activateApprovedSchool(b.dataset.activateSchool));
-  }catch(e){$("masterApplications").textContent="आवेदन नहीं खुले: "+(e.code||e.message)+"। Master Admin Firestore Rules जाँचें।";}
+    renderMasterApplications();
+    await loadGlobalUpdates();
+  }catch(e){
+    $("masterApplications").textContent="आवेदन नहीं खुले: "+(e.code||e.message)+"। Master Admin Firestore Rules जाँचें।";
+  }
 }
+$("masterApplicationFilter")?.addEventListener("input",renderMasterApplications);
+$("masterStatusFilter")?.addEventListener("change",renderMasterApplications);
 $("masterRefresh")?.addEventListener("click",async()=>{
   const b=$("masterRefresh");b.disabled=true;b.textContent="लोड हो रहा है…";
   try{await loadMasterApplications();}finally{b.disabled=false;b.textContent="↻ Dashboard रीफ्रेश";}
+});
+$("masterLogout")?.addEventListener("click",async()=>{
+  try{
+    masterAdminUser=null;
+    await signOut(auth);
+    $("masterAdminPanel").classList.add("hidden");
+    $("masterStatus").textContent="Master Admin लॉगआउट हो गया।";
+    $("masterEmail").value="";$("masterPassword").value="";
+  }catch(e){$("masterStatus").textContent="लॉगआउट नहीं हुआ: "+(e.code||e.message);}
+});
+async function loadGlobalUpdates(){
+  const host=$("masterGlobalList");
+  if(!host||!masterAdminUser)return;
+  try{
+    const snap=await getDocs(query(collection(db,"GlobalUpdates"),orderBy("createdAt","desc")));
+    host.innerHTML=snap.empty?"अभी कोई Global Update प्रकाशित नहीं है।":snap.docs.map(d=>{
+      const x=d.data();
+      return '<div class="nep-record"><div><strong>'+safeText(x.title||"सूचना")+'</strong><br><span>'+safeText(x.body||"")+'</span><br><small>'+safeText(x.createdByEmail||"Master Admin")+'</small></div><button type="button" class="secondary" data-delete-global="'+safeText(d.id)+'">हटाएँ</button></div>';
+    }).join("");
+    host.querySelectorAll("[data-delete-global]").forEach(b=>b.onclick=async()=>{
+      if(!confirm("क्या यह Global Update हटाना चाहते हैं?"))return;
+      try{await deleteDoc(doc(db,"GlobalUpdates",b.dataset.deleteGlobal));await loadGlobalUpdates();}
+      catch(e){$("masterGlobalStatus").textContent="सूचना नहीं हटी: "+(e.code||e.message);}
+    });
+  }catch(e){host.textContent="Global Updates नहीं खुले: "+(e.code||e.message)+"। Firestore Rules जाँचें।";}
+}
+$("masterPublishGlobal")?.addEventListener("click",async()=>{
+  if(!masterAdminUser)return;
+  const title=$("masterGlobalTitle").value.trim(),body=$("masterGlobalBody").value.trim();
+  if(!title||!body){$("masterGlobalStatus").textContent="शीर्षक और विवरण दोनों भरें।";return;}
+  const b=$("masterPublishGlobal");b.disabled=true;
+  try{
+    await addDoc(collection(db,"GlobalUpdates"),{
+      title,body,createdAt:serverTimestamp(),createdBy:masterAdminUser.uid,
+      createdByEmail:masterAdminUser.email||""
+    });
+    $("masterGlobalTitle").value="";$("masterGlobalBody").value="";
+    $("masterGlobalStatus").textContent="Global Update सफलतापूर्वक प्रकाशित हुई।";
+    await loadGlobalUpdates();
+  }catch(e){$("masterGlobalStatus").textContent="सूचना प्रकाशित नहीं हुई: "+(e.code||e.message)+"। Firestore Rules में Master Admin को GlobalUpdates create अनुमति दें।";}
+  finally{b.disabled=false;}
 });
 
 async function reviewSchoolApplication(id,status){
