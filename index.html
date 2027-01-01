@@ -143,8 +143,28 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 <label for="otp">OTP दर्ज करें</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="6 अंकों का OTP">
 <button id="verifyOtp">लॉगिन करें</button><div id="message" class="status">Firebase OTP लॉगिन तैयार है।</div>
 </div><div class="box"><h2 style="font-size:18px;margin:0 0 8px">नया स्कूल पंजीकरण</h2>
-<p class="muted">नया स्कूल आवेदन करेगा। Master Admin की मंजूरी के बाद ही उसका खाता सक्रिय होगा।</p>
-<div class="status warn">स्कूल आवेदन और Admin approval अगले चरण में जोड़े जाएँगे।</div></div></div>
+<p class="muted">यह आवेदन फॉर्म स्कूलों के लिए है। यह लॉगिन से अलग है।</p>
+<label>स्कूल का नाम *</label><input id="applySchoolName" placeholder="विद्यालय का नाम">
+<label>संपर्क व्यक्ति *</label><input id="applyContactName" placeholder="प्रधानाचार्य / संचालक">
+<label>मोबाइल नंबर *</label><input id="applyPhone" type="tel" placeholder="+91XXXXXXXXXX">
+<label>पूरा पता *</label><textarea id="applyAddress" placeholder="स्कूल का पूरा पता"></textarea>
+<button id="submitSchoolApplication" type="button">पंजीकरण आवेदन भेजें</button>
+<div id="applicationMessage" class="status">आवेदन Master Admin की जाँच के लिए जाएगा।</div></div>
+<div class="box"><h2 style="font-size:18px;margin:0 0 8px">🛡️ Master Admin Login</h2>
+<p class="muted">यह स्कूल लॉगिन से अलग है। केवल MasterAdmins में active=true वाले मोबाइल खाते को प्रवेश मिलेगा।</p>
+<label>Admin मोबाइल नंबर (देश कोड सहित)</label><input id="adminPhone" type="tel" placeholder="+91XXXXXXXXXX">
+<button id="adminSendOtp" type="button">Admin OTP भेजें</button>
+<div id="admin-recaptcha-container"></div>
+<label>Admin OTP</label><input id="adminOtp" inputmode="numeric" placeholder="6 अंकों का OTP">
+<button id="adminVerifyOtp" type="button">Admin Login</button>
+<div id="adminLoginMessage" class="status">Master Admin के लिए अलग OTP लॉगिन।</div></div></div>
+</section>
+<section id="adminPanel" class="panel hidden" style="max-width:1100px;margin:24px auto">
+ <h2>🛡️ Master Admin Dashboard</h2>
+ <p>स्कूल आवेदन यहाँ अलग से दिखाई देंगे।</p>
+ <button id="adminRefresh" type="button">आवेदन रीफ्रेश करें</button>
+ <button id="adminLogout" type="button" class="secondary">Admin लॉगआउट</button>
+ <div id="adminMessage" class="status">आवेदन लोड करें।</div><div id="adminApplications"></div>
 </section>
 <section id="dashboard" class="dash-shell hidden">
  <aside class="sidebar"><div class="side-brand">🏫 Vidya Core ERP</div>
@@ -1267,11 +1287,51 @@ $('printClassResult').onclick=()=>{
  w.document.write('<html><head><title>कक्षा-वार परीक्षा परिणाम</title><style>body{font-family:Arial;padding:20px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #555;padding:7px}</style></head><body><h2>Vidya Core ERP</h2><h3>कक्षा-वार परीक्षा परिणाम</h3>'+area.innerHTML+'<script>window.onload=()=>window.print();<\\/script></body></html>');w.document.close();
 };
 const isPublicExam=await publicExamMode();
-if(!isPublicExam)onAuthStateChanged(auth,async user=>{
+if(!isPublicExam)
+let adminConfirmation=null,adminVerifier=null,adminAuthBusy=false;
+$("submitSchoolApplication").onclick=async()=>{
+ const schoolName=$("applySchoolName").value.trim(),contactName=$("applyContactName").value.trim(),phone=$("applyPhone").value.trim(),address=$("applyAddress").value.trim();
+ if(!schoolName||!contactName||!address||!/^\+[1-9]\d{7,14}$/.test(phone)){ $("applicationMessage").textContent="सभी जानकारी भरें और मोबाइल नंबर +91XXXXXXXXXX के रूप में लिखें।";return;}
+ const b=$("submitSchoolApplication");b.disabled=true;
+ try{await addDoc(collection(db,"PublicSchoolApplications"),{schoolName,contactName,phone,address,status:"pending",createdAt:serverTimestamp()});$("applicationMessage").textContent="आवेदन भेज दिया गया। Master Admin की मंजूरी की प्रतीक्षा करें।";["applySchoolName","applyContactName","applyPhone","applyAddress"].forEach(id=>$(id).value="");}
+ catch(e){$("applicationMessage").textContent="आवेदन नहीं भेजा गया: "+(e.code||e.message);}
+ finally{b.disabled=false;}
+};
+$("adminSendOtp").onclick=async()=>{
+ const phone=$("adminPhone").value.trim();
+ if(!/^\+[1-9]\d{7,14}$/.test(phone)){ $("adminLoginMessage").textContent="मोबाइल नंबर देश कोड सहित लिखें।";return;}
+ $("adminSendOtp").disabled=true;
+ try{if(adminVerifier){try{await adminVerifier.clear()}catch(_){}adminVerifier=null;}
+ adminVerifier=new RecaptchaVerifier(auth,"admin-recaptcha-container",{size:"normal"});
+ await adminVerifier.render();adminConfirmation=await signInWithPhoneNumber(auth,phone,adminVerifier);
+ $("adminLoginMessage").textContent="Admin OTP भेज दिया गया है।";
+ }catch(e){adminConfirmation=null;$("adminLoginMessage").textContent="OTP नहीं भेजा गया: "+(e.code||e.message);}
+ finally{$("adminSendOtp").disabled=false;}
+};
+$("adminVerifyOtp").onclick=async()=>{
+ if(!adminConfirmation)return $("adminLoginMessage").textContent="पहले Admin OTP भेजें।";
+ const code=$("adminOtp").value.trim();if(!/^\d{6}$/.test(code))return $("adminLoginMessage").textContent="6 अंकों का OTP लिखें।";
+ $("adminVerifyOtp").disabled=true;
+ try{const cred=await adminConfirmation.confirm(code);const snap=await getDoc(doc(db,"MasterAdmins",cred.user.uid));
+ if(!snap.exists()||snap.data().active!==true){await signOut(auth);$("adminLoginMessage").textContent="यह मोबाइल Master Admin में सक्रिय नहीं है।";return;}
+ $("loginPanel").classList.add("hidden");$("dashboard").classList.add("hidden");$("adminPanel").classList.remove("hidden");$("adminLoginMessage").textContent="Master Admin लॉगिन सफल।";await loadAdminApplications();
+ }catch(e){$("adminLoginMessage").textContent="Admin लॉगिन नहीं हुआ: "+(e.code||e.message);}
+ finally{$("adminVerifyOtp").disabled=false;}
+};
+async function loadAdminApplications(){
+ $("adminMessage").textContent="आवेदन लोड हो रहे हैं…";
+ try{const snap=await getDocs(collection(db,"PublicSchoolApplications"));const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
+ $("adminApplications").innerHTML=rows.length?'<table class="attendance-table"><tr><th>स्कूल</th><th>संपर्क</th><th>मोबाइल</th><th>पता</th><th>स्थिति</th></tr>'+rows.map(x=>'<tr><td>'+safeText(x.schoolName)+'</td><td>'+safeText(x.contactName)+'</td><td>'+safeText(x.phone)+'</td><td>'+safeText(x.address)+'</td><td>'+safeText(x.status)+'</td></tr>').join("")+'</table>':'कोई आवेदन नहीं मिला।';
+ $("adminMessage").textContent="कुल आवेदन: "+rows.length+"।";
+ }catch(e){$("adminMessage").textContent="आवेदन नहीं खुले: "+(e.code||e.message);}
+}
+$("adminRefresh").onclick=loadAdminApplications;
+$("adminLogout").onclick=async()=>{await signOut(auth);$("adminPanel").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("adminLoginMessage").textContent="Admin लॉगआउट हो गया।";};
+onAuthStateChanged(auth,async user=>{
   currentUser=user;currentSchoolId=null;
   $("dashboard").classList.add("hidden");
   $("loginPanel").classList.remove("hidden");
-  if(!user){["studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView"].forEach(id=>$(id)?.classList.add("hidden"));return;}
+  if(!user){$("adminPanel").classList.add("hidden");["studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView"].forEach(id=>$(id)?.classList.add("hidden"));return;}
   try{
     show("OTP सत्यापित। UID मिल गया; स्कूल प्रोफाइल पढ़ी जा रही है…");
     const profileRef=doc(db,"Students","ADM-2026","UserSchools",user.uid);
