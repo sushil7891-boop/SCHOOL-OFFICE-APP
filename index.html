@@ -181,12 +181,12 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
       <small>Master Admin के अधिकृत ईमेल और पासवर्ड से प्रवेश</small>
       <span class="role-choice-cta">Master लॉगिन पर जाएँ →</span>
     </button>
-    <button type="button" id="chooseDemoView" class="role-choice" style="background:linear-gradient(135deg,#087f8c,#16b8a6);color:#fff;border:0">
+    <button type="button" id="chooseDemoView" onclick="window.location.href='./demo.html'" class="role-choice" style="background:linear-gradient(135deg,#087f8c,#16b8a6);color:#fff;border:0">
       <span class="role-choice-icon">👀</span><strong>Demo देखें</strong>
       <small>ERP का नमूना देखें</small>
       <span class="role-choice-cta">डेमो खोलें →</span>
     </button>
-    <button type="button" id="chooseDemoForm" class="role-choice" style="background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff;border:0">
+    <button type="button" id="chooseDemoForm" onclick="window.location.href='./demo.html#request'" class="role-choice" style="background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff;border:0">
       <span class="role-choice-icon">📝</span><strong>Demo Form</strong>
       <small>डेमो के लिए अनुरोध भेजें</small>
       <span class="role-choice-cta">फॉर्म भरें →</span>
@@ -1183,6 +1183,8 @@ $("chooseMasterLogin")?.addEventListener("click",()=>{
 });
 applyLoginViewMode();
 window.addEventListener("hashchange",applyLoginViewMode);
+
+
 
 $("submitSchoolApplication").onclick=async()=>{
   const schoolName=$("regSchoolName").value.trim(),contactName=$("regContactName").value.trim();
@@ -2273,51 +2275,19 @@ function printIssueCertificate(id,x,w){const esc=certEsc;const schoolSettings=re
 
 
 
-
-
-</script><script>
-(function(){
-  function get(id){return document.getElementById(id);}
-  function show(id){var e=get(id);if(e)e.classList.remove("hidden");}
-  function hide(id){var e=get(id);if(e)e.classList.add("hidden");}
-  function goDemo(){
-    hide("roleLanding");hide("loginPanel");hide("demoRequestFormBox");show("mainDemoBox");
-    var frame=get("safeDemoFrame");
-    if(frame){
-      var target=frame.getAttribute("data-src")||"./demo.html";
-      if(!frame.getAttribute("src")||frame.getAttribute("src")==="about:blank") frame.setAttribute("src",target);
+// Safe embedded demo: isolated iframe, intentionally no same-origin permission.
+const safeDemoButton = document.getElementById("showSafeDemo");
+const safeDemoPanel = document.getElementById("safeDemoPanel");
+const safeDemoFrame = document.getElementById("safeDemoFrame");
+if (safeDemoButton && safeDemoPanel && safeDemoFrame) {
+  safeDemoButton.addEventListener("click", () => {
+    safeDemoPanel.classList.remove("hidden");
+    safeDemoButton.setAttribute("aria-expanded", "true");
+    if (safeDemoFrame.src === "about:blank") {
+      safeDemoFrame.src = safeDemoFrame.dataset.src || "./demo.html";
     }
-    get("mainDemoBox").scrollIntoView({behavior:"smooth",block:"start"});
-  }
-  function goForm(){
-    hide("roleLanding");hide("loginPanel");hide("mainDemoBox");show("demoRequestFormBox");
-    get("demoRequestFormBox").scrollIntoView({behavior:"smooth",block:"start"});
-  }
-  var demoBtn=get("chooseDemoView");
-  if(demoBtn)demoBtn.addEventListener("click",goDemo);
-  var formBtn=get("chooseDemoForm");
-  if(formBtn)formBtn.addEventListener("click",goForm);
-  var sendBtn=get("sendDemoWhatsApp");
-  if(sendBtn)sendBtn.addEventListener("click",function(){
-    var val=function(id){var e=get(id);return e?(e.value||"").trim():"";};
-    var mobile=val("demoMobile").replace(/\D/g,"");
-    var status=get("demoFormStatus");
-    if(!val("demoSchoolName")||!val("demoContactName")||mobile.length!==10){
-      if(status)status.textContent="स्कूल का नाम, संपर्क व्यक्ति और सही 10 अंकों का मोबाइल नंबर भरें।";
-      return;
-    }
-    var msg=[
-      "Vidya Core ERP Demo Request",
-      "स्कूल: "+val("demoSchoolName"),
-      "संपर्क व्यक्ति: "+val("demoContactName"),
-      "मोबाइल: "+mobile,
-      "जिला: "+val("demoDistrict"),
-      "डेमो का समय: "+val("demoPreferredTime")
-    ].join("\n");
-    if(status)status.textContent="WhatsApp खुल रहा है। संदेश जाँचकर Send दबाएँ।";
-    window.location.href="https://wa.me/918104924116?text="+encodeURIComponent(msg);
+    safeDemoPanel.scrollIntoView({behavior:"smooth", block:"start"});
   });
-})();
-</script>
+}
 
-</body></html>
+</script></body></html>
