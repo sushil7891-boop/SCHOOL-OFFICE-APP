@@ -1165,8 +1165,6 @@ function applyLoginViewMode(){
   $("schoolOtpLoginBox")?.classList.toggle("hidden",!isSchoolRoute);
   $("schoolRegistrationBox")?.classList.toggle("hidden",!isMasterRoute);
   $("masterLoginBox")?.classList.toggle("hidden",!isMasterRoute);
-  $("mainDemoBox")?.classList.add("hidden");
-  $("demoRequestFormBox")?.classList.add("hidden");
   if(isMasterRoute){
     $("loginPanel")?.querySelector("h1") && ($("loginPanel").querySelector("h1").textContent="Master Admin Login");
   }else if(isSchoolRoute){
@@ -2306,19 +2304,54 @@ function printIssueCertificate(id,x,w){const esc=certEsc;const schoolSettings=re
 
 
 
-// Safe embedded demo: isolated iframe, intentionally no same-origin permission.
-const safeDemoButton = document.getElementById("showSafeDemo");
-const safeDemoPanel = document.getElementById("safeDemoPanel");
-const safeDemoFrame = document.getElementById("safeDemoFrame");
-if (safeDemoButton && safeDemoPanel && safeDemoFrame) {
-  safeDemoButton.addEventListener("click", () => {
-    safeDemoPanel.classList.remove("hidden");
-    safeDemoButton.setAttribute("aria-expanded", "true");
-    if (safeDemoFrame.src === "about:blank") {
-      safeDemoFrame.src = safeDemoFrame.dataset.src || "./demo.html";
-    }
-    safeDemoPanel.scrollIntoView({behavior:"smooth", block:"start"});
-  });
-}
 
-</script></body></html>
+</script><script>
+(function(){
+  const el=id=>document.getElementById(id);
+  const show=id=>{const n=el(id);if(n)n.classList.remove("hidden");};
+  const hide=id=>{const n=el(id);if(n)n.classList.add("hidden");};
+  function openDemo(){
+    hide("roleLanding");hide("loginPanel");hide("demoRequestFormBox");show("mainDemoBox");
+    const frame=el("safeDemoFrame");
+    if(frame){
+      const target=frame.getAttribute("data-src")||"./demo.html";
+      if(!frame.getAttribute("src")||frame.getAttribute("src")==="about:blank") frame.setAttribute("src",target);
+    }
+    el("mainDemoBox")?.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function openForm(){
+    hide("roleLanding");hide("loginPanel");hide("mainDemoBox");show("demoRequestFormBox");
+    el("demoRequestFormBox")?.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  el("chooseDemoView")?.addEventListener("click",openDemo);
+  el("chooseDemoForm")?.addEventListener("click",openForm);
+
+  el("sendDemoWhatsApp")?.addEventListener("click",function(){
+    const value=id=>(el(id)?.value||"").trim();
+    const mobile=value("demoMobile").replace(/\D/g,"");
+    const status=el("demoFormStatus");
+    if(!value("demoSchoolName")||!value("demoContactName")||mobile.length!==10){
+      if(status)status.textContent="स्कूल का नाम, संपर्क व्यक्ति और सही 10 अंकों का मोबाइल नंबर भरें।";
+      return;
+    }
+    const lines=[
+      "Vidya Core ERP Demo Request",
+      "स्कूल: "+value("demoSchoolName"),
+      "संपर्क व्यक्ति: "+value("demoContactName"),
+      "मोबाइल: "+mobile,
+      "जिला: "+value("demoDistrict"),
+      "डेमो का समय: "+value("demoPreferredTime")
+    ];
+    const url="https://wa.me/918104924116?text="+encodeURIComponent(lines.join("\n"));
+    if(status)status.textContent="WhatsApp खुल रहा है। संदेश जाँचकर Send दबाएँ।";
+    window.location.href=url;
+  });
+
+  // If page is opened with a login hash, retain normal login route; otherwise show landing.
+  if(location.hash!=="#school-login"&&location.hash!=="#master-admin"){
+    hide("loginPanel");show("roleLanding");hide("mainDemoBox");hide("demoRequestFormBox");
+  }
+})();
+</script>
+
+</body></html>
