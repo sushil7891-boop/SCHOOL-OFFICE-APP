@@ -206,37 +206,38 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
   <div style="font-size:42px">🏫</div>
   <h1 style="margin:8px 0;color:#173b72">Vidya Core ERP</h1>
   <p class="muted" style="font-size:16px">एक मंच • अनेक स्कूल • प्रत्येक स्कूल का अलग डेटा</p>
-  <h2 style="margin:22px 0 4px">कृपया अपना लॉगिन चुनें</h2><div class="muted" style="font-size:13px">Please choose your login</div>
+  <h2 style="margin:22px 0 14px">कृपया अपना लॉगिन चुनें</h2>
   <div class="role-choice-grid">
     <button type="button" id="chooseSchoolLogin" class="role-choice school-choice">
-      <span class="role-choice-icon">🏫</span><strong>School Login / स्कूल लॉगिन</strong>
-      <small>स्कूल के अधिकृत मोबाइल नंबर से OTP द्वारा प्रवेश<br>Sign in with your school’s registered mobile number using OTP</small>
-      <span class="role-choice-cta">स्कूल लॉगिन पर जाएँ / Continue to School Login →</span>
+      <span class="role-choice-icon">🏫</span><strong>School Login</strong>
+      <small>स्कूल के अधिकृत मोबाइल नंबर से OTP द्वारा प्रवेश</small>
+      <span class="role-choice-cta">स्कूल लॉगिन पर जाएँ →</span>
     </button>
     <button type="button" id="chooseMasterLogin" class="role-choice master-choice">
-      <span class="role-choice-icon">👑</span><strong>Master Login / मास्टर लॉगिन</strong>
-      <small>Master Admin के अधिकृत ईमेल और पासवर्ड से प्रवेश<br>Sign in with the authorized Master Admin email and password</small>
-      <span class="role-choice-cta">Master लॉगिन पर जाएँ / Continue to Master Login →</span>
+      <span class="role-choice-icon">👑</span><strong>Master Login</strong>
+      <small>Master Admin के अधिकृत ईमेल और पासवर्ड से प्रवेश</small>
+      <span class="role-choice-cta">Master लॉगिन पर जाएँ →</span>
     </button>
     <button type="button" id="chooseDemoView" onclick="window.location.href='./demo.html'" class="role-choice" style="background:linear-gradient(135deg,#087f8c,#16b8a6);color:#fff;border:0">
-      <span class="role-choice-icon">👀</span><strong>Demo देखें / View Demo</strong>
-      <small>ERP का नमूना देखें<br>Explore a sample of the ERP</small>
-      <span class="role-choice-cta">डेमो खोलें / Open Demo →</span>
+      <span class="role-choice-icon">👀</span><strong>Demo देखें</strong>
+      <small>ERP का नमूना देखें</small>
+      <span class="role-choice-cta">डेमो खोलें →</span>
     </button>
     <button type="button" id="chooseDemoForm" onclick="window.location.href='./demo.html#request'" class="role-choice" style="background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff;border:0">
-      <span class="role-choice-icon">📝</span><strong>Demo Form / डेमो फॉर्म</strong>
-      <small>डेमो के लिए अनुरोध भेजें<br>Send a request for an ERP demo</small>
-      <span class="role-choice-cta">फॉर्म भरें / Fill Form →</span>
+      <span class="role-choice-icon">📝</span><strong>Demo Form</strong>
+      <small>डेमो के लिए अनुरोध भेजें</small>
+      <span class="role-choice-cta">फॉर्म भरें →</span>
     </button>
+  </div>
 
   <section id="dailyGreetingCard" aria-live="polite" style="margin:20px auto 0;max-width:820px;padding:22px 18px;border-radius:18px;color:#fff;background:linear-gradient(135deg,#12366c,#2563eb);box-shadow:0 10px 25px #173b7222;overflow:hidden">
     <div id="dailyGreetingIcon" style="font-size:32px">✨</div>
-    <div id="dailyGreetingTitle" style="font-size:clamp(22px,4vw,32px);font-weight:900">आपका दिन शुभ हो!</div><div id="dailyGreetingTitleEn" style="font-size:clamp(15px,2.5vw,20px);font-weight:700;margin-top:4px">Have a wonderful day!</div>
-    <div id="dailyGreetingText" style="margin-top:8px;font-size:15px;line-height:1.6">Vidya Core ERP के साथ स्कूल प्रबंधन को सरल बनाएँ।</div><div id="dailyGreetingTextEn" style="margin-top:4px;font-size:13px;line-height:1.5">Make school management simpler with Vidya Core ERP.</div>
+    <div id="dailyGreetingTitle" style="font-size:clamp(22px,4vw,32px);font-weight:900">आपका दिन शुभ हो!</div>
+    <div id="dailyGreetingText" style="margin-top:8px;font-size:15px;line-height:1.6">Vidya Core ERP के साथ स्कूल प्रबंधन को सरल बनाएँ।</div>
     <div id="dailyGreetingDate" style="margin-top:12px;font-size:12px;opacity:.9"></div>
   </section>
   <section id="erpFeatures" style="margin:20px auto 0;max-width:820px;text-align:left">
-    <h2 style="margin:0 0 3px;color:#173b72;text-align:center">🌟 Vidya Core ERP की विशेषताएँ</h2><div class="muted" style="text-align:center;font-size:13px;margin-bottom:12px">Features of Vidya Core ERP</div>
+    <h2 style="margin:0 0 12px;color:#173b72;text-align:center">🌟 Vidya Core ERP की विशेषताएँ</h2>
     <div class="erp-feature-grid">
       <div class="erp-feature">🎓<b>विद्यार्थी प्रबंधन</b><small>प्रवेश, प्रोफाइल और रिकॉर्ड</small></div>
       <div class="erp-feature">📚<b>Scholar Register</b><small>प्रवेश रजिस्टर और सूची</small></div>
@@ -261,8 +262,8 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
   </section>
   </div>
 </section>
-<section class="panel login-wrap hidden" id="loginPanel"><h1>स्कूल लॉगिन / School Login</h1>
-<p class="muted">पंजीकृत स्कूल के अधिकृत मोबाइल नंबर से OTP लेकर प्रवेश करें। केवल सक्रिय यूजर प्रोफाइल वाले खाते प्रवेश कर सकेंगे।</p>
+<section class="panel login-wrap hidden" id="loginPanel"><button type="button" id="backToRoleLanding" class="secondary" style="margin-bottom:12px">← वापस / Back</button><h1>स्कूल लॉगिन / School Login</h1>
+<p class="muted">पंजीकृत स्कूल के अधिकृत मोबाइल नंबर से OTP लेकर प्रवेश करें। केवल सक्रिय यूजर प्रोफाइल वाले खाते प्रवेश कर सकेंगे।<br><span lang="en">Sign in with your registered school mobile number using OTP. Only active school accounts can sign in.</span></p>
 <div class="grid" id="loginArea"><div class="box" id="schoolOtpLoginBox">
 <label for="phone">मोबाइल नंबर (देश कोड सहित)</label><input id="phone" type="tel" placeholder="+919876543210" autocomplete="tel">
 <button id="sendOtp">OTP भेजें</button><div id="recaptcha-container"></div>
@@ -270,8 +271,8 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 <button id="verifyOtp">लॉगिन करें</button><div id="message" class="status">Firebase OTP लॉगिन तैयार है।</div>
 </div>
 <div class="box hidden" id="masterLoginBox">
-  <h2 style="font-size:18px;margin:0 0 8px">🔐 Master Admin Login</h2>
-  <p class="muted">यह प्रवेश केवल पहले से अधिकृत Master Admin ईमेल खातों के लिए है।</p>
+  <h2 style="font-size:18px;margin:0 0 8px">🔐 Master Admin Login / मास्टर लॉगिन</h2>
+  <p class="muted">यह प्रवेश केवल पहले से अधिकृत Master Admin ईमेल खातों के लिए है।<br><span lang="en">Access is restricted to pre-authorized Master Admin email accounts.</span></p>
   <label for="masterEmail">Admin ईमेल</label><input id="masterEmail" type="email" autocomplete="username" placeholder="admin@example.com">
   <label for="masterPassword">पासवर्ड</label><input id="masterPassword" type="password" autocomplete="current-password" placeholder="Admin password">
   <button type="button" id="masterLogin">Master Admin Login</button>
@@ -1315,6 +1316,7 @@ $("chooseMasterLogin")?.addEventListener("click",()=>{
 });
 applyLoginViewMode();
 window.addEventListener("hashchange",applyLoginViewMode);
+$("backToRoleLanding")?.addEventListener("click",()=>{history.replaceState(null,"",location.pathname+location.search);applyLoginViewMode();});
 
 $("chooseDemoView")?.addEventListener("click",()=>{
   $("roleLanding")?.classList.add("hidden");
