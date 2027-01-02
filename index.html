@@ -139,7 +139,7 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 .nep-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.nep-tab{background:#eaf1fb;color:#17345b;border:1px solid #cbd8ea}.nep-tab.active{background:#245fba;color:#fff}.nep-panel{margin:12px 0}.nep-actions{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.nep-record{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid #dbe4ef;border-radius:9px;padding:10px;margin:7px 0;background:#fff}.nep-record small{color:#64748b}
 .nep-record{line-height:1.5}.student-view .box textarea{max-width:100%}
 
-/* Mobile login layout repair: keep all login cards inside the phone viewport. */
+/* Vidya Core ERP login screen: responsive phone layout */
 html,body{max-width:100%;overflow-x:hidden}
 *,*::before,*::after{box-sizing:border-box}
 .login-wrap{width:100%;max-width:900px;min-width:0;margin:18px auto;padding:0 12px}
@@ -224,12 +224,12 @@ html,body{max-width:100%;overflow-x:hidden}
   <p class="muted" style="font-size:16px">एक मंच • अनेक स्कूल • प्रत्येक स्कूल का अलग डेटा</p>
   <h2 style="margin:22px 0 14px">कृपया अपना लॉगिन चुनें</h2>
   <div class="role-choice-grid">
-    <button type="button" id="chooseSchoolLogin" onclick="window.openVidyaLogin('school')" class="role-choice school-choice">
+    <button type="button" id="chooseSchoolLogin" class="role-choice school-choice" onclick="window.routeVidyaLoginFallback && window.routeVidyaLoginFallback('school')">
       <span class="role-choice-icon">🏫</span><strong>School Login</strong>
       <small>स्कूल के अधिकृत मोबाइल नंबर से OTP द्वारा प्रवेश</small>
       <span class="role-choice-cta">स्कूल लॉगिन पर जाएँ →</span>
     </button>
-    <button type="button" id="chooseMasterLogin" onclick="window.openVidyaLogin('master')" class="role-choice master-choice">
+    <button type="button" id="chooseMasterLogin" class="role-choice master-choice" onclick="window.routeVidyaLoginFallback && window.routeVidyaLoginFallback('master')">
       <span class="role-choice-icon">👑</span><strong>Master Login</strong>
       <small>Master Admin के अधिकृत ईमेल और पासवर्ड से प्रवेश</small>
       <span class="role-choice-cta">Master लॉगिन पर जाएँ →</span>
@@ -286,14 +286,6 @@ html,body{max-width:100%;overflow-x:hidden}
 <button id="sendOtp">OTP भेजें</button><div id="recaptcha-container"></div>
 <label for="otp">OTP दर्ज करें</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="6 अंकों का OTP">
 <button id="verifyOtp">लॉगिन करें</button><div id="message" class="status">Firebase OTP लॉगिन तैयार है।</div>
-</div>
-<div class="box" id="staffLoginBox">
-  <h2 style="font-size:18px;margin:0 0 8px">👥 कर्मचारी लॉगिन / Staff Login</h2>
-  <p class="muted">स्कूल मालिक द्वारा दी गई अलग ID और पासवर्ड से प्रवेश करें।</p>
-  <label for="staffLoginEmail">User ID / ईमेल</label><input id="staffLoginEmail" type="email" autocomplete="username" placeholder="कर्मचारी की लॉगिन ID">
-  <label for="staffLoginPassword">पासवर्ड</label><input id="staffLoginPassword" type="password" autocomplete="current-password" placeholder="पासवर्ड">
-  <button type="button" id="staffLoginBtn">कर्मचारी लॉगिन</button>
-  <div id="staffLoginStatus" class="status">कर्मचारी का खाता स्कूल मालिक बनाएगा।</div>
 </div>
 <div class="box hidden" id="masterLoginBox">
   <h2 style="font-size:18px;margin:0 0 8px">🔐 Master Admin Login / मास्टर लॉगिन</h2>
@@ -380,11 +372,6 @@ html,body{max-width:100%;overflow-x:hidden}
 </section>
 <section id="dashboard" class="dash-shell hidden">
  <aside class="sidebar"><div class="side-brand">🏫 Vidya Core ERP</div>
-  <div class="company-switcher" style="padding:10px;margin:8px 10px;background:#eef4ff;border-radius:10px;color:#18345d">
-   <label for="activeCompanySelect" style="display:block;font-size:12px;font-weight:700;margin-bottom:5px">वर्तमान कंपनी / Company</label>
-   <select id="activeCompanySelect" style="width:100%;padding:8px;border:1px solid #b8c9e6;border-radius:7px"><option value="__main__">मुख्य कंपनी (पुराना रिकॉर्ड)</option></select>
-  </div>
-  <div class="side-link" data-nav="companies">🏢 कंपनियाँ एवं केंद्रीय Accounts</div><div class="side-link" data-nav="users">👥 User Management / कर्मचारी अधिकार</div>
   <div class="side-link active" data-nav="home">▦ Dashboard</div><div class="side-link" data-nav="students">👨‍🎓 विद्यार्थी</div>
       <div class="side-link" data-nav="scholar">📒 Scholar Register</div><div class="side-link" data-nav="attendance">🕘 उपस्थिति</div><div class="side-link" data-nav="devices">🔌 मशीन कनेक्शन</div><div class="side-link" data-nav="nep">🎓 NEP 2020 / समग्र विकास</div><div class="side-link" data-nav="skill">🛠️ Skill & Vocational</div><div class="side-link" data-nav="parent">👨‍👩‍👧 Parent Connect</div><div class="side-link" data-nav="exam">📝 परीक्षा एवं रिजल्ट</div><div class="side-link" data-nav="fees">💳 फीस कलेक्शन</div><div class="side-link" data-nav="timetable">📅 टाइम टेबल</div><div class="side-link" data-nav="staff">👩‍🏫 शिक्षक एवं स्टाफ</div><div class="side-link" data-nav="library">📚 लाइब्रेरी</div><div class="side-link" data-nav="transport">🚌 ट्रांसपोर्ट</div><div class="side-link" data-nav="reports">📊 रिपोर्ट</div><div class="side-link" data-nav="schoolportal">🏫 School Portal</div><div class="side-link" data-nav="papermaker">📝 Paper Maker</div><div class="side-link" data-nav="gatepass">🚪 Gate Pass</div><div class="side-link" data-nav="certificates">📜 Issue Certificate</div><div class="side-link" data-nav="settings">⚙️ सेटिंग</div><div class="side-link" data-nav="security">🛡️ सुरक्षा एवं पूर्ण बैकअप</div>
  </aside>
@@ -412,94 +399,7 @@ html,body{max-width:100%;overflow-x:hidden}
 </div>
   <div class="dash-bottom"><span class="muted">Vidya Core ERP • एक मंच, अनेक स्कूल</span><button id="logout" class="secondary">लॉगआउट</button></div>
   </section>
-  <section id="usersView" class="hidden">
-   <div class="dash-top"><div><h1>👥 User Management / कर्मचारी लॉगिन</h1><div class="muted">एक स्कूल के सभी कर्मचारियों की अलग ID, पासवर्ड और सुविधा-अधिकार</div></div><div class="school-chip" id="usersSchoolChip"></div></div>
-   <div class="dash-card" style="margin-bottom:16px">
-    <h3>＋ नया कर्मचारी लॉगिन बनाएँ</h3>
-    <p class="muted">यह खाता इसी स्कूल से जुड़ा होगा। कर्मचारी अपनी अलग ID और पासवर्ड से लॉगिन करेगा।</p>
-    <div class="form-grid">
-     <label>कर्मचारी का नाम *<input id="newUserName" placeholder="पूरा नाम"></label>
-     <label>Login ID / ईमेल *<input id="newUserEmail" type="email" placeholder="अलग ईमेल ID"></label>
-     <label>अस्थायी पासवर्ड *<input id="newUserPassword" type="password" minlength="6" placeholder="कम से कम 6 अक्षर"></label>
-     <label>पद / भूमिका<select id="newUserRole"><option value="teacher">शिक्षक</option><option value="fee">फीस क्लर्क</option><option value="exam">परीक्षा प्रभारी</option><option value="accountant">अकाउंटेंट</option><option value="operator">ऑपरेटर</option><option value="custom">अन्य कर्मचारी</option></select></label>
-    </div>
-    <h4>कौन-सी सुविधाएँ दें?</h4>
-    <div class="form-grid" id="newUserPermissions">
-     <label><input type="checkbox" value="home" checked> Dashboard</label>
-     <label><input type="checkbox" value="students"> विद्यार्थी</label>
-     <label><input type="checkbox" value="scholar"> Scholar Register</label>
-     <label><input type="checkbox" value="attendance"> उपस्थिति</label>
-     <label><input type="checkbox" value="devices"> मशीन कनेक्शन</label>
-     <label><input type="checkbox" value="nep"> NEP 2020</label>
-     <label><input type="checkbox" value="skill"> Skill & Vocational</label>
-     <label><input type="checkbox" value="parent"> Parent Connect</label>
-     <label><input type="checkbox" value="exam"> परीक्षा एवं रिजल्ट</label>
-     <label><input type="checkbox" value="fees"> फीस कलेक्शन</label>
-     <label><input type="checkbox" value="timetable"> टाइम टेबल</label>
-     <label><input type="checkbox" value="staff"> शिक्षक एवं स्टाफ</label>
-     <label><input type="checkbox" value="library"> लाइब्रेरी</label>
-     <label><input type="checkbox" value="transport"> ट्रांसपोर्ट</label>
-     <label><input type="checkbox" value="reports"> रिपोर्ट</label>
-     <label><input type="checkbox" value="schoolportal"> School Portal</label>
-     <label><input type="checkbox" value="papermaker"> Paper Maker</label>
-     <label><input type="checkbox" value="gatepass"> Gate Pass</label>
-     <label><input type="checkbox" value="certificates"> Certificates</label>
-     <label><input type="checkbox" value="companies"> Companies & Central Accounts</label>
-     <label><input type="checkbox" value="security"> Backup & Security</label>
-    </div>
-    <button type="button" id="createStaffUserBtn">कर्मचारी की ID बनाएँ</button>
-    <div id="userCreateStatus" class="status">नया खाता बनाने के लिए जानकारी भरें।</div>
-   </div>
-   <div class="dash-card">
-    <h3>कर्मचारी खाते एवं अधिकार</h3>
-    <p class="muted">मालिक यहाँ से कर्मचारी को सक्रिय/बंद कर सकता है और उसकी सुविधाएँ बदल सकता है।</p>
-    <button type="button" class="secondary" id="reloadStaffUsersBtn">↻ सूची रीफ्रेश करें</button>
-    <div id="staffUsersList">कर्मचारी सूची लोड हो रही है…</div>
-   </div>
-   <div class="notice" style="margin-top:12px">सुरक्षा नोट: Firebase Authentication खाते बनाना और Firestore में अधिकार सेव करना इस पेज से शुरू होता है। पूरी सुरक्षा के लिए Firestore Rules में स्कूल-मालिक और कर्मचारी के permission checks लागू करना अनिवार्य है। मालिक द्वारा पासवर्ड बदलने/रीसेट करने के लिए सुरक्षित Firebase Admin Cloud Function जोड़ना आवश्यक है; यह पेज किसी कर्मचारी का मौजूदा पासवर्ड नहीं पढ़ता।</div>
-  </section>
-  <section id="companiesView" class="hidden">
- <div class="dash-top"><div><h1>🏢 Company Management & Central Accounts</h1><div class="muted">एक स्कूल के अंतर्गत अलग-अलग कंपनियाँ; सभी कंपनियों का लेखा एक जगह</div></div><div class="school-chip" id="companySchoolChip"></div></div>
- <div class="dash-card" style="margin-bottom:16px">
-  <h3>नई कंपनी जोड़ें</h3>
-  <div class="form-grid">
-   <label>कंपनी का नाम *<input id="newCompanyName" type="text" placeholder="कंपनी का नाम"></label>
-   <label>कंपनी कोड *<input id="newCompanyCode" type="text" placeholder="जैसे COMPANY-2"></label>
-   <label>पता<input id="newCompanyAddress" type="text" placeholder="कंपनी का पता"></label>
-   <label>मोबाइल / संपर्क<input id="newCompanyPhone" type="tel" placeholder="मोबाइल नंबर"></label>
-   <label>ईमेल<input id="newCompanyEmail" type="email" placeholder="ईमेल"></label>
-   <label>लोगो URL (वैकल्पिक)<input id="newCompanyLogo" type="url" placeholder="https://..."></label>
-  </div>
-  <button id="createCompanyBtn" type="button">＋ कंपनी बनाएँ</button>
-  <p class="muted">हर नई कंपनी के विद्यार्थी, फीस, परीक्षा, स्टाफ, उपस्थिति, प्रमाण-पत्र और अन्य मॉड्यूल अलग Firestore संग्रह में रहेंगे।</p>
-  <div id="companyStatus" class="status"></div>
- </div>
- <div class="dash-card" style="margin-bottom:16px">
-  <h3>कंपनी सूची</h3>
-  <button id="reloadCompaniesBtn" type="button" class="secondary">↻ सूची रीफ्रेश करें</button>
-  <div id="companyList">कंपनी सूची लोड हो रही है…</div>
- </div>
- <div class="dash-card">
-  <h3>💰 Central Accounts / केंद्रीय लेखा</h3>
-  <p class="muted">यहाँ सभी कंपनियों की आय और व्यय एक ही जगह दर्ज होंगे। हर एंट्री में कंपनी का नाम भी रहेगा।</p>
-  <div class="form-grid">
-   <label>कंपनी<select id="accountCompany"><option value="__main__">मुख्य कंपनी</option></select></label>
-   <label>प्रकार<select id="accountType"><option value="income">आय / Income</option><option value="expense">व्यय / Expense</option></select></label>
-   <label>विवरण<input id="accountDescription" type="text" placeholder="जैसे फीस जमा / बिजली बिल"></label>
-   <label>राशि (₹)<input id="accountAmount" type="number" min="0.01" step="0.01"></label>
-   <label>तारीख<input id="accountDate" type="date"></label>
-   <label>भुगतान माध्यम<select id="accountMethod"><option>Cash</option><option>UPI</option><option>Bank</option><option>Cheque</option><option>Other</option></select></label>
-  </div>
-  <button id="saveAccountBtn" type="button">💾 लेखा एंट्री सेव करें</button>
-  <div id="accountStatus" class="status"></div>
-  <div id="centralAccountsList">लेखा रिकॉर्ड लोड हो रहे हैं…</div>
- </div>
- <div class="dash-card" style="margin-top:16px">
-  <h3>Firebase सुरक्षा नियम</h3>
-  <p class="muted">नई कंपनी की अलग-अलग Firestore paths को सुरक्षित रखने के लिए Firestore Rules में Companies subcollections और स्कूल के Accounts collection को अनुमति देनी होगी। नियम अपडेट किए बिना नई कंपनी के डेटा पर permission-denied आ सकता है।</p>
- </div>
-</section>
-<section id="schoolPortalView" class="student-view hidden">
+  <section id="schoolPortalView" class="student-view hidden">
     <div class="dash-top"><div><h1>🏫 School Portal / स्कूल पोर्टल</h1><div class="muted">सरकारी पोर्टल और शिक्षा बोर्ड की आधिकारिक वेबसाइटें यहाँ से खोलें।</div></div><div class="school-chip">Direct Official Links</div></div>
     <div class="box" style="margin:14px 0"><label for="portalSearch">पोर्टल खोजें</label><input id="portalSearch" type="search" placeholder="जैसे UDISE, RBSE, CBSE, PSP…"><div class="muted" style="margin-top:8px">किसी पोर्टल के कार्ड पर टैप करें। वेबसाइट नए टैब में खुलेगी।</div></div>
     <div class="section-title"><h2>राजस्थान स्कूल पोर्टल</h2></div>
@@ -600,7 +500,7 @@ html,body{max-width:100%;overflow-x:hidden}
     </div>
     <div class="box" id="academicSessionManager" style="margin-top:12px;border:1px solid #b9cbe4;background:linear-gradient(135deg,#f8fbff,#eef5ff)">
       <h3 style="margin:0 0 8px">🏫 बोर्ड, माध्यम एवं सत्र प्रबंधन</h3>
-      <p class="muted">नया सत्र बनाने या पुराने रिकॉर्ड को देखने के लिए चुनें। RBSE पर हिंदी और CBSE पर English माध्यम अपने-आप चुना जाएगा; आवश्यकता पर माध्यम बदला जा सकता है। पुराने रिकॉर्ड सुरक्षित रहेंगे।</p>
+      <p class="muted">नया सत्र बनाने या पुराने सत्र को देखने के लिए चुनें। पुराने रिकॉर्ड हटाए नहीं जाएँगे।</p>
       <div class="student-form">
         <div class="field"><label for="activeBoard">बोर्ड</label><select id="activeBoard"><option value="RBSE">RBSE</option><option value="CBSE">CBSE</option></select></div>
         <div class="field"><label for="activeMedium">माध्यम</label><select id="activeMedium"><option value="Hindi">हिंदी</option><option value="English">English</option></select></div>
@@ -1068,12 +968,10 @@ html,body{max-width:100%;overflow-x:hidden}
 </footer>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, collection, addDoc, getDocs, query, orderBy, where, setDoc, serverTimestamp, updateDoc, deleteDoc, Timestamp, writeBatch } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyB5Xu1r_Wn7YMJPi8D-RQNhLCR8OOGVNag",authDomain:"vidya-core-erp-bb045.firebaseapp.com",projectId:"vidya-core-erp-bb045",storageBucket:"vidya-core-erp-bb045.firebasestorage.app",messagingSenderId:"626841678188",appId:"1:626841678188:web:69139c19a160c205ae4349"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-const staffAuthApp=initializeApp(firebaseConfig,"vidya-staff-admin");
-const staffAdminAuth=getAuth(staffAuthApp);
 // Keep the verified school login active after page refresh on this browser.
 try {
   await setPersistence(auth, browserLocalPersistence);
@@ -1096,28 +994,18 @@ function routeToLogin(mode){
 $('chooseSchoolLogin')?.addEventListener('click',()=>routeToLogin('school'));
 $('chooseMasterLogin')?.addEventListener('click',()=>routeToLogin('master'));
 let currentSchoolId=null, studentRows=[], editingStudentId=null, currentUser=null, attendanceRows=[], feeRows=[];
-let currentCompanyId="__main__", currentCompanyName="मुख्य कंपनी", companyRows=[];\nlet currentUserProfile=null, currentUserPermissions=null;
 let activeBoardValue="RBSE", activeMediumValue="Hindi", activeSessionValue="2026-27";
-// "__main__" keeps all existing school records intact as the first/default company.
-// Additional companies get their own isolated Firestore subcollections.
-const companyDataCollection=name=>currentCompanyId==="__main__"
-  ? collection(db,"Schools",currentSchoolId,name)
-  : collection(db,"Schools",currentSchoolId,"Companies",currentCompanyId,name);
-const companyDataDoc=(name,id)=>currentCompanyId==="__main__"
-  ? doc(db,"Schools",currentSchoolId,name,id)
-  : doc(db,"Schools",currentSchoolId,"Companies",currentCompanyId,name,id);
-const centralAccountsCollection=()=>collection(db,"Schools",currentSchoolId,"Accounts");
-const studentCollection=()=>companyDataCollection("Students");
+const studentCollection=()=>collection(db,"Schools",currentSchoolId,"Students");
 function studentMsg(t,isError=false){$("studentMessage").textContent=t;$("studentMessage").style.color=isError?"#a33":"#26704d"}
 function safeText(v){return String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
-const attendanceCollection=()=>companyDataCollection("Attendance");
-const feesCollection=()=>companyDataCollection("Fees");
-const examsCollection=()=>companyDataCollection("Exams");
-const timetableCollection=()=>companyDataCollection("TimeTables");
-const staffCollection=()=>companyDataCollection("Staff");
-const libraryBooksCollection=()=>companyDataCollection("LibraryBooks");
-const libraryIssuesCollection=()=>companyDataCollection("LibraryIssues");
-const transportCollection=()=>companyDataCollection("Transport");
+const attendanceCollection=()=>collection(db,"Schools",currentSchoolId,"Attendance");
+const feesCollection=()=>collection(db,"Schools",currentSchoolId,"Fees");
+const examsCollection=()=>collection(db,"Schools",currentSchoolId,"Exams");
+const timetableCollection=()=>collection(db,"Schools",currentSchoolId,"TimeTables");
+const staffCollection=()=>collection(db,"Schools",currentSchoolId,"Staff");
+const libraryBooksCollection=()=>collection(db,"Schools",currentSchoolId,"LibraryBooks");
+const libraryIssuesCollection=()=>collection(db,"Schools",currentSchoolId,"LibraryIssues");
+const transportCollection=()=>collection(db,"Schools",currentSchoolId,"Transport");
 let pubExam=null,pubStarted=false,pubLocked=false,pubDone=false,pubTimer=null;
 function examMsg(t,b=false){$('examMessage').textContent=t;$('examMessage').className='status'+(b?' warn':'')}
 function openExamModule(){
@@ -1126,7 +1014,7 @@ function openExamModule(){
   if(typeof loadClassTests==='function')loadClassTests();
   // Admit-card preview/printing uses the school's current student records.
   if(currentSchoolId) loadStudents();
- ['homeView','companiesView','usersView','studentView','scholarView','attendanceView','feesView','studentExamView'].forEach(x=>$(x).classList.add('hidden'));
+ ['homeView','studentView','scholarView','attendanceView','feesView','studentExamView'].forEach(x=>$(x).classList.add('hidden'));
  $('examView').classList.remove('hidden');
  const sid=String(currentSchoolId||'').trim();
  $('examSchoolChip').textContent='स्कूल ID: '+(sid||'उपलब्ध नहीं');
@@ -1265,7 +1153,7 @@ async function loadDashboardData(){
 }
 
 
-const deviceSettingsDoc=()=>companyDataDoc("DeviceIntegrations","attendance");
+const deviceSettingsDoc=()=>doc(db,"Schools",currentSchoolId,"DeviceIntegrations","attendance");
 async function loadDeviceSettings(){
   try{
     const snap=await getDoc(deviceSettingsDoc());
@@ -1312,9 +1200,9 @@ $("importDeviceCsv").onclick=async()=>{
 };
 
 
-const hpcCollection=()=>companyDataCollection("NEP_HolisticProgress");
-const competencyCollection=()=>companyDataCollection("NEP_Competency");
-const portfolioCollection=()=>companyDataCollection("NEP_Portfolio");
+const hpcCollection=()=>collection(db,"Schools",currentSchoolId,"NEP_HolisticProgress");
+const competencyCollection=()=>collection(db,"Schools",currentSchoolId,"NEP_Competency");
+const portfolioCollection=()=>collection(db,"Schools",currentSchoolId,"NEP_Portfolio");
 let nepStudents=[];
 function selectedNepStudent(selectId){return nepStudents.find(x=>x.id===$(selectId).value)||null}
 function fillNepStudentSelects(){
@@ -1377,9 +1265,9 @@ $("savePortfolio").onclick=async()=>{
 };
 
 
-const skillCollection=()=>companyDataCollection("NEP_SkillVocational");
-const parentLinksCollection=()=>companyDataCollection("ParentLinks");
-const parentMessagesCollection=()=>companyDataCollection("ParentMessages");
+const skillCollection=()=>collection(db,"Schools",currentSchoolId,"NEP_SkillVocational");
+const parentLinksCollection=()=>collection(db,"Schools",currentSchoolId,"ParentLinks");
+const parentMessagesCollection=()=>collection(db,"Schools",currentSchoolId,"ParentMessages");
 let extraStudents=[];
 async function loadExtraStudents(){
   const snap=await getDocs(studentCollection());extraStudents=snap.docs.map(d=>({id:d.id,...d.data()}));
@@ -1538,9 +1426,9 @@ $("masterLogin").onclick=async()=>{
     await loadMasterApplications();
   }catch(e){
     const code=e.code||"";
-    $("masterStatus").textContent=code==="auth/invalid-credential"||code==="auth/wrong-password"||code==="auth/user-not-found"
-      ?"ईमेल या पासवर्ड सही नहीं है। Firebase Authentication में इस ईमेल का खाता और पासवर्ड जाँचें। ("+code+")"
-      :"Master लॉगिन में त्रुटि: "+(code||e.message)+"। Firebase Console में Authentication और Firestore Rules जाँचें।";
+    $("masterStatus").textContent=(code==="auth/invalid-credential"||code==="auth/wrong-password"||code==="auth/user-not-found")
+      ?"ईमेल या पासवर्ड सही नहीं है। Firebase Authentication में इस ईमेल का खाता जाँचें। ("+code+")"
+      :"Master लॉगिन में त्रुटि: "+(code||e.message)+"। Firebase Authentication और Firestore Rules जाँचें।";
   }
   finally{btn.disabled=false;}
 };
@@ -1901,11 +1789,7 @@ function nextStudentSrNo(board=activeBoardValue){
 }
 function updateAcademicSessionStatus(message,isError=false){const el=$("academicSessionStatus");if(el){el.textContent=message;el.style.color=isError?"#a33":"#26704d"}}
 function applyAcademicContext(){
-  activeBoardValue=$("activeBoard")?.value||"RBSE";
-  // Default the school language from board choice; staff can still explicitly change medium afterwards.
-  if(activeBoardValue==="CBSE" && $("activeMedium"))$("activeMedium").value="English";
-  if(activeBoardValue==="RBSE" && $("activeMedium"))$("activeMedium").value="Hindi";
-  activeMediumValue=$("activeMedium")?.value||"Hindi";activeSessionValue=$("activeAcademicSession")?.value||"2026-27";
+  activeBoardValue=$("activeBoard")?.value||"RBSE";activeMediumValue=$("activeMedium")?.value||"Hindi";activeSessionValue=$("activeAcademicSession")?.value||"2026-27";
   if($("studentBoard"))$("studentBoard").value=activeBoardValue;
   if($("studentMedium"))$("studentMedium").value=activeMediumValue;
   if($("studentSession"))$("studentSession").value=activeSessionValue;
@@ -1914,7 +1798,7 @@ function applyAcademicContext(){
 }
 async function loadAcademicContext(){
   if(!currentSchoolId)return;
-  try{const snap=await getDoc(companyDataDoc("Settings","academicSession"));if(snap.exists()){const x=snap.data();activeBoardValue=x.board||"RBSE";activeMediumValue=x.medium||"Hindi";activeSessionValue=x.session||"2026-27";}
+  try{const snap=await getDoc(doc(db,"Schools",currentSchoolId,"Settings","academicSession"));if(snap.exists()){const x=snap.data();activeBoardValue=x.board||"RBSE";activeMediumValue=x.medium||"Hindi";activeSessionValue=x.session||"2026-27";}
   }catch(e){console.warn("Academic settings read:",e)}
   ["activeBoard","activeMedium","activeAcademicSession"].forEach(id=>{if($(id))$(id).value=id==="activeBoard"?activeBoardValue:id==="activeMedium"?activeMediumValue:activeSessionValue});
   applyAcademicContext();
@@ -1922,7 +1806,7 @@ async function loadAcademicContext(){
 async function saveAcademicContext(){
   if(!currentSchoolId)return updateAcademicSessionStatus("पहले स्कूल लॉगिन करें।",true);
   applyAcademicContext();
-  try{await setDoc(companyDataDoc("Settings","academicSession"),{board:activeBoardValue,medium:activeMediumValue,session:activeSessionValue,updatedAt:serverTimestamp()},{merge:true});updateAcademicSessionStatus("सेटिंग सेव हो गई: "+activeBoardValue+" · "+activeMediumValue+" · "+activeSessionValue);}
+  try{await setDoc(doc(db,"Schools",currentSchoolId,"Settings","academicSession"),{board:activeBoardValue,medium:activeMediumValue,session:activeSessionValue,updatedAt:serverTimestamp()},{merge:true});updateAcademicSessionStatus("सेटिंग सेव हो गई: "+activeBoardValue+" · "+activeMediumValue+" · "+activeSessionValue);}
   catch(e){updateAcademicSessionStatus("सेटिंग सेव नहीं हुई: "+(e.code||e.message)+"। Firestore Rules में Settings अनुमति जाँचें।",true)}
 }
 $("applyAcademicSession")?.addEventListener("click",saveAcademicContext);
@@ -2109,7 +1993,7 @@ $("studentForm").addEventListener("submit",async ev=>{
   $("studentSrNo").value=data.srNo;
   $("saveStudent").disabled=true;
   try{
-    if(editingStudentId){await updateDoc(companyDataDoc("Students",editingStudentId),data);studentMsg("विद्यार्थी रिकॉर्ड अपडेट हो गया।")}
+    if(editingStudentId){await updateDoc(doc(db,"Schools",currentSchoolId,"Students",editingStudentId),data);studentMsg("विद्यार्थी रिकॉर्ड अपडेट हो गया।")}
     else{data.createdAt=serverTimestamp();data.createdBy=currentUser.uid;await addDoc(studentCollection(),data);studentMsg("विद्यार्थी सफलतापूर्वक सेव हो गया।")}
     resetStudentForm();await loadStudents();
   }catch(e){studentMsg("सेव नहीं हुआ: "+(e.code||e.message)+". Firestore Rules और नेटवर्क जाँचें।",true)}
@@ -2128,7 +2012,7 @@ $("studentList").addEventListener("click",async ev=>{
   }else if(del){
     const s=studentRows.find(x=>x.id===del.dataset.delete);if(!s)return;
     if(!confirm("क्या "+(s.name||"इस विद्यार्थी")+" का रिकॉर्ड हटाना चाहते हैं?"))return;
-    try{await deleteDoc(companyDataDoc("Students",s.id));studentMsg("विद्यार्थी रिकॉर्ड हटा दिया गया।");await loadStudents()}
+    try{await deleteDoc(doc(db,"Schools",currentSchoolId,"Students",s.id));studentMsg("विद्यार्थी रिकॉर्ड हटा दिया गया।");await loadStudents()}
     catch(e){studentMsg("रिकॉर्ड नहीं हटा: "+(e.code||e.message),true)}
   }
 });
@@ -2250,7 +2134,7 @@ $("downloadFullBackup").addEventListener("click",async()=>{
  const status=$("backupStatus");if(!currentUser||!currentSchoolId){status.textContent="पहले अधिकृत स्कूल लॉगिन करें।";return;}
  const btn=$("downloadFullBackup");btn.disabled=true;status.textContent="स्कूल का डेटा पढ़ा जा रहा है…";
  try{const exported={format:"VidyaCoreERP-Firestore-Backup",version:1,schoolId:currentSchoolId,exportedAt:new Date().toISOString(),collections:{}};
-  for(const name of FULL_BACKUP_COLLECTIONS){const snap=await getDocs(companyDataCollection(name));exported.collections[name]=snap.docs.map(d=>({id:d.id,data:backupEncode(d.data())}));}
+  for(const name of FULL_BACKUP_COLLECTIONS){const snap=await getDocs(collection(db,"Schools",currentSchoolId,name));exported.collections[name]=snap.docs.map(d=>({id:d.id,data:backupEncode(d.data())}));}
   const blob=new Blob([JSON.stringify(exported,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="VidyaCoreERP-"+String(currentSchoolId).replace(/[^a-zA-Z0-9_-]/g,"_")+"-Backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
   const count=Object.values(exported.collections).reduce((n,rows)=>n+rows.length,0);status.textContent="बैकअप डाउनलोड शुरू हुआ। कुल "+count+" रिकॉर्ड, "+FULL_BACKUP_COLLECTIONS.length+" संग्रह। फाइल सुरक्षित रखें।";
  }catch(e){status.textContent="बैकअप पूरा नहीं हुआ: "+(e.code||e.message)+"। Firestore Rules और इंटरनेट जाँचें।";}finally{btn.disabled=false;}
@@ -2261,81 +2145,13 @@ $("restoreFullBackup").addEventListener("click",async()=>{
  let backup;try{backup=JSON.parse(await file.text())}catch(_){status.textContent="यह सही JSON बैकअप फाइल नहीं है।";return;}
  if(backup.format!=="VidyaCoreERP-Firestore-Backup"||backup.version!==1||backup.schoolId!==currentSchoolId||!backup.collections){status.textContent="बैकअप इस स्कूल का नहीं है या उसका प्रारूप सही नहीं है। कोई डेटा नहीं बदला।";return;}
  const btn=$("restoreFullBackup");if(!confirm("इस स्कूल के बैकअप रिकॉर्ड Firestore में वापस जोड़ें? मौजूदा समान ID वाले रिकॉर्ड अपडेट होंगे; अन्य रिकॉर्ड नहीं हटेंगे।"))return;
- btn.disabled=true;let restored=0;try{for(const name of FULL_BACKUP_COLLECTIONS){const rows=backup.collections[name]||[];if(!Array.isArray(rows))throw new Error(name+" संग्रह का प्रारूप गलत है");for(const row of rows){if(!row||typeof row.id!=="string"||!row.id||!row.data||typeof row.data!=="object")continue;await setDoc(companyDataDoc(name,row.id),backupDecode(row.data),{merge:true});restored++;}status.textContent="Restore जारी है… "+restored+" रिकॉर्ड";}
+ btn.disabled=true;let restored=0;try{for(const name of FULL_BACKUP_COLLECTIONS){const rows=backup.collections[name]||[];if(!Array.isArray(rows))throw new Error(name+" संग्रह का प्रारूप गलत है");for(const row of rows){if(!row||typeof row.id!=="string"||!row.id||!row.data||typeof row.data!=="object")continue;await setDoc(doc(db,"Schools",currentSchoolId,name,row.id),backupDecode(row.data),{merge:true});restored++;}status.textContent="Restore जारी है… "+restored+" रिकॉर्ड";}
  status.textContent="Restore पूरा हुआ। "+restored+" रिकॉर्ड वापस जोड़े/अपडेट किए गए। संबंधित मॉड्यूल दोबारा खोलकर जाँचें।";
  }catch(e){status.textContent="Restore बीच में रुक गया: "+(e.code||e.message)+"। अब तक "+restored+" रिकॉर्ड प्रोसेस हुए; दोबारा वही बैकअप चलाया जा सकता है।";}finally{btn.disabled=false;}
 });
 
-// Multi-company management: all companies belong to the authenticated school.
-const companiesCollection=()=>collection(db,"Schools",currentSchoolId,"Companies");
-async function loadCompanies(){
- if(!currentSchoolId)return;
- const host=$("companyList"),sel=$("activeCompanySelect"),acctSel=$("accountCompany");
- try{
-  const snap=await getDocs(query(companiesCollection(),orderBy("createdAt","asc")));
-  companyRows=snap.docs.map(d=>({id:d.id,...d.data()}));
-  const options=[{id:"__main__",name:"मुख्य कंपनी (पुराना रिकॉर्ड)"},...companyRows];
-  const opts=options.map(c=>'<option value="'+safeText(c.id)+'">'+safeText(c.name||c.code||c.id)+'</option>').join("");
-  if(sel){sel.innerHTML=opts;sel.value=currentCompanyId;}
-  if(acctSel){acctSel.innerHTML=options.map(c=>'<option value="'+safeText(c.id)+'">'+safeText(c.name||c.code||c.id)+'</option>').join("");}
-  host.innerHTML=options.map(c=>'<div class="notice" style="display:flex;justify-content:space-between;gap:10px;align-items:center"><span><b>'+safeText(c.name)+'</b><small style="display:block">'+safeText(c.code||"")+' '+safeText(c.address||"")+'</small></span><button type="button" class="secondary" data-use-company="'+safeText(c.id)+'">इस कंपनी में जाएँ</button></div>').join("");
-  host.querySelectorAll("[data-use-company]").forEach(b=>b.onclick=()=>switchCompany(b.dataset.useCompany));
- }catch(e){host.textContent="कंपनी सूची नहीं खुली: "+(e.code||e.message);}
-}
-async function createCompany(){
- const name=$("newCompanyName").value.trim(),code=$("newCompanyCode").value.trim().toUpperCase();
- if(!name||!code){$("companyStatus").textContent="कंपनी का नाम और कोड भरें।";return;}
- const btn=$("createCompanyBtn");btn.disabled=true;
- try{
-  const duplicate=companyRows.some(c=>String(c.code||"").toUpperCase()===code);
-  if(duplicate)throw new Error("यह कंपनी कोड पहले से मौजूद है।");
-  const ref=await addDoc(companiesCollection(),{name,code,address:$("newCompanyAddress").value.trim(),phone:$("newCompanyPhone").value.trim(),email:$("newCompanyEmail").value.trim(),logoUrl:$("newCompanyLogo").value.trim(),active:true,createdAt:serverTimestamp(),createdBy:currentUser?.uid||""});
-  $("companyStatus").textContent="कंपनी बनाई गई। अब इसे चुनकर अलग रिकॉर्ड शुरू कर सकते हैं।";
-  ["newCompanyName","newCompanyCode","newCompanyAddress","newCompanyPhone","newCompanyEmail","newCompanyLogo"].forEach(id=>$(id).value="");
-  await loadCompanies();
- }catch(e){$("companyStatus").textContent="कंपनी नहीं बनी: "+(e.code||e.message);}
- finally{btn.disabled=false;}
-}
-function switchCompany(id){
- currentCompanyId=id||"__main__";
- const c=companyRows.find(x=>x.id===currentCompanyId);
- currentCompanyName=c?.name||(currentCompanyId==="__main__"?"मुख्य कंपनी":"कंपनी");
- try{localStorage.setItem("vcore_company_"+currentSchoolId,currentCompanyId);}catch(e){}
- location.reload();
-}
-async function loadCentralAccounts(){
- const host=$("centralAccountsList");if(!host||!currentSchoolId)return;
- try{
-  const snap=await getDocs(query(centralAccountsCollection(),orderBy("date","desc")));
-  const rows=snap.docs.map(d=>({id:d.id,...d.data()}));
-  const income=rows.filter(x=>x.type==="income").reduce((a,x)=>a+Number(x.amount||0),0);
-  const expense=rows.filter(x=>x.type==="expense").reduce((a,x)=>a+Number(x.amount||0),0);
-  host.innerHTML='<div class="kpis"><div class="kpi green"><span>कुल आय</span><b>₹'+income.toLocaleString("en-IN")+'</b></div><div class="kpi orange"><span>कुल व्यय</span><b>₹'+expense.toLocaleString("en-IN")+'</b></div><div class="kpi blue"><span>शेष</span><b>₹'+(income-expense).toLocaleString("en-IN")+'</b></div></div>'+
-   (rows.length?'<div style="overflow:auto"><table><thead><tr><th>तारीख</th><th>कंपनी</th><th>प्रकार</th><th>विवरण</th><th>राशि</th><th>माध्यम</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+safeText(x.date||"")+'</td><td>'+safeText(x.companyName||"")+'</td><td>'+safeText(x.type==="income"?"आय":"व्यय")+'</td><td>'+safeText(x.description||"")+'</td><td>₹'+Number(x.amount||0).toLocaleString("en-IN")+'</td><td>'+safeText(x.method||"")+'</td></tr>').join("")+'</tbody></table></div>':'<p class="muted">अभी कोई लेखा एंट्री नहीं है।</p>');
- }catch(e){host.textContent="केंद्रीय Accounts नहीं खुले: "+(e.code||e.message);}
-}
-async function saveCentralAccount(){
- const amount=Number($("accountAmount").value),description=$("accountDescription").value.trim(),companyId=$("accountCompany").value;
- if(!description||!Number.isFinite(amount)||amount<=0){$("accountStatus").textContent="विवरण और सही राशि भरें।";return;}
- const c=companyRows.find(x=>x.id===companyId),companyName=c?.name||(companyId==="__main__"?"मुख्य कंपनी":"कंपनी");
- try{
-  await addDoc(centralAccountsCollection(),{companyId,companyName,type:$("accountType").value,description,amount,date:$("accountDate").value||new Date().toISOString().slice(0,10),method:$("accountMethod").value,createdAt:serverTimestamp(),createdBy:currentUser?.uid||""});
-  $("accountStatus").textContent="लेखा एंट्री सेव हो गई।";
-  $("accountDescription").value="";$("accountAmount").value="";
-  await loadCentralAccounts();
- }catch(e){$("accountStatus").textContent="लेखा एंट्री सेव नहीं हुई: "+(e.code||e.message);}
-}
-$("createCompanyBtn")?.addEventListener("click",createCompany);
-$("reloadCompaniesBtn")?.addEventListener("click",()=>{loadCompanies();loadCentralAccounts();});
-$("saveAccountBtn")?.addEventListener("click",saveCentralAccount);
-$("activeCompanySelect")?.addEventListener("change",e=>switchCompany(e.target.value));
 document.querySelectorAll("[data-nav]").forEach(el=>el.addEventListener("click",()=>{
-  if(currentUserProfile?.role==="staff" && el.dataset.nav!=="home" && !(currentUserPermissions||[]).includes(el.dataset.nav)){
-    alert("इस सुविधा की अनुमति स्कूल मालिक ने नहीं दी है।");return;
-  }
   document.querySelectorAll("[data-nav]").forEach(x=>x.classList.remove("active"));el.classList.add("active");
-  if(el.dataset.nav==="companies"){showModuleView("companiesView");$("companySchoolChip").textContent="School ID: "+currentSchoolId;loadCompanies();loadCentralAccounts();return}
-  if(el.dataset.nav==="users"){if(!isSchoolOwner())return alert("यह सुविधा केवल स्कूल मालिक के लिए है।");showModuleView("usersView");loadStaffUsers();return}
   if(el.dataset.nav==="students"){openStudentModule();$("scholarView").classList.add("hidden");$("attendanceView").classList.add("hidden");$("feesView").classList.add("hidden");return}
   if(el.dataset.nav==="scholar"){openScholarRegister();return}
   if(el.dataset.nav==="attendance"){openAttendanceModule();return}
@@ -2372,12 +2188,12 @@ let timetableRows=[], staffRows=[];
 async function loadTimetable(){if(!currentSchoolId)return;const box=$('timetableList');box.textContent='टाइम टेबल लोड हो रहा है…';try{const snap=await getDocs(timetableCollection());timetableRows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.day).localeCompare(String(b.day),'hi')||String(a.start).localeCompare(String(b.start)));renderTimetable()}catch(e){box.textContent='टाइम टेबल लोड नहीं हुआ: '+(e.code||e.message)+'। Firestore Rules में TimeTables की अनुमति जोड़ें।'}}
 function renderTimetable(){const f=$('ttFilter').value;const rows=timetableRows.filter(x=>!f||x.className===f);$('timetableList').className='erp-table-wrap';$('timetableList').innerHTML=rows.length?'<table class="erp-table"><thead><tr><th>कक्षा</th><th>दिन</th><th>पीरियड</th><th>विषय</th><th>समय</th><th>शिक्षक</th><th>कक्ष</th><th>कार्य</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+safeText(x.className)+'</td><td>'+safeText(x.day)+'</td><td>'+safeText(x.period)+'</td><td>'+safeText(x.subject)+'</td><td>'+safeText(x.start)+' - '+safeText(x.end)+'</td><td>'+safeText(x.teacher||'—')+'</td><td>'+safeText(x.room||'—')+'</td><td><button class="secondary" data-tt-delete="'+x.id+'">हटाएँ</button></td></tr>').join('')+'</tbody></table>':'<div class="student-empty">इस कक्षा का टाइम टेबल अभी नहीं बना है।</div>';}
 $('timetableForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentSchoolId)return alert('पहले स्कूल लॉगिन करें।');const data={className:$('ttClass').value,day:$('ttDay').value,period:$('ttPeriod').value.trim(),subject:$('ttSubject').value.trim(),start:$('ttStart').value,end:$('ttEnd').value,teacher:$('ttTeacher').value.trim(),room:$('ttRoom').value.trim(),createdAt:serverTimestamp()};if(data.end<=data.start)return alert('समाप्त समय शुरू समय से बाद का होना चाहिए।');$('saveTimetable').disabled=true;try{await addDoc(timetableCollection(),data);$('ttMessage').textContent='टाइम टेबल सेव हो गया।';$('timetableForm').reset();await loadTimetable()}catch(err){$('ttMessage').textContent='सेव नहीं हुआ: '+(err.code||err.message)+'। Firestore Rules में TimeTables जोड़ें।'}finally{$('saveTimetable').disabled=false}});
-$('timetableList').addEventListener('click',async e=>{const b=e.target.closest('[data-tt-delete]');if(!b)return;if(!confirm('यह टाइम टेबल रिकॉर्ड हटाएँ?'))return;try{await deleteDoc(companyDataDoc('TimeTables',b.dataset.ttDelete));await loadTimetable()}catch(err){alert('रिकॉर्ड नहीं हटाया: '+(err.code||err.message))}});
+$('timetableList').addEventListener('click',async e=>{const b=e.target.closest('[data-tt-delete]');if(!b)return;if(!confirm('यह टाइम टेबल रिकॉर्ड हटाएँ?'))return;try{await deleteDoc(doc(db,'Schools',currentSchoolId,'TimeTables',b.dataset.ttDelete));await loadTimetable()}catch(err){alert('रिकॉर्ड नहीं हटाया: '+(err.code||err.message))}});
 $('ttFilter').onchange=renderTimetable;$('reloadTimetable').onclick=loadTimetable;
 $('printTimetable').onclick=()=>{const rows=timetableRows.filter(x=>!$('ttFilter').value||x.className===$('ttFilter').value);if(!rows.length)return alert('प्रिंट करने के लिए रिकॉर्ड नहीं हैं।');const w=window.open('','_blank');if(!w)return alert('पॉपअप अनुमति दें।');w.document.write('<html lang="hi"><meta charset="utf-8"><title>कक्षा टाइम टेबल</title><style>body{font-family:Arial;padding:20px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #555;padding:8px}th{background:#eee}</style><h2>Vidya Core ERP - टाइम टेबल</h2><p>स्कूल ID: '+safeText(currentSchoolId)+'</p><table><tr><th>कक्षा</th><th>दिन</th><th>पीरियड</th><th>विषय</th><th>समय</th><th>शिक्षक</th><th>कक्ष</th></tr>'+rows.map(x=>'<tr><td>'+safeText(x.className)+'</td><td>'+safeText(x.day)+'</td><td>'+safeText(x.period)+'</td><td>'+safeText(x.subject)+'</td><td>'+safeText(x.start)+'-'+safeText(x.end)+'</td><td>'+safeText(x.teacher)+'</td><td>'+safeText(x.room)+'</td></tr>').join('')+'</table><script>window.onload=()=>window.print()<\/script></html>');w.document.close()};
 async function loadStaff(){if(!currentSchoolId)return;$('staffList').textContent='स्टाफ रिकॉर्ड लोड हो रहा है…';try{const snap=await getDocs(staffCollection());staffRows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.name).localeCompare(String(b.name)));$('staffList').className='erp-table-wrap';$('staffList').innerHTML=staffRows.length?'<table class="erp-table"><thead><tr><th>नाम</th><th>पद</th><th>मोबाइल</th><th>विषय / विभाग</th><th>जॉइनिंग</th><th>वेतन</th><th>स्थिति</th><th>कार्य</th></tr></thead><tbody>'+staffRows.map(x=>'<tr><td>'+safeText(x.name)+'</td><td>'+safeText(x.role)+'</td><td>'+safeText(x.mobile||'—')+'</td><td>'+safeText(x.subject||'—')+'</td><td>'+safeText(x.joining||'—')+'</td><td>₹'+safeText(x.salary||0)+'</td><td>'+safeText(x.status)+'</td><td><button class="secondary" data-staff-delete="'+x.id+'">हटाएँ</button></td></tr>').join('')+'</tbody></table>':'<div class="student-empty">अभी कोई शिक्षक / स्टाफ नहीं जोड़ा गया।</div>'}catch(e){$('staffList').textContent='स्टाफ सूची नहीं खुली: '+(e.code||e.message)+'। Firestore Rules में Staff की अनुमति जोड़ें।'}}
 $('staffForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentSchoolId)return alert('पहले स्कूल लॉगिन करें।');const data={name:$('staffName').value.trim(),role:$('staffRole').value,mobile:$('staffMobile').value.trim(),subject:$('staffSubject').value.trim(),joining:$('staffJoining').value,salary:Number($('staffSalary').value||0),status:$('staffStatus').value,createdAt:serverTimestamp()};$('saveStaff').disabled=true;try{await addDoc(staffCollection(),data);$('staffMessage').textContent='स्टाफ रिकॉर्ड सेव हो गया।';$('staffForm').reset();await loadStaff()}catch(err){$('staffMessage').textContent='सेव नहीं हुआ: '+(err.code||err.message)+'। Firestore Rules में Staff जोड़ें।'}finally{$('saveStaff').disabled=false}});
-$('staffList').addEventListener('click',async e=>{const b=e.target.closest('[data-staff-delete]');if(!b)return;if(!confirm('यह स्टाफ रिकॉर्ड हटाएँ?'))return;try{await deleteDoc(companyDataDoc('Staff',b.dataset.staffDelete));await loadStaff()}catch(err){alert('रिकॉर्ड नहीं हटाया: '+(err.code||err.message))}});$('reloadStaff').onclick=loadStaff;
+$('staffList').addEventListener('click',async e=>{const b=e.target.closest('[data-staff-delete]');if(!b)return;if(!confirm('यह स्टाफ रिकॉर्ड हटाएँ?'))return;try{await deleteDoc(doc(db,'Schools',currentSchoolId,'Staff',b.dataset.staffDelete));await loadStaff()}catch(err){alert('रिकॉर्ड नहीं हटाया: '+(err.code||err.message))}});$('reloadStaff').onclick=loadStaff;
 
 // Library: school-isolated book inventory and issue/return records.
 let libraryBooks=[], libraryIssues=[];
@@ -2390,8 +2206,8 @@ const ss=$('libIssueStudent');const oldS=ss.value;ss.innerHTML='<option value=""
 $('libraryIssueList').className='erp-table-wrap';$('libraryIssueList').innerHTML=libraryIssues.length?'<table class="erp-table"><thead><tr><th>पुस्तक</th><th>विद्यार्थी</th><th>जारी तारीख</th><th>वापसी तारीख</th><th>स्थिति</th><th>कार्य</th></tr></thead><tbody>'+libraryIssues.map(x=>'<tr><td>'+safeText(x.bookTitle)+'</td><td>'+safeText(x.studentName)+'</td><td>'+safeText(x.issueDate||'—')+'</td><td>'+safeText(x.dueDate||'—')+'</td><td>'+safeText(x.status)+'</td><td>'+(x.status==='जारी'?'<button class="secondary" data-lib-return="'+x.id+'">वापस लें</button>':'—')+'</td></tr>').join('')+'</tbody></table>':'<div class="student-empty">अभी कोई पुस्तक जारी नहीं की गई।</div>';}
 $('libraryBookForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentSchoolId)return alert('पहले स्कूल लॉगिन करें।');const data={title:$('libBookTitle').value.trim(),author:$('libAuthor').value.trim(),category:$('libCategory').value.trim(),code:$('libCode').value.trim(),copies:Number($('libCopies').value),rack:$('libRack').value.trim(),createdAt:serverTimestamp()};if(!data.title||data.copies<1)return;$('saveLibraryBook').disabled=true;try{await addDoc(libraryBooksCollection(),data);$('libBookMsg').textContent='पुस्तक सेव हो गई।';$('libraryBookForm').reset();$('libCopies').value=1;await loadLibrary()}catch(err){$('libBookMsg').textContent='सेव नहीं हुआ: '+(err.code||err.message)}finally{$('saveLibraryBook').disabled=false}});
 $('libraryIssueForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentSchoolId)return;const book=libraryBooks.find(x=>x.id===$('libIssueBook').value),student=studentRows.find(x=>x.id===$('libIssueStudent').value);if(!book||!student)return alert('पुस्तक और विद्यार्थी चुनें।');const active=libraryIssues.filter(x=>x.bookId===book.id&&x.status==='जारी').length;if(active>=Number(book.copies||0))return alert('इस पुस्तक की सभी प्रतियाँ जारी हैं।');const data={bookId:book.id,bookTitle:book.title,studentId:student.id,studentName:student.name,issueDate:$('libIssueDate').value,dueDate:$('libDueDate').value,status:'जारी',createdAt:serverTimestamp()};$('saveLibraryIssue').disabled=true;try{await addDoc(libraryIssuesCollection(),data);$('libIssueMsg').textContent='पुस्तक जारी कर दी गई।';$('libraryIssueForm').reset();$('libIssueDate').value=new Date().toISOString().slice(0,10);await loadLibrary()}catch(err){$('libIssueMsg').textContent='जारी नहीं हुई: '+(err.code||err.message)}finally{$('saveLibraryIssue').disabled=false}});
-$('libraryBookList').addEventListener('click',async e=>{const b=e.target.closest('[data-lib-delete]');if(!b)return;if(libraryIssues.some(x=>x.bookId===b.dataset.libDelete&&x.status==='जारी'))return alert('इस पुस्तक की प्रति जारी है। पहले वापसी दर्ज करें।');if(!confirm('यह पुस्तक रिकॉर्ड हटाएँ?'))return;try{await deleteDoc(companyDataDoc('LibraryBooks',b.dataset.libDelete));await loadLibrary()}catch(err){alert('हटाया नहीं गया: '+(err.code||err.message))}});
-$('libraryIssueList').addEventListener('click',async e=>{const b=e.target.closest('[data-lib-return]');if(!b)return;if(!confirm('पुस्तक वापस जमा हुई है?'))return;try{await updateDoc(companyDataDoc('LibraryIssues',b.dataset.libReturn),{status:'वापस',returnDate:new Date().toISOString().slice(0,10)});await loadLibrary()}catch(err){alert('वापसी सेव नहीं हुई: '+(err.code||err.message))}});$('reloadLibrary').onclick=loadLibrary;
+$('libraryBookList').addEventListener('click',async e=>{const b=e.target.closest('[data-lib-delete]');if(!b)return;if(libraryIssues.some(x=>x.bookId===b.dataset.libDelete&&x.status==='जारी'))return alert('इस पुस्तक की प्रति जारी है। पहले वापसी दर्ज करें।');if(!confirm('यह पुस्तक रिकॉर्ड हटाएँ?'))return;try{await deleteDoc(doc(db,'Schools',currentSchoolId,'LibraryBooks',b.dataset.libDelete));await loadLibrary()}catch(err){alert('हटाया नहीं गया: '+(err.code||err.message))}});
+$('libraryIssueList').addEventListener('click',async e=>{const b=e.target.closest('[data-lib-return]');if(!b)return;if(!confirm('पुस्तक वापस जमा हुई है?'))return;try{await updateDoc(doc(db,'Schools',currentSchoolId,'LibraryIssues',b.dataset.libReturn),{status:'वापस',returnDate:new Date().toISOString().slice(0,10)});await loadLibrary()}catch(err){alert('वापसी सेव नहीं हुई: '+(err.code||err.message))}});$('reloadLibrary').onclick=loadLibrary;
 
 let transportRows=[];
 async function openTransportModule(){
@@ -2448,12 +2264,12 @@ $('transportAssignForm').addEventListener('submit',async e=>{
 $('transportView').addEventListener('click',async e=>{
  const b=e.target.closest('[data-tr-delete]');if(!b)return;
  if(!confirm('क्या यह ट्रांसपोर्ट रिकॉर्ड हटाना चाहते हैं?'))return;
- try{await deleteDoc(companyDataDoc('Transport',b.dataset.trDelete));await loadTransport();}
+ try{await deleteDoc(doc(db,'Schools',currentSchoolId,'Transport',b.dataset.trDelete));await loadTransport();}
  catch(err){alert('रिकॉर्ड हटाया नहीं गया: '+(err.code||err.message))}
 });
 $('trReload').onclick=loadTransport;
 
-function showModuleView(id){['homeView','companiesView','usersView','studentView','scholarView','attendanceView','feesView','examView','studentExamView','timetableView','staffView','libraryView','transportView','reportsView','schoolPortalView','paperMakerView','gatePassView','certificatesView','deviceIntegrationView','nepView','skillView','parentView','securityView','modernModuleView'].forEach(x=>$(x)?.classList.add('hidden'));$(id).classList.remove('hidden')}
+function showModuleView(id){['homeView','studentView','scholarView','attendanceView','feesView','examView','studentExamView','timetableView','staffView','libraryView','transportView','reportsView','schoolPortalView','paperMakerView','gatePassView','certificatesView','deviceIntegrationView','nepView','skillView','parentView','securityView','modernModuleView'].forEach(x=>$(x)?.classList.add('hidden'));$(id).classList.remove('hidden')}
 function show(t,w=false){$("message").textContent=t;$("message").className="status"+(w?" warn":"")}
 async function getVerifier(){
   if(!verifier){verifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});await verifier.render();}
@@ -2501,16 +2317,16 @@ $('saveExamMarks').onclick=async()=>{
  if(!String(currentSchoolId||'').trim())return alert('स्कूल ID नहीं मिली। OTP से दोबारा लॉगिन करें।');
  const examId=$('marksExamSelect').value,cls=$('marksClass').value.trim(),subject=$('marksSubject').value.trim(),max=Number($('marksMax').value);
  if(!examId||!cls||!subject||max<1)return alert('परीक्षा, कक्षा, विषय और पूर्णांक भरें।');
- try{for(const inp of document.querySelectorAll('[data-mark-student]')){const score=Number(inp.value);if(inp.value===''||score<0||score>max)continue;const st=marksStudentRows.find(x=>x.id===inp.dataset.markStudent);await setDoc(companyDataDoc('ExamMarks',examId+'_'+st.id+'_'+subject.replace(/\W/g,'_')),{examId,studentId:st.id,studentName:st.name||st.studentName||st.Name||'',className:cls,subject,marks:score,maxMarks:max,updatedAt:serverTimestamp()})}alert('विषयवार अंक सेव हो गए।')}
+ try{for(const inp of document.querySelectorAll('[data-mark-student]')){const score=Number(inp.value);if(inp.value===''||score<0||score>max)continue;const st=marksStudentRows.find(x=>x.id===inp.dataset.markStudent);await setDoc(doc(db,'Schools',currentSchoolId,'ExamMarks',examId+'_'+st.id+'_'+subject.replace(/\W/g,'_')),{examId,studentId:st.id,studentName:st.name||st.studentName||st.Name||'',className:cls,subject,marks:score,maxMarks:max,updatedAt:serverTimestamp()})}alert('विषयवार अंक सेव हो गए।')}
  catch(e){alert('अंक सेव नहीं हुए: '+(e.code||e.message)+'. Firestore Rules में ExamMarks अनुमति जोड़ें।')}
 };
 $('showClassResult').onclick=async()=>{
  const examId=$('marksExamSelect').value,cls=$('marksClass').value.trim();if(!examId||!cls)return alert('परीक्षा और कक्षा चुनें।');
  try{
   const [snap,studentSnap,examSnap]=await Promise.all([
-   getDocs(query(companyDataCollection('ExamMarks'),where('examId','==',examId),where('className','==',cls))),
+   getDocs(query(collection(db,'Schools',currentSchoolId,'ExamMarks'),where('examId','==',examId),where('className','==',cls))),
    getDocs(studentCollection()),
-   getDoc(companyDataDoc('Exams',examId))
+   getDoc(doc(db,'Schools',currentSchoolId,'Exams',examId))
   ]);
   const studentMap={};studentSnap.docs.forEach(d=>studentMap[d.id]={id:d.id,...d.data()});
   const examData=examSnap.exists()?examSnap.data():{};
@@ -2537,7 +2353,7 @@ $('rollLoad').onclick=async()=>{
 };
 $('rollSave').onclick=async()=>{
  const inputs=[...document.querySelectorAll('[data-roll-student]')]; if(!inputs.length)return alert('पहले विद्यार्थी सूची लोड करें।');
- try{for(const input of inputs){const n=Number(input.value);if(!Number.isInteger(n)||n<1)throw new Error('हर रोल नंबर 1 या उससे अधिक पूर्ण संख्या होना चाहिए।');await updateDoc(companyDataDoc('Students',input.dataset.rollStudent),{rollNo:String(n),rollNumber:String(n),updatedAt:serverTimestamp()});}
+ try{for(const input of inputs){const n=Number(input.value);if(!Number.isInteger(n)||n<1)throw new Error('हर रोल नंबर 1 या उससे अधिक पूर्ण संख्या होना चाहिए।');await updateDoc(doc(db,'Schools',currentSchoolId,'Students',input.dataset.rollStudent),{rollNo:String(n),rollNumber:String(n),updatedAt:serverTimestamp()});}
  await loadStudents();$('rollStatus').textContent='रोल नंबर Firebase में सेव हो गए।';alert('रोल नंबर सफलतापूर्वक सेव हो गए।');
  }catch(e){$('rollStatus').textContent='सेव नहीं हुए: '+(e.code||e.message);}
 };
@@ -2551,7 +2367,7 @@ $('ctSaveMarks').onclick=async()=>{
  const name=$('ctName').value.trim(),cls=$('ctClass').value.trim(),subject=$('ctSubject').value.trim(),date=$('ctDate').value,max=Number($('ctMax').value);
  const inputs=[...document.querySelectorAll('[data-ct-student]')];if(!name||!cls||!subject||!date||max<1||!inputs.length)return alert('टेस्ट की सभी जानकारी भरें और विद्यार्थी सूची लोड करें।');
  try{const examRef=await addDoc(examsCollection(),{name,session:'',className:cls,subject,type:'classTest',testDate:date,maxMarks:max,passPercent:33,createdAt:serverTimestamp()});
-  for(const inp of inputs){if(inp.value==='')continue;const score=Number(inp.value);if(score<0||score>max)throw new Error('प्राप्तांक पूर्णांक की सीमा में रखें।');const st=ctRows.find(x=>x.id===inp.dataset.ctStudent);await setDoc(companyDataDoc('ExamMarks',examRef.id+'_'+st.id+'_'+subject.replace(/\W/g,'_')),{examId:examRef.id,studentId:st.id,studentName:st.name||'',className:cls,subject,marks:score,maxMarks:max,type:'classTest',testDate:date,updatedAt:serverTimestamp()});}
+  for(const inp of inputs){if(inp.value==='')continue;const score=Number(inp.value);if(score<0||score>max)throw new Error('प्राप्तांक पूर्णांक की सीमा में रखें।');const st=ctRows.find(x=>x.id===inp.dataset.ctStudent);await setDoc(doc(db,'Schools',currentSchoolId,'ExamMarks',examRef.id+'_'+st.id+'_'+subject.replace(/\W/g,'_')),{examId:examRef.id,studentId:st.id,studentName:st.name||'',className:cls,subject,marks:score,maxMarks:max,type:'classTest',testDate:date,updatedAt:serverTimestamp()});}
   $('ctStatus').textContent='Class Test और दर्ज अंक Firebase में सेव हो गए।';await loadClassTests();
  }catch(e){$('ctStatus').textContent='सेव नहीं हुआ: '+(e.code||e.message);}
 };
@@ -2585,96 +2401,6 @@ $('printClassResult').onclick=()=>{
 };
 const isPublicExam=await publicExamMode();
 let profileLoadInFlight=null;
-const staffUsersCollection=()=>collection(db,"Schools",currentSchoolId,"StaffUsers");
-const staffUserDoc=id=>doc(db,"Schools",currentSchoolId,"StaffUsers",id);
-const userProfileDoc=id=>doc(db,"Students","ADM-2026","UserSchools",id);
-function isSchoolOwner(){return currentUserProfile?.role==="school";}
-function applyUserPermissions(){
- const owner=isSchoolOwner();
- document.querySelectorAll("[data-nav]").forEach(el=>{
-  const key=el.dataset.nav;
-  const allowed=owner || key==="home" || (Array.isArray(currentUserPermissions)&&currentUserPermissions.includes(key));
-  el.style.display=allowed?"":"none";
- });
- if(!owner && currentUserPermissions && !currentUserPermissions.includes("companies")){
-  const accountNav=document.querySelector('[data-nav="companies"]'); if(accountNav)accountNav.style.display="none";
- }
-}
-function selectedNewUserPermissions(){
- return [...document.querySelectorAll("#newUserPermissions input[type=checkbox]:checked")].map(x=>x.value);
-}
-async function createStaffUser(){
- if(!isSchoolOwner())return alert("केवल स्कूल मालिक/मुख्य Admin कर्मचारी खाते बना सकता है।");
- const name=$("newUserName").value.trim(),email=$("newUserEmail").value.trim().toLowerCase(),password=$("newUserPassword").value;
- const permissions=selectedNewUserPermissions();
- if(!name||!email||password.length<6)return $("userCreateStatus").textContent="नाम, सही ईमेल और कम से कम 6 अक्षर का पासवर्ड भरें।";
- if(!permissions.length)return $("userCreateStatus").textContent="कम से कम एक सुविधा चुनें।";
- $("createStaffUserBtn").disabled=true;
- let secondaryUser=null;
- try{
-  const cred=await createUserWithEmailAndPassword(staffAdminAuth,email,password); secondaryUser=cred.user;
-  const role=$("newUserRole").value;
-  const profile={schoolId:currentSchoolId,active:true,role:"staff",staffRole:role,name,email,permissions,createdAt:serverTimestamp(),createdBy:currentUser.uid};
-  await setDoc(userProfileDoc(secondaryUser.uid),profile);
-  await setDoc(staffUserDoc(secondaryUser.uid),{...profile,uid:secondaryUser.uid,createdAt:serverTimestamp()});
-  $("newUserName").value="";$("newUserEmail").value="";$("newUserPassword").value="";
-  $("userCreateStatus").textContent="कर्मचारी खाता बन गया। Login ID: "+email;
-  await loadStaffUsers();
- }catch(e){
-  $("userCreateStatus").textContent="खाता नहीं बना: "+(e.code||e.message)+". यदि Auth खाता बन गया लेकिन Firestore सेव नहीं हुआ, तो Firebase Console में उस UID की UserSchools प्रोफाइल जाँचें।";
- }finally{
-  try{if(staffAdminAuth.currentUser)await signOut(staffAdminAuth)}catch(_){}
-  $("createStaffUserBtn").disabled=false;
- }
-}
-async function loadStaffUsers(){
- if(!currentSchoolId)return;
- $("usersSchoolChip").textContent="School ID: "+currentSchoolId;
- try{
-  const snap=await getDocs(staffUsersCollection());
-  if(!snap.size){$("staffUsersList").textContent="अभी कोई कर्मचारी लॉगिन नहीं बनाया गया।";return}
-  $("staffUsersList").innerHTML=snap.docs.map(d=>{
-   const u=d.data(),perms=Array.isArray(u.permissions)?u.permissions:[];
-   return `<div class="nep-record"><div><b>${safeText(u.name||u.email||d.id)}</b><small>${safeText(u.email||"")} • ${u.active===false?"बंद":"सक्रिय"} • ${safeText(u.staffRole||"कर्मचारी")}</small><small>अनुमतियाँ: ${safeText(perms.join(", ")||"कोई नहीं")}</small></div><div><button type="button" class="secondary" data-user-edit="${d.id}">अधिकार बदलें</button><button type="button" class="secondary" data-user-toggle="${d.id}" data-active="${u.active===false?"false":"true"}">${u.active===false?"चालू करें":"बंद करें"}</button><button type="button" class="secondary" data-user-reset="${safeText(u.email||"")}">पासवर्ड रीसेट ईमेल</button></div></div>`;
-  }).join("");
- }catch(e){$("staffUsersList").textContent="कर्मचारी सूची नहीं खुली: "+(e.code||e.message)+". Firestore Rules में StaffUsers अनुमति दें।"}
-}
-$("createStaffUserBtn")?.addEventListener("click",createStaffUser);
-$("reloadStaffUsersBtn")?.addEventListener("click",loadStaffUsers);
-$("staffUsersList")?.addEventListener("click",async e=>{
- const edit=e.target.closest("[data-user-edit]"),toggle=e.target.closest("[data-user-toggle]"),reset=e.target.closest("[data-user-reset]");
- try{
-  if(edit){
-   const snap=await getDoc(staffUserDoc(edit.dataset.userEdit));if(!snap.exists())return;
-   const u=snap.data(),all=[...document.querySelectorAll("#newUserPermissions input[type=checkbox]")];
-   all.forEach(c=>c.checked=(u.permissions||[]).includes(c.value));
-   const updated=selectedNewUserPermissions();
-   const raw=prompt("नई अनुमतियाँ comma से अलग लिखें। विकल्प: "+all.map(x=>x.value).join(", "),updated.join(", "));
-   if(raw===null)return;
-   const permissions=raw.split(",").map(x=>x.trim()).filter(x=>all.some(c=>c.value===x));
-   await updateDoc(staffUserDoc(edit.dataset.userEdit),{permissions,updatedAt:serverTimestamp()});
-   await updateDoc(userProfileDoc(edit.dataset.userEdit),{permissions,updatedAt:serverTimestamp()});
-   await loadStaffUsers();
-  }else if(toggle){
-   const active=toggle.dataset.active!=="true";
-   await updateDoc(staffUserDoc(toggle.dataset.userToggle),{active,updatedAt:serverTimestamp()});
-   await updateDoc(userProfileDoc(toggle.dataset.userToggle),{active,updatedAt:serverTimestamp()});
-   await loadStaffUsers();
-  }else if(reset){
-   const email=reset.dataset.userReset;if(!email)return;
-   await sendPasswordResetEmail(auth,email);
-   alert("पासवर्ड रीसेट लिंक कर्मचारी के ईमेल पर भेज दिया गया है।");
-  }
- }catch(err){alert("बदलाव सेव नहीं हुआ: "+(err.code||err.message))}
-});
-$("staffLoginBtn")?.addEventListener("click",async()=>{
- const email=$("staffLoginEmail").value.trim(),password=$("staffLoginPassword").value;
- if(!email||!password)return $("staffLoginStatus").textContent="Login ID और पासवर्ड भरें।";
- $("staffLoginBtn").disabled=true;
- try{const cred=await signInWithEmailAndPassword(auth,email,password);$("staffLoginStatus").textContent="लॉगिन सत्यापित; स्कूल प्रोफाइल खोली जा रही है…";await openSchoolDashboard(cred.user);}
- catch(e){$("staffLoginStatus").textContent="लॉगिन नहीं हुआ: "+(e.code||e.message)}
- finally{$("staffLoginBtn").disabled=false}
-});
 async function openSchoolDashboard(user){
   if(!user) return;
   if(profileLoadInFlight && profileLoadInFlight.uid===user.uid) return profileLoadInFlight.promise;
@@ -2693,15 +2419,11 @@ async function openSchoolDashboard(user){
       }
       const p=s.data();
       if(p.active!==true){show("स्कूल प्रोफाइल मिली, लेकिन active=true नहीं है।",true);return false;}
-      if(!["school","staff"].includes(String(p.role||"").trim())){show("स्कूल प्रोफाइल की भूमिका मान्य नहीं है।",true);return false;}
+      if(String(p.role||"").trim()!=="school"){show("स्कूल प्रोफाइल मिली, लेकिन role का मान 'school' नहीं है।",true);return false;}
       const sid=String(p.schoolId||"").trim();
       if(!sid){show("स्कूल प्रोफाइल मिली, लेकिन schoolId खाली है।",true);return false;}
       currentSchoolId=sid;
-      currentUserProfile=p;
-      currentUserPermissions=p.role==="school"?null:(Array.isArray(p.permissions)?p.permissions:[]);
-      try{currentCompanyId=localStorage.getItem("vcore_company_"+sid)||"__main__";}catch(e){currentCompanyId="__main__";}
-      $("profileText").textContent="स्कूल ID: "+sid+" • भूमिका: "+(p.role==="school"?"मालिक / मुख्य Admin":(p.staffRole||"कर्मचारी"));
-      applyUserPermissions();
+      $("profileText").textContent="स्कूल ID: "+sid+" • भूमिका: "+p.role;
       // सफल लॉगिन के बाद सभी login/landing panels को स्पष्ट रूप से बंद करें।
       $("roleLanding")?.classList.add("hidden");
       $("loginPanel")?.classList.add("hidden");
@@ -2713,8 +2435,6 @@ async function openSchoolDashboard(user){
       $("homeView").classList.remove("hidden");
       show("सफलतापूर्वक लॉगिन हुआ। स्कूल ID: "+sid);
       await loadDashboardData();
-      await loadCompanies();
-      if(p.role==="school")await loadStaffUsers();
       return true;
     }catch(e){
       currentSchoolId=null;
@@ -2765,7 +2485,7 @@ if(!isPublicExam)onAuthStateChanged(auth,async user=>{
   openSchoolDashboard(user);
 });
 $("logout").onclick=async()=>{
- currentSchoolId=null;studentRows=[];currentUser=null;currentUserProfile=null;currentUserPermissions=null;
+ currentSchoolId=null;studentRows=[];currentUser=null;
  await signOut(auth);
  $("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");
  ["studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView"].forEach(id=>$(id)?.classList.add("hidden"));
@@ -2798,7 +2518,7 @@ const reportCollections = {
  Fees:()=>feesCollection(),
  Attendance:()=>attendanceCollection(),
  Exams:()=>examsCollection(),
- ExamMarks:()=>companyDataCollection("ExamMarks"),
+ ExamMarks:()=>collection(db,"Schools",currentSchoolId,"ExamMarks"),
  Staff:()=>staffCollection(),
  LibraryBooks:()=>libraryBooksCollection(),
  LibraryIssues:()=>libraryIssuesCollection(),
@@ -2882,7 +2602,7 @@ $("printSchoolReport").onclick=printSchoolReport;
 
 // Gate Pass: student selection, WhatsApp OTP handoff, verification and Firestore record.
 let gatePassOtp=null, gatePassOtpExpires=0;
-function gatePassCollection(){return companyDataCollection("GatePass");}
+function gatePassCollection(){return collection(db,"Schools",currentSchoolId,"GatePass");}
 function gatePassSafe(v){return String(v??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
 async function ensureStudentRowsForModules(){
   if(!currentSchoolId) throw new Error("स्कूल प्रोफाइल उपलब्ध नहीं है।");
@@ -2932,7 +2652,7 @@ window.printGatePass = printGatePass;
 })();
 
 // Issue Certificate module
-function certCollection(){return companyDataCollection("IssueCertificates");}
+function certCollection(){return collection(db,"Schools",currentSchoolId,"IssueCertificates");}
 function certEsc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 async function openCertificatesModule(){showModuleView("certificatesView");$("certSchoolChip").textContent="स्कूल ID: "+currentSchoolId;const sel=$("certStudent");sel.innerHTML='<option value="">विद्यार्थी लोड हो रहे हैं…</option>';try{await ensureStudentRowsForModules();sel.innerHTML='<option value="">विद्यार्थी चुनें</option>'+studentRows.map(st=>'<option value="'+certEsc(st.id)+'">'+certEsc(st.admissionNo||st.srNo||"")+' — '+certEsc(st.name||"")+' ('+certEsc(st.className||"")+')</option>').join("");if(!studentRows.length)sel.innerHTML='<option value="">पहले विद्यार्थी मॉड्यूल में विद्यार्थी जोड़ें</option>';}catch(e){sel.innerHTML='<option value="">सूची नहीं खुली: '+certEsc(e.code||e.message)+'</option>';} $("certDate").value=new Date().toISOString().slice(0,10);$("certNo").value="VC-"+new Date().getFullYear()+"-"+String(Date.now()).slice(-5);loadCertificates();}
 $("certStudent").addEventListener("change",()=>{const s=studentRows.find(x=>x.id===$("certStudent").value);if(!s)return;if($("certLanguage"))$("certLanguage").value=(s.board==="CBSE"||s.medium==="English")?"en":"hi";$("certFather").value=s.fatherName||"";$("certMother").value=s.motherName||"";$("certClass").value=s.className||"";$("certDob").value=s.dob||s.dateOfBirth||"";$("certAdmission").value=s.admissionNo||s.srNo||"";$("certSession").value=s.session||"";});
@@ -3022,7 +2742,7 @@ const modernModuleDefs={
   ["ticketTitle","समस्या / सुझाव का शीर्षक","text",true],["raisedBy","किसने दर्ज किया","text",true],["contact","संपर्क नंबर","tel",false],["category","श्रेणी","select",true,["शैक्षणिक","फीस","तकनीकी","सुविधा / भवन","परिवहन","अन्य"]],["priority","प्राथमिकता","select",true,["सामान्य","जरूरी","अति आवश्यक"]],["status","स्थिति","select",true,["नई","जाँच में","समाधान हुआ","बंद"]],["details","पूरी जानकारी","textarea",true],["resolution","समाधान / कार्रवाई","textarea",false]]}
 };
 let activeModernKey=null,modernRows=[],modernEditingId=null;
-function modernCollection(){if(!currentSchoolId)throw new Error("पहले स्कूल लॉगिन करें।");return companyDataCollection(modernModuleDefs[activeModernKey].collection)}
+function modernCollection(){if(!currentSchoolId)throw new Error("पहले स्कूल लॉगिन करें।");return collection(db,"Schools",currentSchoolId,modernModuleDefs[activeModernKey].collection)}
 function modernEsc(v){return safeText(v)}
 function openModernModule(key){
  if(!modernModuleDefs[key])return;
@@ -3063,7 +2783,7 @@ $("modernModuleForm").addEventListener("submit",async e=>{
  data.updatedAt=serverTimestamp();
  $("modernSaveBtn").disabled=true;
  try{
-  if(modernEditingId){await updateDoc(companyDataDoc(d.collection,modernEditingId),data);$("modernModuleStatus").textContent="रिकॉर्ड अपडेट हो गया।"}
+  if(modernEditingId){await updateDoc(doc(db,"Schools",currentSchoolId,d.collection,modernEditingId),data);$("modernModuleStatus").textContent="रिकॉर्ड अपडेट हो गया।"}
   else{data.createdAt=serverTimestamp();await addDoc(modernCollection(),data);$("modernModuleStatus").textContent="रिकॉर्ड सफलतापूर्वक सेव हो गया।"}
   modernEditingId=null;$("modernFormHeading").textContent="नया रिकॉर्ड जोड़ें";$("modernModuleForm").reset();await loadModernRecords();
  }catch(err){$("modernModuleStatus").textContent="सेव नहीं हुआ: "+(err.code||err.message)+"। Firestore Rules में इस संग्रह की अनुमति जाँचें।"}
@@ -3072,7 +2792,7 @@ $("modernModuleForm").addEventListener("submit",async e=>{
 $("modernRecordsList").addEventListener("click",async e=>{
  const edit=e.target.closest("[data-modern-edit]"),del=e.target.closest("[data-modern-delete]");
  if(edit){const row=modernRows.find(x=>x.id===edit.dataset.modernEdit);if(!row)return;const d=modernModuleDefs[activeModernKey];d.fields.forEach(f=>{const el=$("modernModuleForm").elements[f[0]];if(el)el.value=row[f[0]]??""});modernEditingId=row.id;$("modernFormHeading").textContent="रिकॉर्ड एडिट करें";$("modernModuleStatus").textContent="बदलाव करके रिकॉर्ड अपडेट करें।";$("modernModuleForm").scrollIntoView({behavior:"smooth",block:"start"});return}
- if(del){if(!confirm("क्या यह रिकॉर्ड हटाना चाहते हैं?"))return;try{await deleteDoc(companyDataDoc(modernModuleDefs[activeModernKey].collection,del.dataset.modernDelete));$("modernModuleStatus").textContent="रिकॉर्ड हटा दिया गया।";await loadModernRecords()}catch(err){$("modernModuleStatus").textContent="हटाया नहीं गया: "+(err.code||err.message)}}
+ if(del){if(!confirm("क्या यह रिकॉर्ड हटाना चाहते हैं?"))return;try{await deleteDoc(doc(db,"Schools",currentSchoolId,modernModuleDefs[activeModernKey].collection,del.dataset.modernDelete));$("modernModuleStatus").textContent="रिकॉर्ड हटा दिया गया।";await loadModernRecords()}catch(err){$("modernModuleStatus").textContent="हटाया नहीं गया: "+(err.code||err.message)}}
 });
 $("modernResetBtn").onclick=()=>{modernEditingId=null;$("modernModuleForm").reset();$("modernFormHeading").textContent="नया रिकॉर्ड जोड़ें";$("modernModuleStatus").textContent="नया रिकॉर्ड भरें।"};
 $("modernReloadBtn").onclick=loadModernRecords;
@@ -3080,33 +2800,22 @@ $("modernReloadBtn").onclick=loadModernRecords;
 </script>
 <script>
 (function(){
-  function openVidyaLogin(mode){
+  function route(mode){
     var master = mode === 'master';
-    function el(id){ return document.getElementById(id); }
-    function show(id){ var n=el(id); if(n) n.classList.remove('hidden'); }
-    function hide(id){ var n=el(id); if(n) n.classList.add('hidden'); }
-    try { history.replaceState(null, '', location.pathname + location.search + (master ? '#master-admin' : '#school-login')); } catch(e) {}
-    hide('roleLanding');
-    show('loginPanel');
-    if(master){
-      hide('schoolOtpLoginBox'); hide('staffLoginBox');
-      show('masterLoginBox'); show('schoolRegistrationBox');
-      hide('masterAdminPanel');
-    } else {
-      show('schoolOtpLoginBox'); show('staffLoginBox');
-      hide('masterLoginBox'); hide('schoolRegistrationBox');
-      hide('masterAdminPanel');
-    }
-    var panel=el('loginPanel');
-    var heading=panel && panel.querySelector('h1');
-    if(heading) heading.textContent=master?'Master Admin Login / मास्टर लॉगिन':'स्कूल लॉगिन / School Login';
-    var target=el(master?'masterEmail':'phone');
-    if(target) { try { target.focus(); } catch(e) {} }
+    var $ = function(id){ return document.getElementById(id); };
+    try { history.replaceState(null,'',location.pathname+location.search+(master?'#master-admin':'#school-login')); } catch(e) {}
+    $('roleLanding')?.classList.add('hidden');
+    $('loginPanel')?.classList.remove('hidden');
+    $('schoolOtpLoginBox')?.classList.toggle('hidden',master);
+    $('masterLoginBox')?.classList.toggle('hidden',!master);
+    $('schoolRegistrationBox')?.classList.toggle('hidden',!master);
+    var h=$('loginPanel')?.querySelector('h1');
+    if(h) h.textContent=master?'Master Admin Login / मास्टर लॉगिन':'स्कूल लॉगिन / School Login';
   }
-  window.openVidyaLogin=openVidyaLogin;
+  window.routeVidyaLoginFallback=route;
   document.addEventListener('DOMContentLoaded',function(){
-    if(location.hash==='#school-login') openVidyaLogin('school');
-    else if(location.hash==='#master-admin') openVidyaLogin('master');
+    if(location.hash==='#school-login') route('school');
+    if(location.hash==='#master-admin') route('master');
   });
 })();
 </script>
