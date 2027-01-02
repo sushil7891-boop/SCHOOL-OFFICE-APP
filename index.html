@@ -208,12 +208,12 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
   <p class="muted" style="font-size:16px">एक मंच • अनेक स्कूल • प्रत्येक स्कूल का अलग डेटा</p>
   <h2 style="margin:22px 0 14px">कृपया अपना लॉगिन चुनें</h2>
   <div class="role-choice-grid">
-    <button type="button" id="chooseSchoolLogin" onclick="window.routeToLogin('school')" class="role-choice school-choice">
+    <button type="button" id="chooseSchoolLogin" onclick="window.openVidyaLogin('school')" class="role-choice school-choice">
       <span class="role-choice-icon">🏫</span><strong>School Login</strong>
       <small>स्कूल के अधिकृत मोबाइल नंबर से OTP द्वारा प्रवेश</small>
       <span class="role-choice-cta">स्कूल लॉगिन पर जाएँ →</span>
     </button>
-    <button type="button" id="chooseMasterLogin" onclick="window.routeToLogin('master')" class="role-choice master-choice">
+    <button type="button" id="chooseMasterLogin" onclick="window.openVidyaLogin('master')" class="role-choice master-choice">
       <span class="role-choice-icon">👑</span><strong>Master Login</strong>
       <small>Master Admin के अधिकृत ईमेल और पासवर्ड से प्रवेश</small>
       <span class="role-choice-cta">Master लॉगिन पर जाएँ →</span>
@@ -1069,7 +1069,6 @@ const $=id=>document.getElementById(id);let confirmation=null,verifier=null;
 function routeToLogin(mode){
   const master=mode==='master';
   history.replaceState(null,'',location.pathname+location.search+(master?'#master-admin':'#school-login'));
-  history.replaceState(null,'',location.pathname+location.search+(master?'#master-admin':'#school-login'));
   $('roleLanding')?.classList.add('hidden');
   $('loginPanel')?.classList.remove('hidden');
   $('schoolOtpLoginBox')?.classList.toggle('hidden',master);
@@ -1078,7 +1077,6 @@ function routeToLogin(mode){
   const heading=$('loginPanel')?.querySelector('h1');
   if(heading) heading.textContent=master?'Master Admin Login / मास्टर लॉगिन':'स्कूल लॉगिन / School Login';
 }
-window.routeToLogin=routeToLogin;
 $('chooseSchoolLogin')?.addEventListener('click',()=>routeToLogin('school'));
 $('chooseMasterLogin')?.addEventListener('click',()=>routeToLogin('master'));
 let currentSchoolId=null, studentRows=[], editingStudentId=null, currentUser=null, attendanceRows=[], feeRows=[];
@@ -1207,7 +1205,53 @@ function printBirthdayCard(student){
   const w=window.open("","_blank","width=900,height=700");
   if(!w){alert("कार्ड प्रिंट करने के लिए browser में pop-up अनुमति दें।");return;}
   w.document.write('<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Birthday Card</title><style>'+
-    '@page{size:A5 portrait;margin:10mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Devanagari",sans-serif;background:#fff}.birthday-print-card{height:185mm;border:5px double #d69b22;border-radius:22px;padding:16mm 10mm;text-align:center;background:radial-gradient(circle at top,#fff7d6,#fff 55%,#f1f6ff);color:#19345d;position:relative;overflow:hidden}.birthday-card-confetti{font-size:25px;color:#d49b24;letter-spacing:8px}.birthday-card-school{font-size:17px;font-weight:bold;color:#126a67;margin:8px}.birthday-card-kicker{font-size:10px;letter-spacing:3px;color:#9b6b14;margin-top:13px}.birthday-card-title{font-size:28px;line-height:1.5;font-weight:800;color:#b52e72;margin:12px 0}.birthday-card-photo{width:105px;height:105px;border-radius:50%;object-fit:cover;border:5px solid #f0c75e;margin:8px auto;display:block}.birthday-card-placeholder{display:grid;place-items:center;font-size:48px;background:#e8efff}.birthday-card-name{font-size:25px;font-weight:800;color:#19345d;margin:9px}.birthday-card-class{font-size:14px;color:#52627a}.birthday-card-message{font-size:16px;line-height:1.9;margin:14px auto;max-width:480px}.birthday-card-footer{border-top:1px solid #e4c56f;padding-top:12px;font-size:13px;line-height:1.8;color:#52627a}@media print{body{background:white}}</style></head><body>'+birthdayCardMarkup(student)+'<script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>');
+    '@page{size:A5 portrait;margin:10mm}*{box-sizing:border-box}body{margin:0;font-family:Arial,"Noto Sans Devanagari",sans-serif;background:#fff}.birthday-print-card{height:185mm;border:5px double #d69b22;border-radius:22px;padding:16mm 10mm;text-align:center;background:radial-gradient(circle at top,#fff7d6,#fff 55%,#f1f6ff);color:#19345d;position:relative;overflow:hidden}.birthday-card-confetti{font-size:25px;color:#d49b24;letter-spacing:8px}.birthday-card-school{font-size:17px;font-weight:bold;color:#126a67;margin:8px}.birthday-card-kicker{font-size:10px;letter-spacing:3px;color:#9b6b14;margin-top:13px}.birthday-card-title{font-size:28px;line-height:1.5;font-weight:800;color:#b52e72;margin:12px 0}.birthday-card-photo{width:105px;height:105px;border-radius:50%;object-fit:cover;border:5px solid #f0c75e;margin:8px auto;display:block}.birthday-card-placeholder{display:grid;place-items:center;font-size:48px;background:#e8efff}.birthday-card-name{font-size:25px;font-weight:800;color:#19345d;margin:9px}.birthday-card-class{font-size:14px;color:#52627a}.birthday-card-message{font-size:16px;line-height:1.9;margin:14px auto;max-width:480px}.birthday-card-footer{border-top:1px solid #e4c56f;padding-top:12px;font-size:13px;line-height:1.8;color:#52627a}@media print{body{background:white}}</style></head><body>'+birthdayCardMarkup(student)+'<script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script>
+<script>
+(function(){
+  function openVidyaLogin(mode){
+    var master = mode === 'master';
+    var byId = function(id){ return document.getElementById(id); };
+    var show = function(id){ var el=byId(id); if(el) el.classList.remove('hidden'); };
+    var hide = function(id){ var el=byId(id); if(el) el.classList.add('hidden'); };
+    try { history.replaceState(null, '', location.pathname + location.search + (master ? '#master-admin' : '#school-login')); } catch(e) {}
+    hide('roleLanding');
+    show('loginPanel');
+    if(master){
+      hide('schoolOtpLoginBox');
+      hide('staffLoginBox');
+      show('masterLoginBox');
+      show('schoolRegistrationBox');
+      hide('masterAdminPanel');
+    }else{
+      show('schoolOtpLoginBox');
+      show('staffLoginBox');
+      hide('masterLoginBox');
+      hide('schoolRegistrationBox');
+      hide('masterAdminPanel');
+    }
+    var heading = byId('loginPanel') && byId('loginPanel').querySelector('h1');
+    if(heading) heading.textContent = master ? 'Master Admin Login / मास्टर लॉगिन' : 'स्कूल लॉगिन / School Login';
+    var target = master ? byId('masterEmail') : byId('phone');
+    if(target) setTimeout(function(){ try{target.focus();}catch(e){} }, 30);
+  }
+  window.openVidyaLogin = openVidyaLogin;
+  document.addEventListener('DOMContentLoaded', function(){
+    var back = document.getElementById('backToRoleLanding');
+    if(back && !back.dataset.independentBack){
+      back.dataset.independentBack='1';
+      back.addEventListener('click', function(){
+        document.getElementById('roleLanding')?.classList.remove('hidden');
+        document.getElementById('loginPanel')?.classList.add('hidden');
+        try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+      });
+    }
+    if(location.hash === '#school-login') openVidyaLogin('school');
+    else if(location.hash === '#master-admin') openVidyaLogin('master');
+  });
+})();
+</script>
+
+</body></html>');
   w.document.close();
 }
 function renderDashboardBirthdays(rows){
