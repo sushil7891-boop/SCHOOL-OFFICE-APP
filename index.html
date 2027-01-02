@@ -526,7 +526,8 @@ html,body{max-width:100%;overflow-x:hidden}
     <div class="dash-top"><div><h1>🚪 Gate Pass / विद्यार्थी बाहर जाने की अनुमति</h1><div class="muted">विद्यार्थी की छुट्टी/बाहर जाने का रिकॉर्ड और OTP सत्यापन।</div></div><div class="school-chip" id="gatePassSchoolChip">स्कूल</div></div>
     <div class="grid two">
       <div class="box">
-        <h3>नया Gate Pass</h3>
+        <h3>नया Gate Pass</h3><div class="box" style="margin:12px 0"><h3>🎨 अपनी Gate Pass Design अपलोड करें</h3><p class="muted">JPG/PNG में अपना Gate Pass टेम्पलेट अपलोड करें। विद्यार्थी और अनुमति की जानकारी उसके ऊपर प्रिंट होगी।</p><input id="customGatePassDesign" type="file" accept="image/png,image/jpeg"><div id="customGatePassStatus" class="status">कोई अलग Gate Pass डिज़ाइन सेव नहीं है।</div></div>
+
         <label>विद्यार्थी चुनें</label><select id="gpStudent"><option value="">विद्यार्थी चुनें</option></select>
         <label>विद्यार्थी / अभिभावक WhatsApp नंबर</label><input id="gpMobile" type="tel" placeholder="91XXXXXXXXXX" />
         <label>बाहर जाने का कारण</label><input id="gpReason" placeholder="जैसे: स्वास्थ्य / आवश्यक कार्य" />
@@ -550,6 +551,22 @@ html,body{max-width:100%;overflow-x:hidden}
         <h3>नया प्रमाण-पत्र</h3>
         <label for="certType">प्रमाण-पत्र का प्रकार</label><select id="certType"><option value="study">Study Certificate / अध्ययन प्रमाण-पत्र</option><option value="character">Character Certificate / चरित्र प्रमाण-पत्र</option><option value="transfer">Transfer Certificate / स्थानांतरण प्रमाण-पत्र</option></select>
         <label for="certLanguage">प्रमाण-पत्र की भाषा / Certificate Language</label><select id="certLanguage"><option value="hi">हिंदी</option><option value="en">English</option></select>
+        <details id="customCertDesignPanel" style="margin:12px 0;padding:12px;border:1px solid #b8c7dc;border-radius:12px;background:#f8fbff">
+          <summary style="font-weight:700;cursor:pointer">🎨 अपनी Certificate Design अपलोड करें</summary>
+          <p class="muted">अपनी बनाई हुई A4 डिज़ाइन JPG या PNG में अपलोड करें। डिज़ाइन बैकग्राउंड में रहेगी और चुने हुए विद्यार्थी का विवरण उसके ऊपर प्रिंट होगा।</p>
+          <label for="customCertDesignFile">अपनी डिज़ाइन चुनें (JPG / PNG)</label>
+          <input id="customCertDesignFile" type="file" accept="image/png,image/jpeg">
+          <div id="customCertDesignStatus" class="muted">अभी कोई कस्टम डिज़ाइन सेव नहीं है।</div>
+          <img id="customCertDesignPreview" alt="Certificate design preview" style="display:none;max-width:100%;max-height:240px;object-fit:contain;border:1px solid #ccd5e1;border-radius:8px;margin-top:8px">
+          <div class="grid two" style="margin-top:10px">
+            <div><label for="customCertFontSize">लिखाई का आकार (px)</label><input id="customCertFontSize" type="number" min="8" max="32" value="14"></div>
+            <div><label for="customCertTextColor">लिखाई का रंग</label><input id="customCertTextColor" type="color" value="#111111"></div>
+          </div>
+          <p class="muted">नाम, पिता का नाम, माता का नाम, प्रवेश संख्या, कक्षा, जन्मतिथि, सत्र और प्रमाण-पत्र क्रमांक की जगह नीचे सेट कर सकते हैं। स्थान प्रतिशत में है।</p>
+          <div id="customCertPositions" class="grid two"></div>
+          <button type="button" id="saveCustomCertPositions" class="btn">जगह सेव करें</button>
+          <button type="button" id="clearCustomCertDesign" class="btn secondary">कस्टम डिज़ाइन हटाएँ</button>
+        </details>
         <label for="certStudent">विद्यार्थी चुनें</label><select id="certStudent"><option value="">विद्यार्थी चुनें</option></select>
         <div class="grid two"><div><label for="certNo">प्रमाण-पत्र क्रमांक</label><input id="certNo" placeholder="जैसे VC-2027-001"></div><div><label for="certDate">जारी दिनांक</label><input id="certDate" type="date"></div></div>
         <div class="grid two"><div><label for="certFather">पिता का नाम</label><input id="certFather"></div><div><label for="certMother">माता का नाम</label><input id="certMother"></div></div>
@@ -692,7 +709,8 @@ html,body{max-width:100%;overflow-x:hidden}
       <div class="school-chip" id="scholarSchoolChip">स्कूल</div>
     </div>
     <div class="attendance-toolbar">
-      <div class="field" style="flex:1;min-width:190px"><label for="scholarSearch">विद्यार्थी खोजें</label><input id="scholarSearch" type="search" placeholder="SR नंबर, नाम, प्रवेश संख्या या कक्षा"></div>
+      <div class="field" style="flex:1;min-width:190px"><label for="scholarSearch">विद्यार्थी खोजें</label><div class="box" style="margin:12px 0"><h3>🎨 अपनी ID Card Design अपलोड करें</h3><p class="muted">JPG/PNG डिज़ाइन चुनें। प्रिंट में विद्यार्थी का नाम, पिता का नाम, कक्षा, प्रवेश संख्या और फोटो डिज़ाइन के ऊपर आएँगे।</p><input id="customIdCardDesign" type="file" accept="image/png,image/jpeg"><div id="customIdCardStatus" class="status">कोई अलग ID Card डिज़ाइन सेव नहीं है।</div></div>
+<input id="scholarSearch" type="search" placeholder="SR नंबर, नाम, प्रवेश संख्या या कक्षा"></div>
       <div class="field" style="min-width:130px"><label for="scholarClassFilter">कक्षा चुनें</label><select id="scholarClassFilter"><option value="">सभी कक्षाएँ</option><option>नर्सरी</option><option>एलकेजी</option><option>यूकेजी</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></div>
       <button type="button" id="scholarPrintClassList" class="secondary">कक्षा सूची प्रिंट</button>
       <button type="button" id="scholarReload" class="secondary">↻ रिफ्रेश</button>
@@ -790,7 +808,8 @@ html,body{max-width:100%;overflow-x:hidden}
 <div class="field"><label>निर्देश</label><input id="admitInstructions" placeholder="प्रवेश पत्र परीक्षा में साथ लाएँ"></div>
 </div>
 <button type="button" id="saveAdmitSettings">सेटिंग सेव करें</button><div id="admitSettingStatus" class="status">सेटिंग इसी ब्राउज़र में इस स्कूल के लिए सेव होगी।</div></div></div>
-<div class="exam-tool-panel" id="admit-print"><div class="box"><h3>Print Admit Card</h3><p class="muted">कक्षा चुनें और उस कक्षा के सभी विद्यार्थियों के प्रवेश पत्र प्रिंट करें।</p>
+<div class="exam-tool-panel" id="admit-print"><div class="box"><h3>Print Admit Card</h3><div class="box" style="margin:12px 0"><h3>🎨 अपनी Exam Admit Card Design अपलोड करें</h3><p class="muted">JPG/PNG में अपना Admit Card टेम्पलेट अपलोड करें। विद्यार्थी, परीक्षा, रोल नंबर और फोटो की जानकारी प्रिंट में जोड़ी जाएगी।</p><input id="customAdmitCardDesign" type="file" accept="image/png,image/jpeg"><div id="customAdmitCardStatus" class="status">कोई अलग Admit Card डिज़ाइन सेव नहीं है।</div></div>
+<p class="muted">कक्षा चुनें और उस कक्षा के सभी विद्यार्थियों के प्रवेश पत्र प्रिंट करें।</p>
 <div class="student-form"><div class="field"><label>कक्षा</label><input id="admitPrintClass" placeholder="जैसे 8"></div><div class="field"><label>परीक्षा का नाम (खाली छोड़ें तो सेटिंग से)</label><input id="admitPrintExam" placeholder="वार्षिक परीक्षा"></div></div>
 <button type="button" id="previewAdmitCards" class="secondary">प्रवेश पत्र सूची देखें</button><button type="button" id="printAdmitCards">सभी प्रवेश पत्र प्रिंट / PDF</button><div id="admitPreview" class="student-empty">कक्षा चुनकर सूची देखें।</div></div></div>
     <div class="exam-tool-panel" id="timetable-setting"><div class="box"><h3>Exam Time Table Setting</h3><p class="muted">कक्षा, विषय, परीक्षा तारीख, शुरू और समाप्त होने का समय दर्ज करने की सुविधा। वर्तमान परीक्षा फॉर्म में समय-सारणी का टेक्स्ट बॉक्स उपलब्ध है।</p><div class="status">वर्तमान समय-सारणी: परीक्षा बनाने वाले फॉर्म में उपलब्ध।</div></div></div>
@@ -2211,6 +2230,10 @@ $("scholarTable").addEventListener("click",ev=>{
   if(!s)return;
   const w=window.open("","_blank");
   if(!w)return alert("प्रिंट विंडो नहीं खुली। ब्राउज़र में pop-up अनुमति दें।");
+  if(readVidyaPrintDesign("id")){
+    const page=vidyaOverlayPage("id",{name:s.name,fatherName:s.fatherName,className:s.className,admissionNo:s.admissionNo,srNo:s.srNo,mobile:s.mobile});
+    w.document.write(vidyaCustomPrintDocument("id",page,"Student ID Card"));w.document.close();return;
+  }
   const photo=s.photoDataUrl?'<img src="'+s.photoDataUrl+'" alt="विद्यार्थी फोटो">':'<div class="photo-empty">PHOTO</div>';
   const esc=v=>safeText(v||"—");
   w.document.write('<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>Student ID Card</title><style>@page{size:A4;margin:12mm}body{font-family:Arial,sans-serif;color:#142c50}.sheet{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}.card{width:330px;height:205px;border:1.5px solid #244a7b;border-radius:12px;overflow:hidden;box-sizing:border-box;position:relative;background:#fff}.head{background:#173b6b;color:white;padding:10px 12px;font-size:17px;font-weight:bold;text-align:center}.sub{font-size:10px;font-weight:normal;margin-top:3px}.body{display:flex;gap:12px;padding:12px}.photo img,.photo-empty{width:82px;height:100px;object-fit:cover;border:1px solid #aab7c8;border-radius:5px}.photo-empty{display:flex;align-items:center;justify-content:center;font-size:11px;color:#777}.details{font-size:11px;line-height:1.65;flex:1}.name{font-size:15px;font-weight:bold;color:#173b6b;margin-bottom:3px}.foot{position:absolute;bottom:0;left:0;right:0;background:#edf3fb;padding:5px 10px;font-size:9px;text-align:center}.back{padding:14px;font-size:11px;line-height:1.6}.back h3{text-align:center;margin:0 0 8px;color:#173b6b}.sign{margin-top:35px;display:flex;justify-content:space-between;font-size:10px}.hint{font-size:9px;color:#555;margin-top:14px}@media print{.card{break-inside:avoid}}</style></head><body><div class="sheet"><section class="card"><div class="head">Vidya Core ERP<div class="sub">STUDENT IDENTITY CARD</div></div><div class="body"><div class="photo">'+photo+'</div><div class="details"><div class="name">'+esc(s.name)+'</div><div>SR No.: '+esc(s.srNo)+'</div><div>Admission No.: '+esc(s.admissionNo)+'</div><div>Father: '+esc(s.fatherName)+'</div><div>Class: '+esc(s.className)+'</div><div>Session: '+esc(s.session)+'</div><div>Mobile: '+esc(s.mobile)+'</div></div></div><div class="foot">स्कूल ID: '+esc(currentSchoolId)+'</div></section><section class="card"><div class="head">महत्वपूर्ण जानकारी</div><div class="back"><h3>STUDENT ID CARD</h3><div>• यह पहचान पत्र विद्यालय की संपत्ति है।</div><div>• मिलने पर कृपया विद्यालय में जमा करें।</div><div>• आपात स्थिति में विद्यालय से संपर्क करें।</div><div class="sign"><span>अभिभावक</span><span>प्रधानाचार्य</span></div><div class="hint">यह कार्ड केवल संबंधित विद्यार्थी के लिए जारी किया गया है।</div></div><div class="foot">Vidya Core ERP • Smart School Management</div></section></div><script>window.onload=()=>window.print();<\\/script></body></html>');
@@ -2249,6 +2272,10 @@ $("scholarPrintAllCards").addEventListener("click",()=>{
   if(!rows.length)return alert("प्रिंट करने के लिए विद्यार्थी रिकॉर्ड नहीं है।");
   const w=window.open("","_blank");
   if(!w)return alert("प्रिंट विंडो नहीं खुली। ब्राउज़र में pop-up अनुमति दें।");
+  if(readVidyaPrintDesign("id")){
+    const pages=rows.map(s=>vidyaOverlayPage("id",{name:s.name,fatherName:s.fatherName,className:s.className,admissionNo:s.admissionNo,srNo:s.srNo,mobile:s.mobile})).join("");
+    w.document.write(vidyaCustomPrintDocument("id",pages,"All Student ID Cards"));w.document.close();return;
+  }
   const cards=rows.map(s=>{
     const photo=s.photoDataUrl?'<img src="'+s.photoDataUrl+'" alt="विद्यार्थी फोटो">':'<div class="photo-empty">PHOTO</div>';
     const esc=v=>safeText(v||"—");
@@ -2817,7 +2844,9 @@ function readAdmitSettings(){try{return JSON.parse(localStorage.getItem(admitSet
 function loadAdmitSettings(){const s=readAdmitSettings();["SchoolName","ExamName","Session","Center","Principal","Instructions"].forEach(k=>{const el=$("admit"+k);if(el)el.value=s[k.toLowerCase()]||""})}
 $("saveAdmitSettings").onclick=()=>{const s={schoolname:$("admitSchoolName").value.trim(),examname:$("admitExamName").value.trim(),session:$("admitSession").value.trim(),center:$("admitCenter").value.trim(),principal:$("admitPrincipal").value.trim(),instructions:$("admitInstructions").value.trim()};localStorage.setItem(admitSettingsKey(),JSON.stringify(s));$("admitSettingStatus").textContent="प्रवेश पत्र की सेटिंग सेव हो गई।";};
 function admitStudents(){const c=$("admitPrintClass").value.trim();return studentRows.filter(s=>String(s.className||"").trim()===c).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||"")))}
-function admitCardMarkup(s,settings,exam){return `<article class="admit-card"><header><h2>${safeText(settings.schoolname||"विद्यालय का नाम")}</h2><h3>प्रवेश पत्र / ADMIT CARD</h3></header><p><b>परीक्षा:</b> ${safeText(exam||settings.examname||"परीक्षा")}　 <b>सत्र:</b> ${safeText(settings.session||s.session||"")}</p><div class="admit-body">${s.photoDataUrl?`<img src="${s.photoDataUrl}" class="admit-photo">`:""}<div><p><b>विद्यार्थी का नाम:</b> ${safeText(s.name||"")}</p><p><b>पिता का नाम:</b> ${safeText(s.fatherName||"")}</p><p><b>कक्षा:</b> ${safeText(s.className||"")}</p><p><b>प्रवेश संख्या:</b> ${safeText(s.admissionNo||"")}</p><p><b>रोल नंबर:</b> ${safeText(s.rollNo||s.rollNumber||"—")}</p><p><b>जन्म तिथि:</b> ${safeText(s.dob||"")}</p></div></div><p><b>परीक्षा केंद्र:</b> ${safeText(settings.center||"")}</p><p>${safeText(settings.instructions||"प्रवेश पत्र परीक्षा में साथ लाएँ।")}</p><footer><span>विद्यार्थी के हस्ताक्षर</span><span>${safeText(settings.principal||"प्रधानाचार्य")}<br>प्रधानाचार्य</span></footer></article>`}
+function admitCardMarkup(s,settings,exam){
+ if(readVidyaPrintDesign("admit"))return vidyaOverlayPage("admit",{name:s.name,fatherName:s.fatherName,className:s.className,admissionNo:s.admissionNo,rollNo:s.rollNo||s.rollNumber||"—",dob:s.dob,exam:exam||settings.examname||"परीक्षा",session:settings.session||s.session||"",center:settings.center||""});
+ return `<article class="admit-card"><header><h2>${safeText(settings.schoolname||"विद्यालय का नाम")}</h2><h3>प्रवेश पत्र / ADMIT CARD</h3></header><p><b>परीक्षा:</b> ${safeText(exam||settings.examname||"परीक्षा")}　 <b>सत्र:</b> ${safeText(settings.session||s.session||"")}</p><div class="admit-body">${s.photoDataUrl?`<img src="${s.photoDataUrl}" class="admit-photo">`:""}<div><p><b>विद्यार्थी का नाम:</b> ${safeText(s.name||"")}</p><p><b>पिता का नाम:</b> ${safeText(s.fatherName||"")}</p><p><b>कक्षा:</b> ${safeText(s.className||"")}</p><p><b>प्रवेश संख्या:</b> ${safeText(s.admissionNo||"")}</p><p><b>रोल नंबर:</b> ${safeText(s.rollNo||s.rollNumber||"—")}</p><p><b>जन्म तिथि:</b> ${safeText(s.dob||"")}</p></div></div><p><b>परीक्षा केंद्र:</b> ${safeText(settings.center||"")}</p><p>${safeText(settings.instructions||"प्रवेश पत्र परीक्षा में साथ लाएँ।")}</p><footer><span>विद्यार्थी के हस्ताक्षर</span><span>${safeText(settings.principal||"प्रधानाचार्य")}<br>प्रधानाचार्य</span></footer></article>`}
 $("previewAdmitCards").onclick=()=>{const c=$("admitPrintClass").value.trim();if(!c)return $("admitPreview").textContent="पहले कक्षा भरें।";const rows=admitStudents();$("admitPreview").innerHTML=rows.length?`कक्षा ${safeText(c)} के ${rows.length} विद्यार्थी मिले।<ol>${rows.map(s=>`<li>${safeText(s.name)} — ${safeText(s.admissionNo||"")}</li>`).join("")}</ol>`:"इस कक्षा में विद्यार्थी नहीं मिले।";};
 $("printAdmitCards").onclick=()=>{const c=$("admitPrintClass").value.trim(),rows=admitStudents();if(!c)return alert("कक्षा भरें।");if(!rows.length)return alert("इस कक्षा में विद्यार्थी नहीं मिले।");const settings=readAdmitSettings(),exam=$("admitPrintExam").value.trim();const w=window.open("","_blank");if(!w)return alert("पॉप-अप अनुमति दें, फिर दोबारा दबाएँ।");w.document.write(`<!doctype html><html lang="hi"><meta charset="utf-8"><title>Admit Cards</title><style>body{font-family:Arial,sans-serif;margin:10mm}.admit-card{border:2px solid #333;padding:14px;margin:0 auto 12mm;max-width:180mm;min-height:105mm;page-break-after:always}.admit-card header{text-align:center;border-bottom:1px solid #555}.admit-card h2{margin:4px}.admit-card h3{margin:5px}.admit-body{display:flex;gap:20px;align-items:flex-start}.admit-photo{width:85px;height:105px;object-fit:cover;border:1px solid #888}.admit-card footer{display:flex;justify-content:space-between;margin-top:35px;text-align:center}@media print{.admit-card{break-after:page}}</style><body>${rows.map(s=>admitCardMarkup(s,settings,exam)).join("")}<script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close();};
 
@@ -2928,7 +2957,12 @@ async function loadGatePasses(){try{const snap=await getDocs(gatePassCollection(
 $('gpReload').addEventListener('click',loadGatePasses);
 async function printGatePass(id){
   const w=window.open('','_blank','width=850,height=700');if(!w){alert('ब्राउज़र में Pop-ups की अनुमति दें और फिर प्रिंट दबाएँ।');return;}
-  try{const snap=await getDocs(gatePassCollection());const d=snap.docs.find(x=>x.id===id);if(!d){alert('Gate Pass रिकॉर्ड नहीं मिला।');return;}const x=d.data();const esc=gatePassSafe;const fmt=v=>v?new Date(v).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'—';w.document.write(`<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>Student Gate Pass</title><style>@page{size:A5 portrait;margin:12mm}*{box-sizing:border-box}body{font-family:Arial,"Noto Sans Devanagari",sans-serif;color:#172b4d;margin:0}.sheet{border:3px double #173b70;border-radius:12px;padding:22px;max-width:650px;margin:auto}.head{text-align:center;border-bottom:2px solid #168b86;padding-bottom:12px}.head h1{margin:0;font-size:24px;color:#173b70}.sub{font-size:13px;color:#52647b;margin-top:5px}.tag{display:inline-block;background:#e8f1ff;color:#174a88;padding:7px 18px;border-radius:20px;font-weight:bold;margin:18px 0}.details{width:100%;border-collapse:collapse;margin-top:8px}.details td{border:1px solid #b9c7d8;padding:10px;font-size:14px}.details td:first-child{width:42%;font-weight:bold;background:#f2f6fb}.notice{margin-top:18px;padding:12px;background:#f1f8f7;border-left:4px solid #168b86;font-size:13px}.signs{display:flex;justify-content:space-between;margin-top:45px;font-size:13px}.line{border-top:1px solid #333;padding-top:7px;width:42%;text-align:center}.foot{text-align:center;margin-top:25px;font-size:11px;color:#68778b}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body><div class="sheet"><div class="head"><h1>${esc((document.querySelector('#schoolName')?.value)||'VIDYA CORE ERP')}</h1><div class="sub">विद्यालय से बाहर जाने की लिखित अनुमति</div></div><div style="text-align:center"><span class="tag">🎫 STUDENT GATE PASS</span></div><table class="details"><tr><td>विद्यार्थी का नाम</td><td>${esc(x.studentName||'—')}</td></tr><tr><td>पिता का नाम</td><td>${esc(x.fatherName||'—')}</td></tr><tr><td>कक्षा</td><td>${esc(x.className||'—')}</td></tr><tr><td>अभिभावक मोबाइल</td><td>${esc(x.mobile||'—')}</td></tr><tr><td>बाहर जाने का कारण</td><td>${esc(x.reason||'—')}</td></tr><tr><td>बाहर जाने का समय</td><td>${esc(fmt(x.outTime))}</td></tr><tr><td>वापसी का अनुमानित समय</td><td>${esc(fmt(x.returnTime))}</td></tr><tr><td>अनुमति देने वाले</td><td>${esc(x.approvedBy||'—')}</td></tr><tr><td>स्थिति</td><td><b style="color:#13805d">OTP सत्यापित / अनुमति दर्ज</b></td></tr></table><div class="notice">यह Gate Pass विद्यालय के रिकॉर्ड में दर्ज है। कृपया आवश्यकता पड़ने पर यह पर्ची गेट पर दिखाएँ।</div><div class="signs"><div class="line">अभिभावक / साथ जाने वाले के हस्ताक्षर</div><div class="line">प्रधानाचार्य / अधिकृत हस्ताक्षर</div></div><div class="foot">Gate Pass ID: ${esc(id)} · स्कूल ID: ${esc(currentSchoolId||'')}</div></div><script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>`);w.document.close();}catch(e){alert('प्रिंट तैयार नहीं हुआ: '+(e.message||e));}
+  try{const snap=await getDocs(gatePassCollection());const d=snap.docs.find(x=>x.id===id);if(!d){alert('Gate Pass रिकॉर्ड नहीं मिला।');return;}const x=d.data();const esc=gatePassSafe;const fmt=v=>v?new Date(v).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'—';
+  if(readVidyaPrintDesign("gate")){
+    const page=vidyaOverlayPage("gate",{studentName:x.studentName,fatherName:x.fatherName,className:x.className,mobile:x.mobile,reason:x.reason,outTime:fmt(x.outTime),returnTime:fmt(x.returnTime),approvedBy:x.approvedBy});
+    w.document.write(vidyaCustomPrintDocument("gate",page,"Student Gate Pass"));w.document.close();return;
+  }
+  w.document.write(`<!doctype html><html lang="hi"><head><meta charset="utf-8"><title>Student Gate Pass</title><style>@page{size:A5 portrait;margin:12mm}*{box-sizing:border-box}body{font-family:Arial,"Noto Sans Devanagari",sans-serif;color:#172b4d;margin:0}.sheet{border:3px double #173b70;border-radius:12px;padding:22px;max-width:650px;margin:auto}.head{text-align:center;border-bottom:2px solid #168b86;padding-bottom:12px}.head h1{margin:0;font-size:24px;color:#173b70}.sub{font-size:13px;color:#52647b;margin-top:5px}.tag{display:inline-block;background:#e8f1ff;color:#174a88;padding:7px 18px;border-radius:20px;font-weight:bold;margin:18px 0}.details{width:100%;border-collapse:collapse;margin-top:8px}.details td{border:1px solid #b9c7d8;padding:10px;font-size:14px}.details td:first-child{width:42%;font-weight:bold;background:#f2f6fb}.notice{margin-top:18px;padding:12px;background:#f1f8f7;border-left:4px solid #168b86;font-size:13px}.signs{display:flex;justify-content:space-between;margin-top:45px;font-size:13px}.line{border-top:1px solid #333;padding-top:7px;width:42%;text-align:center}.foot{text-align:center;margin-top:25px;font-size:11px;color:#68778b}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body><div class="sheet"><div class="head"><h1>${esc((document.querySelector('#schoolName')?.value)||'VIDYA CORE ERP')}</h1><div class="sub">विद्यालय से बाहर जाने की लिखित अनुमति</div></div><div style="text-align:center"><span class="tag">🎫 STUDENT GATE PASS</span></div><table class="details"><tr><td>विद्यार्थी का नाम</td><td>${esc(x.studentName||'—')}</td></tr><tr><td>पिता का नाम</td><td>${esc(x.fatherName||'—')}</td></tr><tr><td>कक्षा</td><td>${esc(x.className||'—')}</td></tr><tr><td>अभिभावक मोबाइल</td><td>${esc(x.mobile||'—')}</td></tr><tr><td>बाहर जाने का कारण</td><td>${esc(x.reason||'—')}</td></tr><tr><td>बाहर जाने का समय</td><td>${esc(fmt(x.outTime))}</td></tr><tr><td>वापसी का अनुमानित समय</td><td>${esc(fmt(x.returnTime))}</td></tr><tr><td>अनुमति देने वाले</td><td>${esc(x.approvedBy||'—')}</td></tr><tr><td>स्थिति</td><td><b style="color:#13805d">OTP सत्यापित / अनुमति दर्ज</b></td></tr></table><div class="notice">यह Gate Pass विद्यालय के रिकॉर्ड में दर्ज है। कृपया आवश्यकता पड़ने पर यह पर्ची गेट पर दिखाएँ।</div><div class="signs"><div class="line">अभिभावक / साथ जाने वाले के हस्ताक्षर</div><div class="line">प्रधानाचार्य / अधिकृत हस्ताक्षर</div></div><div class="foot">Gate Pass ID: ${esc(id)} · स्कूल ID: ${esc(currentSchoolId||'')}</div></div><script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>`);w.document.close();}catch(e){alert('प्रिंट तैयार नहीं हुआ: '+(e.message||e));}
 }
 
 // Expose module-scoped print handlers for buttons rendered with inline onclick.
@@ -2988,6 +3022,106 @@ function certDobWords(value,en){
  const monthsHi=["जनवरी","फरवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
  return en?`${certNumberWords(d,"en")} ${monthsEn[mo-1]} ${certNumberWords(y,"en")}`:`${certNumberWords(d,"hi")} ${monthsHi[mo-1]} ${y}`;
 }
+function vidyaDesignKey(kind){return "vidya_custom_print_design_"+kind+"_"+(currentSchoolId||"unknown");}
+function readVidyaPrintDesign(kind){try{return JSON.parse(localStorage.getItem(vidyaDesignKey(kind))||"null");}catch(_){return null;}}
+function initVidyaPrintDesignUpload(kind,inputId,statusId){
+ const input=document.getElementById(inputId),status=document.getElementById(statusId);if(!input||input.dataset.ready)return;input.dataset.ready="1";
+ const refresh=()=>{const d=readVidyaPrintDesign(kind);if(status)status.textContent=d?.data?"कस्टम डिज़ाइन सेव है। इसी स्कूल के इस प्रिंट में इस्तेमाल होगी।":"अभी कोई कस्टम डिज़ाइन सेव नहीं है।";};
+ input.addEventListener("change",()=>{
+  const f=input.files?.[0];if(!f)return;
+  if(!/^image\/(png|jpeg)$/.test(f.type)){alert("कृपया JPG या PNG फाइल चुनें।");input.value="";return;}
+  if(f.size>5*1024*1024){alert("डिज़ाइन 5 MB से कम रखें।");input.value="";return;}
+  const r=new FileReader();r.onload=()=>{try{localStorage.setItem(vidyaDesignKey(kind),JSON.stringify({data:r.result,name:f.name,mime:f.type}));refresh();}catch(e){alert("डिज़ाइन सेव नहीं हुई। छोटी JPG/PNG फाइल चुनें।");}};r.readAsDataURL(f);
+ });
+ refresh();
+}
+function vidyaOverlayPage(kind,values,opts={}){
+ const d=readVidyaPrintDesign(kind);if(!d?.data)return "";
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const defaults={
+  id:[["name",22,34,16],["fatherName",29,34,11],["className",36,34,11],["admissionNo",43,34,11],["srNo",50,34,11],["mobile",57,34,11]],
+  gate:[["studentName",28,25,15],["fatherName",36,25,12],["className",44,25,12],["mobile",52,25,12],["reason",60,25,12],["outTime",68,25,11],["returnTime",76,25,11],["approvedBy",84,25,11]],
+  admit:[["name",30,28,15],["fatherName",38,28,12],["className",46,28,12],["admissionNo",54,28,12],["rollNo",62,28,12],["dob",70,28,11],["exam",18,25,12],["session",23,65,11],["center",78,28,11]]
+ };
+ const fields=defaults[kind]||[];
+ return `<main class="custom-page"><img class="custom-bg" src="${d.data}" alt="">${fields.map(([key,top,left,size])=>values[key]?`<span class="custom-value" style="top:${top}%;left:${left}%;font-size:${size}px">${esc(values[key])}</span>`:"").join("")}</main>`;
+}
+function vidyaCustomPrintDocument(kind,pages,title){
+ return `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><style>@page{size:A4 portrait;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0}.custom-page{position:relative;width:210mm;height:297mm;overflow:hidden;page-break-after:always;break-after:page}.custom-page:last-child{page-break-after:auto;break-after:auto}.custom-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}.custom-value{position:absolute;transform:translateY(-50%);font-family:Arial,"Noto Sans Devanagari",sans-serif;font-weight:600;color:#111;white-space:nowrap;max-width:70%;overflow:hidden}</style></head><body>${pages}<script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>`;
+}
+function initAllCustomPrintDesigns(){
+ initVidyaPrintDesignUpload("id","customIdCardDesign","customIdCardStatus");
+ initVidyaPrintDesignUpload("gate","customGatePassDesign","customGatePassStatus");
+ initVidyaPrintDesignUpload("admit","customAdmitCardDesign","customAdmitCardStatus");
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initAllCustomPrintDesigns);else initAllCustomPrintDesigns();
+
+const CUSTOM_CERT_FIELDS=[
+ ["studentName","विद्यार्थी का नाम",34,18],
+ ["fatherName","पिता का नाम",41,18],
+ ["motherName","माता का नाम",48,18],
+ ["admissionNo","प्रवेश संख्या",25,76],
+ ["className","कक्षा",57,18],
+ ["dob","जन्म तिथि",64,18],
+ ["session","सत्र",71,18],
+ ["certificateNo","प्रमाण-पत्र क्रमांक",25,42]
+];
+function customCertKey(type){return "vidya_custom_certificate_"+type;}
+function readCustomCertTemplate(type){
+ try{return JSON.parse(localStorage.getItem(customCertKey(type))||"null");}catch(e){return null;}
+}
+function readCustomCertPositions(){
+ try{return JSON.parse(localStorage.getItem("vidya_custom_certificate_positions")||"{}");}catch(e){return {};}
+}
+function initCustomCertificateDesigner(){
+ const file=document.getElementById("customCertDesignFile");
+ const panel=document.getElementById("customCertPositions");
+ const type=document.getElementById("certType");
+ if(!file||file.dataset.ready)return;
+ file.dataset.ready="1";
+ if(panel){
+  panel.innerHTML=CUSTOM_CERT_FIELDS.map(([key,label,top,left])=>{
+   const saved=readCustomCertPositions()[key]||{top,left};
+   return `<div><label>${label} – ऊपर से %</label><input type="number" min="0" max="100" step="0.5" data-cert-pos="${key}" data-axis="top" value="${saved.top}"><label>${label} – बाएँ से %</label><input type="number" min="0" max="100" step="0.5" data-cert-pos="${key}" data-axis="left" value="${saved.left}"></div>`;
+  }).join("");
+ }
+ function refresh(){
+  const t=readCustomCertTemplate(type?.value||"study"),status=document.getElementById("customCertDesignStatus"),preview=document.getElementById("customCertDesignPreview");
+  if(t?.data){status.textContent="कस्टम डिज़ाइन सेव है। इस प्रमाण-पत्र पर यही डिज़ाइन प्रिंट होगी।";preview.src=t.data;preview.style.display="block";}
+  else{status.textContent="अभी कोई कस्टम डिज़ाइन सेव नहीं है।";preview.removeAttribute("src");preview.style.display="none";}
+ }
+ file.addEventListener("change",()=>{
+  const f=file.files?.[0];if(!f)return;
+  if(!/^image\/(png|jpeg)$/.test(f.type)){alert("कृपया JPG या PNG डिज़ाइन चुनें।");file.value="";return;}
+  if(f.size>5*1024*1024){alert("डिज़ाइन का आकार 5 MB से कम रखें।");file.value="";return;}
+  const reader=new FileReader();
+  reader.onload=()=>{
+   try{
+    localStorage.setItem(customCertKey(type?.value||"study"),JSON.stringify({data:reader.result,name:f.name,type:f.type}));
+    refresh();
+   }catch(e){alert("डिज़ाइन इस डिवाइस में सेव नहीं हो सकी। छोटी JPG/PNG फ़ाइल चुनें।");}
+  };
+  reader.readAsDataURL(f);
+ });
+ type?.addEventListener("change",refresh);
+ document.getElementById("saveCustomCertPositions")?.addEventListener("click",()=>{
+  const p=readCustomCertPositions();
+  panel?.querySelectorAll("[data-cert-pos]").forEach(el=>{
+   const key=el.dataset.certPos,axis=el.dataset.axis;
+   p[key]=p[key]||{};
+   p[key][axis]=Math.max(0,Math.min(100,Number(el.value)||0));
+  });
+  localStorage.setItem("vidya_custom_certificate_positions",JSON.stringify(p));
+  alert("डिज़ाइन पर लिखाई की जगह सेव हो गई।");
+ });
+ document.getElementById("clearCustomCertDesign")?.addEventListener("click",()=>{
+  localStorage.removeItem(customCertKey(type?.value||"study"));file.value="";refresh();
+ });
+ refresh();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initCustomCertificateDesigner);
+else initCustomCertificateDesigner();
+
 function printIssueCertificate(id,x,w){
  const esc=certEsc,ss=readAdmitSettings(),school=ss.schoolname||document.querySelector("#schoolName")?.value||"School",address=ss.address||ss.schooladdress||ss.place||"",phone=ss.phone||ss.mobile||"",email=ss.email||"";
  const en=x.language==="en"||x.board==="CBSE",dash="—";
@@ -3039,6 +3173,26 @@ function printIssueCertificate(id,x,w){
   body='<div class="tc-list">'+rows.map(([label,value])=>`<div class="tc-row"><span class="tc-label">${esc(label.replace(/\\.$/,""))}</span><span class="tc-value">${esc(value||"")}</span></div>`).join("")+'</div>';
  }
  if(!w||w.closed){alert("प्रिंट विंडो बंद हो गई। दोबारा प्रिंट दबाएँ।");return;}
+ const customTemplate=readCustomCertTemplate(x.type);
+ if(customTemplate?.data){
+  const pos=readCustomCertPositions(),fontSize=Math.max(8,Math.min(32,Number(document.getElementById("customCertFontSize")?.value)||14)),textColor=document.getElementById("customCertTextColor")?.value||"#111111";
+  const customValues={
+   studentName:x.studentName,fatherName:x.fatherName,motherName:x.motherName,admissionNo:x.admissionNo,
+   className:x.className,dob:x.dob,session:x.session,certificateNo:x.certificateNo
+  };
+  const overlays=CUSTOM_CERT_FIELDS.map(([key,label,top,left])=>{
+   const p=pos[key]||{top,left},t=Number(p.top??top),l=Number(p.left??left);
+   return `<div class="field" style="top:${Math.max(0,Math.min(100,t))}%;left:${Math.max(0,Math.min(100,l))}%">${esc(customValues[key]||"")}</div>`;
+  }).join("");
+  w.document.write(`<!doctype html><html lang="${en?"en":"hi"}"><head><meta charset="utf-8"><title>${titles[x.type]}</title><style>
+   @page{size:A4 portrait;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;width:210mm;height:297mm}
+   .page{position:relative;width:210mm;height:297mm;overflow:hidden;background:#fff}
+   .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+   .field{position:absolute;transform:translateY(-50%);font-family:Arial,"Noto Sans Devanagari",sans-serif;font-size:${fontSize}px;font-weight:600;color:${textColor};white-space:nowrap;max-width:78%;overflow:hidden}
+   @media print{html,body,.page{width:210mm;height:297mm;margin:0}@page{size:A4 portrait;margin:0}}
+  </style></head><body><main class="page"><img class="bg" src="${customTemplate.data}" alt="">${overlays}</main><script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>`);
+  w.document.close();return;
+ }
  w.document.write(`<!doctype html><html lang="${en?"en":"hi"}"><head><meta charset="utf-8"><title>${titles[x.type]}</title><style>
  @page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{font-family:Arial,"Noto Sans Devanagari",sans-serif;color:#111;margin:0;background:#fff}img,.logo,.school-logo,.schoolLogo,#schoolLogo{display:none!important}
  .sheet{height:277mm;border:2px solid #222;padding:7mm 8mm;position:relative}.head{text-align:center;margin:1mm 0 5mm}
