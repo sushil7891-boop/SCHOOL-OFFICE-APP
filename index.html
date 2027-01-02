@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vidya Core ERP</title>
+<meta name="theme-color" content="#142b55"><meta name="application-name" content="Vidya Core ERP">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/vidya-erp.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icons/vidya-erp.svg">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6fc;color:#17233b;font-family:Arial,"Noto Sans Devanagari",sans-serif}
 header{padding:22px 6%;background:linear-gradient(120deg,#142b55,#2862c9);color:white}.brand{font-size:24px;font-weight:800}.tag{font-size:13px;margin-top:5px;color:#dce8ff}
@@ -386,12 +389,17 @@ html,body{max-width:100%;overflow-x:hidden}
   </div>
   <div class="side-link" data-nav="companies">🏢 कंपनियाँ एवं केंद्रीय Accounts</div><div class="side-link" data-nav="users">👥 User Management / कर्मचारी अधिकार</div>
   <div class="side-link active" data-nav="home">▦ Dashboard</div><div class="side-link" data-nav="students">👨‍🎓 विद्यार्थी</div>
-      <div class="side-link" data-nav="scholar">📒 Scholar Register</div><div class="side-link" data-nav="attendance">🕘 उपस्थिति</div><div class="side-link" data-nav="devices">🔌 मशीन कनेक्शन</div><div class="side-link" data-nav="nep">🎓 NEP 2020 / समग्र विकास</div><div class="side-link" data-nav="skill">🛠️ Skill & Vocational</div><div class="side-link" data-nav="parent">👨‍👩‍👧 Parent Connect</div><div class="side-link" data-nav="exam">📝 परीक्षा एवं रिजल्ट</div><div class="side-link" data-nav="fees">💳 फीस कलेक्शन</div><div class="side-link" data-nav="timetable">📅 टाइम टेबल</div><div class="side-link" data-nav="staff">👩‍🏫 शिक्षक एवं स्टाफ</div><div class="side-link" data-nav="library">📚 लाइब्रेरी</div><div class="side-link" data-nav="transport">🚌 ट्रांसपोर्ट</div><div class="side-link" data-nav="reports">📊 रिपोर्ट</div><div class="side-link" data-nav="schoolportal">🏫 School Portal</div><div class="side-link" data-nav="papermaker">📝 Paper Maker</div><div class="side-link" data-nav="gatepass">🚪 Gate Pass</div><div class="side-link" data-nav="certificates">📜 Issue Certificate</div><div class="side-link" data-nav="settings">⚙️ सेटिंग</div><div class="side-link" data-nav="security">🛡️ सुरक्षा एवं पूर्ण बैकअप</div><div class="side-link" data-nav="remoteSupport">🖥️ Remote Support / रिमोट सहायता</div><div class="side-link" data-nav="activity">📡 Live Activity / लाइव गतिविधि</div>
+      <div class="side-link" data-nav="scholar">📒 Scholar Register</div><div class="side-link" data-nav="attendance">🕘 उपस्थिति</div><div class="side-link" data-nav="devices">🔌 मशीन कनेक्शन</div><div class="side-link" data-nav="nep">🎓 NEP 2020 / समग्र विकास</div><div class="side-link" data-nav="skill">🛠️ Skill & Vocational</div><div class="side-link" data-nav="parent">👨‍👩‍👧 Parent Connect</div><div class="side-link" data-nav="exam">📝 परीक्षा एवं रिजल्ट</div><div class="side-link" data-nav="fees">💳 फीस कलेक्शन</div><div class="side-link" data-nav="timetable">📅 टाइम टेबल</div><div class="side-link" data-nav="staff">👩‍🏫 शिक्षक एवं स्टाफ</div><div class="side-link" data-nav="library">📚 लाइब्रेरी</div><div class="side-link" data-nav="transport">🚌 ट्रांसपोर्ट</div><div class="side-link" data-nav="reports">📊 रिपोर्ट</div><div class="side-link" data-nav="schoolportal">🏫 School Portal</div><div class="side-link" data-nav="papermaker">📝 Paper Maker</div><div class="side-link" data-nav="gatepass">🚪 Gate Pass</div><div class="side-link" data-nav="certificates">📜 Issue Certificate</div><div class="side-link" data-nav="settings">⚙️ सेटिंग</div><div class="side-link" data-nav="security">🛡️ सुरक्षा एवं पूर्ण बैकअप</div><div class="side-link" data-nav="remoteSupport">🖥️ Remote Support / रिमोट सहायता</div><div class="side-link" data-nav="activity">📡 Live Activity / लाइव गतिविधि</div><div class="side-link" data-nav="liveStudents">👨‍🎓 Live Students / लाइव विद्यार्थी</div><div class="side-link" data-nav="liveClass">🎥 Live Class / लाइव कक्षा</div>
  </aside>
  <div class="dash-main">
   <section id="homeView">
   <div class="dash-top"><div><h1>Dashboard</h1><div class="muted">आपके स्कूल का प्रबंधन एक ही जगह</div></div><div class="school-chip" id="profileText">स्कूल प्रोफाइल लोड हो रही है…</div></div>
   <div class="welcome"><h2>नमस्कार! Vidya Core ERP में आपका स्वागत है 👋</h2><p>स्कूल के शैक्षणिक और प्रशासनिक कार्यों का स्मार्ट प्रबंधन</p></div>
+  <div id="teacherAppPanel" class="dash-card" style="display:none;margin:14px 0;border:1px solid #b8ccef">
+   <h3>📱 Vidya Core Teacher App</h3><p class="muted">शिक्षक अपने मोबाइल में ERP ऐप इंस्टॉल कर सकते हैं। लॉगिन के बाद केवल स्कूल द्वारा दी गई सुविधाएँ ही खुलेंगी।</p>
+   <button type="button" id="installTeacherAppBtn">📲 मोबाइल में ऐप इंस्टॉल करें</button><span id="teacherAppInstallStatus" class="muted" style="margin-left:8px">Android Chrome में इंस्टॉल किया जा सकता है।</span>
+   <div class="muted" style="margin-top:8px">अपनी कक्षा, विद्यार्थी, उपस्थिति और Live Class जैसी अनुमत सुविधाएँ उपयोग करें।</div>
+  </div>
   <div class="kpis">
     <div class="kpi blue"><span>कुल विद्यार्थी</span><b id="dashTotalStudents">लोड हो रहा है…</b></div>
     <div class="kpi green"><span>आज उपस्थित</span><b id="dashPresentToday">लोड हो रहा है…</b></div>
@@ -431,6 +439,32 @@ html,body{max-width:100%;overflow-x:hidden}
     <div id="activitySummary" style="margin:12px 0;font-weight:700">गतिविधियाँ लोड हो रही हैं…</div>
     <div id="activityRows" class="student-empty">लाइव गतिविधियाँ प्राप्त की जा रही हैं…</div>
    </div>
+  </section> 
+  <section id="liveStudentsView" class="hidden">
+   <div class="dash-top"><div><h1>👨‍🎓 Live Students / लाइव विद्यार्थी</h1><div class="muted">विद्यार्थी सूची और आज की उपस्थिति अपने-आप अपडेट होगी</div></div><div class="school-chip" id="liveStudentStatus">कनेक्शन शुरू हो रहा है…</div></div>
+   <div class="kpis"><div class="kpi blue"><span>दिख रहे विद्यार्थी</span><b id="liveTotal">—</b></div><div class="kpi green"><span>आज उपस्थित</span><b id="livePresent">—</b></div><div class="kpi orange"><span>आज अनुपस्थित</span><b id="liveAbsent">—</b></div><div class="kpi purple"><span>अभी तक स्थिति नहीं</span><b id="liveUnmarked">—</b></div></div>
+   <div class="dash-card" style="margin-top:16px"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label>कक्षा <select id="liveClassFilter"><option value="">सभी कक्षाएँ</option></select></label><input id="liveStudentSearch" placeholder="नाम / प्रवेश संख्या खोजें"><button type="button" class="secondary" id="liveStudentRefresh">रीफ्रेश</button></div><div id="liveStudentRows" class="student-empty" style="margin-top:12px">लाइव विद्यार्थी डेटा लोड हो रहा है…</div></div>
+  </section>
+
+  <section id="liveClassView" class="hidden">
+   <div class="dash-top"><div><h1>🎥 Live Class / लाइव कक्षा</h1><div class="muted">शिक्षक क्लास शुरू करें और स्कूल मालिक लाइव स्थिति देख सके</div></div><div class="school-chip" id="liveClassConnection">कनेक्शन शुरू हो रहा है…</div></div>
+   <div class="dash-card" style="margin:16px 0">
+    <h3>शिक्षक: लाइव क्लास शुरू करें</h3>
+    <p class="muted">वीडियो मीटिंग Google Meet, Zoom या अन्य स्वीकृत सेवा पर होगी। उसका लिंक यहाँ जोड़ें। ERP क्लास की लाइव स्थिति दिखाएगा।</p>
+    <div class="form-grid">
+     <label>कक्षा <input id="liveClassName" placeholder="जैसे 5" /></label>
+     <label>विषय <input id="liveClassSubject" placeholder="जैसे गणित" /></label>
+     <label style="grid-column:1/-1">वीडियो क्लास लिंक <input id="liveClassUrl" type="url" placeholder="https://meet.google.com/..." /></label>
+    </div>
+    <button type="button" id="startLiveClassBtn">🔴 लाइव क्लास शुरू करें</button>
+    <button type="button" class="secondary" id="endLiveClassBtn" disabled>क्लास समाप्त करें</button>
+    <div id="liveClassTeacherStatus" class="status">क्लास शुरू करने के लिए कक्षा, विषय और मीटिंग लिंक भरें।</div>
+   </div>
+   <div class="dash-card">
+    <h3>📡 अभी चल रही लाइव क्लास</h3>
+    <p class="muted">स्कूल मालिक सभी कक्षाओं की स्थिति देख सकता है। शिक्षक अपनी कक्षा की स्थिति देखेंगे।</p>
+    <div id="liveClassRows" class="student-empty">लाइव क्लास की जानकारी लोड हो रही है…</div>
+   </div>
   </section>
 
   <section id="usersView" class="hidden">
@@ -442,12 +476,13 @@ html,body{max-width:100%;overflow-x:hidden}
      <label>कर्मचारी का नाम *<input id="newUserName" placeholder="पूरा नाम"></label>
      <label>Login ID / ईमेल *<input id="newUserEmail" type="email" placeholder="अलग ईमेल ID"></label>
      <label>अस्थायी पासवर्ड *<input id="newUserPassword" type="password" minlength="6" placeholder="कम से कम 6 अक्षर"></label>
+     <label>शिक्षक की कक्षा (शिक्षक के लिए जरूरी)<input id="newUserClass" placeholder="जैसे 5 / 6 / 7"></label>
      <label>पद / भूमिका<select id="newUserRole"><option value="teacher">शिक्षक</option><option value="fee">फीस क्लर्क</option><option value="exam">परीक्षा प्रभारी</option><option value="accountant">अकाउंटेंट</option><option value="operator">ऑपरेटर</option><option value="custom">अन्य कर्मचारी</option></select></label>
     </div>
     <h4>कौन-सी सुविधाएँ दें?</h4>
     <div class="form-grid" id="newUserPermissions">
      <label><input type="checkbox" value="home" checked> Dashboard</label>
-     <label><input type="checkbox" value="students"> विद्यार्थी</label>
+     <label><input type="checkbox" value="students"> विद्यार्थी</label><label><input type="checkbox" value="liveClass"> Live Class / लाइव कक्षा</label>
      <label><input type="checkbox" value="scholar"> Scholar Register</label>
      <label><input type="checkbox" value="attendance"> उपस्थिति</label>
      <label><input type="checkbox" value="devices"> मशीन कनेक्शन</label>
@@ -2457,6 +2492,11 @@ $("activeCompanySelect")?.addEventListener("change",e=>switchCompany(e.target.va
 $("activityUserFilter")?.addEventListener("change",renderActivityRows);
 $("activityTypeFilter")?.addEventListener("change",renderActivityRows);
 $("activityRefresh")?.addEventListener("click",startLiveActivity);
+$("liveClassFilter")?.addEventListener("change",renderLiveStudents);
+$("liveStudentSearch")?.addEventListener("input",renderLiveStudents);
+$("liveStudentRefresh")?.addEventListener("click",startLiveStudents);
+$("startLiveClassBtn")?.addEventListener("click",beginLiveClass);
+$("endLiveClassBtn")?.addEventListener("click",finishLiveClass);
 
 document.addEventListener("click",ev=>{
  const b=ev.target.closest("button");
@@ -2464,6 +2504,69 @@ document.addEventListener("click",ev=>{
  const label=(b.innerText||b.getAttribute("aria-label")||b.id||"बटन कार्रवाई").trim().replace(/\\s+/g," ").slice(0,100);
  if(label)logErpActivity("action",label+" पर क्लिक");
 });
+let liveStudentUnsub=null,liveAttendanceUnsub=null,liveStudentCache=[],liveAttendanceCache=[];
+function liveTeacherClass(){return String(currentUserProfile?.assignedClass||currentUserProfile?.className||"").trim();}
+function renderLiveStudents(){
+ const teacher=!isSchoolOwner(),assigned=liveTeacherClass();
+ if(teacher&&!assigned){$("liveStudentRows").textContent="आपकी यूज़र प्रोफाइल में शिक्षक की कक्षा निर्धारित नहीं है। स्कूल मालिक से User Management में कक्षा सेट करवाएँ।";return;}
+ const term=($("liveStudentSearch")?.value||"").trim().toLocaleLowerCase("hi");
+ const cls=$("liveClassFilter")?.value||"";
+ let rows=liveStudentCache.filter(st=>!isTcLeftStudent(st)&&!isNsoStudent(st));
+ if(teacher)rows=rows.filter(st=>String(st.className||"").trim()===assigned);
+ if(cls)rows=rows.filter(st=>String(st.className||"")===cls);
+ if(term)rows=rows.filter(st=>[st.name,st.admissionNo,st.srNo,st.fatherName].some(v=>String(v||"").toLocaleLowerCase("hi").includes(term)));
+ const statusFor=st=>{const a=liveAttendanceCache.find(x=>x.studentId===st.id||x.studentDocId===st.id||String(x.admissionNo||"")===String(st.admissionNo||""));return a?.status||"pending";};
+ const all=liveStudentCache.filter(st=>!isTcLeftStudent(st)&&!isNsoStudent(st)&&(isSchoolOwner()||String(st.className||"").trim()===assigned));
+ const statuses=all.map(statusFor);
+ $("liveTotal").textContent=String(all.length);$("livePresent").textContent=String(statuses.filter(x=>x==="present").length);$("liveAbsent").textContent=String(statuses.filter(x=>x==="absent").length);$("liveUnmarked").textContent=String(statuses.filter(x=>!["present","absent","leave"].includes(x)).length);
+ const classes=[...new Set(all.map(x=>String(x.className||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"hi",{numeric:true}));
+ const sel=$("liveClassFilter"),old=sel.value;sel.innerHTML='<option value="">सभी कक्षाएँ</option>'+classes.map(c=>'<option>'+safeText(c)+'</option>').join("");sel.value=classes.includes(old)?old:"";
+ $("liveStudentRows").innerHTML=rows.length?'<div style="overflow:auto"><table class="data-table"><thead><tr><th>प्रवेश संख्या</th><th>विद्यार्थी</th><th>कक्षा</th><th>पिता का नाम</th><th>आज की स्थिति</th></tr></thead><tbody>'+rows.map(st=>{const a=statusFor(st);return '<tr><td>'+safeText(st.admissionNo||st.srNo||"—")+'</td><td>'+safeText(st.name||"")+'</td><td>'+safeText(st.className||"")+'</td><td>'+safeText(st.fatherName||"")+'</td><td>'+safeText(a==="present"?"उपस्थित":a==="absent"?"अनुपस्थित":a==="leave"?"अवकाश":"अभी दर्ज नहीं")+'</td></tr>';}).join("")+'</tbody></table></div>':'कोई विद्यार्थी नहीं मिला।';
+}
+function startLiveStudents(){
+ if(!currentSchoolId)return;
+ liveStudentUnsub?.();liveAttendanceUnsub?.();
+ $("liveStudentStatus").textContent="🟢 लाइव कनेक्शन";
+ liveStudentUnsub=onSnapshot(query(studentCollection(),orderBy("name")),snap=>{liveStudentCache=snap.docs.map(d=>({id:d.id,...d.data()}));renderLiveStudents();$("liveStudentStatus").textContent="🟢 विद्यार्थी लाइव अपडेट";},err=>{$("liveStudentStatus").textContent="Rules / कनेक्शन समस्या";$("liveStudentRows").textContent="विद्यार्थी डेटा नहीं मिला: "+(err.code||err.message);});
+ const today=dashboardToday();
+ liveAttendanceUnsub=onSnapshot(query(attendanceCollection(),where("date","==",today)),snap=>{liveAttendanceCache=snap.docs.map(d=>({id:d.id,...d.data()}));renderLiveStudents();},err=>console.warn("Live attendance:",err));
+}
+function stopLiveStudents(){liveStudentUnsub?.();liveAttendanceUnsub?.();liveStudentUnsub=null;liveAttendanceUnsub=null;}
+const liveClassCollection=()=>companyDataCollection("LiveClasses");
+let liveClassUnsub=null,liveClassRows=[],myLiveClassId=null;
+function renderLiveClassRows(){
+ const host=$("liveClassRows");if(!host)return;
+ const owner=isSchoolOwner(),myClass=String(liveTeacherClass()||"").trim();
+ let rows=liveClassRows.filter(x=>x.status==="live");
+ if(!owner){if(!myClass){host.textContent="आपकी यूज़र प्रोफाइल में कक्षा निर्धारित नहीं है।";return;}rows=rows.filter(x=>String(x.className||"").trim()===myClass);}
+ if(!rows.length){host.textContent="अभी कोई लाइव क्लास नहीं चल रही है।";return;}
+ host.innerHTML='<div style="overflow:auto"><table class="data-table"><thead><tr><th>कक्षा</th><th>विषय</th><th>शिक्षक</th><th>शुरू समय</th><th>लिंक</th><th>स्थिति</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+safeText(x.className||"—")+'</td><td>'+safeText(x.subject||"—")+'</td><td>'+safeText(x.teacherName||"शिक्षक")+'</td><td>'+safeText(x.startedAt?.toDate?x.startedAt.toDate().toLocaleString("hi-IN"):"अभी")+'</td><td><a href="'+safeText(x.meetingUrl||"#")+'" target="_blank" rel="noopener noreferrer">क्लास जॉइन करें ↗</a></td><td><span style="color:#168447;font-weight:700">● LIVE</span></td></tr>').join("")+'</tbody></table></div>';
+}
+function startLiveClassListener(){
+ if(!currentSchoolId)return;
+ liveClassUnsub?.();
+ liveClassUnsub=onSnapshot(query(liveClassCollection(),orderBy("startedAt","desc"),limit(100)),snap=>{
+  liveClassRows=snap.docs.map(d=>({id:d.id,...d.data()}));
+  const mine=liveClassRows.find(x=>x.status==="live"&&x.teacherUid===currentUser?.uid);
+  myLiveClassId=mine?.id||null;
+  $("endLiveClassBtn").disabled=!myLiveClassId;
+  $("liveClassConnection").textContent="🟢 लाइव अपडेट चालू";
+  renderLiveClassRows();
+ },err=>{$("liveClassConnection").textContent="Rules / कनेक्शन समस्या";$("liveClassRows").textContent="डेटा लोड नहीं हुआ: "+(err.code||err.message);});
+}
+async function beginLiveClass(){
+ if(!currentUser||!currentSchoolId)return;
+ const className=$("liveClassName").value.trim(),subject=$("liveClassSubject").value.trim(),meetingUrl=$("liveClassUrl").value.trim();
+ if(!className||!subject||!meetingUrl)return $("liveClassTeacherStatus").textContent="कक्षा, विषय और वीडियो क्लास लिंक भरें।";
+ try{const u=new URL(meetingUrl);if(!["https:","http:"].includes(u.protocol))throw new Error("invalid");}catch(e){$("liveClassTeacherStatus").textContent="कृपया सही https वीडियो मीटिंग लिंक भरें।";return;}
+ if(!isSchoolOwner()&&className!==liveTeacherClass())return $("liveClassTeacherStatus").textContent="आप केवल अपनी निर्धारित कक्षा की लाइव क्लास शुरू कर सकते हैं।";
+ if(myLiveClassId)return $("liveClassTeacherStatus").textContent="आपकी एक लाइव क्लास पहले से चल रही है। पहले उसे समाप्त करें।";
+ try{const ref=await addDoc(liveClassCollection(),{schoolId:currentSchoolId,companyId:currentCompanyId||"__main__",teacherUid:currentUser.uid,teacherName:activityActor(),className,subject,meetingUrl,status:"live",startedAt:serverTimestamp(),startedAtClient:Date.now()});myLiveClassId=ref.id;$("liveClassTeacherStatus").textContent="लाइव क्लास शुरू हो गई। विद्यार्थी मीटिंग लिंक से जुड़ सकते हैं।";$("endLiveClassBtn").disabled=false;logErpActivity("action",className+" कक्षा की लाइव क्लास शुरू की");}catch(e){$("liveClassTeacherStatus").textContent="क्लास शुरू नहीं हुई: "+(e.code||e.message);}
+}
+async function finishLiveClass(){
+ if(!myLiveClassId)return;
+ try{await updateDoc(doc(liveClassCollection(),myLiveClassId),{status:"ended",endedAt:serverTimestamp(),endedAtClient:Date.now()});$("liveClassTeacherStatus").textContent="लाइव क्लास समाप्त कर दी गई।";myLiveClassId=null;$("endLiveClassBtn").disabled=true;logErpActivity("action","लाइव क्लास समाप्त की");}catch(e){$("liveClassTeacherStatus").textContent="क्लास समाप्त नहीं हुई: "+(e.code||e.message);}
+}
 document.querySelectorAll("[data-nav]").forEach(el=>el.addEventListener("click",()=>{
   if(currentUserProfile?.role==="staff" && el.dataset.nav!=="home" && !(currentUserPermissions||[]).includes(el.dataset.nav)){
     alert("इस सुविधा की अनुमति स्कूल मालिक ने नहीं दी है।");return;
@@ -2483,6 +2586,8 @@ document.querySelectorAll("[data-nav]").forEach(el=>el.addEventListener("click",
   if(el.dataset.nav==="home"){showModuleView('homeView');return}
   if(el.dataset.nav==="remoteSupport"){showModuleView("remoteSupportView");return}
   if(el.dataset.nav==="activity"){if(!isSchoolOwner()){alert("Live Activity केवल स्कूल मालिक देख सकते हैं।");return;}showModuleView("activityView");startLiveActivity();logErpActivity("module","Live Activity खोला");return}
+  if(el.dataset.nav==="liveStudents"){showModuleView("liveStudentsView");startLiveStudents();logErpActivity("module","Live Students खोला");return}
+  if(el.dataset.nav==="liveClass"){showModuleView("liveClassView");startLiveClassListener();logErpActivity("module","Live Class खोला");return}
   if(el.dataset.nav!=="activity")logErpActivity("module",el.textContent.trim()+" मॉड्यूल खोला");
   if(el.dataset.nav==="reports"){openReportsModule();return} if(el.dataset.nav==="schoolportal"){showModuleView("schoolPortalView");return} if(el.dataset.nav==="papermaker"){showModuleView("paperMakerView");return} if(el.dataset.nav==="gatepass"){openGatePassModule();return} if(el.dataset.nav==="certificates"){openCertificatesModule();return} if(el.dataset.nav==="devices"){showModuleView("deviceIntegrationView");$("deviceSchoolChip").textContent="स्कूल ID: "+(currentSchoolId||"—");loadDeviceSettings();return} if(el.dataset.nav==="nep"){openNepModule();return} if(el.dataset.nav==="skill"){openSkillModule();return} if(el.dataset.nav==="parent"){openParentModule();return} if(el.dataset.nav==="security"){showModuleView("securityView");$("backupSchoolChip").textContent="स्कूल ID: "+(currentSchoolId||"—");return} if(el.dataset.nav==="settings"){openStudentModule();setTimeout(()=>{const panel=$("academicSessionManager");panel?.scrollIntoView({behavior:"smooth",block:"start"});updateAcademicSessionStatus("बोर्ड, माध्यम और सत्र की सेटिंग यहीं से बदलें। पुराने रिकॉर्ड सुरक्षित रहेंगे।");},120);return}
 }));
@@ -2591,7 +2696,7 @@ $('transportView').addEventListener('click',async e=>{
 });
 $('trReload').onclick=loadTransport;
 
-function showModuleView(id){['homeView','companiesView','usersView','studentView','scholarView','attendanceView','feesView','examView','studentExamView','timetableView','staffView','libraryView','transportView','reportsView','schoolPortalView','paperMakerView','gatePassView','certificatesView','deviceIntegrationView','nepView','skillView','parentView','securityView','modernModuleView','remoteSupportView','activityView'].forEach(x=>$(x)?.classList.add('hidden'));$(id).classList.remove('hidden')}
+function showModuleView(id){['homeView','companiesView','usersView','studentView','scholarView','attendanceView','feesView','examView','studentExamView','timetableView','staffView','libraryView','transportView','reportsView','schoolPortalView','paperMakerView','gatePassView','certificatesView','deviceIntegrationView','nepView','skillView','parentView','securityView','modernModuleView','remoteSupportView','activityView','liveStudentsView','liveClassView'].forEach(x=>$(x)?.classList.add('hidden'));$(id).classList.remove('hidden')}
 function show(t,w=false){$("message").textContent=t;$("message").className="status"+(w?" warn":"")}
 async function getVerifier(){
   if(!verifier){verifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});await verifier.render();}
@@ -2729,6 +2834,8 @@ const userProfileDoc=id=>doc(db,"Students","ADM-2026","UserSchools",id);
 function isSchoolOwner(){return currentUserProfile?.role==="school";}
 function applyUserPermissions(){
  const owner=isSchoolOwner();
+ const teacherPanel=$("teacherAppPanel");
+ if(teacherPanel)teacherPanel.style.display=(!owner&&String(currentUserProfile?.staffRole||"").toLowerCase()==="teacher")?"block":"none";
  document.querySelectorAll("[data-nav]").forEach(el=>{
   const key=el.dataset.nav;
   const allowed=owner || key==="home" || (Array.isArray(currentUserPermissions)&&currentUserPermissions.includes(key));
@@ -2752,7 +2859,7 @@ async function createStaffUser(){
  try{
   const cred=await createUserWithEmailAndPassword(staffAdminAuth,email,password); secondaryUser=cred.user;
   const role=$("newUserRole").value;
-  const profile={schoolId:currentSchoolId,active:true,role:"staff",staffRole:role,name,email,permissions,createdAt:serverTimestamp(),createdBy:currentUser.uid};
+  const profile={schoolId:currentSchoolId,active:true,role:"staff",staffRole:role,name,email,assignedClass:role==="teacher"?$("newUserClass").value.trim():"",permissions,createdAt:serverTimestamp(),createdBy:currentUser.uid};
   await setDoc(userProfileDoc(secondaryUser.uid),profile);
   await setDoc(staffUserDoc(secondaryUser.uid),{...profile,uid:secondaryUser.uid,createdAt:serverTimestamp()});
   $("newUserName").value="";$("newUserEmail").value="";$("newUserPassword").value="";
@@ -2905,6 +3012,7 @@ if(!isPublicExam)onAuthStateChanged(auth,async user=>{
 $("logout").onclick=async()=>{
  await logErpActivity("logout","ERP से लॉगआउट");
  if(activityUnsubscribe){activityUnsubscribe();activityUnsubscribe=null;}
+ stopLiveStudents();liveClassUnsub?.();liveClassUnsub=null;
  currentSchoolId=null;studentRows=[];currentUser=null;currentUserProfile=null;currentUserPermissions=null;
  await signOut(auth);
  $("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");
@@ -3422,6 +3530,17 @@ $("modernRecordsList").addEventListener("click",async e=>{
 $("modernResetBtn").onclick=()=>{modernEditingId=null;$("modernModuleForm").reset();$("modernFormHeading").textContent="नया रिकॉर्ड जोड़ें";$("modernModuleStatus").textContent="नया रिकॉर्ड भरें।"};
 $("modernReloadBtn").onclick=loadModernRecords;
 
+
+// Installable Teacher App (PWA): same ERP login, Firebase data and role permissions.
+let teacherInstallPrompt=null;
+window.addEventListener("beforeinstallprompt",ev=>{ev.preventDefault();teacherInstallPrompt=ev;});
+$("installTeacherAppBtn")?.addEventListener("click",async()=>{
+ const status=$("teacherAppInstallStatus");
+ if(teacherInstallPrompt){teacherInstallPrompt.prompt();const choice=await teacherInstallPrompt.userChoice;status.textContent=choice.outcome==="accepted"?"ऐप इंस्टॉल प्रक्रिया शुरू हो गई।":"इंस्टॉल अभी नहीं किया गया।";teacherInstallPrompt=null;}
+ else status.textContent="Chrome के ⋮ मेन्यू में 'Install app' या 'Add to Home screen' चुनें।";
+});
+window.addEventListener("appinstalled",()=>{const s=$("teacherAppInstallStatus");if(s)s.textContent="Vidya Core ERP ऐप इंस्टॉल हो गया।";});
+if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(e=>console.warn("PWA service worker:",e)));}
 </script>
 
 
