@@ -2198,7 +2198,12 @@ async function openSchoolDashboard(user){
       if(!sid){show("स्कूल प्रोफाइल मिली, लेकिन schoolId खाली है।",true);return false;}
       currentSchoolId=sid;
       $("profileText").textContent="स्कूल ID: "+sid+" • भूमिका: "+p.role;
-      $("loginPanel").classList.add("hidden");
+      // सफल लॉगिन के बाद सभी login/landing panels को स्पष्ट रूप से बंद करें।
+      $("roleLanding")?.classList.add("hidden");
+      $("loginPanel")?.classList.add("hidden");
+      $("schoolOtpLoginBox")?.classList.add("hidden");
+      $("masterLoginBox")?.classList.add("hidden");
+      $("schoolRegistrationBox")?.classList.add("hidden");
       $("dashboard").classList.remove("hidden");
       ["studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView"].forEach(id=>$(id)?.classList.add("hidden"));
       $("homeView").classList.remove("hidden");
