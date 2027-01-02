@@ -208,12 +208,12 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
   <p class="muted" style="font-size:16px">एक मंच • अनेक स्कूल • प्रत्येक स्कूल का अलग डेटा</p>
   <h2 style="margin:22px 0 14px">कृपया अपना लॉगिन चुनें</h2>
   <div class="role-choice-grid">
-    <button type="button" id="chooseSchoolLogin" class="role-choice school-choice">
+    <button type="button" id="chooseSchoolLogin" onclick="window.routeToLogin('school')" class="role-choice school-choice">
       <span class="role-choice-icon">🏫</span><strong>School Login</strong>
       <small>स्कूल के अधिकृत मोबाइल नंबर से OTP द्वारा प्रवेश</small>
       <span class="role-choice-cta">स्कूल लॉगिन पर जाएँ →</span>
     </button>
-    <button type="button" id="chooseMasterLogin" class="role-choice master-choice">
+    <button type="button" id="chooseMasterLogin" onclick="window.routeToLogin('master')" class="role-choice master-choice">
       <span class="role-choice-icon">👑</span><strong>Master Login</strong>
       <small>Master Admin के अधिकृत ईमेल और पासवर्ड से प्रवेश</small>
       <span class="role-choice-cta">Master लॉगिन पर जाएँ →</span>
@@ -1069,6 +1069,7 @@ const $=id=>document.getElementById(id);let confirmation=null,verifier=null;
 function routeToLogin(mode){
   const master=mode==='master';
   history.replaceState(null,'',location.pathname+location.search+(master?'#master-admin':'#school-login'));
+  history.replaceState(null,'',location.pathname+location.search+(master?'#master-admin':'#school-login'));
   $('roleLanding')?.classList.add('hidden');
   $('loginPanel')?.classList.remove('hidden');
   $('schoolOtpLoginBox')?.classList.toggle('hidden',master);
@@ -1077,6 +1078,7 @@ function routeToLogin(mode){
   const heading=$('loginPanel')?.querySelector('h1');
   if(heading) heading.textContent=master?'Master Admin Login / मास्टर लॉगिन':'स्कूल लॉगिन / School Login';
 }
+window.routeToLogin=routeToLogin;
 $('chooseSchoolLogin')?.addEventListener('click',()=>routeToLogin('school'));
 $('chooseMasterLogin')?.addEventListener('click',()=>routeToLogin('master'));
 let currentSchoolId=null, studentRows=[], editingStudentId=null, currentUser=null, attendanceRows=[], feeRows=[];
