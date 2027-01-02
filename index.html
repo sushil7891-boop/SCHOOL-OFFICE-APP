@@ -1088,16 +1088,22 @@ function routeToLogin(mode){
   $('roleLanding')?.classList.add('hidden');
   $('loginPanel')?.classList.remove('hidden');
   $('schoolOtpLoginBox')?.classList.toggle('hidden',master);
+  $('staffLoginBox')?.classList.toggle('hidden',master);
   $('masterLoginBox')?.classList.toggle('hidden',!master);
   $('schoolRegistrationBox')?.classList.toggle('hidden',!master);
+  $('masterAdminPanel')?.classList.add('hidden');
+  $('dashboard')?.classList.add('hidden');
   const heading=$('loginPanel')?.querySelector('h1');
   if(heading) heading.textContent=master?'Master Admin Login / मास्टर लॉगिन':'स्कूल लॉगिन / School Login';
 }
 window.routeVidyaLogin=routeToLogin;
 $('chooseSchoolLogin')?.addEventListener('click',()=>routeToLogin('school'));
 $('chooseMasterLogin')?.addEventListener('click',()=>routeToLogin('master'));
+if(location.hash==='#master-admin') routeToLogin('master');
+else if(location.hash==='#school-login') routeToLogin('school');
 let currentSchoolId=null, studentRows=[], editingStudentId=null, currentUser=null, attendanceRows=[], feeRows=[];
-let currentCompanyId="__main__", currentCompanyName="मुख्य कंपनी", companyRows=[];\nlet currentUserProfile=null, currentUserPermissions=null;
+let currentCompanyId="__main__", currentCompanyName="मुख्य कंपनी", companyRows=[];
+let currentUserProfile=null, currentUserPermissions=null;
 let activeBoardValue="RBSE", activeMediumValue="Hindi", activeSessionValue="2026-27";
 // "__main__" keeps all existing school records intact as the first/default company.
 // Additional companies get their own isolated Firestore subcollections.
@@ -3079,37 +3085,6 @@ $("modernResetBtn").onclick=()=>{modernEditingId=null;$("modernModuleForm").rese
 $("modernReloadBtn").onclick=loadModernRecords;
 
 </script>
-<script>
-(function(){
-  function openVidyaLogin(mode){
-    var master = mode === 'master';
-    function el(id){ return document.getElementById(id); }
-    function show(id){ var n=el(id); if(n) n.classList.remove('hidden'); }
-    function hide(id){ var n=el(id); if(n) n.classList.add('hidden'); }
-    try { history.replaceState(null, '', location.pathname + location.search + (master ? '#master-admin' : '#school-login')); } catch(e) {}
-    hide('roleLanding');
-    show('loginPanel');
-    if(master){
-      hide('schoolOtpLoginBox'); hide('staffLoginBox');
-      show('masterLoginBox'); show('schoolRegistrationBox');
-      hide('masterAdminPanel');
-    } else {
-      show('schoolOtpLoginBox'); show('staffLoginBox');
-      hide('masterLoginBox'); hide('schoolRegistrationBox');
-      hide('masterAdminPanel');
-    }
-    var panel=el('loginPanel');
-    var heading=panel && panel.querySelector('h1');
-    if(heading) heading.textContent=master?'Master Admin Login / मास्टर लॉगिन':'स्कूल लॉगिन / School Login';
-    var target=el(master?'masterEmail':'phone');
-    if(target) { try { target.focus(); } catch(e) {} }
-  }
-  window.openVidyaLogin=openVidyaLogin;
-  document.addEventListener('DOMContentLoaded',function(){
-    if(location.hash==='#school-login') openVidyaLogin('school');
-    else if(location.hash==='#master-admin') openVidyaLogin('master');
-  });
-})();
-</script>
+
 
 </body></html>
