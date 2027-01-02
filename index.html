@@ -3041,10 +3041,10 @@ function printIssueCertificate(id,x,w){
  if(!w||w.closed){alert("प्रिंट विंडो बंद हो गई। दोबारा प्रिंट दबाएँ।");return;}
  w.document.write(`<!doctype html><html lang="${en?"en":"hi"}"><head><meta charset="utf-8"><title>${titles[x.type]}</title><style>
  @page{size:A4 portrait;margin:13mm}*{box-sizing:border-box}body{font-family:Arial,"Noto Sans Devanagari",sans-serif;color:#111;margin:0;background:#fff}img,.logo,.school-logo,.schoolLogo,#schoolLogo{display:none!important}
- .sheet{height:270mm;border:2px solid #222;padding:8mm 10mm;position:relative}.head{text-align:center;margin:4mm 0 10mm}
+ .sheet{height:270mm;border:2px solid #222;padding:8mm 10mm;position:relative}.head{text-align:center;margin:3mm 0 7mm}
  .school{font-size:23px;font-weight:700;margin:0 0 3mm}.contact{font-size:10px;line-height:1.6}.title{font-size:20px;font-weight:700;text-decoration:underline;margin:9mm 0 0;letter-spacing:.3px}
- .meta{display:flex;justify-content:space-between;gap:12px;font-size:12px;margin:9mm 0 12mm}.body{font-size:17px;line-height:2.25;text-align:justify;margin:0 3mm;min-height:118mm}.body b{font-weight:700;text-decoration:underline;text-underline-offset:3px}.tc-list{font-size:10.2px;line-height:1.48;margin-top:-4mm}.tc-row{margin:0 0 1.1mm;break-inside:avoid}.tc-row b{text-decoration:none}
- .placeDate{font-size:13px;line-height:2.1;margin:5mm 3mm}.signrow{display:flex;justify-content:flex-end;margin-top:15mm}.sign{width:55%;text-align:center;border-top:1px solid #222;padding-top:7px;font-size:12px}
+ .meta{display:flex;justify-content:space-between;gap:12px;font-size:12px;margin:7mm 0 8mm}.body{font-size:17px;line-height:2.25;text-align:justify;margin:0 3mm;min-height:118mm}.body b{font-weight:700;text-decoration:underline;text-underline-offset:3px}.tc-list{font-size:12.8px;line-height:1.62;margin-top:0}.tc-row{margin:0 0 1.65mm;break-inside:avoid}.tc-row b{text-decoration:none}
+ .placeDate{font-size:13px;line-height:2.1;margin:5mm 3mm}.signrow{display:flex;justify-content:space-between;margin-top:18mm}.sign{width:55%;text-align:center;border-top:1px solid #222;padding-top:7px;font-size:12px}
  .foot{position:absolute;bottom:6mm;left:10mm;right:10mm;text-align:center;font-size:9px;color:#555;border-top:1px solid #aaa;padding-top:3mm}
  @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
  </style></head><body><main class="sheet"><header class="head"><div class="school">${esc(school)}</div><div class="contact">${address?esc(address):""}${phone?" | Phone: "+esc(phone):""}${email?" | "+esc(email):""}</div><div class="title">${titles[x.type]}</div></header>
