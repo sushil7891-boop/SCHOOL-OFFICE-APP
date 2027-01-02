@@ -1093,14 +1093,17 @@ function routeToLogin(mode){
   $('schoolRegistrationBox')?.classList.toggle('hidden',!master);
   $('masterAdminPanel')?.classList.add('hidden');
   $('dashboard')?.classList.add('hidden');
-  $('mainDemoBox')?.classList.add('hidden');
-  $('demoRequestFormBox')?.classList.add('hidden');
   const heading=$('loginPanel')?.querySelector('h1');
   if(heading) heading.textContent=master?'Master Admin Login / मास्टर लॉगिन':'स्कूल लॉगिन / School Login';
 }
-tener('click',()=>routeToLogin('master'));
+window.routeVidyaLogin=routeToLogin;
+$('chooseSchoolLogin')?.addEventListener('click',()=>routeToLogin('school'));
+$('chooseMasterLogin')?.addEventListener('click',()=>routeToLogin('master'));
+if(location.hash==='#master-admin') routeToLogin('master');
+else if(location.hash==='#school-login') routeToLogin('school');
 let currentSchoolId=null, studentRows=[], editingStudentId=null, currentUser=null, attendanceRows=[], feeRows=[];
-let currentCompanyId="__main__", currentCompanyName="मुख्य कंपनी", companyRows=[];\nlet currentUserProfile=null, currentUserPermissions=null;
+let currentCompanyId="__main__", currentCompanyName="मुख्य कंपनी", companyRows=[];
+let currentUserProfile=null, currentUserPermissions=null;
 let activeBoardValue="RBSE", activeMediumValue="Hindi", activeSessionValue="2026-27";
 // "__main__" keeps all existing school records intact as the first/default company.
 // Additional companies get their own isolated Firestore subcollections.
@@ -1437,14 +1440,21 @@ let masterAdminUser=null;
 // सामान्य स्कूल लिंक पर केवल School OTP Login दिखेगा.
 // Master Admin के लिए सीधे URL के अंत में #master-admin खोलें.
 function applyLoginViewMode(){
-  const mode=location.hash==="#master-admin"?"master":location.hash==="#school-login"?"school":null;
-  if(mode) routeToLogin(mode);
-  else {
-    $("roleLanding")?.classList.remove("hidden");
-    $("loginPanel")?.classList.add("hidden");
-    $("masterAdminPanel")?.classList.add("hidden");
-    $("dashboard")?.classList.add("hidden");
-  }
+  const isMasterRoute=location.hash==="#master-admin";
+  const isSchoolRoute=location.hash==="#school-login";
+  const showLogin=isMasterRoute||isSchoolRoute;
+  $("roleLanding")?.classList.toggle("hidden",showLogin);
+  $("loginPanel")?.classList.toggle("hidden",!showLogin);
+  $("schoolOtpLoginBox")?.classList.toggle("hidden",!isSchoolRoute);
+  $("staffLoginBox")?.classList.toggle("hidden",!isSchoolRoute);
+  $("schoolRegistrationBox")?.classList.toggle("hidden",!isMasterRoute);
+  $("masterLoginBox")?.classList.toggle("hidden",!isMasterRoute);
+  $("masterAdminPanel")?.classList.add("hidden");
+  $("dashboard")?.classList.add("hidden");
+  $("mainDemoBox")?.classList.add("hidden");
+  $("demoRequestFormBox")?.classList.add("hidden");
+  const heading=$("loginPanel")?.querySelector("h1");
+  if(heading) heading.textContent=isMasterRoute?"Master Admin Login / मास्टर लॉगिन":"स्कूल लॉगिन / School Login";
 }
 applyLoginViewMode();
 window.addEventListener("hashchange",applyLoginViewMode);
@@ -1895,7 +1905,6 @@ function applyAcademicContext(){
   if(activeBoardValue==="CBSE" && $("activeMedium"))$("activeMedium").value="English";
   if(activeBoardValue==="RBSE" && $("activeMedium"))$("activeMedium").value="Hindi";
   activeMediumValue=$("activeMedium")?.value||"Hindi";activeSessionValue=$("activeAcademicSession")?.value||"2026-27";
-  if(window.setVidyaErpLanguage) window.setVidyaErpLanguage(activeBoardValue==="CBSE"?"en":"hi");
   if($("studentBoard"))$("studentBoard").value=activeBoardValue;
   if($("studentMedium"))$("studentMedium").value=activeMediumValue;
   if($("studentSession"))$("studentSession").value=activeSessionValue;
@@ -2725,7 +2734,9 @@ if(!isPublicExam)onAuthStateChanged(auth,async user=>{
     masterAdminUser=null;
     $("dashboard").classList.add("hidden");
     $("masterAdminPanel")?.classList.add("hidden");
-    history.replaceState(null,"",location.pathname+location.search);
+    // Keep the user's selected #school-login / #master-admin route.
+    // Clearing the hash here caused the login screen to jump back to the landing page
+    // when Firebase finished its initial auth-state check.
     applyLoginViewMode();
     ["studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView"].forEach(id=>$(id)?.classList.add("hidden"));
     return;
@@ -2757,7 +2768,9 @@ if(!isPublicExam)onAuthStateChanged(auth,async user=>{
 $("logout").onclick=async()=>{
  currentSchoolId=null;studentRows=[];currentUser=null;currentUserProfile=null;currentUserPermissions=null;
  await signOut(auth);
+ history.replaceState(null,"",location.pathname+location.search);
  $("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");
+ applyLoginViewMode();
  ["studentView","scholarView","attendanceView","feesView","examView","studentExamView","timetableView","staffView"].forEach(id=>$(id)?.classList.add("hidden"));
  show("आप लॉगआउट हो गए हैं।");
 };
@@ -3068,100 +3081,6 @@ $("modernResetBtn").onclick=()=>{modernEditingId=null;$("modernModuleForm").rese
 $("modernReloadBtn").onclick=loadModernRecords;
 
 </script>
-<script>
-(function(){
-  function openVidyaLogin(mode){
-    var master = mode === 'master';
-    function el(id){ return document.getElementById(id); }
-    function show(id){ var n=el(id); if(n) n.classList.remove('hidden'); }
-    function hide(id){ var n=el(id); if(n) n.classList.add('hidden'); }
-    try { history.replaceState(null, '', location.pathname + location.search + (master ? '#master-admin' : '#school-login')); } catch(e) {}
-    hide('roleLanding');
-    show('loginPanel');
-    if(master){
-      hide('schoolOtpLoginBox'); hide('staffLoginBox');
-      show('masterLoginBox'); show('schoolRegistrationBox');
-      hide('masterAdminPanel');
-    } else {
-      show('schoolOtpLoginBox'); show('staffLoginBox');
-      hide('masterLoginBox'); hide('schoolRegistrationBox');
-      hide('masterAdminPanel');
-    }
-    var panel=el('loginPanel');
-    var heading=panel && panel.querySelector('h1');
-    if(heading) heading.textContent=master?'Master Admin Login / मास्टर लॉगिन':'स्कूल लॉगिन / School Login';
-    var target=el(master?'masterEmail':'phone');
-    if(target) { try { target.focus(); } catch(e) {} }
-  }
-  window.openVidyaLogin=openVidyaLogin;
-  document.addEventListener('DOMContentLoaded',function(){
-    if(location.hash==='#school-login') openVidyaLogin('school');
-    else if(location.hash==='#master-admin') openVidyaLogin('master');
-  });
-})();
-</script>
 
-
-<script>
-(function(){
- const dict={"वर्तमान कंपनी / Company": "Current Company", "मुख्य कंपनी (पुराना रिकॉर्ड)": "Main Company (Legacy Records)", "कंपनियाँ एवं केंद्रीय Accounts": "Companies & Central Accounts", "User Management / कर्मचारी अधिकार": "User Management / Staff Permissions", "विद्यार्थी": "Students", "उपस्थिति": "Attendance", "मशीन कनेक्शन": "Device Connection", "NEP 2020 / समग्र विकास": "NEP 2020 / Holistic Development", "परीक्षा एवं रिजल्ट": "Exams & Results", "फीस कलेक्शन": "Fee Collection", "टाइम टेबल": "Timetable", "शिक्षक एवं स्टाफ": "Teachers & Staff", "लाइब्रेरी": "Library", "ट्रांसपोर्ट": "Transport", "रिपोर्ट": "Reports", "सेटिंग": "Settings", "सुरक्षा एवं पूर्ण बैकअप": "Security & Full Backup", "सुरक्षा एवं पूर्ण डेटा बैकअप": "Security & Full Data Backup", "स्कूल लॉगिन / School Login": "School Login", "कृपया अपना लॉगिन चुनें": "Please Choose Your Login", "मोबाइल नंबर (देश कोड सहित)": "Mobile Number (with country code)", "OTP दर्ज करें": "Enter OTP", "OTP भेजें": "Send OTP", "लॉगिन करें": "Log In", "कर्मचारी लॉगिन": "Staff Login", "User ID / ईमेल": "User ID / Email", "पासवर्ड": "Password", "Admin ईमेल": "Admin Email", "Master Admin Login / मास्टर लॉगिन": "Master Admin Login", "स्कूल का नाम *": "School Name *", "प्रबंधक / प्रधानाचार्य का नाम *": "Manager / Principal Name *", "मोबाइल नंबर *": "Mobile Number *", "ईमेल": "Email", "बोर्ड": "Board", "स्कूल का पता *": "School Address *", "स्कूल पंजीकरण आवेदन भेजें": "Submit School Registration Application", "सभी * वाले विवरण भरें।": "Please fill all required (*) fields.", "आवेदन खोजें / स्थिति के अनुसार छाँटें": "Search Applications / Filter by Status", "सूचना शीर्षक": "Notice Title", "सूचना विवरण": "Notice Details", "संपर्क व्यक्ति *": "Contact Person *", "जिला": "District", "डेमो का समय": "Preferred Demo Time", "डेमो के लिए अनुरोध भेजें": "Request a Demo", "Dashboard": "Dashboard", "डैशबोर्ड": "Dashboard", "नमस्कार! Vidya Core ERP में आपका स्वागत है 👋": "Welcome to Vidya Core ERP!", "आपके स्कूल का प्रबंधन एक ही जगह": "Manage Your School in One Place", "स्कूल प्रोफाइल लोड हो रही है…": "Loading school profile…", "लॉगआउट": "Log Out", "↻ Dashboard रीफ्रेश": "↻ Refresh Dashboard", "＋ नया कर्मचारी लॉगिन बनाएँ": "＋ Create Staff Login", "कर्मचारी खाते एवं अधिकार": "Staff Accounts & Permissions", "कौन-सी सुविधाएँ दें?": "Select Features to Allow", "कर्मचारी का नाम *": "Staff Name *", "Login ID / ईमेल *": "Login ID / Email *", "अस्थायी पासवर्ड *": "Temporary Password *", "पद / भूमिका": "Designation / Role", "शिक्षक": "Teacher", "फीस क्लर्क": "Fee Clerk", "परीक्षा प्रभारी": "Exam In-charge", "अकाउंटेंट": "Accountant", "ऑपरेटर": "Operator", "अन्य कर्मचारी": "Other Staff", "कर्मचारी की ID बनाएँ": "Create Staff Account", "↻ सूची रीफ्रेश करें": "↻ Refresh List", "कंपनी का नाम *": "Company Name *", "कंपनी कोड *": "Company Code *", "पता": "Address", "मोबाइल / संपर्क": "Mobile / Contact", "लोगो URL (वैकल्पिक)": "Logo URL (Optional)", "＋ कंपनी बनाएँ": "＋ Create Company", "नई कंपनी जोड़ें": "Add New Company", "कंपनी सूची": "Company List", "💰 Central Accounts / केंद्रीय लेखा": "💰 Central Accounts", "유": " ", "प्रकार": "Type", "आय / Income": "Income", "व्यय / Expense": "Expense", "विवरण": "Description", "राशि (₹)": "Amount (₹)", "तारीख": "Date", "भुगतान माध्यम": "Payment Method", "💾 लेखा एंट्री सेव करें": "💾 Save Account Entry", "विद्यार्थी सूची": "Student List", "🏫 बोर्ड, माध्यम एवं सत्र प्रबंधन": "🏫 Board, Medium & Session Management", "बोर्ड, माध्यम एवं सत्र प्रबंधन": "Board, Medium & Session Management", "वर्तमान / देखने का सत्र": "Current / Viewing Session", "नया सत्र (जैसे 2027-28)": "New Session (e.g. 2027-28)", "सत्र / बोर्ड / माध्यम लागू करें": "Apply Session / Board / Medium", "＋ नया सत्र बनाएँ": "＋ Create New Session", "📥 Excel से नए प्रवेश जोड़ें": "📥 Add New Admissions from Excel", "Excel से विद्यार्थी जोड़ें": "Add Students from Excel", "खाली Excel नमूना": "Blank Excel Template", "नया विद्यार्थी जोड़ें": "Add New Student", "प्रवेश संख्या *": "Admission Number *", "ऑटो SR नंबर": "Auto SR Number", "बोर्ड *": "Board *", "माध्यम *": "Medium *", "विद्यार्थी का नाम *": "Student Name *", "पिता का नाम": "Father's Name", "माता का नाम": "Mother's Name", "कक्षा *": "Class *", "जन्म तिथि": "Date of Birth", "लिंग": "Gender", "सत्र": "Session", "धर्म / Religion": "Religion", "वर्ग / Category": "Category", "Aadhaar Number (वैकल्पिक)": "Aadhaar Number (Optional)", "Jan Aadhaar Number (वैकल्पिक)": "Jan Aadhaar Number (Optional)", "पिछले स्कूल का नाम": "Previous School Name", "पिछले स्कूल का बोर्ड": "Previous School Board", "पिछली कक्षा": "Previous Class", "पिछले स्कूल की प्रवेश संख्या": "Previous School Admission Number", "पिछले स्कूल छोड़ने की तारीख": "Previous School Leaving Date", "पिछली परीक्षा / वर्ष": "Previous Exam / Year", "पिछला परिणाम / अंक / ग्रेड": "Previous Result / Marks / Grade", "पिछला शैक्षणिक सत्र": "Previous Academic Session", "विद्यार्थी सेव करें": "Save Student", "रद्द करें": "Cancel", "कक्षा सूची प्रिंट": "Print Class List", "Excel डाउनलोड": "Download Excel", "प्रिंट रजिस्टर": "Print Register", "सभी ID कार्ड प्रिंट": "Print All ID Cards", "सभी प्रवेश फॉर्म प्रिंट": "Print All Admission Forms", "सूची लोड करें": "Load List", "सभी उपस्थित": "Mark All Present", "उपस्थिति सेव करें": "Save Attendance", "रिपोर्ट देखें": "View Report", "रिपोर्ट प्रिंट": "Print Report", "नई ऑनलाइन परीक्षा": "New Online Exam", "परीक्षा बनाएँ और लिंक कॉपी करें": "Create Exam & Copy Link", "विद्यार्थी सूची लोड करें": "Load Student List", "अंक सेव करें": "Save Marks", "कक्षा-वार रिजल्ट देखें": "View Class-wise Results", "रिजल्ट प्रिंट": "Print Result", "सेटिंग सेव करें": "Save Settings", "प्रवेश पत्र सूची देखें": "View Admit Card List", "सभी प्रवेश पत्र प्रिंट / PDF": "Print All Admit Cards / PDF", "टेस्ट और अंक सेव करें": "Save Test & Marks", "रीफ्रेश": "Refresh", "PTM फॉर्म प्रिंट करें": "Print PTM Form", "खाली अंक-पत्रक प्रिंट करें": "Print Blank Marksheet", "विद्यार्थी लोड करें": "Load Students", "रोल नंबर Firebase में सेव करें": "Save Roll Numbers to Firebase", "रिजल्ट क्षेत्र खोलें": "Open Result Area", "वर्तमान रिजल्ट लोड करें": "Load Current Results", "White Sheet प्रिंट करें": "Print White Sheet", "मार्कशीट सूची तैयार करें": "Prepare Marksheet List", "सभी विद्यार्थियों की मार्कशीट प्रिंट / PDF": "Print All Student Marksheets / PDF", "परीक्षा शुरू करें": "Start Exam", "नई फीस जमा करें": "New Fee Payment", "फीस की किस्त जमा करें और रसीद बनाएँ": "Pay Fee Installment & Generate Receipt", "विद्यार्थी फीस रिपोर्ट / बकाया": "Student Fee Report / Dues", "नया पीरियड जोड़ें": "Add New Period", "टाइम टेबल सेव करें": "Save Timetable", "प्रिंट करें": "Print", "स्टाफ सेव करें": "Save Staff", "नई पुस्तक जोड़ें": "Add New Book", "पुस्तक सेव करें": "Save Book", "पुस्तक जारी करें": "Issue Book", "विद्यार्थी को पुस्तक जारी करें": "Issue Book to Student", "नया वाहन जोड़ें": "Add New Vehicle", "वाहन सेव करें": "Save Vehicle", "नया रूट जोड़ें": "Add New Route", "रूट सेव करें": "Save Route", "विद्यार्थी आवंटित करें": "Assign Student", "विद्यार्थी को रूट आवंटित करें": "Assign Route to Student", "Excel / CSV डाउनलोड": "Download Excel / CSV", "रिपोर्ट प्रिंट / PDF": "Print Report / PDF", "कनेक्शन सेटिंग सेव करें": "Save Connection Settings", "CSV उपस्थिति इम्पोर्ट करें": "Import Attendance CSV", "मशीन कनेक्शन सेटिंग": "Device Connection Settings", "📥 CSV से मशीन उपस्थिति इम्पोर्ट": "📥 Import Device Attendance from CSV", "📨 अनुपस्थिति सूचना": "📨 Absence Notifications", "HPC रिकॉर्ड": "HPC Records", "💾 HPC सेव करें": "💾 Save HPC", "🖨️ A4 रिपोर्ट प्रिंट करें": "🖨️ Print A4 Report", "💾 दक्षता रिकॉर्ड सेव करें": "💾 Save Competency Record", "💾 पोर्टफोलियो रिकॉर्ड सेव करें": "💾 Save Portfolio Record", "💾 कौशल रिकॉर्ड सेव करें": "💾 Save Skill Record", "💾 अभिभावक संपर्क सेव करें": "💾 Save Parent Contact", "संदेश / नोटिस प्रकाशित करें": "Publish Message / Notice", "प्रकाशित संदेश": "Published Messages", "⬇️ पूरा स्कूल बैकअप डाउनलोड": "⬇️ Download Full School Backup", "⬆️ बैकअप वापस जोड़ें": "⬆️ Restore Backup", "📜 Issue Certificate / प्रमाण-पत्र जारी करें": "📜 Issue Certificate", "प्रमाण-पत्र का प्रकार": "Certificate Type", "प्रमाण-पत्र की भाषा / Certificate Language": "Certificate Language", "विद्यार्थी चुनें": "Select Student", "प्रमाण-पत्र क्रमांक": "Certificate Number", "जारी दिनांक": "Issue Date", "कक्षा": "Class", "अध्ययन अवधि / अंतिम कक्षा": "Study Period / Last Class", "TC का कारण / प्रमाण-पत्र हेतु टिप्पणी": "TC Reason / Certificate Notes", "चरित्र / आचरण टिप्पणी": "Character / Conduct Remarks", "प्रधानाचार्य का नाम": "Principal Name", "स्थान": "Place", "💾 सेव करें और प्रिंट करें": "💾 Save & Print", "खाली करें": "Clear", "TXT सेव करें": "Save TXT", "प्रिंट / PDF": "Print / PDF", "पेपर टेक्स्ट एडिटर": "Paper Text Editor", "हिंदी फ़ॉन्ट चयन / Preview": "Hindi Font Selection / Preview", "फ़ॉन्ट चुनें": "Choose Font", "राजस्थान स्कूल पोर्टल": "Rajasthan School Portal", "राष्ट्रीय शिक्षा बोर्ड": "National Education Board", "📒 Scholar Register / प्रवेश रजिस्टर": "📒 Scholar Register", "🕘 विद्यार्थी उपस्थिति": "🕘 Student Attendance", "📝 परीक्षा प्रबंधन / ऑनलाइन परीक्षा": "📝 Exam Management / Online Exam", "बनाई गई परीक्षाएँ": "Created Exams", "ऑनलाइन परीक्षा": "Online Exam", "💳 फीस कलेक्शन": "💳 Fee Collection", "2. Competency Assessment / दक्षता मूल्यांकन": "2. Competency Assessment", "3. Student Portfolio / विद्यार्थी पोर्टफोलियो": "3. Student Portfolio", "कौशल गतिविधि / कार्य अनुभव दर्ज करें": "Enter Skill Activity / Work Experience", "अभिभावक संपर्क रिकॉर्ड": "Parent Contact Records", "📢 स्कूल नोटिस / शिक्षक संदेश": "📢 School Notices / Teacher Messages", "अभिभावक पोर्टल की स्थिति": "Parent Portal Status", "नया रिकॉर्ड जोड़ें": "Add New Record", "📋 सेव किए गए रिकॉर्ड": "📋 Saved Records", "सूचना प्रकाशित करें": "Publish Notice", "Firebase सुरक्षा नियम": "Firebase Security Rules", "Master Admin Dashboard": "Master Admin Dashboard", "स्कूल आवेदन एवं लॉगिन सक्रियकरण": "School Applications & Login Activation", "कुल आवेदन": "Total Applications", "मंजूरी बाकी": "Pending Approval", "सक्रिय स्कूल": "Active Schools", "अस्वीकृत आवेदन": "Rejected Applications", "मंजूर": "Approved", "अस्वीकृत": "Rejected", "सभी आवेदन": "All Applications", "मंजूरी के बाद स्कूल अपने अधिकृत मोबाइल से OTP लॉगिन करे। प्रोफाइल न मिलने पर दिखा पूरा Firebase UID यहाँ भरकर लॉगिन सक्रिय करें।": "After approval, the school can log in using its registered mobile number and OTP. If its profile is missing, enter the full Firebase UID shown here to activate login.", "📢 सभी स्कूलों के लिए Global Updates": "📢 Global Updates for All Schools", "यहाँ प्रकाशित संदेश सभी स्कूलों के लिए साझा सूचना के रूप में सेव होगा।": "Messages published here will be shared with all schools.", "सूचना लिखकर प्रकाशित करें।": "Write and publish a notice.", "स्कूल का नाम, मोबाइल या School ID लिखें": "Enter school name, mobile or School ID", "स्कूल का नाम": "School Name", "नाम": "Name", "पूरा नाम": "Full Name", "मोबाइल नंबर": "Mobile Number", "पूरा पता": "Full Address", "गाँव / शहर": "Village / City", "कक्षा चुनें": "Select Class", "कृपया विद्यार्थी चुनें।": "Please select a student.", "पहले स्कूल लॉगिन करें।": "Please log in to the school first.", "सभी रिकॉर्ड सुरक्षित हैं।": "All records are safe.", "पुराने रिकॉर्ड सुरक्षित हैं।": "Existing records are preserved.", "सेटिंग सेव हो गई": "Settings saved", "सेटिंग सेव नहीं हुई": "Settings could not be saved", "कृपया फोटो फ़ाइल चुनें।": "Please select an image file.", "फोटो पढ़ा नहीं जा सका।": "Could not read the photo.", "कंपनी": "Company", "कर्मचारी": "Staff", "प्रवेश रजिस्टर": "Admission Register", "प्रमाण-पत्र": "Certificate", "समग्र विकास": "Holistic Development", "दक्षता मूल्यांकन": "Competency Assessment", "विद्यार्थी पोर्टफोलियो": "Student Portfolio", "स्कूल पोर्टल": "School Portal", "पेपर मेकर": "Paper Maker", "विद्यार्थी बाहर जाने की अनुमति": "Student Gate Pass", "प्रमाण-पत्र जारी करें": "Issue Certificate", "मुख्य सुविधाएँ": "Main Features", "कुल विद्यार्थी": "Total Students", "आज के जन्मदिन": "Today's Birthdays", "जरूरी सूचना": "Important Notice", "स्कूल गतिविधि": "School Activity", "सूची रीफ्रेश करें": "Refresh List", "सेव करें": "Save", "जोड़ें": "Add", "खोजें": "Search", "चुनें": "Select", "लोड करें": "Load", "बंद करें": "Close", "हटाएँ": "Delete"};
- const originalText=new WeakMap();
- const originalAttr=new WeakMap();
- let current='hi', applying=false;
- const hasHindi=t=>/[\\u0900-\\u097F]/.test(t);
- function translateTextNode(node, lang){
-   if(!originalText.has(node)) originalText.set(node,node.nodeValue);
-   const original=originalText.get(node);
-   const value=lang==='en'?(dict[original.trim()]||original):original;
-   if(node.nodeValue!==value) node.nodeValue=value;
- }
- function translateElement(el,lang){
-   if(!el||el.nodeType!==1)return;
-   const attrs=['placeholder','title','aria-label'];
-   attrs.forEach(a=>{
-     if(!el.hasAttribute(a))return;
-     let store=originalAttr.get(el); if(!store){store={};originalAttr.set(el,store);}
-     if(!(a in store))store[a]=el.getAttribute(a);
-     const orig=store[a];
-     const val=lang==='en'?(dict[orig]||orig):orig;
-     if(el.getAttribute(a)!==val)el.setAttribute(a,val);
-   });
-   if(el.tagName==='OPTION'){
-     if(!originalAttr.has(el))originalAttr.set(el,{text:el.textContent});
-     const orig=originalAttr.get(el).text;
-     const val=lang==='en'?(dict[orig.trim()]||orig):orig;
-     if(el.textContent!==val)el.textContent=val;
-   }
-   for(const n of el.childNodes){
-     if(n.nodeType===3)translateTextNode(n,lang);
-     else if(n.nodeType===1)translateElement(n,lang);
-   }
- }
- function apply(lang){
-   current=lang==='en'?'en':'hi';
-   document.documentElement.lang=current==='en'?'en':'hi';
-   applying=true;
-   translateElement(document.body,current);
-   applying=false;
-   document.documentElement.dataset.erpLanguage=current;
- }
- window.setVidyaErpLanguage=apply;
- document.addEventListener('DOMContentLoaded',()=>apply(current));
- const observer=new MutationObserver(records=>{
-   if(applying)return;
-   applying=true;
-   for(const r of records){
-     if(r.type==='childList')r.addedNodes.forEach(n=>{
-       if(n.nodeType===3)translateTextNode(n,current);
-       else if(n.nodeType===1)translateElement(n,current);
-     });
-     else if(r.type==='characterData')translateTextNode(r.target,current);
-   }
-   applying=false;
- });
- if(document.body)observer.observe(document.body,{subtree:true,childList:true,characterData:true});
- else document.addEventListener('DOMContentLoaded',()=>observer.observe(document.body,{subtree:true,childList:true,characterData:true}));
-})();
-</script>
 
 </body></html>
