@@ -478,6 +478,16 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
       <h3 style="margin:0">विद्यार्थी सूची</h3>
       <input id="studentSearch" type="search" placeholder="नाम, प्रवेश संख्या या कक्षा खोजें">
     </div>
+    <div class="box" style="margin-top:12px;border:1px solid #d8e5f5;background:linear-gradient(135deg,#f8fbff,#eef5ff)">
+      <h3 style="margin:0 0 7px">📥 Excel से नए प्रवेश जोड़ें</h3>
+      <p class="muted" style="margin:0 0 10px">Excel (.xlsx/.xls) या CSV शीट चुनें। जिन विद्यार्थियों का SR नंबर खाली होगा, उन्हें मौजूदा सबसे बड़े SR नंबर के बाद अगला नंबर अपने-आप मिलेगा।</p>
+      <div class="student-actions">
+        <input id="studentExcelFile" type="file" accept=".xlsx,.xls,.csv">
+        <button type="button" id="importStudentExcel">Excel से विद्यार्थी जोड़ें</button>
+        <button type="button" id="downloadStudentTemplate" class="secondary">खाली Excel नमूना</button>
+      </div>
+      <div id="studentImportStatus" class="status" aria-live="polite">Excel कॉलम: SR नंबर, प्रवेश संख्या, विद्यार्थी का नाम, पिता का नाम, माता का नाम, कक्षा, मोबाइल, जन्मतिथि, लिंग, सत्र, पता, निर्धारित फीस।</div>
+    </div>
     <div class="box" style="margin-top:14px">
       <h3 id="studentFormTitle" style="margin:0">नया विद्यार्थी जोड़ें</h3>
       <form id="studentForm">
@@ -914,7 +924,7 @@ footer{text-align:center;color:#7b879b;font-size:12px;padding:22px}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, collection, addDoc, getDocs, query, orderBy, where, setDoc, serverTimestamp, updateDoc, deleteDoc, Timestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, collection, addDoc, getDocs, query, orderBy, where, setDoc, serverTimestamp, updateDoc, deleteDoc, Timestamp, writeBatch } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyB5Xu1r_Wn7YMJPi8D-RQNhLCR8OOGVNag",authDomain:"vidya-core-erp-bb045.firebaseapp.com",projectId:"vidya-core-erp-bb045",storageBucket:"vidya-core-erp-bb045.firebasestorage.app",messagingSenderId:"626841678188",appId:"1:626841678188:web:69139c19a160c205ae4349"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 // Keep the verified school login active after page refresh on this browser.
@@ -1483,7 +1493,16 @@ async function activateApprovedSchool(applicationId){
 
 
 function attendanceMsg(t,isError=false){$("attendanceMessage").textContent=t;$("attendanceMessage").style.background=isError?"#fff0f0":"#f0f5ff";$("attendanceMessage").style.color=isError?"#a33":"#24477f"}
-function localDateValue(){const d=new Date(),offset=d.getTimezoneOffset()*60000;return new Date(d-offset).toISOString().slice(0,10)}
+function indiaNowParts(){
+  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit",weekday:"long"}).formatToParts(new Date());
+  return Object.fromEntries(parts.filter(p=>p.type!=="literal").map(p=>[p.type,p.value]));
+}
+function localDateValue(){const p=indiaNowParts();return p.year+"-"+p.month+"-"+p.day}
+function indiaDateLabel(dateValue=localDateValue()){
+  const [y,m,d]=String(dateValue).split("-").map(Number);
+  const date=new Date(Date.UTC(y,m-1,d,6,30));
+  return new Intl.DateTimeFormat("hi-IN",{timeZone:"Asia/Kolkata",weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(date);
+}
 
 function renderAbsentContacts(){
   const host=$("absentContactList");if(!host)return;
@@ -1712,6 +1731,110 @@ async function compressStudentPhoto(file){
   canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
   return canvas.toDataURL("image/jpeg",0.72);
 }
+
+function studentHeaderKey(v){
+  return String(v??"").trim().toLowerCase().replace(/[\s._\-()]/g,"");
+}
+function studentExcelDate(v){
+  if(v===null||v===undefined||v==="")return "";
+  if(typeof v==="number"){
+    const d=new Date(Date.UTC(1899,11,30)+Math.round(v)*86400000);
+    return d.toISOString().slice(0,10);
+  }
+  const t=String(v).trim();
+  if(/^\d{4}-\d{1,2}-\d{1,2}$/.test(t)){const [y,m,d]=t.split("-");return y+"-"+m.padStart(2,"0")+"-"+d.padStart(2,"0")}
+  const m=t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+  if(m)return m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0");
+  return t;
+}
+function studentExcelValue(row,aliases){
+  for(const a of aliases){const k=studentHeaderKey(a);if(Object.prototype.hasOwnProperty.call(row,k))return row[k]}
+  return "";
+}
+async function importStudentExcel(){
+  const file=$("studentExcelFile").files?.[0],status=$("studentImportStatus");
+  if(!file){status.textContent="पहले Excel या CSV फाइल चुनें।";return}
+  if(!currentSchoolId){status.textContent="पहले स्कूल लॉगिन करें।";return}
+  const btn=$("importStudentExcel");btn.disabled=true;status.textContent="Excel शीट पढ़ी जा रही है…";
+  try{
+    const XLSX=await import("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm");
+    const wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:false});
+    const ws=wb.Sheets[wb.SheetNames[0]];
+    const matrix=XLSX.utils.sheet_to_json(ws,{header:1,defval:"",raw:true});
+    if(matrix.length<2)throw Error("शीट में शीर्षक और कम-से-कम एक विद्यार्थी की पंक्ति होनी चाहिए।");
+    const headers=matrix[0].map(studentHeaderKey);
+    const rows=matrix.slice(1).filter(r=>r.some(v=>String(v??"").trim())).map(r=>{
+      const o={};headers.forEach((h,i)=>{if(h)o[h]=r[i]??""});return o;
+    });
+    const aliases={
+      admissionNo:["Admission No","Admission Number","Adm No","प्रवेश संख्या","प्रवेश क्रमांक"],
+      name:["Student Name","Name","विद्यार्थी का नाम","विद्यार्थी नाम"],
+      fatherName:["Father Name","पिता का नाम"],
+      motherName:["Mother Name","माता का नाम"],
+      className:["Class","कक्षा"],
+      mobile:["Mobile","Mobile No","Phone","मोबाइल","मोबाइल नंबर"],
+      dob:["DOB","Date of Birth","जन्मतिथि","जन्म तिथि"],
+      gender:["Gender","लिंग"],
+      session:["Session","Academic Session","सत्र"],
+      address:["Address","पता"],
+      totalFee:["Total Fee","Annual Fee","निर्धारित फीस","कुल फीस"],
+      srNo:["SR No","SR Number","Serial No","क्रमांक","एसआर नंबर"]
+    };
+    let valid=[],skipped=0;
+    for(const row of rows){
+      const admissionNo=String(studentExcelValue(row,aliases.admissionNo)||"").trim();
+      const name=String(studentExcelValue(row,aliases.name)||"").trim();
+      const className=String(studentExcelValue(row,aliases.className)||"").trim();
+      if(!admissionNo||!name||!className){skipped++;continue}
+      valid.push({
+        admissionNo,name,
+        fatherName:String(studentExcelValue(row,aliases.fatherName)||"").trim(),
+        motherName:String(studentExcelValue(row,aliases.motherName)||"").trim(),
+        className,
+        mobile:String(studentExcelValue(row,aliases.mobile)||"").trim(),
+        dob:studentExcelDate(studentExcelValue(row,aliases.dob)),
+        gender:String(studentExcelValue(row,aliases.gender)||"").trim(),
+        session:String(studentExcelValue(row,aliases.session)||$("studentSession").value||"2026-27").trim(),
+        address:String(studentExcelValue(row,aliases.address)||"").trim(),
+        totalFee:Math.max(0,Number(studentExcelValue(row,aliases.totalFee)||0)||0),
+        suppliedSr:String(studentExcelValue(row,aliases.srNo)||"").trim()
+      });
+    }
+    if(!valid.length)throw Error("कोई सही विद्यार्थी पंक्ति नहीं मिली। Admission No, Student Name और Class कॉलम जरूरी हैं।");
+    const existing=await getDocs(studentCollection());
+    const existingAdmissions=new Set(existing.docs.map(d=>String(d.data().admissionNo||"").trim().toLowerCase()));
+    let maxSr=existing.docs.reduce((max,d)=>{
+      const n=Number(String(d.data().srNo||"").replace(/^SR-/i,""));return Number.isFinite(n)?Math.max(max,n):max;
+    },0);
+    const newRows=[];
+    for(const row of valid){
+      if(existingAdmissions.has(row.admissionNo.toLowerCase())){skipped++;continue}
+      maxSr++;
+      const srNo=row.suppliedSr||("SR-"+String(maxSr).padStart(4,"0"));
+      const {suppliedSr,...clean}=row;
+      newRows.push({...clean,srNo,photoDataUrl:"",createdAt:serverTimestamp(),updatedAt:serverTimestamp(),createdBy:currentUser.uid,importedFrom:"Excel"});
+      existingAdmissions.add(row.admissionNo.toLowerCase());
+    }
+    if(!newRows.length)throw Error("सभी प्रवेश संख्या पहले से मौजूद हैं। कोई नया रिकॉर्ड नहीं जोड़ा गया।");
+    for(let start=0;start<newRows.length;start+=450){
+      const batch=writeBatch(db);
+      newRows.slice(start,start+450).forEach(data=>batch.set(doc(studentCollection()),data));
+      await batch.commit();
+    }
+    await loadStudents();
+    status.textContent="सफलता: "+newRows.length+" विद्यार्थी Excel से जुड़ गए। "+skipped+" खाली/दोहराई गई पंक्तियाँ छोड़ी गईं। अगला नया SR नंबर अब "+nextStudentSrNo()+" होगा।";
+  }catch(e){status.textContent="Excel आयात नहीं हुआ: "+(e.message||e.code||e)}
+  finally{btn.disabled=false}
+}
+$("importStudentExcel").addEventListener("click",importStudentExcel);
+$("downloadStudentTemplate").addEventListener("click",async()=>{
+  try{
+    const XLSX=await import("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm");
+    const rows=[["SR नंबर","प्रवेश संख्या","विद्यार्थी का नाम","पिता का नाम","माता का नाम","कक्षा","मोबाइल","जन्मतिथि","लिंग","सत्र","पता","निर्धारित फीस"],["","ADM-001","विद्यार्थी का नाम","पिता का नाम","माता का नाम","1","9876543210","15/04/2018","बालक","2026-27","गाँव / शहर",12000]];
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),"Admissions");XLSX.writeFile(wb,"VidyaCoreERP_Admission_Template.xlsx");
+  }catch(e){$("studentImportStatus").textContent="नमूना डाउनलोड नहीं हुआ: "+e.message}
+});
+
 $("studentPhoto").addEventListener("change",async()=>{
   const file=$("studentPhoto").files?.[0],preview=$("studentPhotoPreview");
   if(!file){preview.src="";preview.classList.add("hidden");return}
@@ -2487,7 +2610,7 @@ if (safeDemoButton && safeDemoPanel && safeDemoFrame) {
   document.getElementById("dailyGreetingTitle").textContent=chosen.title;
   document.getElementById("dailyGreetingText").textContent=chosen.text;
   document.getElementById("dailyGreetingIcon").textContent=chosen.icon;
-  document.getElementById("dailyGreetingDate").textContent=now.toLocaleDateString("hi-IN",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+  document.getElementById("dailyGreetingDate").textContent=indiaDateLabel(localDateValue());
 })();
 
 
