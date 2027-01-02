@@ -1088,14 +1088,17 @@ function routeToLogin(mode){
   $('roleLanding')?.classList.add('hidden');
   $('loginPanel')?.classList.remove('hidden');
   $('schoolOtpLoginBox')?.classList.toggle('hidden',master);
+  $('staffLoginBox')?.classList.toggle('hidden',master);
   $('masterLoginBox')?.classList.toggle('hidden',!master);
   $('schoolRegistrationBox')?.classList.toggle('hidden',!master);
+  $('masterAdminPanel')?.classList.add('hidden');
+  $('dashboard')?.classList.add('hidden');
+  $('mainDemoBox')?.classList.add('hidden');
+  $('demoRequestFormBox')?.classList.add('hidden');
   const heading=$('loginPanel')?.querySelector('h1');
   if(heading) heading.textContent=master?'Master Admin Login / मास्टर लॉगिन':'स्कूल लॉगिन / School Login';
 }
-window.routeVidyaLogin=routeToLogin;
-$('chooseSchoolLogin')?.addEventListener('click',()=>routeToLogin('school'));
-$('chooseMasterLogin')?.addEventListener('click',()=>routeToLogin('master'));
+tener('click',()=>routeToLogin('master'));
 let currentSchoolId=null, studentRows=[], editingStudentId=null, currentUser=null, attendanceRows=[], feeRows=[];
 let currentCompanyId="__main__", currentCompanyName="मुख्य कंपनी", companyRows=[];\nlet currentUserProfile=null, currentUserPermissions=null;
 let activeBoardValue="RBSE", activeMediumValue="Hindi", activeSessionValue="2026-27";
@@ -1434,30 +1437,15 @@ let masterAdminUser=null;
 // सामान्य स्कूल लिंक पर केवल School OTP Login दिखेगा.
 // Master Admin के लिए सीधे URL के अंत में #master-admin खोलें.
 function applyLoginViewMode(){
-  const isMasterRoute=location.hash==="#master-admin";
-  const isSchoolRoute=location.hash==="#school-login";
-  const showLogin=isMasterRoute||isSchoolRoute;
-  $("roleLanding")?.classList.toggle("hidden",showLogin);
-  $("loginPanel")?.classList.toggle("hidden",!showLogin);
-  $("schoolOtpLoginBox")?.classList.toggle("hidden",!isSchoolRoute);
-  $("schoolRegistrationBox")?.classList.toggle("hidden",!isMasterRoute);
-  $("masterLoginBox")?.classList.toggle("hidden",!isMasterRoute);
-  $("mainDemoBox")?.classList.add("hidden");
-  $("demoRequestFormBox")?.classList.add("hidden");
-  if(isMasterRoute){
-    $("loginPanel")?.querySelector("h1") && ($("loginPanel").querySelector("h1").textContent="Master Admin Login");
-  }else if(isSchoolRoute){
-    $("loginPanel")?.querySelector("h1") && ($("loginPanel").querySelector("h1").textContent="स्कूल लॉगिन");
+  const mode=location.hash==="#master-admin"?"master":location.hash==="#school-login"?"school":null;
+  if(mode) routeToLogin(mode);
+  else {
+    $("roleLanding")?.classList.remove("hidden");
+    $("loginPanel")?.classList.add("hidden");
+    $("masterAdminPanel")?.classList.add("hidden");
+    $("dashboard")?.classList.add("hidden");
   }
 }
-$("chooseSchoolLogin")?.addEventListener("click",()=>{
-  history.replaceState(null,"",location.pathname+location.search+"#school-login");
-  applyLoginViewMode();
-});
-$("chooseMasterLogin")?.addEventListener("click",()=>{
-  history.replaceState(null,"",location.pathname+location.search+"#master-admin");
-  applyLoginViewMode();
-});
 applyLoginViewMode();
 window.addEventListener("hashchange",applyLoginViewMode);
 $("backToRoleLanding")?.addEventListener("click",()=>{history.replaceState(null,"",location.pathname+location.search);applyLoginViewMode();});
